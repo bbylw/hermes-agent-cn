@@ -89,16 +89,16 @@ hermes secrets onepassword status   # 配置 + 二进制 + 引用 + 认证
 
 ## CLI
 
-| 命令 | 做什么 |
-|---|---|
-| `hermes secrets onepassword setup` | 验证 `op`，设置账户 / 令牌 env var，启用 |
-| `hermes secrets onepassword status` | 显示配置、二进制、认证和配置的引用 |
-| `hermes secrets onepassword token` | 轮换服务账户令牌：用 `op whoami` 验证，然后存入 `.env` |
-| `hermes secrets onepassword set ENV_VAR "op://…"` | 映射 env var 到引用（存储时 strip + 验证） |
-| `hermes secrets onepassword remove ENV_VAR` | 删除映射 |
-| `hermes secrets onepassword sync` | Dry-run：现在解析引用并显示将应用什么 |
-| `hermes secrets onepassword sync --apply` | 解析并导出到当前 shell 的环境 |
-| `hermes secrets onepassword disable` | 翻转 `enabled: false`；保留映射 |
+| 命令                                              | 做什么                                                 |
+| ------------------------------------------------- | ------------------------------------------------------ |
+| `hermes secrets onepassword setup`                | 验证 `op`，设置账户 / 令牌 env var，启用               |
+| `hermes secrets onepassword status`               | 显示配置、二进制、认证和配置的引用                     |
+| `hermes secrets onepassword token`                | 轮换服务账户令牌：用 `op whoami` 验证，然后存入 `.env` |
+| `hermes secrets onepassword set ENV_VAR "op://…"` | 映射 env var 到引用（存储时 strip + 验证）             |
+| `hermes secrets onepassword remove ENV_VAR`       | 删除映射                                               |
+| `hermes secrets onepassword sync`                 | Dry-run：现在解析引用并显示将应用什么                  |
+| `hermes secrets onepassword sync --apply`         | 解析并导出到当前 shell 的环境                          |
+| `hermes secrets onepassword disable`              | 翻转 `enabled: false`；保留映射                        |
 
 `op` 和 `1password` 被接受为 `onepassword` 的别名。
 
@@ -120,27 +120,27 @@ secrets:
     override_existing: true
 ```
 
-| 键 | 默认 | 做什么 |
-|---|---|---|
-| `enabled` | `false` | 主开关。为 false 时，从不调用 `op`。 |
-| `env` | `{}` | env-var 名 → `op://vault/item/field` 引用的映射。名称不是有效 env-var 名或值不是 `op://` 引用的条目会被跳过并警告。 |
-| `account` | `""` | 作为 `op read --account` 传递的账户简写/登录地址。空使用 `op` 的默认账户。 |
-| `service_account_token_env` | `OP_SERVICE_ACCOUNT_TOKEN` | Hermes 读取服务账户令牌的 env var。其值作为 `OP_SERVICE_ACCOUNT_TOKEN`（`op` 期望的名称）导出给 `op` 子进程。留空以使用桌面/交互式会话。 |
-| `binary_path` | `""` | `op` 的绝对路径。设置后逐字使用，**不**查询 `PATH` —— 固定它以避免信任 `PATH` 上第一个出现的 `op`。 |
-| `cache_ttl_seconds` | `300` | 解析值被复用多久（进程内和磁盘上）。设为 `0` 以禁用 **两个** 缓存层 —— 不向磁盘写入任何值。 |
-| `override_existing` | `true` | 为 true 时，解析值覆盖环境中已有的任何东西（因此轮换生效）。翻转为 `false` 让 `.env` / shell 导出胜出；那些引用在调用 `op` 之前就被跳过。 |
+| 键                          | 默认                       | 做什么                                                                                                                                    |
+| --------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`                   | `false`                    | 主开关。为 false 时，从不调用 `op`。                                                                                                      |
+| `env`                       | `{}`                       | env-var 名 → `op://vault/item/field` 引用的映射。名称不是有效 env-var 名或值不是 `op://` 引用的条目会被跳过并警告。                       |
+| `account`                   | `""`                       | 作为 `op read --account` 传递的账户简写/登录地址。空使用 `op` 的默认账户。                                                                |
+| `service_account_token_env` | `OP_SERVICE_ACCOUNT_TOKEN` | Hermes 读取服务账户令牌的 env var。其值作为 `OP_SERVICE_ACCOUNT_TOKEN`（`op` 期望的名称）导出给 `op` 子进程。留空以使用桌面/交互式会话。  |
+| `binary_path`               | `""`                       | `op` 的绝对路径。设置后逐字使用，**不**查询 `PATH` —— 固定它以避免信任 `PATH` 上第一个出现的 `op`。                                       |
+| `cache_ttl_seconds`         | `300`                      | 解析值被复用多久（进程内和磁盘上）。设为 `0` 以禁用 **两个** 缓存层 —— 不向磁盘写入任何值。                                               |
+| `override_existing`         | `true`                     | 为 true 时，解析值覆盖环境中已有的任何东西（因此轮换生效）。翻转为 `false` 让 `.env` / shell 导出胜出；那些引用在调用 `op` 之前就被跳过。 |
 
 ## Failure modes
 
 1Password 从不阻塞 Hermes 启动。如果任何事情出错，你会在 stderr 看到一行警告，Hermes 继续：
 
-| 症状 | 原因 | 修复 |
-|---|---|---|
-| `the op CLI was not found on PATH` | `op` 未安装 / 不在 PATH | 安装 CLI，或设置 `secrets.onepassword.binary_path` |
-| `op read failed for 'op://…': …` | 会话锁定、令牌过期或无 vault 访问 | `op signin`，运行 `hermes secrets onepassword token` 轮换服务账户令牌，或授予服务账户访问 |
-| `op read returned an empty value for 'op://…'` | 引用的字段存在但为空 | 在 1Password 中修复条目/字段（空值从不应用 — 你的现有 env var 保持不变） |
-| `… is not an op:// secret reference` | 映射值不是 `op://` 引用 | 用正确的 `op://vault/item/field` 形式重新设置 |
-| `op read timed out` | 网络被阻塞或 1Password 慢 | 检查连接 / 桌面应用集成 |
+| 症状                                           | 原因                              | 修复                                                                                      |
+| ---------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------- |
+| `the op CLI was not found on PATH`             | `op` 未安装 / 不在 PATH           | 安装 CLI，或设置 `secrets.onepassword.binary_path`                                        |
+| `op read failed for 'op://…': …`               | 会话锁定、令牌过期或无 vault 访问 | `op signin`，运行 `hermes secrets onepassword token` 轮换服务账户令牌，或授予服务账户访问 |
+| `op read returned an empty value for 'op://…'` | 引用的字段存在但为空              | 在 1Password 中修复条目/字段（空值从不应用 — 你的现有 env var 保持不变）                  |
+| `… is not an op:// secret reference`           | 映射值不是 `op://` 引用           | 用正确的 `op://vault/item/field` 形式重新设置                                             |
+| `op read timed out`                            | 网络被阻塞或 1Password 慢         | 检查连接 / 桌面应用集成                                                                   |
 
 启动警告现在包含 `→` 修复行，准确告诉你哪个命令修复失败。
 

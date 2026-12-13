@@ -12,16 +12,16 @@ vLLM：高吞吐 LLM 推理、OpenAI API、量化。
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/mlops/serving-llms-vllm` 安装 |
-| 路径 | `optional-skills/mlops/inference/serving-llms-vllm` |
-| 版本 | `1.0.1` |
-| 作者 | Orchestra Research |
-| 许可证 | MIT |
-| 依赖 | `vllm`、`torch`、`transformers` |
-| 平台 | linux, macos |
-| 标签 | `vLLM`、`Inference Serving`、`PagedAttention`、`Continuous Batching`、`High Throughput`、`Production`、`OpenAI API`、`Quantization`、`Tensor Parallelism` |
+|        |                                                                                                                                                           |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源   | 可选 —— 通过 `hermes skills install official/mlops/serving-llms-vllm` 安装                                                                                |
+| 路径   | `optional-skills/mlops/inference/serving-llms-vllm`                                                                                                       |
+| 版本   | `1.0.1`                                                                                                                                                   |
+| 作者   | Orchestra Research                                                                                                                                        |
+| 许可证 | MIT                                                                                                                                                       |
+| 依赖   | `vllm`、`torch`、`transformers`                                                                                                                           |
+| 平台   | linux, macos                                                                                                                                              |
+| 标签   | `vLLM`、`Inference Serving`、`PagedAttention`、`Continuous Batching`、`High Throughput`、`Production`、`OpenAI API`、`Quantization`、`Tensor Parallelism` |
 
 ## 参考：完整 SKILL.md
 
@@ -40,11 +40,13 @@ vLLM：高吞吐 LLM 推理、OpenAI API、量化。
 vLLM 通过 PagedAttention（基于块的 KV 缓存）与 continuous batching（混合 prefill/decode 请求）实现比标准 transformers 高 24 倍的吞吐。
 
 **安装**：
+
 ```bash
 pip install vllm
 ```
 
 **基础离线推理**：
+
 ```python
 from vllm import LLM, SamplingParams
 
@@ -56,6 +58,7 @@ print(outputs[0].outputs[0].text)
 ```
 
 **OpenAI 兼容服务器**：
+
 ```bash
 vllm serve meta-llama/Meta-Llama-3-8B-Instruct
 
@@ -134,6 +137,7 @@ curl http://localhost:8000/metrics | grep vllm
 ```
 
 要监控的关键指标：
+
 - `vllm:time_to_first_token_seconds` - 延迟
 - `vllm:num_requests_running` - 活跃请求
 - `vllm:gpu_cache_usage_perc` - KV 缓存利用率
@@ -154,6 +158,7 @@ docker run --gpus all -p 8000:8000 \
 **步骤 5：验证性能指标**
 
 检查部署是否达标：
+
 - TTFT &lt; 500ms（短 prompt）
 - 吞吐 > 目标 req/sec
 - GPU 利用率 > 80%
@@ -290,6 +295,7 @@ vllm serve TheBloke/Llama-2-70B-AWQ \
 ## 何时使用 vs 替代方案
 
 **用 vLLM 当：**
+
 - 部署生产 LLM API（100+ req/sec）
 - 服务 OpenAI 兼容端点
 - GPU 内存受限但需要大模型
@@ -297,6 +303,7 @@ vllm serve TheBloke/Llama-2-70B-AWQ \
 - 高吞吐下需要低延迟
 
 **改用替代方案：**
+
 - **llama.cpp**：CPU/edge 推理、单用户
 - **HuggingFace transformers**：研究、原型、一次性生成
 - **TensorRT-LLM**：仅 NVIDIA，需要绝对最大性能

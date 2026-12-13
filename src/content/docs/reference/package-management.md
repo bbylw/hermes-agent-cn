@@ -13,15 +13,15 @@ It is not the application updater. Use the installation's
 
 Each file has a separate role:
 
-| File | Role |
-|---|---|
-| `pm/lock.json` | Exact managed-tool versions, target-specific URLs, and SHA-256 hashes. |
-| `pm/pyproject.toml` and `pm/uv.lock` | The dependency manager's independent Python requirements and locked resolution. |
-| `pyproject.toml` and `uv.lock` | Python requirements, extras, platform markers, and the committed Python resolution. |
-| Tool-store `facts.json` | Installed tool entries, their identities, environment exports, and realized-file digests. |
-| Per-install `facts.json` | The selected Python environment, its input stamp, and enabled extras. |
-| Payload `manifest.json` | Relative payload layout and the completed launch contract from the bundle builder. |
-| `install-stamp.json` | Build provenance and the declared distribution/update owner. |
+| File                                 | Role                                                                                      |
+| ------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `pm/lock.json`                       | Exact managed-tool versions, target-specific URLs, and SHA-256 hashes.                    |
+| `pm/pyproject.toml` and `pm/uv.lock` | The dependency manager's independent Python requirements and locked resolution.           |
+| `pyproject.toml` and `uv.lock`       | Python requirements, extras, platform markers, and the committed Python resolution.       |
+| Tool-store `facts.json`              | Installed tool entries, their identities, environment exports, and realized-file digests. |
+| Per-install `facts.json`             | The selected Python environment, its input stamp, and enabled extras.                     |
+| Payload `manifest.json`              | Relative payload layout and the completed launch contract from the bundle builder.        |
+| `install-stamp.json`                 | Build provenance and the declared distribution/update owner.                              |
 
 A lockfile entry does not prove that a package is installed. `hermes pm doctor`
 compares the installed state with the lock and checks the realized bytes.
@@ -106,16 +106,16 @@ The platform default data root is `~/.hermes` on POSIX and
 `%LOCALAPPDATA%\hermes` on Windows. `HERMES_HOME` and agents can change
 which data root a process uses.
 
-| State | Default location |
-|---|---|
-| Shared writable tool entries | `tools/` under the resolved default Hermes root. |
-| Resumable downloads | `cache/partials/` under that root, not inside a signed payload. |
-| Per-install selection and journal | `installs/INSTALL_KEY/` under the dependency-state root. |
-| Python generations | `installs/INSTALL_KEY/environments/`. |
-| PM runtime generations | `installs/INSTALL_KEY/pm-runtime/generations/`. |
-| Generation leases | `installs/INSTALL_KEY/leases/environments/GENERATION/` and `leases/pm-runtime/GENERATION/`. |
-| Install and runtime-preparation locks | `installs/INSTALL_KEY/locks/`. |
-| Sync and update receipts | `logs/update_receipts/` under the active home. |
+| State                                 | Default location                                                                            |
+| ------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Shared writable tool entries          | `tools/` under the resolved default Hermes root.                                            |
+| Resumable downloads                   | `cache/partials/` under that root, not inside a signed payload.                             |
+| Per-install selection and journal     | `installs/INSTALL_KEY/` under the dependency-state root.                                    |
+| Python generations                    | `installs/INSTALL_KEY/environments/`.                                                       |
+| PM runtime generations                | `installs/INSTALL_KEY/pm-runtime/generations/`.                                             |
+| Generation leases                     | `installs/INSTALL_KEY/leases/environments/GENERATION/` and `leases/pm-runtime/GENERATION/`. |
+| Install and runtime-preparation locks | `installs/INSTALL_KEY/locks/`.                                                              |
+| Sync and update receipts              | `logs/update_receipts/` under the active home.                                              |
 
 The install key derives from the canonical source or payload-repository path.
 Separate checkouts therefore have separate Python selections. Agents that
@@ -388,11 +388,11 @@ only their recorded PM dependency directory, never the application's libraries.
 In each new shell, restore your development-home values and enter the checkout.
 Then activate it; there is no separate setup command to remember:
 
-| Shell | Enter | Leave |
-|---|---|---|
-| Bash | `source ./activate` | `deactivate` |
-| fish | `source ./activate.fish` | `deactivate` |
-| PowerShell | `. .\activate.ps1` | `deactivate` |
+| Shell      | Enter                    | Leave        |
+| ---------- | ------------------------ | ------------ |
+| Bash       | `source ./activate`      | `deactivate` |
+| fish       | `source ./activate.fish` | `deactivate` |
+| PowerShell | `. .\activate.ps1`       | `deactivate` |
 
 The leading dot and space in PowerShell are required. Executing
 `.\activate.ps1` without dot-sourcing does not provide the same session scope.
@@ -554,6 +554,7 @@ before starting another Python process.
    environment. When the lock is already current, it says so and writes
    nothing. (`hermes pm lock --bump NAME VERSION` is a different operation: it
    pins a managed tool in `pm/lock.json` and does not touch `uv.lock`.)
+
 3. Source the activation script again (`source ./activate`, or
    `. .\activate.ps1` in PowerShell) to sync the application venv and the test
    interpreter to the new lock. Activation covers `[all]`. If you added an
@@ -575,7 +576,7 @@ re-activating if the checkout or its dependency inputs changed. The application
 venv, installers, and bundles select neither group. The developer default
 covers `[all]`; to change test coverage, pass `--test-extras=anthropic` to POSIX
 activation or `-TestExtras anthropic` to PowerShell;
-those arguments select runtime extras *in the test interpreter only*.
+those arguments select runtime extras _in the test interpreter only_.
 
 In an isolated environment where activation is unavailable (for example, a Nix
 dev shell), a caller can explicitly supply `HERMES_PYTHON` with pytest, or build
@@ -600,17 +601,17 @@ generation or a signed application's Python executable.
 
 Use the public `pm` module for Python dependency work:
 
-| Operation | Ownership |
-|---|---|
-| `pm.sync_venv(extras, explicit=True)` | Prepare and select the complete application dependency union, including enabled plugins. |
-| `pm.sync_venv(repair=True, explicit=True)` | Replay the recorded dependency set in a new application generation. |
-| `pm.build_environment(source=..., out=..., explicit=True)` | Build and validate a fresh caller-owned output. No plugin discovery or application selection. |
-| `pm.lock_project(source, explicit=True)` | Refresh an explicit project's lock without selecting an environment. |
-| `pm.ensure_environment(name, requirements, explicit=True)` | Prepare and select an isolated dependency generation. Return its Python path. |
+| Operation                                                                 | Ownership                                                                                                                             |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `pm.sync_venv(extras, explicit=True)`                                     | Prepare and select the complete application dependency union, including enabled plugins.                                              |
+| `pm.sync_venv(repair=True, explicit=True)`                                | Replay the recorded dependency set in a new application generation.                                                                   |
+| `pm.build_environment(source=..., out=..., explicit=True)`                | Build and validate a fresh caller-owned output. No plugin discovery or application selection.                                         |
+| `pm.lock_project(source, explicit=True)`                                  | Refresh an explicit project's lock without selecting an environment.                                                                  |
+| `pm.ensure_environment(name, requirements, explicit=True)`                | Prepare and select an isolated dependency generation. Return its Python path.                                                         |
 | `pm.ensure_project_environment(name, project, extras=..., explicit=True)` | Prepare and select an isolated generation of a project's locked dependencies, without installing the project. Return its Python path. |
-| `pm.ensure_python_tool(name, requirements, executable, explicit=True)` | Prepare an isolated tool and return its executable path. |
-| `pm.environment_python(name)` / `pm.python_tool(name, executable)` | Read selected paths without installing anything. |
-| `pm.venv_is_current()` | Ask a ready PM worker whether application dependencies are current. Return false if the manager runtime is unavailable. |
+| `pm.ensure_python_tool(name, requirements, executable, explicit=True)`    | Prepare an isolated tool and return its executable path.                                                                              |
+| `pm.environment_python(name)` / `pm.python_tool(name, executable)`        | Read selected paths without installing anything.                                                                                      |
+| `pm.venv_is_current()`                                                    | Ask a ready PM worker whether application dependencies are current. Return false if the manager runtime is unavailable.               |
 
 `pm.stage_manager_runtime(...)` is the bootstrap exception. It stages PM's own
 locked runtime through the direct private engine because that runtime cannot
@@ -642,18 +643,18 @@ hermes pm install
 hermes pm install chromium
 ```
 
-| Command | Effect |
-|---|---|
-| `pm install [names...]` | Install named packages. With no names, provision required tools plus Python, put those tools on PATH, and then sync the `all` extra. A bare install also installs the default optional tools (`chromium`, the browser Hermes launches, and `cua-driver`); a failed download of these prints a warning and does not fail the install. Naming a package you declined earlier undoes that choice. |
-| `pm install --without NAME` | Do a bare install without the default optional package `NAME` (`chromium` or `cua-driver`), and record that choice. Later bare installs and `hermes update` also leave it out. The installers' `--skip-browser` / `-SkipBrowser` and `--skip-computer-use` / `-SkipComputerUse` (`--without cua-driver`) use this. The browser opt-out passes the legacy name `--without agent-browser`, which every PM release accepts and this one reads as `chromium`; a choice recorded under that name still skips `chromium`. |
-| `pm install --without EXTRA` | Drop a recorded Python extra that `[all]` does not include (for example `matrix`, which a migration from a pre-PM venv carries forward when that venv held its packages). The bare install's sync builds a generation without it, and the choice is recorded beside the install's dependency state: `hermes update`, the pre-PM venv scan, the update's install of configured platforms' extras, and a lazy install at first use never add it back. Packages another recorded extra also pulls in (a recorded `messaging` includes Slack, Telegram and Discord) stay until that extra goes too. `pm install --extra EXTRA` opts back in. Extras inside `[all]` (`web`, `mcp`, ...) are refused, since every sync selects them. |
-| `pm install --tools-only` | Install that tool closure and put it on PATH, then stop. The venv sync does not run. |
-| `pm env [names...]` | Print installed packages' PM-contributed environment values as JSON. It does not install missing packages, though a cold Hermes launch may prepare its own Python runtime first. |
-| `pm doctor` | Check installed tool identities, files, and digests against the lock, and look for corrupt entries in PM's uv cache. `--repair` removes those entries so they are fetched again. |
-| `pm repair` | Rebuild the recorded Python dependency set in a new generation, validate it, then select it. Does not update pins, features, or plugin configuration. |
+| Command                                                   | Effect                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pm install [names...]`                                   | Install named packages. With no names, provision required tools plus Python, put those tools on PATH, and then sync the `all` extra. A bare install also installs the default optional tools (`chromium`, the browser Hermes launches, and `cua-driver`); a failed download of these prints a warning and does not fail the install. Naming a package you declined earlier undoes that choice.                                                                                                                                                                                                                                                                                                                                                                                           |
+| `pm install --without NAME`                               | Do a bare install without the default optional package `NAME` (`chromium` or `cua-driver`), and record that choice. Later bare installs and `hermes update` also leave it out. The installers' `--skip-browser` / `-SkipBrowser` and `--skip-computer-use` / `-SkipComputerUse` (`--without cua-driver`) use this. The browser opt-out passes the legacy name `--without agent-browser`, which every PM release accepts and this one reads as `chromium`; a choice recorded under that name still skips `chromium`.                                                                                                                                                                                                                                                                      |
+| `pm install --without EXTRA`                              | Drop a recorded Python extra that `[all]` does not include (for example `matrix`, which a migration from a pre-PM venv carries forward when that venv held its packages). The bare install's sync builds a generation without it, and the choice is recorded beside the install's dependency state: `hermes update`, the pre-PM venv scan, the update's install of configured platforms' extras, and a lazy install at first use never add it back. Packages another recorded extra also pulls in (a recorded `messaging` includes Slack, Telegram and Discord) stay until that extra goes too. `pm install --extra EXTRA` opts back in. Extras inside `[all]` (`web`, `mcp`, ...) are refused, since every sync selects them.                                                           |
+| `pm install --tools-only`                                 | Install that tool closure and put it on PATH, then stop. The venv sync does not run.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `pm env [names...]`                                       | Print installed packages' PM-contributed environment values as JSON. It does not install missing packages, though a cold Hermes launch may prepare its own Python runtime first.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `pm doctor`                                               | Check installed tool identities, files, and digests against the lock, and look for corrupt entries in PM's uv cache. `--repair` removes those entries so they are fetched again.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `pm repair`                                               | Rebuild the recorded Python dependency set in a new generation, validate it, then select it. Does not update pins, features, or plugin configuration.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `pm environment NAME --extra EXTRA` / `--requirement REQ` | Make the isolated side environment `HERMES_HOME/environments/NAME` current and print only its Python path on stdout (progress goes to stderr), for shell callers such as skills: `PY="$(hermes pm environment documents --extra documents --extra documents-pdf)"`. `--extra` installs the pinned requirements of extras declared in `pyproject.toml`; `--requirement` takes bounded ad hoc requirements. The environment records its own lock, and only a changed requirement set or Python pin builds a new generation. Concurrent calls serialize on the environment's lock, and a rebuild lands in a new generation, so a caller already using the previous one keeps its files. An explicit install: it runs even where lazy installs are off. Never `pip install` into the result. |
-| `pm status` | Print the latest sync/update receipt as JSON, or report that no receipt exists. |
-| `pm gc` | Remove unreferenced tool-store entries, eligible download partials, unused lease-managed Python generations, and the `installs/INSTALL_KEY/` state of deleted checkouts (a worktree removed from a `.worktrees/` dir that still exists, or a clone under the data root; a missing checkout anywhere else, such as a host install viewed from a container sharing the data root, is kept until its state has gone unused, with no sync and no launch, for `worktrees.install_state_retention_days` (default 14, 0 = forever); state whose install lock or generation lease is still held is always kept). The worktree pruner that runs at startup reclaims those orphaned state dirs too. |
+| `pm status`                                               | Print the latest sync/update receipt as JSON, or report that no receipt exists.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `pm gc`                                                   | Remove unreferenced tool-store entries, eligible download partials, unused lease-managed Python generations, and the `installs/INSTALL_KEY/` state of deleted checkouts (a worktree removed from a `.worktrees/` dir that still exists, or a clone under the data root; a missing checkout anywhere else, such as a host install viewed from a container sharing the data root, is kept until its state has gone unused, with no sync and no launch, for `worktrees.install_state_retention_days` (default 14, 0 = forever); state whose install lock or generation lease is still held is always kept). The worktree pruner that runs at startup reclaims those orphaned state dirs too.                                                                                                |
 
 `pm env` excludes inherited process variables, including credentials. Its
 output can still reveal local installation paths; review it before sharing.
@@ -663,18 +664,18 @@ output can still reveal local installation paths; review it before sharing.
 These commands change dependency inputs or stage build artifacts. They are
 not substitutes for an installed application's update mechanism.
 
-| Command | Effect |
-|---|---|
-| `pm lock` | Relock `uv.lock` from `pyproject.toml`. Changes no environment; writes nothing when the lock is current. |
-| `pm lock --bump NAME VERSION` | Resolve and hash supported target artifacts, write the tool pin to `pm/lock.json`, and regenerate the bootstrap pins in `scripts/install.sh` and `scripts/install.ps1`. |
-| `pm update [names...]` | Query upstream versions, change tool pins, regenerate the installers' bootstrap pins, and install changed tools. |
-| `pm update --check` | Query without writing. Exit 1 can mean updates exist; inspect output to distinguish an error. |
-| `pm update --target TARGET` | Resolve versions for the specified target. |
-| `pm update --skip-target TARGET` | Leave TARGET's pins unchanged (repeatable), for example `linux-arm64-bionic` while the termux pool lags upstream. Later runs still report the package as current. `pm lock --bump NAME VERSION` re-pins every target at a version, and `pm update --termux` repins a retired `linux-arm64-bionic` row. |
-| `pm update --uv` / `--pnpm` | Also refresh the Python dependency resolution (`uv.lock`) or the JavaScript one (`pnpm-lock.yaml`). |
-| `pm update --termux [--check]` | Repin the termux pool archives the rolling pool has retired (the runtime-lib pin table and the bionic lock rows). `--check` reports without writing and exits 1 when a pin is retired. |
-| `pm install --target TARGET NAME...` | Stage explicit cross-target packages without recording them as the host's installed runtime. The win32 `git` target pins a self-extracting PortableGit archive: staging it runs the vendor extractor and therefore requires a Windows host. |
-| `pm bundle --out DIR [--ref REF]` | Stage a source snapshot, native tools, facts, and Python dependencies. It does not produce a signed desktop installer. |
+| Command                              | Effect                                                                                                                                                                                                                                                                                                 |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pm lock`                            | Relock `uv.lock` from `pyproject.toml`. Changes no environment; writes nothing when the lock is current.                                                                                                                                                                                               |
+| `pm lock --bump NAME VERSION`        | Resolve and hash supported target artifacts, write the tool pin to `pm/lock.json`, and regenerate the bootstrap pins in `scripts/install.sh` and `scripts/install.ps1`.                                                                                                                                |
+| `pm update [names...]`               | Query upstream versions, change tool pins, regenerate the installers' bootstrap pins, and install changed tools.                                                                                                                                                                                       |
+| `pm update --check`                  | Query without writing. Exit 1 can mean updates exist; inspect output to distinguish an error.                                                                                                                                                                                                          |
+| `pm update --target TARGET`          | Resolve versions for the specified target.                                                                                                                                                                                                                                                             |
+| `pm update --skip-target TARGET`     | Leave TARGET's pins unchanged (repeatable), for example `linux-arm64-bionic` while the termux pool lags upstream. Later runs still report the package as current. `pm lock --bump NAME VERSION` re-pins every target at a version, and `pm update --termux` repins a retired `linux-arm64-bionic` row. |
+| `pm update --uv` / `--pnpm`          | Also refresh the Python dependency resolution (`uv.lock`) or the JavaScript one (`pnpm-lock.yaml`).                                                                                                                                                                                                    |
+| `pm update --termux [--check]`       | Repin the termux pool archives the rolling pool has retired (the runtime-lib pin table and the bionic lock rows). `--check` reports without writing and exits 1 when a pin is retired.                                                                                                                 |
+| `pm install --target TARGET NAME...` | Stage explicit cross-target packages without recording them as the host's installed runtime. The win32 `git` target pins a self-extracting PortableGit archive: staging it runs the vendor extractor and therefore requires a Windows host.                                                            |
+| `pm bundle --out DIR [--ref REF]`    | Stage a source snapshot, native tools, facts, and Python dependencies. It does not produce a signed desktop installer.                                                                                                                                                                                 |
 
 The Nix flake pins the pnpm store that `pnpm-lock.yaml` resolves to with one
 fixed-output hash, `nix/pnpm-deps-hash`. `pm update --pnpm` does not refresh it:

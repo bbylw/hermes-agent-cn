@@ -144,10 +144,10 @@ docker compose up -d
 
 Open WebUI 连接后端时支持两种 API 模式：
 
-| 模式 | 格式 | 使用场景 |
-|------|--------|-------------|
-| **Chat Completions**（默认） | `/v1/chat/completions` | 推荐。开箱即用。 |
-| **Responses**（实验性） | `/v1/responses` | 通过 `previous_response_id` 实现服务端对话状态。 |
+| 模式                         | 格式                   | 使用场景                                         |
+| ---------------------------- | ---------------------- | ------------------------------------------------ |
+| **Chat Completions**（默认） | `/v1/chat/completions` | 推荐。开箱即用。                                 |
+| **Responses**（实验性）      | `/v1/responses`        | 通过 `previous_response_id` 实现服务端对话状态。 |
 
 ### 使用 Chat Completions（推荐）
 
@@ -191,19 +191,19 @@ Open WebUI 目前即使在 Responses 模式下也在客户端管理对话历史�
 
 ### Hermes Agent（API 服务器）
 
-| 变量 | 默认值 | 描述 |
-|----------|---------|-------------|
-| `API_SERVER_ENABLED` | `false` | 启用 API 服务器 |
-| `API_SERVER_PORT` | `8642` | HTTP 服务器端口 |
-| `API_SERVER_HOST` | `127.0.0.1` | 绑定地址 |
-| `API_SERVER_KEY` | _（必填）_ | 用于认证的 Bearer token（令牌）。需与 `OPENAI_API_KEY` 匹配。 |
+| 变量                 | 默认值      | 描述                                                          |
+| -------------------- | ----------- | ------------------------------------------------------------- |
+| `API_SERVER_ENABLED` | `false`     | 启用 API 服务器                                               |
+| `API_SERVER_PORT`    | `8642`      | HTTP 服务器端口                                               |
+| `API_SERVER_HOST`    | `127.0.0.1` | 绑定地址                                                      |
+| `API_SERVER_KEY`     | _（必填）_  | 用于认证的 Bearer token（令牌）。需与 `OPENAI_API_KEY` 匹配。 |
 
 ### Open WebUI
 
-| 变量 | 描述 |
-|----------|-------------|
-| `OPENAI_API_BASE_URL` | Hermes Agent 的 API URL（包含 `/v1`） |
-| `OPENAI_API_KEY` | 不能为空。需与你的 `API_SERVER_KEY` 匹配。 |
+| 变量                  | 描述                                       |
+| --------------------- | ------------------------------------------ |
+| `OPENAI_API_BASE_URL` | Hermes Agent 的 API URL（包含 `/v1`）      |
+| `OPENAI_API_KEY`      | 不能为空。需与你的 `API_SERVER_KEY` 匹配。 |
 
 ## 故障排查
 
@@ -266,15 +266,16 @@ hermes -p bob gateway &
 
 在 **Admin Settings** → **Connections** → **OpenAI API** → **Manage** 中，为每个智能体添加一个连接：
 
-| 连接 | URL | API Key |
-|-----------|-----|---------|
+| 连接  | URL                                   | API Key        |
+| ----- | ------------------------------------- | -------------- |
 | Alice | `http://host.docker.internal:8650/v1` | `alice-secret` |
-| Bob | `http://host.docker.internal:8651/v1` | `bob-secret` |
+| Bob   | `http://host.docker.internal:8651/v1` | `bob-secret`   |
 
 模型下拉列表将显示 `alice` 和 `bob` 作为独立模型。你可以通过管理员面板将模型分配给 Open WebUI 用户，为每个用户提供其独立的 Hermes agent。
 
 :::tip[自定义模型名称]
 模型名称默认为智能体名称。如需覆盖，请在智能体的 `.env` 中设置 `API_SERVER_MODEL_NAME`：
+
 ```bash
 hermes -p alice config set API_SERVER_MODEL_NAME "Alice's Agent"
 ```

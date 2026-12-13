@@ -66,23 +66,23 @@ Hermes 的 [SECURITY.md](https://github.com/NousResearch/hermes-agent/blob/main/
 networks:
   internal:
     driver: bridge
-    internal: true          # 无默认路由，无互联网
+    internal: true # 无默认路由，无互联网
   egress:
     driver: bridge
 
 services:
   gateway:
-    network_mode: ""        # 清除 host 模式默认值
+    network_mode: "" # 清除 host 模式默认值
     networks:
       - internal
-      - egress              # 需要出站访问 Telegram、LLM API
+      - egress # 需要出站访问 Telegram、LLM API
     ports:
-      - "127.0.0.1:9119:9119"   # 仪表板代理，仅 localhost
+      - "127.0.0.1:9119:9119" # 仪表板代理，仅 localhost
 
   dashboard:
     network_mode: ""
     networks:
-      - internal            # 仅内部，无需出站
+      - internal # 仅内部，无需出站
 ```
 
 ### 使用出站代理（推荐）

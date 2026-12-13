@@ -12,11 +12,11 @@ description: "在 Obsidian 知识库中读取、搜索、创建和编辑笔记"
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
+|      |                               |
+| ---- | ----------------------------- |
+| 来源 | 内置（默认安装）              |
 | 路径 | `skills/note-taking/obsidian` |
-| 平台 | linux, macos, windows |
+| 平台 | linux, macos, windows         |
 
 ## 参考：完整 SKILL.md
 

@@ -29,22 +29,22 @@ redirect there). Three doors lead to it:
   (tooltip: **"Connect another Hermes gateway…"**) deep-links straight to
   the Machines page. It is always visible, even before you have created
   a second agent or a second connection.
-- **The command palette** — **Cmd/Ctrl+K**, then type *Machines* (also
-  matches *connections*, *add gateway*, *remote*, *ssh*, *instances*).
+- **The command palette** — **Cmd/Ctrl+K**, then type _Machines_ (also
+  matches _connections_, _add gateway_, _remote_, _ssh_, _instances_).
 
 ## The machine registry [#the-gateway-registry]
 
 The **Saved connections** page of **Settings → Machines** manages a named
-list of machines running Hermes. Its intro says it plainly: *"Manage this device and
-every machine running Hermes it can reach through remote, SSH, or Cloud connections."*
-Each entry is a *connection*:
+list of machines running Hermes. Its intro says it plainly: _"Manage this device and
+every machine running Hermes it can reach through remote, SSH, or Cloud connections."_
+Each entry is a _connection_:
 
-| Kind | What it is | Auth |
-|---|---|---|
-| **Local** | "The Hermes runtime managed by this app." | automatic |
-| **Remote machine** | "A machine running Hermes reachable over HTTP(S) — LAN, Tailscale, or the internet." | session token or sign-in |
-| **SSH** | "A Hermes install reached over SSH." The app opens the tunnel and attaches to the host's gateway (starting it if needed) | SSH key + per-request gateway tickets |
-| **Hermes Cloud** | "A hosted instance discovered through your Hermes Cloud account." | portal sign-in |
+| Kind               | What it is                                                                                                               | Auth                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
+| **Local**          | "The Hermes runtime managed by this app."                                                                                | automatic                             |
+| **Remote machine** | "A machine running Hermes reachable over HTTP(S) — LAN, Tailscale, or the internet."                                     | session token or sign-in              |
+| **SSH**            | "A Hermes install reached over SSH." The app opens the tunnel and attaches to the host's gateway (starting it if needed) | SSH key + per-request gateway tickets |
+| **Hermes Cloud**   | "A hosted instance discovered through your Hermes Cloud account."                                                        | portal sign-in                        |
 
 Rules worth knowing:
 
@@ -64,8 +64,8 @@ Rules worth knowing:
   Sessions opens on **Primary**. Turn it on to resume the most recent machine
   that connected successfully. A failed switch is never remembered, and a
   removed or unavailable saved machine falls back to Primary.
-- **Test** probes the connection's own HTTP *and* WebSocket legs, so a pass
-  (the *"Reachable"* toast) means chat will actually work — not just that the
+- **Test** probes the connection's own HTTP _and_ WebSocket legs, so a pass
+  (the _"Reachable"_ toast) means chat will actually work — not just that the
   host pinged. In the Webapp, **Test** on an SSH row opens the same managed
   tunnel the gateway uses to reach that host, which starts (or reuses)
   `hermes serve` on the remote machine without cleaning it up afterwards. It
@@ -125,13 +125,13 @@ authentication; manage sign-in from the registered connection controls.
 4. Fill the fields:
    - **Name** — required, unique; the "device name" shown everywhere this
      instance appears (placeholder: `Homelab`). Max 64 characters.
-   - *Remote machine only:*
+   - _Remote machine only:_
      - **Machine URL** — the base URL of a running `hermes serve` backend,
        e.g. `http://homelab.lan:9119`. Reverse-proxy path prefixes work.
      - **Authentication** — choose **Session token** (the default) or **Sign in**:
        - **Session token** — paste the dashboard session token from the
-         remote machine. When editing, *"Leave blank to keep the saved
-         token."*
+         remote machine. When editing, _"Leave blank to keep the saved
+         token."_
        - **Sign in** (the OAuth path) — the common browser sign-in path, not
          limited to Nous Portal. The app probes the entered machine URL and
          normally labels the action **Sign in with `<provider>`**. If all
@@ -140,7 +140,7 @@ authentication; manage sign-in from the registered connection controls.
          window for the username and password. If probing fails or returns no
          providers, the label remains **Sign in with your identity provider**.
          The form itself never has username/password fields.
-   - *SSH only:*
+   - _SSH only:_
      - **SSH host** — one composite field in `user@host:22` form (user and
        port optional). Your SSH key is used. Over the tunnel the app gets
        per-request tickets from the host's gateway, or, on a host that keeps
@@ -152,8 +152,8 @@ authentication; manage sign-in from the registered connection controls.
      - **Hermes path (optional)** — full path to the `hermes` executable on
        the remote (for example `/opt/hermes/bin/hermes`). Leave blank to
        auto-detect. Set it when the remote's non-interactive shell does not
-       have `hermes` on its `PATH` and **Test** reports *"Hermes is not
-       installed on the remote host"*; clearing the field restores
+       have `hermes` on its `PATH` and **Test** reports _"Hermes is not
+       installed on the remote host"_; clearing the field restores
        auto-detection.
 
      On a Linux or macOS host whose Hermes has `hermes gateway tickets`, the
@@ -172,11 +172,11 @@ authentication; manage sign-in from the registered connection controls.
      every SSH connection on the private `serve --isolated` path, launch
      Desktop with `--no-ssh-gateway-attach`.
 5. Click **Save connection** (or **Cancel**).
-6. Click **Test** on the new row and wait for *"Reachable"*.
+6. Click **Test** on the new row and wait for _"Reachable"_.
 
 Edit any non-local entry later with the pencil button, or remove it with the
-trash button — removal asks for confirmation and reminds you that *"The
-instance itself is not touched — you can add it again any time."*
+trash button — removal asks for confirmation and reminds you that _"The
+instance itself is not touched — you can add it again any time."_
 
 :::info[The remote backend is a running `hermes serve` process]
 Nothing here works unless the backend is actually up and reachable on the
@@ -245,7 +245,7 @@ The union roster is what multi-machine surfaces (and the built-in
 Each `(connection, profile)` pair gets its own socket, and Desktop caches the
 gateway descriptor it dialed so the next open joins the same connection —
 background agents keep streaming while you look at another machine. Desktop
-never spawns or reaps a *remote* gateway; each one owns its own lifetime. For a
+never spawns or reaps a _remote_ gateway; each one owns its own lifetime. For a
 **local** agent, the first open runs `hermes gateway ensure`, which attaches
 to that agent's running gateway or, when there is none, installs and starts a
 persistent per-agent gateway (a systemd/launchd service where one exists,
@@ -329,7 +329,7 @@ others and lives on one machine.
   union roster, and picking one reads and writes **that machine's** skills,
   toolsets, and MCP servers without switching the Sessions workspace. Hub
   installs, env keys, and MCP setup all land on the selected agent's backend.
-  The MCP tab's *hot-reload into a live session* button appears only for agents
+  The MCP tab's _hot-reload into a live session_ button appears only for agents
   on the machine the window is connected to; edits on other machines apply on
   their next session.
 
@@ -387,8 +387,8 @@ update channel and background-download rows sit under **Updates** below the
 list. When an update waits on any saved machine — not only the one the
 window is on — the **Update available** row at the bottom of the left rail
 appears (hover it to see which machine) and opens Settings → Machines. When the
-window is on the machine that is behind, the updates window names it: *Cloud
-box: update available — Currently on v1.0.2. Updating installs v1.0.3.*
+window is on the machine that is behind, the updates window names it: _Cloud
+box: update available — Currently on v1.0.2. Updating installs v1.0.3._
 
 ## Updating every instance at once
 
@@ -404,11 +404,11 @@ is asleep or offline does not hold up the rest. It dispatches
 - **Local** updates through the app's own update pipeline (the same flow as
   Settings → Updates).
 - **Remote and SSH** connections are told to update themselves via their own
-  backend — the update runs on *that* machine. An SSH connection attached to
+  backend — the update runs on _that_ machine. An SSH connection attached to
   the host's gateway is skipped with a note: Desktop does not stop or restart
   that gateway, so run `hermes update` on the host and Desktop reconnects when
   its gateway is back.
-- **Hermes Cloud** instances are skipped with a *"Managed by Hermes Cloud"*
+- **Hermes Cloud** instances are skipped with a _"Managed by Hermes Cloud"_
   note: the platform manages their versions.
 
 Each instance reports independently, so one unreachable box never wedges the

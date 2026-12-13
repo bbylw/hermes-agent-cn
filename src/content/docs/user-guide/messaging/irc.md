@@ -30,26 +30,26 @@ gateway:
         nickname: hermes-bot
         channel: "#hermes"
         use_tls: true
-        server_password: ""       # 可选的服务器密码
-        nickserv_password: ""     # 可选的 NickServ 身份验证
-        allowed_users: []         # 空 = 允许所有人，或列出 nick
-        max_message_length: 450   # IRC 行限制（安全默认值）
+        server_password: "" # 可选的服务器密码
+        nickserv_password: "" # 可选的 NickServ 身份验证
+        allowed_users: [] # 空 = 允许所有人，或列出 nick
+        max_message_length: 450 # IRC 行限制（安全默认值）
 ```
 
 ### 方式 B — 环境变量
 
-| 变量 | 必填 | 描述 |
-|----------|:--------:|-------------|
-| `IRC_SERVER` | ✅ | IRC 服务器主机名（例如 `irc.libera.chat`） |
-| `IRC_CHANNEL` | ✅ | 要加入的频道——逗号分隔可加入多个 |
-| `IRC_NICKNAME` | ✅ | 机器人昵称（默认：`hermes-bot`） |
-| `IRC_PORT` | — | 服务器端口（默认：TLS 下 `6697`，非 TLS 下 `6667`） |
-| `IRC_USE_TLS` | — | 使用 TLS（`true`/`false`；6697 端口默认 `true`） |
-| `IRC_SERVER_PASSWORD` | — | `PASS` 命令的服务器密码 |
-| `IRC_NICKSERV_PASSWORD` | — | 连接时自动 IDENTIFY 的 NickServ 密码 |
-| `IRC_ALLOWED_USERS` | — | 允许与机器人对话的 nick，逗号分隔 |
-| `IRC_ALLOW_ALL_USERS` | — | 允许频道内任何人与机器人对话（仅开发） |
-| `IRC_HOME_CHANNEL` | — | cron / 通知投递的频道（默认为 `IRC_CHANNEL`） |
+| 变量                    | 必填 | 描述                                                |
+| ----------------------- | :--: | --------------------------------------------------- |
+| `IRC_SERVER`            |  ✅  | IRC 服务器主机名（例如 `irc.libera.chat`）          |
+| `IRC_CHANNEL`           |  ✅  | 要加入的频道——逗号分隔可加入多个                    |
+| `IRC_NICKNAME`          |  ✅  | 机器人昵称（默认：`hermes-bot`）                    |
+| `IRC_PORT`              |  —   | 服务器端口（默认：TLS 下 `6697`，非 TLS 下 `6667`） |
+| `IRC_USE_TLS`           |  —   | 使用 TLS（`true`/`false`；6697 端口默认 `true`）    |
+| `IRC_SERVER_PASSWORD`   |  —   | `PASS` 命令的服务器密码                             |
+| `IRC_NICKSERV_PASSWORD` |  —   | 连接时自动 IDENTIFY 的 NickServ 密码                |
+| `IRC_ALLOWED_USERS`     |  —   | 允许与机器人对话的 nick，逗号分隔                   |
+| `IRC_ALLOW_ALL_USERS`   |  —   | 允许频道内任何人与机器人对话（仅开发）              |
+| `IRC_HOME_CHANNEL`      |  —   | cron / 通知投递的频道（默认为 `IRC_CHANNEL`）       |
 
 ## 访问控制
 

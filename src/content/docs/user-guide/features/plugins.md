@@ -94,35 +94,35 @@ def register(ctx):
 
 以下所有 `ctx.*` API 均可在插件的 `register(ctx)` 函数中使用。
 
-| 能力 | 方式 |
-|-----------|-----|
-| 添加工具 | `ctx.register_tool(name=..., toolset=..., schema=..., handler=...)` |
-| 添加 hook | `ctx.register_hook("post_tool_call", callback)` |
-| 添加斜杠命令 | `ctx.register_command(name, handler, description)` — 在 CLI 和 gateway 会话中添加 `/name` |
-| 从命令中调度工具 | `ctx.dispatch_tool(name, args)` — 调用已注册的工具，自动注入父 agent 上下文 |
-| 添加 CLI 命令 | `ctx.register_cli_command(name, help, setup_fn, handler_fn)` — 添加 `hermes <plugin> <subcommand>` |
-| 注入消息 | `ctx.inject_message(content, role="user")` — 参见 [注入消息](#注入消息) |
-| 附带数据文件 | `Path(__file__).parent / "data" / "file.yaml"` |
-| 打包 skill | `ctx.register_skill(name, path)` — 命名空间为 `plugin:skill`，通过 `skill_view("plugin:skill")` 加载 |
-| 按环境变量控制 | 在 plugin.yaml 中设置 `requires_env: [API_KEY]` — 在 `hermes plugins install` 时提示输入 |
-| 通过 pip 分发 | `[project.entry-points."hermes_agent.plugins"]` |
-| 注册 gateway 平台（Discord、Telegram、IRC 等） | `ctx.register_platform(name, label, adapter_factory, check_fn, ...)` — 参见 [Adding Platform Adapters](../../developer-guide/adding-platform-adapters.md) |
-| 注册图像生成后端 | `ctx.register_image_gen_provider(provider)` — 参见 [Image Generation Provider Plugins](../../developer-guide/image-gen-provider-plugin.md) |
-| 注册视频生成后端 | `ctx.register_video_gen_provider(provider)` — 参见 [Video Generation Provider Plugins](../../developer-guide/video-gen-provider-plugin.md) |
-| 注册上下文压缩引擎 | `ctx.register_context_engine(engine)` — 参见 [Context Engine Plugins](../../developer-guide/context-engine-plugin.md) |
-| 注册 memory 后端 | 在 `plugins/memory/<name>/__init__.py` 中继承 `MemoryProvider` — 参见 [Memory Provider Plugins](../../developer-guide/memory-provider-plugin.md)（使用独立发现系统） |
-| 调用宿主 LLM | `ctx.llm.complete(...)` / `ctx.llm.complete_structured(...)` — 借用用户当前激活的模型和认证，进行一次性补全，支持可选 JSON schema 验证。参见 [Plugin LLM Access](../../developer-guide/plugin-llm-access.md) |
-| 注册推理后端（LLM provider） | 在 `plugins/model-providers/<name>/__init__.py` 中调用 `register_provider(ProviderProfile(...))` — 参见 [Model Provider Plugins](../../developer-guide/model-provider-plugin.md)（使用独立发现系统） |
+| 能力                                           | 方式                                                                                                                                                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 添加工具                                       | `ctx.register_tool(name=..., toolset=..., schema=..., handler=...)`                                                                                                                                          |
+| 添加 hook                                      | `ctx.register_hook("post_tool_call", callback)`                                                                                                                                                              |
+| 添加斜杠命令                                   | `ctx.register_command(name, handler, description)` — 在 CLI 和 gateway 会话中添加 `/name`                                                                                                                    |
+| 从命令中调度工具                               | `ctx.dispatch_tool(name, args)` — 调用已注册的工具，自动注入父 agent 上下文                                                                                                                                  |
+| 添加 CLI 命令                                  | `ctx.register_cli_command(name, help, setup_fn, handler_fn)` — 添加 `hermes <plugin> <subcommand>`                                                                                                           |
+| 注入消息                                       | `ctx.inject_message(content, role="user")` — 参见 [注入消息](#注入消息)                                                                                                                                      |
+| 附带数据文件                                   | `Path(__file__).parent / "data" / "file.yaml"`                                                                                                                                                               |
+| 打包 skill                                     | `ctx.register_skill(name, path)` — 命名空间为 `plugin:skill`，通过 `skill_view("plugin:skill")` 加载                                                                                                         |
+| 按环境变量控制                                 | 在 plugin.yaml 中设置 `requires_env: [API_KEY]` — 在 `hermes plugins install` 时提示输入                                                                                                                     |
+| 通过 pip 分发                                  | `[project.entry-points."hermes_agent.plugins"]`                                                                                                                                                              |
+| 注册 gateway 平台（Discord、Telegram、IRC 等） | `ctx.register_platform(name, label, adapter_factory, check_fn, ...)` — 参见 [Adding Platform Adapters](../../developer-guide/adding-platform-adapters.md)                                                    |
+| 注册图像生成后端                               | `ctx.register_image_gen_provider(provider)` — 参见 [Image Generation Provider Plugins](../../developer-guide/image-gen-provider-plugin.md)                                                                   |
+| 注册视频生成后端                               | `ctx.register_video_gen_provider(provider)` — 参见 [Video Generation Provider Plugins](../../developer-guide/video-gen-provider-plugin.md)                                                                   |
+| 注册上下文压缩引擎                             | `ctx.register_context_engine(engine)` — 参见 [Context Engine Plugins](../../developer-guide/context-engine-plugin.md)                                                                                        |
+| 注册 memory 后端                               | 在 `plugins/memory/<name>/__init__.py` 中继承 `MemoryProvider` — 参见 [Memory Provider Plugins](../../developer-guide/memory-provider-plugin.md)（使用独立发现系统）                                         |
+| 调用宿主 LLM                                   | `ctx.llm.complete(...)` / `ctx.llm.complete_structured(...)` — 借用用户当前激活的模型和认证，进行一次性补全，支持可选 JSON schema 验证。参见 [Plugin LLM Access](../../developer-guide/plugin-llm-access.md) |
+| 注册推理后端（LLM provider）                   | 在 `plugins/model-providers/<name>/__init__.py` 中调用 `register_provider(ProviderProfile(...))` — 参见 [Model Provider Plugins](../../developer-guide/model-provider-plugin.md)（使用独立发现系统）         |
 
 ## 插件发现
 
-| 来源 | 路径 | 使用场景 |
-|--------|------|----------|
-| 内置 | `<repo>/plugins/` | 随 Hermes 附带 — 参见 [Built-in Plugins](./built-in-plugins.md) |
-| 用户 | `~/.hermes/plugins/` | 个人插件 |
-| 项目 | `.hermes/plugins/` | 项目专属插件（需要 `HERMES_ENABLE_PROJECT_PLUGINS=true`） |
-| pip | `hermes_agent.plugins` entry_points | 分发包 |
-| Nix | `services.hermes-agent.extraPlugins` / `extraPythonPackages` | NixOS 声明式安装 — 参见 [Nix Setup](../../getting-started/nix-setup.md#插件) |
+| 来源 | 路径                                                         | 使用场景                                                                     |
+| ---- | ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| 内置 | `<repo>/plugins/`                                            | 随 Hermes 附带 — 参见 [Built-in Plugins](./built-in-plugins.md)              |
+| 用户 | `~/.hermes/plugins/`                                         | 个人插件                                                                     |
+| 项目 | `.hermes/plugins/`                                           | 项目专属插件（需要 `HERMES_ENABLE_PROJECT_PLUGINS=true`）                    |
+| pip  | `hermes_agent.plugins` entry_points                          | 分发包                                                                       |
+| Nix  | `services.hermes-agent.extraPlugins` / `extraPythonPackages` | NixOS 声明式安装 — 参见 [Nix Setup](../../getting-started/nix-setup.md#插件) |
 
 名称冲突时，后面的来源会覆盖前面的，因此与内置插件同名的用户插件会替换它。
 
@@ -130,13 +130,13 @@ def register(ctx):
 
 在每个来源内，Hermes 还识别将插件路由到专用发现系统的子分类目录：
 
-| 子目录 | 内容 | 发现系统 |
-|---|---|---|
-| `plugins/`（根目录） | 通用插件 — 工具、hook、斜杠命令、CLI 命令、打包 skill | `PluginManager`（kind: `standalone` 或 `backend`） |
-| `plugins/platforms/<name>/` | Gateway 频道适配器（`ctx.register_platform()`） | `PluginManager`（kind: `platform`，深一层） |
-| `plugins/image_gen/<name>/` | 图像生成后端（`ctx.register_image_gen_provider()`） | `PluginManager`（kind: `backend`，深一层） |
-| `plugins/memory/<name>/` | Memory provider（继承 `MemoryProvider`） | **独立加载器**，位于 `plugins/memory/__init__.py`（kind: `exclusive` — 同时只有一个激活） |
-| `plugins/context_engine/<name>/` | 上下文压缩引擎（`ctx.register_context_engine()`） | **独立加载器**，位于 `plugins/context_engine/__init__.py`（同时只有一个激活） |
+| 子目录                            | 内容                                                              | 发现系统                                                                                       |
+| --------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `plugins/`（根目录）              | 通用插件 — 工具、hook、斜杠命令、CLI 命令、打包 skill             | `PluginManager`（kind: `standalone` 或 `backend`）                                             |
+| `plugins/platforms/<name>/`       | Gateway 频道适配器（`ctx.register_platform()`）                   | `PluginManager`（kind: `platform`，深一层）                                                    |
+| `plugins/image_gen/<name>/`       | 图像生成后端（`ctx.register_image_gen_provider()`）               | `PluginManager`（kind: `backend`，深一层）                                                     |
+| `plugins/memory/<name>/`          | Memory provider（继承 `MemoryProvider`）                          | **独立加载器**，位于 `plugins/memory/__init__.py`（kind: `exclusive` — 同时只有一个激活）      |
+| `plugins/context_engine/<name>/`  | 上下文压缩引擎（`ctx.register_context_engine()`）                 | **独立加载器**，位于 `plugins/context_engine/__init__.py`（同时只有一个激活）                  |
 | `plugins/model-providers/<name>/` | LLM provider profile（`register_provider(ProviderProfile(...))`） | **独立加载器**，位于 `providers/__init__.py`（首次调用 `get_provider_profile()` 时懒加载扫描） |
 
 `~/.hermes/plugins/model-providers/<name>/` 和 `~/.hermes/plugins/memory/<name>/` 下的用户插件会覆盖同名内置插件 — `register_provider()` / `register_memory_provider()` 中后写者胜出。放入一个目录即可替换内置实现，无需修改仓库。
@@ -152,7 +152,7 @@ plugins:
   enabled:
     - my-tool-plugin
     - disk-cleanup
-  disabled:       # 可选的拒绝列表 — 若名称同时出现在两个列表中，此列表始终优先
+  disabled: # 可选的拒绝列表 — 若名称同时出现在两个列表中，此列表始终优先
     - noisy-plugin
 ```
 
@@ -172,15 +172,15 @@ hermes plugins disable <name>     # 从允许列表移除并添加到禁用列�
 
 某些类别的插件绕过 `plugins.enabled` — 它们是 Hermes 内置功能的一部分，若默认关闭会破坏基本功能：
 
-| 插件类型 | 激活方式 |
-|---|---|
-| **内置平台插件**（IRC、Teams 等，位于 `plugins/platforms/`） | 自动加载，使所有内置 gateway 频道可用。实际频道通过 `config.yaml` 中的 `gateway.platforms.<name>.enabled` 开启。 |
-| **内置后端**（`plugins/image_gen/` 等下的图像生成 provider） | 自动加载，使默认后端"开箱即用"。通过 `config.yaml` 中的 `<category>.provider` 选择（例如 `image_gen.provider: openai`）。 |
-| **Memory provider**（`plugins/memory/`） | 全部发现；同时只有一个激活，由 `config.yaml` 中的 `memory.provider` 选择。 |
-| **Context engine**（`plugins/context_engine/`） | 全部发现；同时只有一个激活，由 `config.yaml` 中的 `context.engine` 选择。 |
-| **Model provider**（`plugins/model-providers/`） | `plugins/model-providers/` 下的所有内置 provider 在首次调用 `get_provider_profile()` 时发现并注册。用户通过 `--provider` 或 `config.yaml` 一次选择一个。 |
-| **pip 安装的 `backend` 插件** | 通过 `plugins.enabled` 选择加入（与通用插件相同）。 |
-| **用户安装的平台**（位于 `~/.hermes/plugins/platforms/`） | 通过 `plugins.enabled` 选择加入 — 第三方 gateway 适配器需要明确同意。 |
+| 插件类型                                                     | 激活方式                                                                                                                                                 |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **内置平台插件**（IRC、Teams 等，位于 `plugins/platforms/`） | 自动加载，使所有内置 gateway 频道可用。实际频道通过 `config.yaml` 中的 `gateway.platforms.<name>.enabled` 开启。                                         |
+| **内置后端**（`plugins/image_gen/` 等下的图像生成 provider） | 自动加载，使默认后端"开箱即用"。通过 `config.yaml` 中的 `<category>.provider` 选择（例如 `image_gen.provider: openai`）。                                |
+| **Memory provider**（`plugins/memory/`）                     | 全部发现；同时只有一个激活，由 `config.yaml` 中的 `memory.provider` 选择。                                                                               |
+| **Context engine**（`plugins/context_engine/`）              | 全部发现；同时只有一个激活，由 `config.yaml` 中的 `context.engine` 选择。                                                                                |
+| **Model provider**（`plugins/model-providers/`）             | `plugins/model-providers/` 下的所有内置 provider 在首次调用 `get_provider_profile()` 时发现并注册。用户通过 `--provider` 或 `config.yaml` 一次选择一个。 |
+| **pip 安装的 `backend` 插件**                                | 通过 `plugins.enabled` 选择加入（与通用插件相同）。                                                                                                      |
+| **用户安装的平台**（位于 `~/.hermes/plugins/platforms/`）    | 通过 `plugins.enabled` 选择加入 — 第三方 gateway 适配器需要明确同意。                                                                                    |
 
 简而言之：**内置的"始终可用"基础设施自动加载；第三方通用插件需选择加入。** `plugins.enabled` 允许列表专门用于控制用户放入 `~/.hermes/plugins/` 的任意代码。
 
@@ -192,11 +192,11 @@ hermes plugins disable <name>     # 从允许列表移除并添加到禁用列�
 
 插件可注册 `hermes_cli.plugins.VALID_HOOKS` 当前接受的 24 个生命周期事件。**[Event Hooks 目录](./hooks.md#已发布的-plugin-hook-目录)**是精确触发时机、返回值处理、payload 字段和隐私说明的 canonical reference。
 
-| 描述性类别 | 已发布 hook |
-|---|---|
-| **指令/控制** | `pre_tool_call`, `pre_llm_call`, `pre_verify`, `pre_gateway_dispatch` |
-| **Transform** | `transform_tool_result`, `transform_terminal_output`, `transform_llm_output` |
-| **观察者** | `post_tool_call`, `post_llm_call`, `pre_api_request`, `post_api_request`, `api_request_error`, `on_session_start`, `on_session_end`, `on_session_finalize`, `on_session_reset`, `on_skill_lifecycle`, `subagent_start`, `subagent_stop`, `pre_approval_request`, `post_approval_response`, `kanban_task_claimed`, `kanban_task_completed`, `kanban_task_blocked` |
+| 描述性类别    | 已发布 hook                                                                                                                                                                                                                                                                                                                                                      |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **指令/控制** | `pre_tool_call`, `pre_llm_call`, `pre_verify`, `pre_gateway_dispatch`                                                                                                                                                                                                                                                                                            |
+| **Transform** | `transform_tool_result`, `transform_terminal_output`, `transform_llm_output`                                                                                                                                                                                                                                                                                     |
+| **观察者**    | `post_tool_call`, `post_llm_call`, `pre_api_request`, `post_api_request`, `api_request_error`, `on_session_start`, `on_session_end`, `on_session_finalize`, `on_session_reset`, `on_skill_lifecycle`, `subagent_start`, `subagent_stop`, `pre_approval_request`, `post_approval_response`, `kanban_task_claimed`, `kanban_task_completed`, `kanban_task_blocked` |
 
 这些类别只描述当前行为，不规定未来命名规则。Plugin middleware 仍是独立的 registry/surface。
 
@@ -204,12 +204,12 @@ hermes plugins disable <name>     # 从允许列表移除并添加到禁用列�
 
 Hermes 有四种插件：
 
-| 类型 | 作用 | 选择方式 | 位置 |
-|------|-------------|-----------|----------|
-| **通用插件** | 添加工具、hook、斜杠命令、CLI 命令 | 多选（启用/禁用） | `~/.hermes/plugins/` |
-| **Memory provider** | 替换或增强内置 memory | 单选（同时只有一个激活） | `plugins/memory/` |
-| **Context engine** | 替换内置上下文压缩器 | 单选（同时只有一个激活） | `plugins/context_engine/` |
-| **Model provider** | 声明推理后端（OpenRouter、Anthropic 等） | 多注册，通过 `--provider` / `config.yaml` 选择 | `plugins/model-providers/` |
+| 类型                | 作用                                     | 选择方式                                       | 位置                       |
+| ------------------- | ---------------------------------------- | ---------------------------------------------- | -------------------------- |
+| **通用插件**        | 添加工具、hook、斜杠命令、CLI 命令       | 多选（启用/禁用）                              | `~/.hermes/plugins/`       |
+| **Memory provider** | 替换或增强内置 memory                    | 单选（同时只有一个激活）                       | `plugins/memory/`          |
+| **Context engine**  | 替换内置上下文压缩器                     | 单选（同时只有一个激活）                       | `plugins/context_engine/`  |
+| **Model provider**  | 声明推理后端（OpenRouter、Anthropic 等） | 多注册，通过 `--provider` / `config.yaml` 选择 | `plugins/model-providers/` |
 
 Memory provider 和 context engine 是 **provider 插件** — 每种类型同时只能有一个激活。Model provider 也是插件，但可以同时加载多个；用户通过 `--provider` 或 `config.yaml` 一次选择一个。通用插件可以任意组合启用。
 
@@ -217,25 +217,25 @@ Memory provider 和 context engine 是 **provider 插件** — 每种类型同�
 
 上表展示了四种插件类别，但在"通用插件"中，`PluginContext` 暴露了多个不同的扩展点 — Hermes 还接受 Python 插件系统之外的扩展（配置驱动的后端、shell hook 命令、外部服务器等）。使用下表找到适合你需求的文档：
 
-| 想要添加… | 方式 | 编写指南 |
-|---|---|---|
-| LLM 可调用的**工具** | Python 插件 — `ctx.register_tool()` | [Build a Hermes Plugin](../../developer-guide/plugins/index.md) · [Adding Tools](../../developer-guide/adding-tools.md) |
-| **生命周期 hook**（LLM 前后、会话开始/结束、工具过滤） | Python 插件 — `ctx.register_hook()` | [Hooks reference](./hooks.md) · [Build a Hermes Plugin](../../developer-guide/plugins/index.md) |
-| CLI / gateway 的**斜杠命令** | Python 插件 — `ctx.register_command()` | [Build a Hermes Plugin](../../developer-guide/plugins/index.md) · [Extending the CLI](../../developer-guide/extending-the-cli.md) |
-| `hermes <thing>` 的**子命令** | Python 插件 — `ctx.register_cli_command()` | [Extending the CLI](../../developer-guide/extending-the-cli.md) |
-| 插件附带的**skill** | Python 插件 — `ctx.register_skill()` | [Creating Skills](../../developer-guide/creating-skills.md) |
-| **推理后端**（LLM provider：OpenAI 兼容、Codex、Anthropic-Messages、Bedrock） | Provider 插件 — 在 `plugins/model-providers/<name>/` 中调用 `register_provider(ProviderProfile(...))` | **[Model Provider Plugins](../../developer-guide/model-provider-plugin.md)** · [Adding Providers](../../developer-guide/adding-providers.md) |
-| **Gateway 频道**（Discord / Telegram / IRC / Teams 等） | 平台插件 — 在 `plugins/platforms/<name>/` 中调用 `ctx.register_platform()` | [Adding Platform Adapters](../../developer-guide/adding-platform-adapters.md) |
-| **Memory 后端**（Honcho、Mem0、Supermemory 等） | Memory 插件 — 在 `plugins/memory/<name>/` 中继承 `MemoryProvider` | [Memory Provider Plugins](../../developer-guide/memory-provider-plugin.md) |
-| **上下文压缩策略** | Context-engine 插件 — `ctx.register_context_engine()` | [Context Engine Plugins](../../developer-guide/context-engine-plugin.md) |
-| **图像生成后端**（DALL·E、SDXL 等） | 后端插件 — `ctx.register_image_gen_provider()` | [Image Generation Provider Plugins](../../developer-guide/image-gen-provider-plugin.md) |
-| **视频生成后端**（Veo、Kling、Pixverse、Grok-Imagine、Runway 等） | 后端插件 — `ctx.register_video_gen_provider()` | [Video Generation Provider Plugins](../../developer-guide/video-gen-provider-plugin.md) |
-| **TTS 后端**（任意 CLI — Piper、VoxCPM、Kokoro、xtts、语音克隆脚本等） | 配置驱动（推荐）— 在 `config.yaml` 的 `tts.providers.<name>` 下以 `type: command` 声明。或 Python 后端插件 — 对需要超出 shell 模板的 Python SDK / 流式引擎使用 `ctx.register_tts_provider()`。 | [TTS Setup](./tts.md#自定义命令提供商) · [Python plugin guide](./tts.md#python-插件提供商) |
-| **STT 后端**（自定义 whisper 二进制、本地 ASR CLI） | 配置驱动 — 将 `HERMES_LOCAL_STT_COMMAND` 环境变量设置为 shell 模板 | [Voice Message Transcription (STT)](./tts.md#语音消息转录stt) |
-| **通过 MCP 使用外部工具**（文件系统、GitHub、Linear、Notion、任意 MCP 服务器） | 配置驱动 — 在 `config.yaml` 中以 `command:` / `url:` 声明 `mcp_servers.<name>`。Hermes 自动发现服务器的工具并与内置工具一同注册。 | [MCP](./mcp.md) |
-| **额外 skill 来源**（自定义 GitHub 仓库、私有 skill 索引） | CLI — `hermes skills tap add <repo>` | [Skills Hub](./skills.md#skills-hub) · [发布自定义 tap](./skills.md#发布自定义-skill-tap) |
-| **Gateway 事件 hook**（在 `gateway:startup`、`session:start`、`agent:end`、`command:*` 时触发） | 将 `HOOK.yaml` + `handler.py` 放入 `~/.hermes/hooks/<name>/` | [Event Hooks](./hooks.md#gateway-event-hooks) |
-| **Shell hook**（在事件时运行 shell 命令 — 通知、审计日志、桌面提醒） | 配置驱动 — 在 `config.yaml` 的 `hooks:` 下声明 | [Shell Hooks](./hooks.md#shell-hooks) |
+| 想要添加…                                                                                       | 方式                                                                                                                                                                                           | 编写指南                                                                                                                                     |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| LLM 可调用的**工具**                                                                            | Python 插件 — `ctx.register_tool()`                                                                                                                                                            | [Build a Hermes Plugin](../../developer-guide/plugins/index.md) · [Adding Tools](../../developer-guide/adding-tools.md)                      |
+| **生命周期 hook**（LLM 前后、会话开始/结束、工具过滤）                                          | Python 插件 — `ctx.register_hook()`                                                                                                                                                            | [Hooks reference](./hooks.md) · [Build a Hermes Plugin](../../developer-guide/plugins/index.md)                                              |
+| CLI / gateway 的**斜杠命令**                                                                    | Python 插件 — `ctx.register_command()`                                                                                                                                                         | [Build a Hermes Plugin](../../developer-guide/plugins/index.md) · [Extending the CLI](../../developer-guide/extending-the-cli.md)            |
+| `hermes <thing>` 的**子命令**                                                                   | Python 插件 — `ctx.register_cli_command()`                                                                                                                                                     | [Extending the CLI](../../developer-guide/extending-the-cli.md)                                                                              |
+| 插件附带的**skill**                                                                             | Python 插件 — `ctx.register_skill()`                                                                                                                                                           | [Creating Skills](../../developer-guide/creating-skills.md)                                                                                  |
+| **推理后端**（LLM provider：OpenAI 兼容、Codex、Anthropic-Messages、Bedrock）                   | Provider 插件 — 在 `plugins/model-providers/<name>/` 中调用 `register_provider(ProviderProfile(...))`                                                                                          | **[Model Provider Plugins](../../developer-guide/model-provider-plugin.md)** · [Adding Providers](../../developer-guide/adding-providers.md) |
+| **Gateway 频道**（Discord / Telegram / IRC / Teams 等）                                         | 平台插件 — 在 `plugins/platforms/<name>/` 中调用 `ctx.register_platform()`                                                                                                                     | [Adding Platform Adapters](../../developer-guide/adding-platform-adapters.md)                                                                |
+| **Memory 后端**（Honcho、Mem0、Supermemory 等）                                                 | Memory 插件 — 在 `plugins/memory/<name>/` 中继承 `MemoryProvider`                                                                                                                              | [Memory Provider Plugins](../../developer-guide/memory-provider-plugin.md)                                                                   |
+| **上下文压缩策略**                                                                              | Context-engine 插件 — `ctx.register_context_engine()`                                                                                                                                          | [Context Engine Plugins](../../developer-guide/context-engine-plugin.md)                                                                     |
+| **图像生成后端**（DALL·E、SDXL 等）                                                             | 后端插件 — `ctx.register_image_gen_provider()`                                                                                                                                                 | [Image Generation Provider Plugins](../../developer-guide/image-gen-provider-plugin.md)                                                      |
+| **视频生成后端**（Veo、Kling、Pixverse、Grok-Imagine、Runway 等）                               | 后端插件 — `ctx.register_video_gen_provider()`                                                                                                                                                 | [Video Generation Provider Plugins](../../developer-guide/video-gen-provider-plugin.md)                                                      |
+| **TTS 后端**（任意 CLI — Piper、VoxCPM、Kokoro、xtts、语音克隆脚本等）                          | 配置驱动（推荐）— 在 `config.yaml` 的 `tts.providers.<name>` 下以 `type: command` 声明。或 Python 后端插件 — 对需要超出 shell 模板的 Python SDK / 流式引擎使用 `ctx.register_tts_provider()`。 | [TTS Setup](./tts.md#自定义命令提供商) · [Python plugin guide](./tts.md#python-插件提供商)                                                   |
+| **STT 后端**（自定义 whisper 二进制、本地 ASR CLI）                                             | 配置驱动 — 将 `HERMES_LOCAL_STT_COMMAND` 环境变量设置为 shell 模板                                                                                                                             | [Voice Message Transcription (STT)](./tts.md#语音消息转录stt)                                                                                |
+| **通过 MCP 使用外部工具**（文件系统、GitHub、Linear、Notion、任意 MCP 服务器）                  | 配置驱动 — 在 `config.yaml` 中以 `command:` / `url:` 声明 `mcp_servers.<name>`。Hermes 自动发现服务器的工具并与内置工具一同注册。                                                              | [MCP](./mcp.md)                                                                                                                              |
+| **额外 skill 来源**（自定义 GitHub 仓库、私有 skill 索引）                                      | CLI — `hermes skills tap add <repo>`                                                                                                                                                           | [Skills Hub](./skills.md#skills-hub) · [发布自定义 tap](./skills.md#发布自定义-skill-tap)                                                    |
+| **Gateway 事件 hook**（在 `gateway:startup`、`session:start`、`agent:end`、`command:*` 时触发） | 将 `HOOK.yaml` + `handler.py` 放入 `~/.hermes/hooks/<name>/`                                                                                                                                   | [Event Hooks](./hooks.md#gateway-event-hooks)                                                                                                |
+| **Shell hook**（在事件时运行 shell 命令 — 通知、审计日志、桌面提醒）                            | 配置驱动 — 在 `config.yaml` 的 `hooks:` 下声明                                                                                                                                                 | [Shell Hooks](./hooks.md#shell-hooks)                                                                                                        |
 
 :::note
 并非所有扩展都是 Python 插件。某些扩展接口有意使用**配置驱动的 shell 命令**（TTS、STT、shell hook），这样你已有的任意 CLI 无需编写 Python 即可成为插件。其他的是 agent 连接并自动注册工具的**外部服务器**（MCP）。还有一些是拥有自己 manifest 格式的**即插即用目录**（gateway hook）。根据你的集成风格选择合适的接口；上表中的编写指南各自涵盖了占位符、发现机制和示例。
@@ -329,21 +329,21 @@ Provider 插件的选择保存到 `config.yaml`：
 
 ```yaml
 memory:
-  provider: "honcho"      # 空字符串 = 仅使用内置
+  provider: "honcho" # 空字符串 = 仅使用内置
 
 context:
-  engine: "compressor"    # 默认内置压缩器
+  engine: "compressor" # 默认内置压缩器
 ```
 
 ### 已启用 vs. 已禁用 vs. 未设置
 
 插件处于以下三种状态之一：
 
-| 状态 | 含义 | 在 `plugins.enabled` 中？ | 在 `plugins.disabled` 中？ |
-|---|---|---|---|
-| `enabled` | 下次会话时加载 | 是 | 否 |
-| `disabled` | 明确关闭 — 即使同时在 `enabled` 中也不会加载 | （无关） | 是 |
-| `not enabled` | 已发现但从未选择加入 | 否 | 否 |
+| 状态          | 含义                                         | 在 `plugins.enabled` 中？ | 在 `plugins.disabled` 中？ |
+| ------------- | -------------------------------------------- | ------------------------- | -------------------------- |
+| `enabled`     | 下次会话时加载                               | 是                        | 否                         |
+| `disabled`    | 明确关闭 — 即使同时在 `enabled` 中也不会加载 | （无关）                  | 是                         |
+| `not enabled` | 已发现但从未选择加入                         | 否                        | 否                         |
 
 新安装或内置插件的默认状态为 `not enabled`。`hermes plugins list` 显示全部三种状态，便于区分明确关闭的插件和等待启用的插件。
 

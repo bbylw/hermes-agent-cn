@@ -12,13 +12,13 @@ p5.js 草图：生成艺术、着色器、交互、3D。
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
-| 路径 | `skills/creative/p5js` |
-| 版本 | `1.0.0` |
-| 平台 | linux, macos, windows |
-| 标签 | `creative-coding`, `generative-art`, `p5js`, `canvas`, `interactive`, `visualization`, `webgl`, `shaders`, `animation` |
+|            |                                                                                                                                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 来源       | 内置（默认安装）                                                                                                                                                                                                               |
+| 路径       | `skills/creative/p5js`                                                                                                                                                                                                         |
+| 版本       | `1.0.0`                                                                                                                                                                                                                        |
+| 平台       | linux, macos, windows                                                                                                                                                                                                          |
+| 标签       | `creative-coding`, `generative-art`, `p5js`, `canvas`, `interactive`, `visualization`, `webgl`, `shaders`, `animation`                                                                                                         |
 | 相关 skill | [`ascii-video`](/user-guide/skills/bundled/creative/creative-ascii-video), [`manim-video`](/user-guide/skills/bundled/creative/creative-manim-video), [`excalidraw`](/user-guide/skills/optional/creative/creative-excalidraw) |
 
 ## 参考：完整 SKILL.md
@@ -55,32 +55,32 @@ p5.js 草图：生成艺术、着色器、交互、3D。
 
 ## 模式
 
-| 模式 | 输入 | 输出 | 参考 |
-|------|-------|--------|-----------|
-| **生成艺术** | 种子 / 参数 | 程序化视觉构图（静态或动态） | `references/visual-effects.md` |
-| **数据可视化** | 数据集 / API | 交互式图表、图形、自定义数据展示 | `references/interaction.md` |
-| **交互体验** | 无（用户驱动） | 鼠标/键盘/触控驱动的草图 | `references/interaction.md` |
-| **动画 / 动态图形** | 时间轴 / 故事板 | 定时序列、动态排版、过渡效果 | `references/animation.md` |
-| **3D 场景** | 概念描述 | WebGL 几何体、光照、摄像机、材质 | `references/webgl-and-3d.md` |
-| **图像处理** | 图像文件 | 像素操作、滤镜、马赛克、点彩 | `references/visual-effects.md` § Pixel Manipulation |
-| **音频响应式** | 音频文件 / 麦克风 | 声音驱动的生成视觉效果 | `references/interaction.md` § Audio Input |
+| 模式                | 输入              | 输出                             | 参考                                                |
+| ------------------- | ----------------- | -------------------------------- | --------------------------------------------------- |
+| **生成艺术**        | 种子 / 参数       | 程序化视觉构图（静态或动态）     | `references/visual-effects.md`                      |
+| **数据可视化**      | 数据集 / API      | 交互式图表、图形、自定义数据展示 | `references/interaction.md`                         |
+| **交互体验**        | 无（用户驱动）    | 鼠标/键盘/触控驱动的草图         | `references/interaction.md`                         |
+| **动画 / 动态图形** | 时间轴 / 故事板   | 定时序列、动态排版、过渡效果     | `references/animation.md`                           |
+| **3D 场景**         | 概念描述          | WebGL 几何体、光照、摄像机、材质 | `references/webgl-and-3d.md`                        |
+| **图像处理**        | 图像文件          | 像素操作、滤镜、马赛克、点彩     | `references/visual-effects.md` § Pixel Manipulation |
+| **音频响应式**      | 音频文件 / 麦克风 | 声音驱动的生成视觉效果           | `references/interaction.md` § Audio Input           |
 
 ## 技术栈
 
 每个项目为单个自包含 HTML 文件，无需构建步骤。
 
-| 层级 | 工具 | 用途 |
-|-------|------|---------|
-| 核心 | p5.js 1.11.3（CDN） | Canvas 渲染、数学运算、变换、事件处理 |
-| 3D | p5.js WebGL 模式 | 3D 几何体、摄像机、光照、GLSL 着色器 |
-| 音频 | p5.sound.js（CDN） | FFT 分析、振幅、麦克风输入、振荡器 |
-| 导出 | 内置 `saveCanvas()` / `saveGif()` / `saveFrames()` | PNG、GIF、帧序列输出 |
-| 捕获 | CCapture.js（可选） | 确定性帧率视频捕获（WebM、GIF） |
-| 无头渲染 | Puppeteer + Node.js（可选） | 自动化高分辨率渲染，通过 ffmpeg 生成 MP4 |
-| SVG | p5.js-svg 1.6.0（可选） | 用于印刷的矢量输出——需要 p5.js 1.x |
-| 自然媒介 | p5.brush（可选） | 水彩、炭笔、钢笔——需要 p5.js 2.x + WEBGL |
-| 纹理 | p5.grain（可选） | 胶片颗粒、纹理叠加 |
-| 字体 | Google Fonts / `loadFont()` | 通过 OTF/TTF/WOFF2 使用自定义字体 |
+| 层级     | 工具                                               | 用途                                     |
+| -------- | -------------------------------------------------- | ---------------------------------------- |
+| 核心     | p5.js 1.11.3（CDN）                                | Canvas 渲染、数学运算、变换、事件处理    |
+| 3D       | p5.js WebGL 模式                                   | 3D 几何体、摄像机、光照、GLSL 着色器     |
+| 音频     | p5.sound.js（CDN）                                 | FFT 分析、振幅、麦克风输入、振荡器       |
+| 导出     | 内置 `saveCanvas()` / `saveGif()` / `saveFrames()` | PNG、GIF、帧序列输出                     |
+| 捕获     | CCapture.js（可选）                                | 确定性帧率视频捕获（WebM、GIF）          |
+| 无头渲染 | Puppeteer + Node.js（可选）                        | 自动化高分辨率渲染，通过 ffmpeg 生成 MP4 |
+| SVG      | p5.js-svg 1.6.0（可选）                            | 用于印刷的矢量输出——需要 p5.js 1.x       |
+| 自然媒介 | p5.brush（可选）                                   | 水彩、炭笔、钢笔——需要 p5.js 2.x + WEBGL |
+| 纹理     | p5.grain（可选）                                   | 胶片颗粒、纹理叠加                       |
+| 字体     | Google Fonts / `loadFont()`                        | 通过 OTF/TTF/WOFF2 使用自定义字体        |
 
 ### 版本说明
 
@@ -107,24 +107,25 @@ p5.js 草图：生成艺术、着色器、交互、3D。
 
 ### 美学维度
 
-| 维度 | 选项 | 参考 |
-|-----------|---------|-----------|
-| **色彩系统** | HSB/HSL、RGB、命名调色板、程序化和声、渐变插值 | `references/color-systems.md` |
-| **噪声词汇** | Perlin 噪声、simplex、分形（多倍频）、域扭曲、curl 噪声 | `references/visual-effects.md` § Noise |
-| **粒子系统** | 基于物理、群集、轨迹绘制、吸引子驱动、流场跟随 | `references/visual-effects.md` § Particles |
-| **形状语言** | 几何基元、自定义顶点、贝塞尔曲线、SVG 路径 | `references/shapes-and-geometry.md` |
-| **运动风格** | 缓动、弹簧物理、噪声驱动、物理模拟、线性插值、步进 | `references/animation.md` |
-| **排版** | 系统字体、加载的 OTF、`textToPoints()` 粒子文字、动态排版 | `references/typography.md` |
-| **着色器效果** | GLSL 片段/顶点着色器、滤镜着色器、后处理、反馈循环 | `references/webgl-and-3d.md` § Shaders |
-| **构图** | 网格、放射状、黄金比例、三分法、有机散布、平铺 | `references/core-api.md` § Composition |
-| **交互模型** | 鼠标跟随、点击生成、拖拽、键盘状态、滚动驱动、麦克风输入 | `references/interaction.md` |
-| **混合模式** | `BLEND`、`ADD`、`MULTIPLY`、`SCREEN`、`DIFFERENCE`、`EXCLUSION`、`OVERLAY` | `references/color-systems.md` § Blend Modes |
-| **分层** | `createGraphics()` 离屏缓冲区、alpha 合成、遮罩 | `references/core-api.md` § Offscreen Buffers |
-| **纹理** | Perlin 表面、点画、排线、半调、像素排序 | `references/visual-effects.md` § Texture Generation |
+| 维度           | 选项                                                                       | 参考                                                |
+| -------------- | -------------------------------------------------------------------------- | --------------------------------------------------- |
+| **色彩系统**   | HSB/HSL、RGB、命名调色板、程序化和声、渐变插值                             | `references/color-systems.md`                       |
+| **噪声词汇**   | Perlin 噪声、simplex、分形（多倍频）、域扭曲、curl 噪声                    | `references/visual-effects.md` § Noise              |
+| **粒子系统**   | 基于物理、群集、轨迹绘制、吸引子驱动、流场跟随                             | `references/visual-effects.md` § Particles          |
+| **形状语言**   | 几何基元、自定义顶点、贝塞尔曲线、SVG 路径                                 | `references/shapes-and-geometry.md`                 |
+| **运动风格**   | 缓动、弹簧物理、噪声驱动、物理模拟、线性插值、步进                         | `references/animation.md`                           |
+| **排版**       | 系统字体、加载的 OTF、`textToPoints()` 粒子文字、动态排版                  | `references/typography.md`                          |
+| **着色器效果** | GLSL 片段/顶点着色器、滤镜着色器、后处理、反馈循环                         | `references/webgl-and-3d.md` § Shaders              |
+| **构图**       | 网格、放射状、黄金比例、三分法、有机散布、平铺                             | `references/core-api.md` § Composition              |
+| **交互模型**   | 鼠标跟随、点击生成、拖拽、键盘状态、滚动驱动、麦克风输入                   | `references/interaction.md`                         |
+| **混合模式**   | `BLEND`、`ADD`、`MULTIPLY`、`SCREEN`、`DIFFERENCE`、`EXCLUSION`、`OVERLAY` | `references/color-systems.md` § Blend Modes         |
+| **分层**       | `createGraphics()` 离屏缓冲区、alpha 合成、遮罩                            | `references/core-api.md` § Offscreen Buffers        |
+| **纹理**       | Perlin 表面、点画、排线、半调、像素排序                                    | `references/visual-effects.md` § Texture Generation |
 
 ### 每个项目的变化规则
 
 绝不使用默认配置。每个项目必须：
+
 - **自定义色彩调色板** — 绝不使用原始的 `fill(255, 0, 0)`。始终使用包含 3-7 种颜色的精心设计调色板
 - **自定义描边粗细词汇** — 细线强调（0.5）、中等结构（1-2）、粗体重点（3-5）
 - **背景处理** — 绝不使用纯 `background(0)` 或 `background(255)`。始终使用纹理、渐变或分层背景
@@ -134,6 +135,7 @@ p5.js 草图：生成艺术、着色器、交互、3D。
 ### 项目专属创造
 
 每个项目至少创造以下之一：
+
 - 符合氛围的自定义色彩调色板（非预设）
 - 新颖的噪声场组合（例如 curl 噪声 + 域扭曲 + 反馈）
 - 独特的粒子行为（自定义力、自定义轨迹、自定义生成方式）
@@ -145,6 +147,7 @@ p5.js 草图：生成艺术、着色器、交互、3D。
 参数应从算法中涌现，而非来自通用菜单。问自己："*这个*系统的哪些属性应该可调？"
 
 **好的参数**揭示算法的特性：
+
 - **数量** — 粒子、分支、单元格的数量（控制密度）
 - **尺度** — 噪声频率、元素大小、间距（控制纹理）
 - **速率** — 速度、增长率、衰减（控制能量）
@@ -152,6 +155,7 @@ p5.js 草图：生成艺术、着色器、交互、3D。
 - **比率** — 比例、力之间的平衡（控制和谐）
 
 **坏的参数**是与算法无关的通用控件：
+
 - "color1"、"color2"、"size"——脱离上下文毫无意义
 - 不相关效果的开关
 - 只改变外观而不改变行为的参数
@@ -194,75 +198,93 @@ p5.js 草图：生成艺术、着色器、交互、3D。
 ```html
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Project Name</title>
-  <script>p5.disableFriendlyErrors = true;</script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js"></script>
-  <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/addons/p5.sound.min.js"></script> -->
-  <!-- <script src="https://unpkg.com/p5.js-svg@1.6.0"></script> -->  <!-- SVG export -->
-  <!-- <script src="https://cdn.jsdelivr.net/npm/ccapture.js-npmfixed/build/CCapture.all.min.js"></script> -->  <!-- video capture -->
-  <style>
-    html, body { margin: 0; padding: 0; overflow: hidden; }
-    canvas { display: block; }
-  </style>
-</head>
-<body>
-<script>
-// === Configuration ===
-const CONFIG = {
-  seed: 42,
-  // ... project-specific params
-};
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project Name</title>
+    <script>
+      p5.disableFriendlyErrors = true;
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js"></script>
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/addons/p5.sound.min.js"></script> -->
+    <!-- <script src="https://unpkg.com/p5.js-svg@1.6.0"></script> -->
+    <!-- SVG export -->
+    <!-- <script src="https://cdn.jsdelivr.net/npm/ccapture.js-npmfixed/build/CCapture.all.min.js"></script> -->
+    <!-- video capture -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      // === Configuration ===
+      const CONFIG = {
+        seed: 42,
+        // ... project-specific params
+      };
 
-// === Color Palette ===
-const PALETTE = {
-  bg: '#0a0a0f',
-  primary: '#e8d5b7',
-  // ...
-};
+      // === Color Palette ===
+      const PALETTE = {
+        bg: "#0a0a0f",
+        primary: "#e8d5b7",
+        // ...
+      };
 
-// === Global State ===
-let particles = [];
+      // === Global State ===
+      let particles = [];
 
-// === Preload (fonts, images, data) ===
-function preload() {
-  // font = loadFont('...');
-}
+      // === Preload (fonts, images, data) ===
+      function preload() {
+        // font = loadFont('...');
+      }
 
-// === Setup ===
-function setup() {
-  createCanvas(1920, 1080);
-  randomSeed(CONFIG.seed);
-  noiseSeed(CONFIG.seed);
-  colorMode(HSB, 360, 100, 100, 100);
-  // Initialize state...
-}
+      // === Setup ===
+      function setup() {
+        createCanvas(1920, 1080);
+        randomSeed(CONFIG.seed);
+        noiseSeed(CONFIG.seed);
+        colorMode(HSB, 360, 100, 100, 100);
+        // Initialize state...
+      }
 
-// === Draw Loop ===
-function draw() {
-  // Render frame...
-}
+      // === Draw Loop ===
+      function draw() {
+        // Render frame...
+      }
 
-// === Helper Functions ===
-// ...
+      // === Helper Functions ===
+      // ...
 
-// === Classes ===
-class Particle {
-  // ...
-}
+      // === Classes ===
+      class Particle {
+        // ...
+      }
 
-// === Event Handlers ===
-function mousePressed() { /* ... */ }
-function keyPressed() { /* ... */ }
-function windowResized() { resizeCanvas(windowWidth, windowHeight); }
-</script>
-</body>
+      // === Event Handlers ===
+      function mousePressed() {
+        /* ... */
+      }
+      function keyPressed() {
+        /* ... */
+      }
+      function windowResized() {
+        resizeCanvas(windowWidth, windowHeight);
+      }
+    </script>
+  </body>
 </html>
 ```
 
 关键实现模式：
+
 - **种子随机性**：始终使用 `randomSeed()` + `noiseSeed()` 以确保可复现性
 - **色彩模式**：使用 `colorMode(HSB, 360, 100, 100, 100)` 以获得直观的色彩控制
 - **状态分离**：CONFIG 用于参数，PALETTE 用于颜色，全局变量用于可变状态
@@ -279,14 +301,14 @@ function windowResized() { resizeCanvas(windowWidth, windowHeight); }
 
 ### 第五步：导出
 
-| 格式 | 方法 | 命令 |
-|--------|--------|---------|
-| **PNG** | 在 `keyPressed()` 中使用 `saveCanvas('output', 'png')` | 按 's' 保存 |
-| **高分辨率 PNG** | Puppeteer 无头捕获 | `node scripts/export-frames.js sketch.html --width 3840 --height 2160 --frames 1` |
-| **GIF** | `saveGif('output', 5)` — 捕获 N 秒 | 按 'g' 保存 |
-| **帧序列** | `saveFrames('frame', 'png', 10, 30)` — 10 秒 30fps | 然后 `ffmpeg -i frame-%04d.png -c:v libx264 output.mp4` |
-| **MP4** | Puppeteer 帧捕获 + ffmpeg | `bash scripts/render.sh sketch.html output.mp4 --duration 30 --fps 30` |
-| **SVG** | 使用 p5.js-svg 的 `createCanvas(w, h, SVG)` | `save('output.svg')` |
+| 格式             | 方法                                                   | 命令                                                                              |
+| ---------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| **PNG**          | 在 `keyPressed()` 中使用 `saveCanvas('output', 'png')` | 按 's' 保存                                                                       |
+| **高分辨率 PNG** | Puppeteer 无头捕获                                     | `node scripts/export-frames.js sketch.html --width 3840 --height 2160 --frames 1` |
+| **GIF**          | `saveGif('output', 5)` — 捕获 N 秒                     | 按 'g' 保存                                                                       |
+| **帧序列**       | `saveFrames('frame', 'png', 10, 30)` — 10 秒 30fps     | 然后 `ffmpeg -i frame-%04d.png -c:v libx264 output.mp4`                           |
+| **MP4**          | Puppeteer 帧捕获 + ffmpeg                              | `bash scripts/render.sh sketch.html output.mp4 --duration 30 --fps 30`            |
+| **SVG**          | 使用 p5.js-svg 的 `createCanvas(w, h, SVG)`            | `save('output.svg')`                                                              |
 
 ### 第六步：质量验证
 
@@ -303,10 +325,10 @@ function windowResized() { resizeCanvas(windowWidth, windowHeight); }
 友好错误系统（FES）会增加高达 10 倍的开销。在每个生产草图中禁用它：
 
 ```javascript
-p5.disableFriendlyErrors = true;  // BEFORE setup()
+p5.disableFriendlyErrors = true; // BEFORE setup()
 
 function setup() {
-  pixelDensity(1);  // prevent 2x-4x overdraw on retina
+  pixelDensity(1); // prevent 2x-4x overdraw on retina
   createCanvas(1920, 1080);
 }
 ```
@@ -315,10 +337,10 @@ function setup() {
 
 ```javascript
 // In draw() or update() hot paths:
-let a = Math.sin(t);          // not sin(t)
-let r = Math.sqrt(dx*dx+dy*dy); // not dist() — or better: skip sqrt, compare magSq
-let v = Math.random();        // not random() — when seed not needed
-let m = Math.min(a, b);       // not min(a, b)
+let a = Math.sin(t); // not sin(t)
+let r = Math.sqrt(dx * dx + dy * dy); // not dist() — or better: skip sqrt, compare magSq
+let v = Math.random(); // not random() — when seed not needed
+let m = Math.min(a, b); // not min(a, b)
 ```
 
 绝不在 `draw()` 内使用 `console.log()`。绝不在 `draw()` 中操作 DOM。参见 `references/troubleshooting.md` § Performance。
@@ -343,16 +365,16 @@ function setup() {
 
 ```javascript
 // fxhash convention
-const SEED = $fx.hash;              // unique per mint
-const rng = $fx.rand;               // deterministic PRNG
-$fx.features({ palette: 'warm', complexity: 'high' });
+const SEED = $fx.hash; // unique per mint
+const rng = $fx.rand; // deterministic PRNG
+$fx.features({ palette: "warm", complexity: "high" });
 
 // In setup():
-randomSeed(SEED);   // for p5's noise()
+randomSeed(SEED); // for p5's noise()
 noiseSeed(SEED);
 
 // Replace random() with rng() for platform determinism
-let x = rng() * width;  // instead of random(width)
+let x = rng() * width; // instead of random(width)
 ```
 
 参见 `references/export-pipeline.md` § Platform Export。
@@ -377,7 +399,10 @@ colorMode(HSB, 360, 100, 100, 100);
 
 ```javascript
 function fbm(x, y, octaves = 4) {
-  let val = 0, amp = 1, freq = 1, sum = 0;
+  let val = 0,
+    amp = 1,
+    freq = 1,
+    sum = 0;
   for (let i = 0; i < octaves; i++) {
     val += noise(x * freq, y * freq) * amp;
     sum += amp;
@@ -404,8 +429,8 @@ function setup() {
 }
 function draw() {
   renderBackground(bgLayer);
-  renderTrails(trailLayer);   // persistent, fading
-  renderForeground(fgLayer);  // cleared each frame
+  renderTrails(trailLayer); // persistent, fading
+  renderForeground(fgLayer); // cleared each frame
   image(bgLayer, 0, 0);
   image(trailLayer, 0, 0);
   image(fgLayer, 0, 0);
@@ -433,7 +458,10 @@ endShape();
 loadPixels();
 for (let p of particles) {
   let idx = 4 * (floor(p.y) * width + floor(p.x));
-  pixels[idx] = r; pixels[idx+1] = g; pixels[idx+2] = b; pixels[idx+3] = 255;
+  pixels[idx] = r;
+  pixels[idx + 1] = g;
+  pixels[idx + 2] = b;
+  pixels[idx + 3] = 255;
 }
 updatePixels();
 ```
@@ -446,15 +474,15 @@ updatePixels();
 
 ```javascript
 const sketch = (p) => {
-  p.setup = function() {
+  p.setup = function () {
     p.createCanvas(800, 800);
   };
-  p.draw = function() {
+  p.draw = function () {
     p.background(0);
     p.ellipse(p.mouseX, p.mouseY, 50);
   };
 };
-new p5(sketch, 'canvas-container');
+new p5(sketch, "canvas-container");
 ```
 
 在同一页面嵌入多个草图或与框架集成时必须使用。
@@ -474,10 +502,13 @@ new p5(sketch, 'canvas-container');
 
 ```javascript
 function keyPressed() {
-  if (key === 's' || key === 'S') saveCanvas('output', 'png');
-  if (key === 'g' || key === 'G') saveGif('output', 5);
-  if (key === 'r' || key === 'R') { randomSeed(millis()); noiseSeed(millis()); }
-  if (key === ' ') CONFIG.paused = !CONFIG.paused;
+  if (key === "s" || key === "S") saveCanvas("output", "png");
+  if (key === "g" || key === "G") saveGif("output", 5);
+  if (key === "r" || key === "R") {
+    randomSeed(millis());
+    noiseSeed(millis());
+  }
+  if (key === " ") CONFIG.paused = !CONFIG.paused;
 }
 ```
 
@@ -489,8 +520,8 @@ function keyPressed() {
 function setup() {
   createCanvas(1920, 1080);
   pixelDensity(1);
-  noLoop();                    // capture script controls frame advance
-  window._p5Ready = true;      // signal readiness to capture script
+  noLoop(); // capture script controls frame advance
+  window._p5Ready = true; // signal readiness to capture script
 }
 ```
 
@@ -513,31 +544,31 @@ function setup() {
 
 ## 性能目标
 
-| 指标 | 目标 |
-|--------|--------|
-| 帧率（交互式） | 持续 60fps |
-| 帧率（动画导出） | 最低 30fps |
-| 粒子数量（P2D 形状） | 60fps 下 5,000-10,000 |
-| 粒子数量（像素缓冲区） | 60fps 下 50,000-100,000 |
-| Canvas 分辨率 | 最高 3840x2160（导出），1920x1080（交互式） |
-| 文件大小（HTML） | &lt; 100KB（不含 CDN 库） |
-| 加载时间 | &lt; 2 秒到首帧 |
+| 指标                   | 目标                                        |
+| ---------------------- | ------------------------------------------- |
+| 帧率（交互式）         | 持续 60fps                                  |
+| 帧率（动画导出）       | 最低 30fps                                  |
+| 粒子数量（P2D 形状）   | 60fps 下 5,000-10,000                       |
+| 粒子数量（像素缓冲区） | 60fps 下 50,000-100,000                     |
+| Canvas 分辨率          | 最高 3840x2160（导出），1920x1080（交互式） |
+| 文件大小（HTML）       | &lt; 100KB（不含 CDN 库）                   |
+| 加载时间               | &lt; 2 秒到首帧                             |
 
 ## 参考资料
 
-| 文件 | 内容 |
-|------|----------|
-| `references/core-api.md` | Canvas 设置、坐标系、绘制循环、`push()`/`pop()`、离屏缓冲区、构图模式、`pixelDensity()`、响应式设计 |
-| `references/shapes-and-geometry.md` | 2D 基元、`beginShape()`/`endShape()`、贝塞尔/Catmull-Rom 曲线、`vertex()` 系统、自定义形状、`p5.Vector`、有符号距离场、SVG 路径转换 |
-| `references/visual-effects.md` | 噪声（Perlin、分形、域扭曲、curl）、流场、粒子系统（物理、群集、轨迹）、像素操作、纹理生成（点画、排线、半调）、反馈循环、反应扩散 |
-| `references/animation.md` | 基于帧的动画、缓动函数、`lerp()`/`map()`、弹簧物理、状态机、时间轴排序、基于 `millis()` 的计时、过渡模式 |
-| `references/typography.md` | `text()`、`loadFont()`、`textToPoints()`、动态排版、文字遮罩、字体度量、响应式文字大小 |
-| `references/color-systems.md` | `colorMode()`、HSB/HSL/RGB、`lerpColor()`、`paletteLerp()`、程序化调色板、色彩和声、`blendMode()`、渐变渲染、精选调色板库 |
-| `references/webgl-and-3d.md` | WEBGL 渲染器、3D 基元、摄像机、光照、材质、自定义几何体、GLSL 着色器（`createShader()`、`createFilterShader()`）、帧缓冲区、后处理 |
-| `references/interaction.md` | 鼠标事件、键盘状态、触控输入、DOM 元素、`createSlider()`/`createButton()`、音频输入（p5.sound FFT/振幅）、滚动驱动动画、响应式事件 |
-| `references/export-pipeline.md` | `saveCanvas()`、`saveGif()`、`saveFrames()`、确定性无头捕获、ffmpeg 帧转视频、CCapture.js、SVG 导出、每片段架构、平台导出（fxhash）、视频注意事项 |
-| `references/troubleshooting.md` | 性能分析、每像素预算、常见错误、浏览器兼容性、WebGL 调试、字体加载问题、像素密度陷阱、内存泄漏、CORS |
-| `templates/viewer.html` | 交互式查看器模板：种子导航（上一个/下一个/随机/跳转）、参数滑块、下载 PNG、响应式 canvas。可探索生成艺术从此开始 |
+| 文件                                | 内容                                                                                                                                              |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `references/core-api.md`            | Canvas 设置、坐标系、绘制循环、`push()`/`pop()`、离屏缓冲区、构图模式、`pixelDensity()`、响应式设计                                               |
+| `references/shapes-and-geometry.md` | 2D 基元、`beginShape()`/`endShape()`、贝塞尔/Catmull-Rom 曲线、`vertex()` 系统、自定义形状、`p5.Vector`、有符号距离场、SVG 路径转换               |
+| `references/visual-effects.md`      | 噪声（Perlin、分形、域扭曲、curl）、流场、粒子系统（物理、群集、轨迹）、像素操作、纹理生成（点画、排线、半调）、反馈循环、反应扩散                |
+| `references/animation.md`           | 基于帧的动画、缓动函数、`lerp()`/`map()`、弹簧物理、状态机、时间轴排序、基于 `millis()` 的计时、过渡模式                                          |
+| `references/typography.md`          | `text()`、`loadFont()`、`textToPoints()`、动态排版、文字遮罩、字体度量、响应式文字大小                                                            |
+| `references/color-systems.md`       | `colorMode()`、HSB/HSL/RGB、`lerpColor()`、`paletteLerp()`、程序化调色板、色彩和声、`blendMode()`、渐变渲染、精选调色板库                         |
+| `references/webgl-and-3d.md`        | WEBGL 渲染器、3D 基元、摄像机、光照、材质、自定义几何体、GLSL 着色器（`createShader()`、`createFilterShader()`）、帧缓冲区、后处理                |
+| `references/interaction.md`         | 鼠标事件、键盘状态、触控输入、DOM 元素、`createSlider()`/`createButton()`、音频输入（p5.sound FFT/振幅）、滚动驱动动画、响应式事件                |
+| `references/export-pipeline.md`     | `saveCanvas()`、`saveGif()`、`saveFrames()`、确定性无头捕获、ffmpeg 帧转视频、CCapture.js、SVG 导出、每片段架构、平台导出（fxhash）、视频注意事项 |
+| `references/troubleshooting.md`     | 性能分析、每像素预算、常见错误、浏览器兼容性、WebGL 调试、字体加载问题、像素密度陷阱、内存泄漏、CORS                                              |
+| `templates/viewer.html`             | 交互式查看器模板：种子导航（上一个/下一个/随机/跳转）、参数滑块、下载 PNG、响应式 canvas。可探索生成艺术从此开始                                  |
 
 ---
 
@@ -550,13 +581,16 @@ function setup() {
 - **距离联想** — 当用户给出单一概念并想要探索时（"做一些关于时间的东西"）
 
 ### 概念混合
+
 1. 命名两个不同的视觉系统（例如粒子物理 + 手写）
 2. 映射对应关系（粒子 = 墨滴，力 = 笔压，场 = 字形）
 3. 选择性混合——保留能产生有趣涌现视觉效果的映射
 4. 将混合编码为统一系统，而非两个并排的系统
 
 ### SCAMPER 变换
+
 取一个已知的生成模式（流场、粒子系统、L 系统、元胞自动机）并系统性地变换它：
+
 - **替换（Substitute）**：用文字字符替换圆形，用渐变替换线条
 - **组合（Combine）**：合并两种模式（流场 + Voronoi）
 - **适配（Adapt）**：将 2D 模式应用于 3D 投影
@@ -566,6 +600,7 @@ function setup() {
 - **反转（Reverse）**：反向运行模拟，反转参数空间
 
 ### 距离联想
+
 1. 锚定用户的概念（例如"孤独"）
 2. 在三个距离上生成联想：
    - 近（显而易见）：空房间、单独的人物、寂静

@@ -8,7 +8,7 @@ description: "Add or override UI languages for the CLI, gateway, TUI and Desktop
 
 Hermes 提供 17 种 UI 语言（`display.language`）。列表是**可插拔的**：language pack 是一个插件（或 Hermes home 中的文件夹），为 Python side（CLI approval prompts、gateway replies、tool verbs、tips）、`hermes --tui` interface 与 Desktop app 添加新语言或覆盖已有语言的 wording——全部来自一个 pack。
 
-pack 翻译的是**静态 UI text**。Agent responses、tool output、logs 与 slash-command *names* 保持原样；要让 agent 本身用另一种语言回答，在 prompt 中说明即可。
+pack 翻译的是**静态 UI text**。Agent responses、tool output、logs 与 slash-command _names_ 保持原样；要让 agent 本身用另一种语言回答，在 prompt 中说明即可。
 
 ## Where languages come from
 
@@ -58,9 +58,9 @@ name: hermes-lang-pl
 version: 1.0.0
 description: Polish language pack for Hermes
 provides_locales:
-  - id: pl            # lowercase BCP-47-style tag: pl, pt-br, zh-hant
-    endonym: Polski   # shown in language switchers
-    rtl: false        # true for right-to-left scripts (flips the Desktop layout)
+  - id: pl # lowercase BCP-47-style tag: pl, pt-br, zh-hant
+    endonym: Polski # shown in language switchers
+    rtl: false # true for right-to-left scripts (flips the Desktop layout)
 ```
 
 `provides_locales` entries 也可以是 plain ids（`- pl`）；endonym 默认为 id。当 manifest 声明 `provides_locales` 时，plugin loader 自动注册每个 `locales/<lang>[.tui|.desktop].yaml`。
@@ -76,7 +76,7 @@ provides_locales:
 ### Placeholders
 
 - Core（Python）strings 用 **named** placeholders，与 English 完全一致：`"⏳ Draining {count} active agent(s)..."`。保留 English value 中的每个 `{name}`；missing 或拼错 placeholder 会使 Hermes 对该 key 回退到 untranslated string。
-- English value 是 *function*（接受参数）的 TUI/Desktop entries 用 YAML 字符串写 **positional** placeholders：`"{0} of {1} sessions"`。
+- English value 是 _function_（接受参数）的 TUI/Desktop entries 用 YAML 字符串写 **positional** placeholders：`"{0} of {1} sessions"`。
 
 ### Validate
 

@@ -54,13 +54,13 @@ hermes spotify login
 
 当 dashboard 打开后，点击 **Create app** 并填写：
 
-| 字段 | 值 |
-|-------|-------|
-| App name | 任意（例如 `hermes-agent`） |
+| 字段            | 值                                         |
+| --------------- | ------------------------------------------ |
+| App name        | 任意（例如 `hermes-agent`）                |
 | App description | 任意（例如 `personal Hermes integration`） |
-| Website | 留空 |
-| Redirect URI | `http://127.0.0.1:43827/spotify/callback` |
-| Which API/SDKs? | 勾选 **Web API** |
+| Website         | 留空                                       |
+| Redirect URI    | `http://127.0.0.1:43827/spotify/callback`  |
+| Which API/SDKs? | 勾选 **Web API**                           |
 
 同意条款并点击 **Save**。在下一页点击 **Settings** → 复制 **Client ID** 并粘贴到 Hermes 提示中。这是 Hermes 唯一需要的值——PKCE 不使用 client secret。
 
@@ -102,25 +102,27 @@ hermes spotify status
 所有会修改播放状态的操作都接受可选的 `device_id` 参数以指定目标设备。若省略，Spotify 将使用当前活跃设备。
 
 #### `spotify_playback`
+
 控制和查看播放状态，以及获取最近播放历史。
 
-| 操作 | 用途 | 需要 Premium？ |
-|--------|---------|----------|
-| `get_state` | 完整播放状态（曲目、设备、进度、随机/循环） | 否 |
-| `get_currently_playing` | 仅当前曲目（204 时返回空——见下文） | 否 |
-| `play` | 开始/恢复播放。可选：`context_uri`、`uris`、`offset`、`position_ms` | 是 |
-| `pause` | 暂停播放 | 是 |
-| `next` / `previous` | 跳曲 | 是 |
-| `seek` | 跳转到 `position_ms` | 是 |
-| `set_repeat` | `state` = `track` / `context` / `off` | 是 |
-| `set_shuffle` | `state` = `true` / `false` | 是 |
-| `set_volume` | `volume_percent` = 0-100 | 是 |
-| `recently_played` | 最近播放的曲目。可选 `limit`、`before`、`after`（Unix 毫秒） | 否 |
+| 操作                    | 用途                                                                | 需要 Premium？ |
+| ----------------------- | ------------------------------------------------------------------- | -------------- |
+| `get_state`             | 完整播放状态（曲目、设备、进度、随机/循环）                         | 否             |
+| `get_currently_playing` | 仅当前曲目（204 时返回空——见下文）                                  | 否             |
+| `play`                  | 开始/恢复播放。可选：`context_uri`、`uris`、`offset`、`position_ms` | 是             |
+| `pause`                 | 暂停播放                                                            | 是             |
+| `next` / `previous`     | 跳曲                                                                | 是             |
+| `seek`                  | 跳转到 `position_ms`                                                | 是             |
+| `set_repeat`            | `state` = `track` / `context` / `off`                               | 是             |
+| `set_shuffle`           | `state` = `true` / `false`                                          | 是             |
+| `set_volume`            | `volume_percent` = 0-100                                            | 是             |
+| `recently_played`       | 最近播放的曲目。可选 `limit`、`before`、`after`（Unix 毫秒）        | 否             |
 
 #### `spotify_devices`
-| 操作 | 用途 |
-|--------|---------|
-| `list` | 你账号下所有可见的 Spotify Connect 设备 |
+
+| 操作       | 用途                                                             |
+| ---------- | ---------------------------------------------------------------- |
+| `list`     | 你账号下所有可见的 Spotify Connect 设备                          |
 | `transfer` | 将播放切换到 `device_id`。可选 `play: true` 在切换时立即开始播放 |
 
 ### Home Assistant 管理的音箱
@@ -130,38 +132,43 @@ hermes spotify status
 通过音箱的显示名称让 Hermes 切换播放（例如"transfer Spotify to the kitchen speaker"），或在脚本中调用 `spotify_devices list` 获取确切的 `device_id` 后传给 `spotify_devices transfer`。若音箱未出现，请在 Spotify 应用或音箱的 Spotify 集成中打开一次，让 Spotify 将其注册为活跃的 Connect 目标。
 
 #### `spotify_queue`
-| 操作 | 用途 | 需要 Premium？ |
-|--------|---------|----------|
-| `get` | 当前队列中的曲目 | 否 |
-| `add` | 将 `uri` 追加到队列 | 是 |
+
+| 操作  | 用途                | 需要 Premium？ |
+| ----- | ------------------- | -------------- |
+| `get` | 当前队列中的曲目    | 否             |
+| `add` | 将 `uri` 追加到队列 | 是             |
 
 #### `spotify_search`
+
 搜索曲库。`query` 为必填项。可选：`types`（`track` / `album` / `artist` / `playlist` / `show` / `episode` 的数组）、`limit`、`offset`、`market`。
 
 #### `spotify_playlists`
-| 操作 | 用途 | 必填参数 |
-|--------|---------|---------------|
-| `list` | 用户的播放列表 | — |
-| `get` | 单个播放列表及其曲目 | `playlist_id` |
-| `create` | 新建播放列表 | `name`（可选 `description`、`public`、`collaborative`） |
-| `add_items` | 添加曲目 | `playlist_id`、`uris`（可选 `position`） |
-| `remove_items` | 移除曲目 | `playlist_id`、`uris`（可选 `snapshot_id`） |
-| `update_details` | 重命名/编辑 | `playlist_id` + `name`、`description`、`public`、`collaborative` 中的任意项 |
+
+| 操作             | 用途                 | 必填参数                                                                    |
+| ---------------- | -------------------- | --------------------------------------------------------------------------- |
+| `list`           | 用户的播放列表       | —                                                                           |
+| `get`            | 单个播放列表及其曲目 | `playlist_id`                                                               |
+| `create`         | 新建播放列表         | `name`（可选 `description`、`public`、`collaborative`）                     |
+| `add_items`      | 添加曲目             | `playlist_id`、`uris`（可选 `position`）                                    |
+| `remove_items`   | 移除曲目             | `playlist_id`、`uris`（可选 `snapshot_id`）                                 |
+| `update_details` | 重命名/编辑          | `playlist_id` + `name`、`description`、`public`、`collaborative` 中的任意项 |
 
 #### `spotify_albums`
-| 操作 | 用途 | 必填参数 |
-|--------|---------|---------------|
-| `get` | 专辑元数据 | `album_id` |
+
+| 操作     | 用途         | 必填参数   |
+| -------- | ------------ | ---------- |
+| `get`    | 专辑元数据   | `album_id` |
 | `tracks` | 专辑曲目列表 | `album_id` |
 
 #### `spotify_library`
+
 统一访问已保存的曲目和专辑。通过 `kind` 参数选择集合类型。
 
-| 操作 | 用途 |
-|--------|---------|
-| `list` | 分页列出音乐库 |
-| `save` | 将 `ids` / `uris` 添加到音乐库 |
-| `remove` | 从音乐库移除 `ids` / `uris` |
+| 操作     | 用途                           |
+| -------- | ------------------------------ |
+| `list`   | 分页列出音乐库                 |
+| `save`   | 将 `ids` / `uris` 添加到音乐库 |
+| `remove` | 从音乐库移除 `ids` / `uris`    |
 
 必填：`kind` = `tracks` 或 `albums`，以及 `action`。
 
@@ -169,15 +176,15 @@ hermes spotify status
 
 只读工具在免费账号上可用。任何修改播放状态或队列的操作都需要 Premium。
 
-| 免费版可用 | 需要 Premium |
-|---------------|------------------|
-| `spotify_search`（全部） | `spotify_playback` — play、pause、next、previous、seek、set_repeat、set_shuffle、set_volume |
-| `spotify_playback` — get_state、get_currently_playing、recently_played | `spotify_queue` — add |
-| `spotify_devices` — list | `spotify_devices` — transfer |
-| `spotify_queue` — get | |
-| `spotify_playlists`（全部） | |
-| `spotify_albums`（全部） | |
-| `spotify_library`（全部） | |
+| 免费版可用                                                             | 需要 Premium                                                                                |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `spotify_search`（全部）                                               | `spotify_playback` — play、pause、next、previous、seek、set_repeat、set_shuffle、set_volume |
+| `spotify_playback` — get_state、get_currently_playing、recently_played | `spotify_queue` — add                                                                       |
+| `spotify_devices` — list                                               | `spotify_devices` — transfer                                                                |
+| `spotify_queue` — get                                                  |                                                                                             |
+| `spotify_playlists`（全部）                                            |                                                                                             |
+| `spotify_albums`（全部）                                               |                                                                                             |
+| `spotify_library`（全部）                                              |                                                                                             |
 
 ## 定时任务：Spotify + cron
 
@@ -193,6 +200,7 @@ hermes cron add \
 ```
 
 每个工作日早上 7 点发生的事情：
+
 1. Cron 启动一个无头 Hermes 会话。
 2. Agent 读取 prompt（提示词），调用 `spotify_devices list` 按名称找到"kitchen speaker"，然后依次调用 `spotify_devices transfer` → `spotify_playback set_volume` → `spotify_playback set_shuffle` → `spotify_search` + `spotify_playback play`。
 3. 音乐在目标音箱上开始播放。总计：一个会话，几次工具调用，无需人工干预。
@@ -268,8 +276,8 @@ Redirect URI 必须在你的 Spotify 应用设置中加入白名单。默认值�
 
 ## 文件位置
 
-| 文件 | 内容 |
-|------|----------|
-| `~/.hermes/auth.json` → `providers.spotify` | access token、refresh token、过期时间、scope、redirect URI |
-| `~/.hermes/.env` | `HERMES_SPOTIFY_CLIENT_ID`，可选 `HERMES_SPOTIFY_REDIRECT_URI` |
-| Spotify 应用 | 由你在 [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) 管理；包含 Client ID 和 redirect URI 白名单 |
+| 文件                                        | 内容                                                                                                                          |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `~/.hermes/auth.json` → `providers.spotify` | access token、refresh token、过期时间、scope、redirect URI                                                                    |
+| `~/.hermes/.env`                            | `HERMES_SPOTIFY_CLIENT_ID`，可选 `HERMES_SPOTIFY_REDIRECT_URI`                                                                |
+| Spotify 应用                                | 由你在 [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) 管理；包含 Client ID 和 redirect URI 白名单 |

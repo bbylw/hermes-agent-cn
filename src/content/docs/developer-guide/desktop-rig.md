@@ -44,28 +44,28 @@ just desktop-rig gc --days 7   # drop cached trees and run dirs unused for 7 day
 
 scenario 是 Python file with `run(leg)`。`leg` drives one CDP page session：
 
-| Call | Does |
-|---|---|
-| `goto(route)` | sets hash route，e.g. `goto("/settings?tab=about")` |
-| `switch_machine(label)` | puts window on saved connection named `label` (`None`: This device) |
-| `click(text)` / `click(selector=css)` | trusted mouse click on visible control |
-| `wait_text(text)`, `wait_for(js_expr)` | poll until true |
-| `dom_text(selector)`, `eval(js_expr)` | read DOM |
-| `assert_redesign_shell()` | `html[data-shell=portal]` and `[data-slot=global-nav]` |
-| `shot(name)` | full-window PNG `<run>/shots/<leg>-<name>.png`；refuses outside redesign shell |
-| `record(key, value)` | a value `shoot --expect leg.key=value` asserts |
+| Call                                   | Does                                                                           |
+| -------------------------------------- | ------------------------------------------------------------------------------ |
+| `goto(route)`                          | sets hash route，e.g. `goto("/settings?tab=about")`                            |
+| `switch_machine(label)`                | puts window on saved connection named `label` (`None`: This device)            |
+| `click(text)` / `click(selector=css)`  | trusted mouse click on visible control                                         |
+| `wait_text(text)`, `wait_for(js_expr)` | poll until true                                                                |
+| `dom_text(selector)`, `eval(js_expr)`  | read DOM                                                                       |
+| `assert_redesign_shell()`              | `html[data-shell=portal]` and `[data-slot=global-nav]`                         |
+| `shot(name)`                           | full-window PNG `<run>/shots/<leg>-<name>.png`；refuses outside redesign shell |
+| `record(key, value)`                   | a value `shoot --expect leg.key=value` asserts                                 |
 
 Before `run(leg)`，`shoot` waits for redesign shell 并 clicks through first-run cards。viewport 是 1440 x 900：headless Electron lays out at few hundred pixels until CDP metrics override，且 override lives only as long as one socket，所以 scenario drives and shoots in one session。`scripts/desktop_rig/scenarios/about_updates.py` 是 worked example。
 
 ## Caches and where things live
 
-| What | Where | Reused by |
-|---|---|---|
-| Leg and machine checkouts | `<hermes home>/cache/desktop-rig/trees/<slot>` (detached worktrees) | next run in that slot：`git checkout --detach` keeps `node_modules` |
-| Node packages | pnpm's own content-addressed store | `scripts/build/node-deps.mjs --reuse` (`--frozen-lockfile`, prefer offline) |
-| Electron binary | `@electron/get`'s download cache | repo's `electron-runtime` preparation inside `node-deps.mjs` |
-| Python envs | each tree's own PM env (its activation) | every run of that tree |
-| One run | `<hermes home>/cache/scratch/desktop-rig-<run>/` | `state.json`、logs、fake homes、shots |
+| What                      | Where                                                               | Reused by                                                                   |
+| ------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Leg and machine checkouts | `<hermes home>/cache/desktop-rig/trees/<slot>` (detached worktrees) | next run in that slot：`git checkout --detach` keeps `node_modules`         |
+| Node packages             | pnpm's own content-addressed store                                  | `scripts/build/node-deps.mjs --reuse` (`--frozen-lockfile`, prefer offline) |
+| Electron binary           | `@electron/get`'s download cache                                    | repo's `electron-runtime` preparation inside `node-deps.mjs`                |
+| Python envs               | each tree's own PM env (its activation)                             | every run of that tree                                                      |
+| One run                   | `<hermes home>/cache/scratch/desktop-rig-<run>/`                    | `state.json`、logs、fake homes、shots                                       |
 
 Slots named per leg（`leg-main`、`leg-head`）and per machine ref（`machine-v1.0.2-<hash>`，hash of exact ref，so refs that slug alike never share tree），so run at new sha re-links only what lockfile changed。Nothing symlinked between checkouts：borrowed `node_modules` 或 `.venv` re-pointed by next `pm sync` in other checkout。
 

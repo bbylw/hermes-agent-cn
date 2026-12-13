@@ -56,11 +56,18 @@ export function loadSearchIndex(): Promise<SearchEntry[]> {
       flat.map(async (d) => {
         if (!d.zh || seen.has(d.id)) return;
         seen.add(d.id);
-        const loader = modules[`/src/content/docs/${d.id}.md`] ?? modules[`/src/content/docs/${d.id}.mdx`];
+        const loader =
+          modules[`/src/content/docs/${d.id}.md`] ?? modules[`/src/content/docs/${d.id}.mdx`];
         if (!loader) return;
         try {
           const raw = await loader();
-          entries.push({ id: d.id, title: d.title, group: d.group, zh: true, body: toPlainText(raw) });
+          entries.push({
+            id: d.id,
+            title: d.title,
+            group: d.group,
+            zh: true,
+            body: toPlainText(raw),
+          });
         } catch {
           /* ignore a single unreadable doc */
         }
@@ -122,7 +129,8 @@ export function searchDocs(entries: SearchEntry[], query: string, limit = 30): S
     if (bodyIdx >= 0) {
       const start = Math.max(0, bodyIdx - 40);
       const end = Math.min(e.body.length, bodyIdx + 80);
-      snippet = (start > 0 ? "…" : "") + e.body.slice(start, end) + (end < e.body.length ? "…" : "");
+      snippet =
+        (start > 0 ? "…" : "") + e.body.slice(start, end) + (end < e.body.length ? "…" : "");
     }
     hits.push({ entry: e, score, snippet });
   }

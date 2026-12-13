@@ -9,6 +9,7 @@ description: "使用 Microsoft Graph webhook 配置 Microsoft Teams 会议摘要
 当你希望 Hermes 接收 Microsoft Graph 会议事件、优先获取转录文本、在无可用转录时回退到录音加 STT（语音转文字），并将结构化摘要输出到下游 sink 时，请使用 Teams 会议流水线。
 
 本页重点介绍配置与启用：
+
 - Graph 凭据
 - webhook 监听器配置
 - Teams 投递模式
@@ -19,6 +20,7 @@ description: "使用 Microsoft Graph webhook 配置 Microsoft Teams 会议摘要
 ## 功能说明
 
 该流水线：
+
 1. 接收 Microsoft Graph webhook 事件
 2. 解析会议并优先使用转录文件
 3. 在无可用转录时回退到录音下载加 STT
@@ -62,6 +64,7 @@ MSGRAPH_CLIENT_SECRET=<client-secret>
 ```
 
 这些凭据用于：
+
 - Graph 客户端基础层
 - 订阅维护命令
 - 会议解析和文件获取
@@ -79,6 +82,7 @@ MSGRAPH_WEBHOOK_ACCEPTED_RESOURCES=communications/onlineMeetings
 ```
 
 监听器暴露以下端点：
+
 - `/msgraph/webhook` 用于接收 Graph 通知
 - `/health` 用于简单健康检查
 
@@ -152,6 +156,7 @@ platforms:
 当你希望 Hermes 通过 Microsoft Graph 将摘要发送到 Teams 聊天或频道时，使用此模式。
 
 支持的目标：
+
 - `chat_id`
 - `team_id` + `channel_id`
 - 现有 Teams 平台的 `team_id` + `home_channel` 回退
@@ -227,13 +232,13 @@ hermes teams-pipeline subscriptions
 
 ## 故障排查
 
-| 问题 | 检查项 |
-|---------|---------------|
-| Graph webhook 验证失败 | 确认公网 URL 正确且可访问，并确认 Graph 调用的路径为 `/msgraph/webhook` |
-| `hermes teams-pipeline list` 中未出现任务 | 确认 `msgraph_webhook` 已启用，且订阅指向正确的通知 URL |
-| 转录优先从未成功 | 检查转录资源的 Graph 权限，以及该会议是否存在转录文件 |
-| 录音回退失败 | 确认已安装 `ffmpeg`，且 Graph 应用可访问录音文件 |
-| Teams 摘要投递失败 | 重新检查 `delivery_mode`、目标 ID 及 Teams 认证配置 |
+| 问题                                      | 检查项                                                                  |
+| ----------------------------------------- | ----------------------------------------------------------------------- |
+| Graph webhook 验证失败                    | 确认公网 URL 正确且可访问，并确认 Graph 调用的路径为 `/msgraph/webhook` |
+| `hermes teams-pipeline list` 中未出现任务 | 确认 `msgraph_webhook` 已启用，且订阅指向正确的通知 URL                 |
+| 转录优先从未成功                          | 检查转录资源的 Graph 权限，以及该会议是否存在转录文件                   |
+| 录音回退失败                              | 确认已安装 `ffmpeg`，且 Graph 应用可访问录音文件                        |
+| Teams 摘要投递失败                        | 重新检查 `delivery_mode`、目标 ID 及 Teams 认证配置                     |
 
 ## 相关文档
 

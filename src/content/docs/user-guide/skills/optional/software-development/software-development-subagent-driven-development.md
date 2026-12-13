@@ -12,15 +12,15 @@ description: "Execute plans via delegate_task subagents (2-stage review)"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/software-development/subagent-driven-development` 安装 |
-| 路径 | `optional-skills/software-development/subagent-driven-development` |
-| 版本 | `1.1.0` |
-| 作者 | Hermes Agent (adapted from obra/superpowers) |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `delegation`、`subagent`、`implementation`、`workflow`、`parallel` |
+|          |                                                                                                                                                                                                                                |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 来源     | 可选 —— 通过 `hermes skills install official/software-development/subagent-driven-development` 安装                                                                                                                            |
+| 路径     | `optional-skills/software-development/subagent-driven-development`                                                                                                                                                             |
+| 版本     | `1.1.0`                                                                                                                                                                                                                        |
+| 作者     | Hermes Agent (adapted from obra/superpowers)                                                                                                                                                                                   |
+| 许可证   | MIT                                                                                                                                                                                                                            |
+| 平台     | linux, macos, windows                                                                                                                                                                                                          |
+| 标签     | `delegation`、`subagent`、`implementation`、`workflow`、`parallel`                                                                                                                                                             |
 | 相关技能 | [`requesting-code-review`](../../bundled/software-development/software-development-requesting-code-review.md)、[`test-driven-development`](../../bundled/software-development/software-development-test-driven-development.md) |
 
 ## 参考：完整 SKILL.md

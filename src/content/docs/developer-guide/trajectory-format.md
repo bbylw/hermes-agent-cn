@@ -4,21 +4,19 @@ Hermes Agent 以 ShareGPT 兼容的 JSONL 格式保存对话轨迹，用于训�
 
 源文件：`agent/trajectory.py`、`run_agent.py`（搜索 `_save_trajectory`）、`batch_runner.py`
 
-
 ## 文件命名规范
 
 轨迹写入当前工作目录下的文件：
 
-| 文件 | 时机 |
-|------|------|
-| `trajectory_samples.jsonl` | 成功完成的对话（`completed=True`） |
+| 文件                        | 时机                                    |
+| --------------------------- | --------------------------------------- |
+| `trajectory_samples.jsonl`  | 成功完成的对话（`completed=True`）      |
 | `failed_trajectories.jsonl` | 失败或被中断的对话（`completed=False`） |
 
 批量运行器（`batch_runner.py`）按批次写入自定义输出文件
 （例如 `batch_001_output.jsonl`），并附带额外的元数据字段。
 
 可通过 `save_trajectory()` 的 `filename` 参数覆盖文件名。
-
 
 ## JSONL 条目格式
 
@@ -63,17 +61,16 @@ Hermes Agent 以 ShareGPT 兼容的 JSONL 格式保存对话轨迹，用于训�
 （来自 `tools.schemas.get_all_tool_names()`），缺省值为零，
 确保各条目的 schema 一致，便于 HuggingFace 数据集加载。
 
-
 ## conversations 数组（ShareGPT 格式）
 
 `conversations` 数组使用 ShareGPT 角色约定：
 
-| API 角色 | ShareGPT `from` |
-|----------|-----------------|
-| system | `"system"` |
-| user | `"human"` |
-| assistant | `"gpt"` |
-| tool | `"tool"` |
+| API 角色  | ShareGPT `from` |
+| --------- | --------------- |
+| system    | `"system"`      |
+| user      | `"human"`       |
+| assistant | `"gpt"`         |
+| tool      | `"tool"`        |
 
 ### 完整示例
 
@@ -106,7 +103,6 @@ Hermes Agent 以 ShareGPT 兼容的 JSONL 格式保存对话轨迹，用于训�
   "completed": true
 }
 ```
-
 
 ## 规范化规则
 
@@ -165,7 +161,6 @@ API 格式的工具调用（含 `tool_call_id`、函数名、JSON 字符串形�
 工具定义包含 `name`、`description`、`parameters` 和 `required`
 （设为 `null` 以匹配规范格式）。
 
-
 ## 加载轨迹
 
 轨迹为标准 JSONL 格式——可用任意 JSON lines 读取器加载：
@@ -202,7 +197,6 @@ ds = load_dataset("json", data_files="trajectory_samples.jsonl")
 规范化的 `tool_stats` schema 确保所有条目具有相同的列，
 防止数据集加载时出现 Arrow schema 不匹配错误。
 
-
 ## 控制轨迹保存
 
 在 CLI 中，轨迹保存通过以下方式控制：
@@ -210,7 +204,7 @@ ds = load_dataset("json", data_files="trajectory_samples.jsonl")
 ```yaml
 # config.yaml
 agent:
-  save_trajectories: true  # default: false
+  save_trajectories: true # default: false
 ```
 
 或通过 `--save-trajectories` 标志。当 agent 以 `save_trajectories=True` 初始化时，

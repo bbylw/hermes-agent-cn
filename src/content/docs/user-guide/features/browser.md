@@ -9,12 +9,12 @@ sidebar_position: 5
 
 `browser` 工具集为 Agent 提供一个真实的网页浏览器。真正负责驱动的只有一个工具——**`browser_exec`**，它通过 Chrome DevTools Protocol（CDP）在浏览器上运行模型编写的 Python；另有三个配套工具（`browser_cdp` 和 `browser_dialog` 仅在配置了 CDP 端点时提供，见[配套工具](#配套工具)）：
 
-| 工具 | 用途 |
-|------|------|
-| `browser_exec` | 通过运行预导入浏览器辅助函数的 Python 来导航、读取、点击、输入、抓取和截图。 |
-| `browser_cdp` | 发送单条原始 CDP 命令（Cookie、网络控制、iframe 范围内执行，以及辅助函数未覆盖的任何操作）。 |
+| 工具             | 用途                                                                                            |
+| ---------------- | ----------------------------------------------------------------------------------------------- |
+| `browser_exec`   | 通过运行预导入浏览器辅助函数的 Python 来导航、读取、点击、输入、抓取和截图。                    |
+| `browser_cdp`    | 发送单条原始 CDP 命令（Cookie、网络控制、iframe 范围内执行，以及辅助函数未覆盖的任何操作）。    |
 | `browser_dialog` | 接受或关闭阻塞页面的原生 JavaScript 对话框（`alert` / `confirm` / `prompt` / `beforeunload`）。 |
-| `browser_vault` | 将已保存的登录信息、银行卡、地址和 2FA 验证码填入当前页面，机密信息不会进入对话。 |
+| `browser_vault`  | 将已保存的登录信息、银行卡、地址和 2FA 验证码填入当前页面，机密信息不会进入对话。               |
 
 浏览器来源是另一项独立选择：
 
@@ -34,18 +34,18 @@ sidebar_position: 5
 
 辅助函数：
 
-| 辅助函数 | 作用 |
-|----------|------|
-| `new_tab(url)` | 打开 URL（用于第一次导航）。 |
-| `goto_url(url)` | 在当前标签页导航（后续导航）。 |
-| `wait_for_load()` | 等待页面加载完成。 |
-| `page_info()` | 概述当前页面状态。 |
-| `js(expr)` | 执行 JavaScript 并返回值（函数体需写成 `js('(() => {...})()')`）。 |
-| `fill_input(selector, text)` | 向输入框输入文本。 |
-| `click_at_xy(x, y)` | 点击视口坐标。 |
-| `capture_screenshot()` | 保存截图并打印其路径。 |
+| 辅助函数                         | 作用                                                                                                                       |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `new_tab(url)`                   | 打开 URL（用于第一次导航）。                                                                                               |
+| `goto_url(url)`                  | 在当前标签页导航（后续导航）。                                                                                             |
+| `wait_for_load()`                | 等待页面加载完成。                                                                                                         |
+| `page_info()`                    | 概述当前页面状态。                                                                                                         |
+| `js(expr)`                       | 执行 JavaScript 并返回值（函数体需写成 `js('(() => {...})()')`）。                                                         |
+| `fill_input(selector, text)`     | 向输入框输入文本。                                                                                                         |
+| `click_at_xy(x, y)`              | 点击视口坐标。                                                                                                             |
+| `capture_screenshot()`           | 保存截图并打印其路径。                                                                                                     |
 | `cdp('Domain.method', **kwargs)` | 原始 CDP——例如 `cdp('Accessibility.getFullAXTree')` 获取无障碍树，`cdp('DOM.getBoxModel', backendNodeId=n)` 获取点击坐标。 |
-| `ensure_real_tab()` | 从失效或内部标签页中恢复。 |
+| `ensure_real_tab()`              | 从失效或内部标签页中恢复。                                                                                                 |
 
 模型会把一整段子流程（导航、等待、提取、操作）合并到一次调用中，而不是每个动作调用一次：
 
@@ -93,11 +93,11 @@ hermes pm install chromium
 
 ```yaml
 browser:
-  executable_path: ""     # Chromium binary to launch instead of the packaged one
-  user_data_dir: ""       # persistent profile directory; "" = fresh profile per session
-  chromium_args: []       # extra Chromium command-line flags, e.g. ["--lang=de-DE"]
-  headed: false           # true = visible window
-  command_timeout: 30     # Chromium launch timeout floor (seconds)
+  executable_path: "" # Chromium binary to launch instead of the packaged one
+  user_data_dir: "" # persistent profile directory; "" = fresh profile per session
+  chromium_args: [] # extra Chromium command-line flags, e.g. ["--lang=de-DE"]
+  headed: false # true = visible window
+  command_timeout: 30 # Chromium launch timeout floor (seconds)
   inactivity_timeout: 120 # close an idle browser after N seconds
 ```
 
@@ -107,7 +107,7 @@ browser:
 
 ```yaml
 browser:
-  headed: true  # default: false
+  headed: true # default: false
 ```
 
 有头模式做两件事：
@@ -160,12 +160,12 @@ BROWSERBASE_SESSION_TIMEOUT=1800
 
 Browserbase 隐身功能：
 
-| 功能 | 默认状态 | 说明 |
-|---------|---------|-------|
-| 基础隐身 | 始终开启 | 随机指纹、视口随机化、CAPTCHA 解决 |
-| 住宅代理 | 开启 | 通过住宅 IP 路由以提高访问成功率 |
-| 高级隐身 | 关闭 | 自定义 Chromium 构建，需要 Scale 计划 |
-| Keep Alive | 开启 | 网络中断后的会话重连 |
+| 功能       | 默认状态 | 说明                                  |
+| ---------- | -------- | ------------------------------------- |
+| 基础隐身   | 始终开启 | 随机指纹、视口随机化、CAPTCHA 解决    |
+| 住宅代理   | 开启     | 通过住宅 IP 路由以提高访问成功率      |
+| 高级隐身   | 关闭     | 自定义 Chromium 构建，需要 Scale 计划 |
+| Keep Alive | 开启     | 网络中断后的会话重连                  |
 
 若付费功能在您的计划中不可用，Hermes 会自动降级——先禁用 `keepAlive`，再禁用代理——确保免费计划也能正常浏览。
 
@@ -244,7 +244,7 @@ Lightpanda 是**本地引擎**（与本地 Chromium 一样是浏览器来源）�
 # Add to ~/.hermes/config.yaml
 browser:
   cloud_provider: local
-  engine: lightpanda   # auto (default, Chromium) | lightpanda
+  engine: lightpanda # auto (default, Chromium) | lightpanda
 ```
 
 Hermes 会自己启动 `lightpanda serve --host 127.0.0.1 --port <free>`——每个 `browser_exec` 会话名（或每个任务）一个进程——并让 `browser_exec` 指向它。无需 Chromium 或 Node.js。进程会在 `browser.inactivity_timeout` 后、退出时以及 Hermes 崩溃后的孤儿清理中被回收。所有这些进程共享位于 `$HERMES_HOME/cache/browser-use/lightpanda/http-cache` 的磁盘 HTTP 缓存。
@@ -376,11 +376,11 @@ browser_cdp(method="Network.getAllCookies")
 
 **对话框策略**在 `config.yaml` 的 `browser.dialog_policy` 下配置：
 
-| 策略 | 行为 |
-|--------|----------|
+| 策略                   | 行为                                                                                                                                    |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `must_respond`（默认） | 捕获对话框，等待显式 `browser_dialog()` 调用。在 `browser.dialog_timeout_s`（默认 300 秒）后安全自动关闭，防止有问题的 Agent 永久阻塞。 |
-| `auto_dismiss` | 捕获，立即关闭。Agent 无需操作。 |
-| `auto_accept` | 捕获，立即接受。适用于导航带有频繁 `beforeunload` 提示的页面。 |
+| `auto_dismiss`         | 捕获，立即关闭。Agent 无需操作。                                                                                                        |
+| `auto_accept`          | 捕获，立即接受。适用于导航带有频繁 `beforeunload` 提示的页面。                                                                          |
 
 ### `browser_vault`
 

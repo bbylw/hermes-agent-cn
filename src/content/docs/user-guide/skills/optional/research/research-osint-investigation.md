@@ -12,14 +12,14 @@ description: "公开记录 OSINT 调查框架 — SEC EDGAR 文件、USAspending
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 可选 — 通过 `hermes skills install official/research/osint-investigation` 安装 |
-| 路径 | `optional-skills/research/osint-investigation` |
-| 版本 | `0.1.0` |
-| 作者 | Hermes Agent（改编自 ShinMegamiBoson/OpenPlanter，MIT 许可）|
-| 平台 | linux, macos, windows |
-| 标签 | `osint`, `investigation`, `public-records`, `sec`, `sanctions`, `corporate-registry`, `property`, `courts`, `due-diligence`, `journalism` |
+|            |                                                                                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源       | 可选 — 通过 `hermes skills install official/research/osint-investigation` 安装                                                              |
+| 路径       | `optional-skills/research/osint-investigation`                                                                                              |
+| 版本       | `0.1.0`                                                                                                                                     |
+| 作者       | Hermes Agent（改编自 ShinMegamiBoson/OpenPlanter，MIT 许可）                                                                                |
+| 平台       | linux, macos, windows                                                                                                                       |
+| 标签       | `osint`, `investigation`, `public-records`, `sec`, `sanctions`, `corporate-registry`, `property`, `courts`, `due-diligence`, `journalism`   |
 | 相关 skill | [`domain-intel`](/user-guide/skills/optional/research/research-domain-intel), [`arxiv`](/user-guide/skills/bundled/research/research-arxiv) |
 
 ## 参考：完整 SKILL.md
@@ -170,11 +170,11 @@ python3 SKILL_DIR/scripts/entity_resolution.py \
 
 三个匹配层级，附带显式置信度：
 
-| 层级 | 方法 | 置信度 |
-|------|--------|------------|
-| `exact` | 去除后缀/标点后规范化字符串相等 | 高 |
-| `fuzzy` | 排序词元相等（词袋匹配） | 中 |
-| `token_overlap` | ≥60% 词元重叠，≥2 个共享词元，词元 ≥4 个字符 | 低 |
+| 层级            | 方法                                         | 置信度 |
+| --------------- | -------------------------------------------- | ------ |
+| `exact`         | 去除后缀/标点后规范化字符串相等              | 高     |
+| `fuzzy`         | 排序词元相等（词袋匹配）                     | 中     |
+| `token_overlap` | ≥60% 词元重叠，≥2 个共享词元，词元 ≥4 个字符 | 低     |
 
 输出 `cross_links.csv` 列：`match_type, confidence, left_name, right_name, left_normalized, right_normalized, left_row, right_row`。
 

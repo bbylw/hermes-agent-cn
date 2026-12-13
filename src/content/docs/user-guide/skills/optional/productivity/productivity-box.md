@@ -12,15 +12,15 @@ Box Cloud Storage skill。
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/productivity/box` |
-| Path | `optional-skills/productivity/box` |
-| Version | `1.0.0` |
-| Author | Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `box`, `cloud-storage`, `files`, `api` |
+|           |                                                                           |
+| --------- | ------------------------------------------------------------------------- |
+| Source    | Optional — install with `hermes skills install official/productivity/box` |
+| Path      | `optional-skills/productivity/box`                                        |
+| Version   | `1.0.0`                                                                   |
+| Author    | Hermes Agent                                                              |
+| License   | MIT                                                                       |
+| Platforms | linux, macos, windows                                                     |
+| Tags      | `box`, `cloud-storage`, `files`, `api`                                    |
 
 ## Reference: full SKILL.md
 
@@ -50,10 +50,12 @@ The following is the complete skill definition that Hermes loads when this skill
 ### 2. Get Access Token
 
 **Option A: Developer Token (quick testing)**
+
 - In Developer Console → your app → Configuration → Developer Token
 - Generate token (expires in 60 minutes)
 
 **Option B: OAuth2 (production)**
+
 - Use OAuth2 flow to get user access token
 - Store refresh token for long-term access
 
@@ -72,6 +74,7 @@ export BOX_REFRESH_TOKEN="your_refresh_token"
 ### File Operations
 
 **List folder contents:**
+
 ```bash
 python3 scripts/box_api.py list /path/to/folder
 # or by folder ID
@@ -79,6 +82,7 @@ python3 scripts/box_api.py list --id 12345
 ```
 
 **Upload file:**
+
 ```bash
 python3 scripts/box_api.py upload local_file.txt /remote/folder/
 # or to root
@@ -86,6 +90,7 @@ python3 scripts/box_api.py upload local_file.txt
 ```
 
 **Download file:**
+
 ```bash
 python3 scripts/box_api.py download 12345 ./local_file.txt
 # or by path
@@ -93,21 +98,25 @@ python3 scripts/box_api.py download /path/to/file.txt ./local_file.txt
 ```
 
 **Get file info:**
+
 ```bash
 python3 scripts/box_api.py info 12345
 ```
 
 **Delete file:**
+
 ```bash
 python3 scripts/box_api.py delete 12345
 ```
 
 **Move file:**
+
 ```bash
 python3 scripts/box_api.py move 12345 /new/folder/path
 ```
 
 **Copy file:**
+
 ```bash
 python3 scripts/box_api.py copy 12345 /destination/folder/
 ```
@@ -115,11 +124,13 @@ python3 scripts/box_api.py copy 12345 /destination/folder/
 ### Folder Operations
 
 **Create folder:**
+
 ```bash
 python3 scripts/box_api.py mkdir "New Folder" /parent/path
 ```
 
 **Delete folder:**
+
 ```bash
 python3 scripts/box_api.py rmdir 12345
 ```
@@ -127,12 +138,14 @@ python3 scripts/box_api.py rmdir 12345
 ### Sharing & Collaboration
 
 **Create shared link:**
+
 ```bash
 python3 scripts/box_api.py share 12345 --access open
 # access: open, company, collaborators
 ```
 
 **Add collaborator:**
+
 ```bash
 python3 scripts/box_api.py collaborate 12345 user@example.com editor
 # roles: editor, viewer, previewer, uploader, previewer uploader, viewer uploader, co-owner
@@ -141,6 +154,7 @@ python3 scripts/box_api.py collaborate 12345 user@example.com editor
 ### Search
 
 **Search files:**
+
 ```bash
 python3 scripts/box_api.py search "quarterly report"
 ```
@@ -148,6 +162,7 @@ python3 scripts/box_api.py search "quarterly report"
 ### Metadata
 
 **Get file metadata:**
+
 ```bash
 python3 scripts/box_api.py metadata 12345
 ```
@@ -155,6 +170,7 @@ python3 scripts/box_api.py metadata 12345
 ### Comments
 
 **Add comment:**
+
 ```bash
 python3 scripts/box_api.py comment 12345 "Great work on this document!"
 ```
@@ -189,13 +205,13 @@ python3 scripts/box_api.py webhook create /folder/ https://your-server.com/webho
 
 Common errors and solutions:
 
-| Error | Cause | Solution |
-|-------|-------|----------|
-| `401 Unauthorized` | Invalid/expired token | Refresh token or get new developer token |
-| `403 Forbidden` | Insufficient permissions | Check app scopes and folder permissions |
-| `404 Not Found` | File/folder doesn't exist | Verify ID or path |
-| `409 Conflict` | Item already exists | Use different name or handle conflict |
-| `429 Too Many Requests` | Rate limit | Wait and retry with backoff |
+| Error                   | Cause                     | Solution                                 |
+| ----------------------- | ------------------------- | ---------------------------------------- |
+| `401 Unauthorized`      | Invalid/expired token     | Refresh token or get new developer token |
+| `403 Forbidden`         | Insufficient permissions  | Check app scopes and folder permissions  |
+| `404 Not Found`         | File/folder doesn't exist | Verify ID or path                        |
+| `409 Conflict`          | Item already exists       | Use different name or handle conflict    |
+| `429 Too Many Requests` | Rate limit                | Wait and retry with backoff              |
 
 ## Security Best Practices
 
@@ -216,6 +232,7 @@ Common errors and solutions:
 ## Files
 
 Scripts available in this skill:
+
 - `scripts/box_api.py` - Main API wrapper
 
 ## Notes

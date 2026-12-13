@@ -30,13 +30,13 @@ Hermes Agent 与 Telegram 集成，作为功能完整的对话机器人。连接
 
 以下 BotFather 命令可改善用户体验。向 @BotFather 发送：
 
-| 命令 | 用途 |
-|---------|---------|
+| 命令              | 用途                                           |
+| ----------------- | ---------------------------------------------- |
 | `/setdescription` | 用户开始聊天前显示的"这个机器人能做什么？"文本 |
-| `/setabouttext` | 机器人个人资料页面上的简短文字 |
-| `/setuserpic` | 为机器人上传头像 |
-| `/setcommands` | 定义命令菜单（聊天中的 `/` 按钮） |
-| `/setprivacy` | 控制机器人是否能看到所有群消息（见第三步） |
+| `/setabouttext`   | 机器人个人资料页面上的简短文字                 |
+| `/setuserpic`     | 为机器人上传头像                               |
+| `/setcommands`    | 定义命令菜单（聊天中的 `/` 按钮）              |
+| `/setprivacy`     | 控制机器人是否能看到所有群消息（见第三步）     |
 
 :::tip
 对于 `/setcommands`，一个实用的初始命令集：
@@ -53,6 +53,7 @@ sethome - Set this chat as the home channel
 Telegram 机器人有一个**隐私模式**，**默认启用**。这是在群组中使用机器人时最常见的困惑来源。
 
 **隐私模式开启时**，机器人只能看到：
+
 - 以 `/` 命令开头的消息
 - 直接回复机器人自身消息的内容
 - 服务消息（成员加入/离开、置顶消息等）
@@ -169,15 +170,15 @@ terminal:
 
 gateway 从 Agent 回复中提取 `MEDIA:/path/to/file` 标签，并将引用的文件作为平台原生附件发送。所有 gateway 平台支持的扩展名：
 
-| 类别 | 扩展名 |
-|---|---|
-| 图片 | `png`, `jpg`, `jpeg`, `gif`, `webp`, `bmp`, `tiff`, `svg` |
-| 音频 | `mp3`, `wav`, `ogg`, `m4a`, `opus`, `flac`, `aac` |
-| 视频 | `mp4`, `mov`, `webm`, `mkv`, `avi` |
-| **文档** | `pdf`, `txt`, `md`, `csv`, `json`, `xml`, `html`, `yaml`, `yml`, `log` |
-| **Office** | `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp` |
-| **压缩包** | `zip`, `rar`, `7z`, `tar`, `gz`, `bz2` |
-| **书籍/安装包** | `epub`, `apk`, `ipa` |
+| 类别            | 扩展名                                                                 |
+| --------------- | ---------------------------------------------------------------------- |
+| 图片            | `png`, `jpg`, `jpeg`, `gif`, `webp`, `bmp`, `tiff`, `svg`              |
+| 音频            | `mp3`, `wav`, `ogg`, `m4a`, `opus`, `flac`, `aac`                      |
+| 视频            | `mp4`, `mov`, `webm`, `mkv`, `avi`                                     |
+| **文档**        | `pdf`, `txt`, `md`, `csv`, `json`, `xml`, `html`, `yaml`, `yml`, `log` |
+| **Office**      | `docx`, `xlsx`, `pptx`, `odt`, `ods`, `odp`                            |
+| **压缩包**      | `zip`, `rar`, `7z`, `tar`, `gz`, `bz2`                                 |
+| **书籍/安装包** | `epub`, `apk`, `ipa`                                                   |
 
 此列表中的任何内容都会在支持原生附件的平台（Telegram、Discord、Signal、Slack、WhatsApp、飞书、Matrix 等）上作为原生附件投递；在不支持原生附件的平台上，会回退为链接或纯文本指示。**加粗**类别是最近几个版本新增的——如果你之前依赖模型输出 `here is the file: /path/to/report.docx`，请改用 `MEDIA:/path/to/report.docx` 以实现原生投递。
 
@@ -187,12 +188,12 @@ gateway 从 Agent 回复中提取 `MEDIA:/path/to/file` 标签，并将引用的
 
 对于**云部署**（Fly.io、Railway、Render 等），**webhook 模式**更具成本效益。这些平台可以在入站 HTTP 流量时自动唤醒休眠的机器，但无法通过出站连接唤醒。由于轮询是出站的，轮询机器人永远无法休眠。Webhook 模式反转了方向——Telegram 将更新推送到你的机器人 HTTPS URL，从而实现空闲时休眠的部署。
 
-| | 轮询（默认） | Webhook |
-|---|---|---|
-| 方向 | Gateway → Telegram（出站） | Telegram → Gateway（入站） |
-| 适用场景 | 本地、常驻服务器 | 支持自动唤醒的云平台 |
-| 设置 | 无需额外配置 | 设置 `TELEGRAM_WEBHOOK_URL` |
-| 空闲成本 | 机器必须保持运行 | 机器可在消息间隙休眠 |
+|          | 轮询（默认）               | Webhook                     |
+| -------- | -------------------------- | --------------------------- |
+| 方向     | Gateway → Telegram（出站） | Telegram → Gateway（入站）  |
+| 适用场景 | 本地、常驻服务器           | 支持自动唤醒的云平台        |
+| 设置     | 无需额外配置               | 设置 `TELEGRAM_WEBHOOK_URL` |
+| 空闲成本 | 机器必须保持运行           | 机器可在消息间隙休眠        |
 
 ### 配置
 
@@ -204,11 +205,11 @@ TELEGRAM_WEBHOOK_SECRET="$(openssl rand -hex 32)"  # 必填
 # TELEGRAM_WEBHOOK_PORT=8443        # 可选，默认 8443
 ```
 
-| 变量 | 是否必填 | 说明 |
-|----------|----------|-------------|
-| `TELEGRAM_WEBHOOK_URL` | 是 | Telegram 发送更新的公开 HTTPS URL。URL 路径会自动提取（例如上例中的 `/telegram`）。 |
+| 变量                      | 是否必填                                 | 说明                                                                                                                                                                                                                                           |
+| ------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TELEGRAM_WEBHOOK_URL`    | 是                                       | Telegram 发送更新的公开 HTTPS URL。URL 路径会自动提取（例如上例中的 `/telegram`）。                                                                                                                                                            |
 | `TELEGRAM_WEBHOOK_SECRET` | **是**（设置 `TELEGRAM_WEBHOOK_URL` 时） | Telegram 在每个 webhook 请求中回显的密钥 token，用于验证。gateway 在没有该密钥时拒绝启动——参见 [GHSA-3vpc-7q5r-276h](https://github.com/NousResearch/hermes-agent/security/advisories/GHSA-3vpc-7q5r-276h)。使用 `openssl rand -hex 32` 生成。 |
-| `TELEGRAM_WEBHOOK_PORT` | 否 | webhook 服务器监听的本地端口（默认：`8443`）。 |
+| `TELEGRAM_WEBHOOK_PORT`   | 否                                       | webhook 服务器监听的本地端口（默认：`8443`）。                                                                                                                                                                                                 |
 
 设置 `TELEGRAM_WEBHOOK_URL` 后，gateway 会启动 HTTP webhook 服务器而非轮询。未设置时使用轮询模式——与之前版本行为无变化。
 
@@ -225,12 +226,12 @@ fly secrets set TELEGRAM_WEBHOOK_SECRET=$(openssl rand -hex 32)
 
 ```toml
 [[services]]
-  internal_port = 8443
-  protocol = "tcp"
+internal_port = 8443
+protocol = "tcp"
 
-  [[services.ports]]
-    handlers = ["tls", "http"]
-    port = 443
+[[services.ports]]
+handlers = ["tls", "http"]
+port = 443
 ```
 
 3. 部署：
@@ -364,11 +365,11 @@ services:
     container_name: tg-bot-api
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8081:8081"   # 仅绑定到回环地址；见安全说明
+      - "127.0.0.1:8081:8081" # 仅绑定到回环地址；见安全说明
     environment:
-      TELEGRAM_API_ID: "12345"           # 第一步中的 api_id
-      TELEGRAM_API_HASH: "abcdef..."     # 第一步中的 api_hash
-      TELEGRAM_LOCAL: "1"                # 启用 --local 模式（将 20MB 提升至 2GB）
+      TELEGRAM_API_ID: "12345" # 第一步中的 api_id
+      TELEGRAM_API_HASH: "abcdef..." # 第一步中的 api_hash
+      TELEGRAM_LOCAL: "1" # 启用 --local 模式（将 20MB 提升至 2GB）
     volumes:
       - ./tg-bot-api-data:/var/lib/telegram-bot-api
 ```
@@ -412,8 +413,8 @@ platforms:
     extra:
       base_url: "http://127.0.0.1:8081/bot"
       base_file_url: "http://127.0.0.1:8081/file/bot"
-      local_mode: true        # 见下方第五步——仅在机器人数据目录
-                              # 对 Hermes 进程可读时设置此项
+      local_mode: true # 见下方第五步——仅在机器人数据目录
+        # 对 Hermes 进程可读时设置此项
 ```
 
 :::caution[使用 `platforms.telegram.extra`，而非 `telegram.extra`]
@@ -584,26 +585,26 @@ platforms:
   telegram:
     extra:
       dm_topics:
-      - chat_id: 123456789        # 你的 Telegram 用户 ID
-        topics:
-        - name: General
-          icon_color: 7322096
-        - name: Website
-          icon_color: 9367192
-        - name: Research
-          icon_color: 16766590
-          skill: arxiv              # 在此话题中自动加载技能
+        - chat_id: 123456789 # 你的 Telegram 用户 ID
+          topics:
+            - name: General
+              icon_color: 7322096
+            - name: Website
+              icon_color: 9367192
+            - name: Research
+              icon_color: 16766590
+              skill: arxiv # 在此话题中自动加载技能
 ```
 
 **字段：**
 
-| 字段 | 是否必填 | 说明 |
-|-------|----------|-------------|
-| `name` | 是 | 话题显示名称 |
-| `icon_color` | 否 | Telegram 图标颜色代码（整数） |
-| `icon_custom_emoji_id` | 否 | 话题图标的自定义 emoji ID |
-| `skill` | 否 | 在此话题的新会话中自动加载的技能 |
-| `thread_id` | 否 | 话题创建后自动填充——请勿手动设置 |
+| 字段                   | 是否必填 | 说明                             |
+| ---------------------- | -------- | -------------------------------- |
+| `name`                 | 是       | 话题显示名称                     |
+| `icon_color`           | 否       | Telegram 图标颜色代码（整数）    |
+| `icon_custom_emoji_id` | 否       | 话题图标的自定义 emoji ID        |
+| `skill`                | 否       | 在此话题的新会话中自动加载的技能 |
+| `thread_id`            | 否       | 话题创建后自动填充——请勿手动设置 |
 
 ### 工作原理
 
@@ -645,27 +646,27 @@ ChatGPT 风格的多会话私聊——一个机器人，多个并行对话。与
 
 ### `/topic` 子命令
 
-| 形式 | 上下文 | 效果 |
-|------|---------|--------|
-| `/topic` | 根私聊，尚未启用 | 检查 BotFather 功能，启用多会话模式，创建置顶 System 话题 |
-| `/topic` | 根私聊，已启用 | 显示状态：可供恢复的未链接会话 |
-| `/topic` | 话题内部 | 显示当前话题的会话绑定 |
-| `/topic help` | 任意位置 | 内联使用说明 |
-| `/topic off` | 根私聊 | 禁用多会话模式并清除此聊天的所有话题绑定 |
-| `/topic <session-id>` | 话题内部 | 将之前的 Telegram 会话恢复到当前话题 |
+| 形式                  | 上下文           | 效果                                                      |
+| --------------------- | ---------------- | --------------------------------------------------------- |
+| `/topic`              | 根私聊，尚未启用 | 检查 BotFather 功能，启用多会话模式，创建置顶 System 话题 |
+| `/topic`              | 根私聊，已启用   | 显示状态：可供恢复的未链接会话                            |
+| `/topic`              | 话题内部         | 显示当前话题的会话绑定                                    |
+| `/topic help`         | 任意位置         | 内联使用说明                                              |
+| `/topic off`          | 根私聊           | 禁用多会话模式并清除此聊天的所有话题绑定                  |
+| `/topic <session-id>` | 话题内部         | 将之前的 Telegram 会话恢复到当前话题                      |
 
 只有授权用户（通过 `TELEGRAM_ALLOWED_USERS` / 平台认证配置的白名单）才能运行 `/topic`。未授权的发送者会收到拒绝而非激活。
 
 ### 私聊话题 vs 多会话私聊模式
 
-| | `extra.dm_topics`（配置驱动） | `/topic`（用户驱动） |
-|---|---|---|
-| 谁激活 | 运营商，在 `config.yaml` 中 | 终端用户，通过发送 `/topic` |
-| 话题列表 | 配置中声明的固定集合 | 用户自由创建/删除话题 |
-| 话题名称 | 由运营商选择 | 由用户选择；自动重命名以匹配 Hermes 会话标题 |
-| 根私聊行为 | 正常聊天（若 `ignore_root_dm: true` 则为大厅） | 变为系统大厅（非命令消息被拒绝） |
-| 主要使用场景 | 带可选技能绑定的永久工作区 | 临时并行会话 |
-| 持久化 | 配置中的 `extra.dm_topics` | `telegram_dm_topic_mode` + `telegram_dm_topic_bindings` SQLite 表 |
+|              | `extra.dm_topics`（配置驱动）                  | `/topic`（用户驱动）                                              |
+| ------------ | ---------------------------------------------- | ----------------------------------------------------------------- |
+| 谁激活       | 运营商，在 `config.yaml` 中                    | 终端用户，通过发送 `/topic`                                       |
+| 话题列表     | 配置中声明的固定集合                           | 用户自由创建/删除话题                                             |
+| 话题名称     | 由运营商选择                                   | 由用户选择；自动重命名以匹配 Hermes 会话标题                      |
+| 根私聊行为   | 正常聊天（若 `ignore_root_dm: true` 则为大厅） | 变为系统大厅（非命令消息被拒绝）                                  |
+| 主要使用场景 | 带可选技能绑定的永久工作区                     | 临时并行会话                                                      |
+| 持久化       | 配置中的 `extra.dm_topics`                     | `telegram_dm_topic_mode` + `telegram_dm_topic_bindings` SQLite 表 |
 
 两个功能可以在同一个机器人上共存——你可以从用户的私聊运行 `/topic`，而 `extra.dm_topics` 继续为其他聊天管理运营商声明的话题。
 
@@ -797,27 +798,27 @@ platforms:
   telegram:
     extra:
       group_topics:
-      - chat_id: -1001234567890       # 超级群组 ID
-        topics:
-        - name: Engineering
-          thread_id: 5
-          skill: software-development
-        - name: Research
-          thread_id: 12
-          skill: arxiv
-        - name: General
-          thread_id: 1
-          # 无技能——通用用途
+        - chat_id: -1001234567890 # 超级群组 ID
+          topics:
+            - name: Engineering
+              thread_id: 5
+              skill: software-development
+            - name: Research
+              thread_id: 12
+              skill: arxiv
+            - name: General
+              thread_id: 1
+              # 无技能——通用用途
 ```
 
 **字段：**
 
-| 字段 | 是否必填 | 说明 |
-|-------|----------|-------------|
-| `chat_id` | 是 | 超级群组的数字 ID（以 `-100` 开头的负数） |
-| `name` | 否 | 话题的人类可读标签（仅供参考） |
-| `thread_id` | 是 | Telegram 论坛话题 ID——在 `t.me/c/<group_id>/<thread_id>` 链接中可见 |
-| `skill` | 否 | 在此话题的新会话中自动加载的技能 |
+| 字段        | 是否必填 | 说明                                                                |
+| ----------- | -------- | ------------------------------------------------------------------- |
+| `chat_id`   | 是       | 超级群组的数字 ID（以 `-100` 开头的负数）                           |
+| `name`      | 否       | 话题的人类可读标签（仅供参考）                                      |
+| `thread_id` | 是       | Telegram 论坛话题 ID——在 `t.me/c/<group_id>/<thread_id>` 链接中可见 |
+| `skill`     | 否       | 在此话题的新会话中自动加载的技能                                    |
 
 ### 工作原理
 
@@ -828,14 +829,14 @@ platforms:
 
 ### 与私聊话题的区别
 
-| | 私聊话题 | 群组话题 |
-|---|---|---|
-| 配置键 | `extra.dm_topics` | `extra.group_topics` |
-| 话题创建 | 如果缺少 `thread_id`，Hermes 通过 API 创建话题 | 管理员在 Telegram UI 中创建话题 |
-| `thread_id` | 创建后自动填充 | 必须手动设置 |
-| `icon_color` / `icon_custom_emoji_id` | 支持 | 不适用（管理员控制外观） |
-| 技能绑定 | ✓ | ✓ |
-| 会话隔离 | ✓ | ✓（论坛话题已内置） |
+|                                       | 私聊话题                                       | 群组话题                        |
+| ------------------------------------- | ---------------------------------------------- | ------------------------------- |
+| 配置键                                | `extra.dm_topics`                              | `extra.group_topics`            |
+| 话题创建                              | 如果缺少 `thread_id`，Hermes 通过 API 创建话题 | 管理员在 Telegram UI 中创建话题 |
+| `thread_id`                           | 创建后自动填充                                 | 必须手动设置                    |
+| `icon_color` / `icon_custom_emoji_id` | 支持                                           | 不适用（管理员控制外观）        |
+| 技能绑定                              | ✓                                              | ✓                               |
+| 会话隔离                              | ✓                                              | ✓（论坛话题已内置）             |
 
 :::tip
 要找到话题的 `thread_id`，在 Telegram Web 或桌面版中打开该话题并查看 URL：`https://t.me/c/1234567890/5`——最后一个数字（`5`）就是 `thread_id`。超级群组的 `chat_id` 是群组 ID 加上 `-100` 前缀（例如，群组 `1234567890` 变为 `-1001234567890`）。
@@ -851,12 +852,12 @@ platforms:
 
 启用流式传输（`gateway.streaming.enabled: true`）时，Hermes 从四种传输方式中选择一种：
 
-| 值 | 行为 |
-|---|---|
+| 值             | 行为                                                                                                                 |
+| -------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `auto`（默认） | 在支持的聊天（目前为 Telegram 私聊）上使用原生草稿流式传输；否则使用旧版基于编辑的路径。如果草稿帧失败，会优雅回退。 |
-| `draft` | 强制使用原生草稿。如果聊天不支持草稿（例如群组/话题），记录降级日志并回退到编辑方式。 |
-| `edit` | 对所有聊天类型使用旧版渐进式 `editMessageText` 轮询。 |
-| `off` | 完全禁用流式传输（仅最终回复，无渐进更新）。 |
+| `draft`        | 强制使用原生草稿。如果聊天不支持草稿（例如群组/话题），记录降级日志并回退到编辑方式。                                |
+| `edit`         | 对所有聊天类型使用旧版渐进式 `editMessageText` 轮询。                                                                |
+| `off`          | 完全禁用流式传输（仅最终回复，无渐进更新）。                                                                         |
 
 在 `~/.hermes/config.yaml` 中：
 
@@ -864,7 +865,7 @@ platforms:
 gateway:
   streaming:
     enabled: true
-    transport: auto    # auto | draft | edit | off
+    transport: auto # auto | draft | edit | off
 ```
 
 **使用 `edit` 传输时私聊中的效果** — gateway 发送一条普通预览消息，并通过 `editMessageText` 渐进更新，避免 Telegram 草稿预览折叠/回滚效果。
@@ -977,8 +978,8 @@ gateway:
     telegram:
       extra:
         group_allowed_chats:
-          - "-1001234567890"   # 你的主要白名单群组
-        guest_mode: true       # 非白名单群组：仅在 @mention 时允许
+          - "-1001234567890" # 你的主要白名单群组
+        guest_mode: true # 非白名单群组：仅在 @mention 时允许
 ```
 
 等效环境变量：
@@ -1004,9 +1005,9 @@ gateway:
       extra:
         # 现有白名单（不变）
         allow_from:
-          - "123456789"     # 管理员
-          - "555555555"     # 普通用户
-          - "777777777"     # 普通用户
+          - "123456789" # 管理员
+          - "555555555" # 普通用户
+          - "777777777" # 普通用户
 
         # 新增——管理员可使用所有斜杠命令（内置 + 插件）
         allow_admin_from:
@@ -1156,7 +1157,7 @@ telegram:
     "-1001234567890": |
       You are a research assistant. Focus on academic sources,
       citations, and concise synthesis.
-    "42":  |
+    "42": |
       This topic is for creative writing feedback. Be warm and
       constructive.
 ```
@@ -1171,15 +1172,15 @@ telegram:
 
 ## 故障排除
 
-| 问题 | 解决方案 |
-|---------|----------|
-| 机器人完全不响应 | 验证 `TELEGRAM_BOT_TOKEN` 是否正确。检查 `hermes gateway` 日志中的错误。 |
-| 机器人回复"unauthorized" | 你的用户 ID 不在 `TELEGRAM_ALLOWED_USERS` 中。用 @userinfobot 再次确认。 |
-| 机器人忽略群组消息 | 隐私模式可能已开启。禁用它（第三步）或将机器人设为群组管理员。**记住更改隐私设置后要移除并重新添加机器人。** |
-| 语音消息未转录 | 验证 STT 是否可用：安装 `faster-whisper` 进行本地转录，或在 `~/.hermes/.env` 中设置 `GROQ_API_KEY` / `VOICE_TOOLS_OPENAI_KEY`。 |
-| 语音回复是文件而非气泡 | 安装 `ffmpeg`（Edge TTS Opus 转换所需）。 |
-| 机器人 token 被撤销/无效 | 通过 BotFather 的 `/revoke` 然后 `/newbot` 或 `/token` 生成新 token。更新你的 `.env` 文件。 |
-| Webhook 未接收更新 | 验证 `TELEGRAM_WEBHOOK_URL` 是否可公开访问（用 `curl` 测试）。确保你的平台/反向代理将来自 URL 端口的入站 HTTPS 流量路由到 `TELEGRAM_WEBHOOK_PORT` 配置的本地监听端口（两者不需要是相同的数字）。确保 SSL/TLS 已激活——Telegram 只向 HTTPS URL 发送。检查防火墙规则。 |
+| 问题                     | 解决方案                                                                                                                                                                                                                                                            |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 机器人完全不响应         | 验证 `TELEGRAM_BOT_TOKEN` 是否正确。检查 `hermes gateway` 日志中的错误。                                                                                                                                                                                            |
+| 机器人回复"unauthorized" | 你的用户 ID 不在 `TELEGRAM_ALLOWED_USERS` 中。用 @userinfobot 再次确认。                                                                                                                                                                                            |
+| 机器人忽略群组消息       | 隐私模式可能已开启。禁用它（第三步）或将机器人设为群组管理员。**记住更改隐私设置后要移除并重新添加机器人。**                                                                                                                                                        |
+| 语音消息未转录           | 验证 STT 是否可用：安装 `faster-whisper` 进行本地转录，或在 `~/.hermes/.env` 中设置 `GROQ_API_KEY` / `VOICE_TOOLS_OPENAI_KEY`。                                                                                                                                     |
+| 语音回复是文件而非气泡   | 安装 `ffmpeg`（Edge TTS Opus 转换所需）。                                                                                                                                                                                                                           |
+| 机器人 token 被撤销/无效 | 通过 BotFather 的 `/revoke` 然后 `/newbot` 或 `/token` 生成新 token。更新你的 `.env` 文件。                                                                                                                                                                         |
+| Webhook 未接收更新       | 验证 `TELEGRAM_WEBHOOK_URL` 是否可公开访问（用 `curl` 测试）。确保你的平台/反向代理将来自 URL 端口的入站 HTTPS 流量路由到 `TELEGRAM_WEBHOOK_PORT` 配置的本地监听端口（两者不需要是相同的数字）。确保 SSL/TLS 已激活——Telegram 只向 HTTPS URL 发送。检查防火墙规则。 |
 
 ## 执行审批
 
@@ -1206,10 +1207,10 @@ telegram:
 
 Telegram 对机器人发送的每条消息都会触发推送通知。对于发出工具进度气泡、流式更新和状态回调的长 Agent 轮次，这很快就会变得嘈杂。Telegram 适配器有两种通知模式：
 
-| 模式 | 行为 |
-|------|----------|
+| 模式                | 行为                                                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `important`（默认） | 只有**最终响应**、**审批 prompt** 和**斜杠命令确认**会响铃。工具进度、流式块和状态消息以 `disable_notification=true` 投递。 |
-| `all` | 每条出站消息都触发推送通知。旧版行为；如果你确实想听到每次工具调用，请选择此项。 |
+| `all`               | 每条出站消息都触发推送通知。旧版行为；如果你确实想听到每次工具调用，请选择此项。                                            |
 
 在 `~/.hermes/config.yaml` 中配置：
 
@@ -1217,7 +1218,7 @@ Telegram 对机器人发送的每条消息都会触发推送通知。对于发�
 display:
   platforms:
     telegram:
-      notifications: important   # 或 "all"
+      notifications: important # 或 "all"
 ```
 
 环境变量覆盖（便于快速 A/B 测试）：

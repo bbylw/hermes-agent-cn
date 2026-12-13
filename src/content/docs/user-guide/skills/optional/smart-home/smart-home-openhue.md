@@ -12,15 +12,15 @@ description: "通过 OpenHue CLI 控制 Philips Hue 灯光、场景、房间"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/smart-home/openhue` 安装 |
-| 路径 | `optional-skills/smart-home/openhue` |
-| 版本 | `1.0.1` |
-| 作者 | community |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `Smart-Home`、`Hue`、`Lights`、`IoT`、`Automation` |
+|        |                                                                       |
+| ------ | --------------------------------------------------------------------- |
+| 来源   | 可选 —— 通过 `hermes skills install official/smart-home/openhue` 安装 |
+| 路径   | `optional-skills/smart-home/openhue`                                  |
+| 版本   | `1.0.1`                                                               |
+| 作者   | community                                                             |
+| 许可证 | MIT                                                                   |
+| 平台   | linux, macos, windows                                                 |
+| 标签   | `Smart-Home`、`Hue`、`Lights`、`IoT`、`Automation`                    |
 
 ## 参考：完整 SKILL.md
 

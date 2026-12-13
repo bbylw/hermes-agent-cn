@@ -12,14 +12,14 @@ description: "调试 REST/GraphQL API：状态码、认证、Schema、复现"
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 可选 — 通过 `hermes skills install official/software-development/rest-graphql-debug` 安装 |
-| 路径 | `optional-skills/software-development/rest-graphql-debug` |
-| 版本 | `1.2.0` |
-| 作者 | eren-karakus0 |
-| 许可证 | MIT |
-| 标签 | `api`, `rest`, `graphql`, `http`, `debugging`, `testing`, `curl`, `integration` |
+|            |                                                                                                                                                                                                                                                |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源       | 可选 — 通过 `hermes skills install official/software-development/rest-graphql-debug` 安装                                                                                                                                                      |
+| 路径       | `optional-skills/software-development/rest-graphql-debug`                                                                                                                                                                                      |
+| 版本       | `1.2.0`                                                                                                                                                                                                                                        |
+| 作者       | eren-karakus0                                                                                                                                                                                                                                  |
+| 许可证     | MIT                                                                                                                                                                                                                                            |
+| 标签       | `api`, `rest`, `graphql`, `http`, `debugging`, `testing`, `curl`, `integration`                                                                                                                                                                |
 | 相关 skill | [`systematic-debugging`](/user-guide/skills/bundled/software-development/software-development-systematic-debugging)、[`test-driven-development`](/user-guide/skills/bundled/software-development/software-development-test-driven-development) |
 
 ## 参考：完整 SKILL.md
@@ -183,6 +183,7 @@ print(json.dumps(json.loads(base64.urlsafe_b64decode(payload)), indent=2))
 ```
 
 检查清单：
+
 - Token 是否过期？（JWT 中的 `exp` 声明）
 - 认证方案是否正确？Bearer vs Basic vs Token vs `X-Api-Key`
 - 环境是否正确？将 Staging 的 key 用于 prod 是常见错误
@@ -275,6 +276,7 @@ else:
 ### 422 Unprocessable Entity — JSON 合法但数据无效
 
 错误响应体通常会指出有问题的字段。检查：
+
 - 字段类型（string vs int、日期格式）
 - 必填 vs 可选
 - 枚举值是否在允许范围内
@@ -310,6 +312,7 @@ def with_backoff(method, url, **kwargs):
 ## 分页与幂等性
 
 **分页。** 确认你获取了*全部*结果。查找 `next_cursor`、`next_page`、`total_count`。两种常见模式：
+
 - 偏移量（`?limit=100&offset=200`）—— 简单，但数据变动时可能跳过条目。
 - 游标（`?cursor=abc123`）—— 适用于实时或大数据集，推荐使用。
 
@@ -413,6 +416,7 @@ class TestAPISmoke:
 ## 安全
 
 ### Token 处理
+
 - 不要记录完整 token。脱敏处理：`Bearer <REDACTED>`。
 - 不要在脚本中硬编码 token。从环境变量（`os.environ["API_TOKEN"]`）或 `~/.hermes/.env` 读取。
 - 如果 token 出现在日志、错误信息或 git 历史中，立即轮换。

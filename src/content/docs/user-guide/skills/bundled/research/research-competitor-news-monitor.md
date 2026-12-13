@@ -12,15 +12,15 @@ description: "Watch named companies for material news; cited digests"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 捆绑（默认安装） |
-| 路径 | `skills/research/competitor-news-monitor` |
-| 版本 | `0.1.0` |
-| 作者 | Ben Barclay (benbarclay), Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `Competitors`、`News`、`Market-Research`、`Monitoring` |
+|          |                                                                                                                                                                                                                |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 捆绑（默认安装）                                                                                                                                                                                               |
+| 路径     | `skills/research/competitor-news-monitor`                                                                                                                                                                      |
+| 版本     | `0.1.0`                                                                                                                                                                                                        |
+| 作者     | Ben Barclay (benbarclay), Hermes Agent                                                                                                                                                                         |
+| 许可证   | MIT                                                                                                                                                                                                            |
+| 平台     | linux, macos, windows                                                                                                                                                                                          |
+| 标签     | `Competitors`、`News`、`Market-Research`、`Monitoring`                                                                                                                                                         |
 | 相关技能 | [`blogwatcher`](../../optional/research/research-blogwatcher.md)、[`rss-feeds`](../../optional/research/research-rss-feeds.md)、[`reddit-reading`](../../optional/social-media/social-media-reddit-reading.md) |
 
 ## 参考：完整 SKILL.md

@@ -12,15 +12,15 @@ description: "通过 memo CLI 管理 Apple Notes：创建、搜索、编辑"
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
-| 路径 | `skills/apple/apple-notes` |
-| 版本 | `1.0.0` |
-| 作者 | Hermes Agent |
-| 许可证 | MIT |
-| 平台 | macos |
-| 标签 | `Notes`, `Apple`, `macOS`, `note-taking` |
+|            |                                                                           |
+| ---------- | ------------------------------------------------------------------------- |
+| 来源       | 内置（默认安装）                                                          |
+| 路径       | `skills/apple/apple-notes`                                                |
+| 版本       | `1.0.0`                                                                   |
+| 作者       | Hermes Agent                                                              |
+| 许可证     | MIT                                                                       |
+| 平台       | macos                                                                     |
+| 标签       | `Notes`, `Apple`, `macOS`, `note-taking`                                  |
 | 相关 skill | [`obsidian`](/user-guide/skills/bundled/note-taking/note-taking-obsidian) |
 
 ## 参考：完整 SKILL.md

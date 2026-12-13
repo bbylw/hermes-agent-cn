@@ -12,15 +12,15 @@ description: "Monitor blogs and RSS/Atom feeds via blogwatcher-cli tool"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/research/blogwatcher` 安装 |
-| 路径 | `optional-skills/research/blogwatcher` |
-| 版本 | `2.0.0` |
-| 作者 | JulienTant (fork of Hyaxia/blogwatcher) |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `RSS`、`Blogs`、`Feed-Reader`、`Monitoring` |
+|        |                                                                         |
+| ------ | ----------------------------------------------------------------------- |
+| 来源   | 可选 —— 通过 `hermes skills install official/research/blogwatcher` 安装 |
+| 路径   | `optional-skills/research/blogwatcher`                                  |
+| 版本   | `2.0.0`                                                                 |
+| 作者   | JulienTant (fork of Hyaxia/blogwatcher)                                 |
+| 许可证 | MIT                                                                     |
+| 平台   | linux, macos, windows                                                   |
+| 标签   | `RSS`、`Blogs`、`Feed-Reader`、`Monitoring`                             |
 
 ## 参考：完整 SKILL.md
 
@@ -105,13 +105,13 @@ mv ~/.blogwatcher/blogwatcher.db ~/.blogwatcher-cli/blogwatcher-cli.db
 
 所有标志可通过带 `BLOGWATCHER_` 前缀的环境变量设置：
 
-| 变量 | 描述 |
-|---|---|
-| `BLOGWATCHER_DB` | SQLite 数据库文件路径 |
-| `BLOGWATCHER_WORKERS` | 并发扫描 worker 数（默认：8） |
-| `BLOGWATCHER_SILENT` | 扫描时仅输出 "scan done" |
-| `BLOGWATCHER_YES` | 跳过确认提示 |
-| `BLOGWATCHER_CATEGORY` | 默认按分类过滤文章 |
+| 变量                   | 描述                          |
+| ---------------------- | ----------------------------- |
+| `BLOGWATCHER_DB`       | SQLite 数据库文件路径         |
+| `BLOGWATCHER_WORKERS`  | 并发扫描 worker 数（默认：8） |
+| `BLOGWATCHER_SILENT`   | 扫描时仅输出 "scan done"      |
+| `BLOGWATCHER_YES`      | 跳过确认提示                  |
+| `BLOGWATCHER_CATEGORY` | 默认按分类过滤文章            |
 
 ## 示例输出
 

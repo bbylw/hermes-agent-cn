@@ -54,6 +54,7 @@ hermes cloud undo --agent my-agent --archive <undo point>
 What comes over 与 what the cloud agent keeps 与 above 相同：bots arrive switched off，routines arrive paused，cloud agent backs itself up first。command finish 时（或 restore part-way fails）打印 undo point 与 exact `hermes cloud undo` line。stopped 或 sleeping 的 cloud agent 先 started。`--new` 检查 Nous Portal 你的 team 能 create agent，说 per day cost，wait for new agent running before copying anything。`--yes` 跳过 confirmation，for scripts。
 
 手动 instead：
+
 ```bash
 hermes backup -o my-agent.zip                 # on this computer
 # copy my-agent.zip to the cloud agent, then on it:

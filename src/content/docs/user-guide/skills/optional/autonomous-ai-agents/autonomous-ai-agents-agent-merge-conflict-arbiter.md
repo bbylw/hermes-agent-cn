@@ -12,16 +12,16 @@ Neutral arbiter for merge conflicts between two agents.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/autonomous-ai-agents/agent-merge-conflict-arbiter` |
-| Path | `optional-skills/autonomous-ai-agents/agent-merge-conflict-arbiter` |
-| Version | `1.0.0` |
-| Author | Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `Multi-Agent`, `Git`, `Merge-Conflict`, `Kanban`, `Arbitration` |
-| Related skills | [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md) |
+|                |                                                                                                            |
+| -------------- | ---------------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/autonomous-ai-agents/agent-merge-conflict-arbiter` |
+| Path           | `optional-skills/autonomous-ai-agents/agent-merge-conflict-arbiter`                                        |
+| Version        | `1.0.0`                                                                                                    |
+| Author         | Hermes Agent                                                                                               |
+| License        | MIT                                                                                                        |
+| Platforms      | linux, macos, windows                                                                                      |
+| Tags           | `Multi-Agent`, `Git`, `Merge-Conflict`, `Kanban`, `Arbitration`                                            |
+| Related skills | [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md)                  |
 
 ## Reference: full SKILL.md
 
@@ -56,11 +56,11 @@ Resolve a git merge conflict between two AGENTS' branches as an impartial third 
 
 ## Quick Reference
 
-| Hunk class | Definition | Resolution |
-|---|---|---|
-| disjoint-intent | The two changes serve different goals and can coexist | Combine both |
-| same-question-different-answer | Both sides answered one design question differently | Pick ONE per stated intents; surface the decision |
-| superseded | One side's premise no longer holds after the other's change | Keep the surviving side; note why |
+| Hunk class                     | Definition                                                  | Resolution                                        |
+| ------------------------------ | ----------------------------------------------------------- | ------------------------------------------------- |
+| disjoint-intent                | The two changes serve different goals and can coexist       | Combine both                                      |
+| same-question-different-answer | Both sides answered one design question differently         | Pick ONE per stated intents; surface the decision |
+| superseded                     | One side's premise no longer holds after the other's change | Keep the surviving side; note why                 |
 
 Impartiality contract: never favor the side that spawned you; touch ONLY conflicted regions (no drive-by edits); every design-question pick must appear explicitly in the hand-back summary.
 

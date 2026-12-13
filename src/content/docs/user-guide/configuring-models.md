@@ -51,14 +51,14 @@ Hermes 使用两类模型槽位：
 
 ### 常见覆盖模式
 
-| 任务 | 何时覆盖 |
-|---|---|
-| **Title Gen（标题生成）** | 几乎总是。$0.10/M 的 flash 模型生成会话标题的效果与 Opus 相当。默认配置在 OpenRouter 上将此项设为 `google/gemini-3-flash-preview`。 |
-| **Vision（视觉）** | 当主模型是不支持视觉的编程模型时（如 Kimi、DeepSeek）。将其指向 `google/gemini-2.5-flash` 或 `gpt-4o-mini`。 |
-| **Compression（压缩）** | 当你在用 Opus/M2.7 的推理 token 来摘要上下文时。快速聊天模型以 1/50 的成本即可完成此工作。 |
-| **Approval（审批）** | 用于 `approval_mode: smart` — 由快速/廉价模型（haiku、flash、gpt-5-mini）决定是否自动批准低风险命令。此处使用昂贵模型是浪费。 |
-| **Review（审查）** | `/review` 审查子 agent。`auto` 使用主模型；可固定一个单独的（通常更强的）模型用于审查。参见[子智能体委派](./features/delegation.md)。 |
-| **MCP** | MCP 工具路由。通常保持 `auto` 即可。 |
+| 任务                       | 何时覆盖                                                                                                                                  |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Title Gen（标题生成）**  | 几乎总是。$0.10/M 的 flash 模型生成会话标题的效果与 Opus 相当。默认配置在 OpenRouter 上将此项设为 `google/gemini-3-flash-preview`。       |
+| **Vision（视觉）**         | 当主模型是不支持视觉的编程模型时（如 Kimi、DeepSeek）。将其指向 `google/gemini-2.5-flash` 或 `gpt-4o-mini`。                              |
+| **Compression（压缩）**    | 当你在用 Opus/M2.7 的推理 token 来摘要上下文时。快速聊天模型以 1/50 的成本即可完成此工作。                                                |
+| **Approval（审批）**       | 用于 `approval_mode: smart` — 由快速/廉价模型（haiku、flash、gpt-5-mini）决定是否自动批准低风险命令。此处使用昂贵模型是浪费。             |
+| **Review（审查）**         | `/review` 审查子 agent。`auto` 使用主模型；可固定一个单独的（通常更强的）模型用于审查。参见[子智能体委派](./features/delegation.md)。     |
+| **MCP**                    | MCP 工具路由。通常保持 `auto` 即可。                                                                                                      |
 | **Voice Chat（语音对话）** | 语音对话回复。通常选用比主模型更快的模型；语音轮次默认关闭推理，GPT-Live 语音对话不使用此槽位。参见[语音模式](./features/voice-mode.md)。 |
 
 更多 `config.yaml` 中的辅助模型选项（包括仪表板未列出的任务），见[辅助模型](./configuration.mdx#auxiliary-models)。
@@ -90,34 +90,37 @@ Hermes 使用两类模型槽位：
 通过仪表板保存时，Hermes 写入 `~/.hermes/config.yaml`：
 
 **主模型：**
+
 ```yaml
 model:
   provider: openrouter
   default: anthropic/claude-opus-4.7
-  base_url: ''        # cleared on provider switch
+  base_url: "" # cleared on provider switch
   api_mode: chat_completions
 ```
 
 **辅助覆盖示例（视觉任务使用 gemini-flash）：**
+
 ```yaml
 auxiliary:
   vision:
     provider: openrouter
     model: google/gemini-2.5-flash
-    base_url: ''
-    api_key: ''
+    base_url: ""
+    api_key: ""
     timeout: 120
     extra_body: {}
     download_timeout: 30
 ```
 
 **辅助任务处于 auto（默认）：**
+
 ```yaml
 auxiliary:
   compression:
     provider: auto
-    model: ''
-    base_url: ''
+    model: ""
+    base_url: ""
     # ... other fields unchanged
 ```
 

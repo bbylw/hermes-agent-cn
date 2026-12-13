@@ -56,16 +56,16 @@ https://ops.example.com/msgraph/webhook
 
 所有设置位于 `platforms.msgraph_webhook.extra` 下：
 
-| 设置 | 默认值 | 说明 |
-|------|--------|------|
-| `host` | `0.0.0.0` | HTTP 监听器的绑定地址。 |
-| `port` | `8646` | 绑定端口。 |
-| `webhook_path` | `/msgraph/webhook` | Graph POST 请求的 URL 路径。 |
-| `health_path` | `/health` | 就绪端点。 |
-| `client_state` | — | Graph 在每条通知中回传的共享密钥。使用 `hmac.compare_digest` 进行比较——使用 `openssl rand -hex 32` 生成。 |
-| `accepted_resources` | `[]`（接受全部） | Graph 资源路径/模式的白名单。末尾 `*` 作为前缀匹配。可容忍开头的 `/`。示例：`["communications/onlineMeetings", "chats/*/messages"]`。 |
-| `max_seen_receipts` | `5000` | 通知 ID 的去重缓存大小。达到上限时淘汰最旧的条目。 |
-| `allowed_source_cidrs` | `[]`（允许全部） | 可选的源 IP 白名单。见下文。 |
+| 设置                   | 默认值             | 说明                                                                                                                                  |
+| ---------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `host`                 | `0.0.0.0`          | HTTP 监听器的绑定地址。                                                                                                               |
+| `port`                 | `8646`             | 绑定端口。                                                                                                                            |
+| `webhook_path`         | `/msgraph/webhook` | Graph POST 请求的 URL 路径。                                                                                                          |
+| `health_path`          | `/health`          | 就绪端点。                                                                                                                            |
+| `client_state`         | —                  | Graph 在每条通知中回传的共享密钥。使用 `hmac.compare_digest` 进行比较——使用 `openssl rand -hex 32` 生成。                             |
+| `accepted_resources`   | `[]`（接受全部）   | Graph 资源路径/模式的白名单。末尾 `*` 作为前缀匹配。可容忍开头的 `/`。示例：`["communications/onlineMeetings", "chats/*/messages"]`。 |
+| `max_seen_receipts`    | `5000`             | 通知 ID 的去重缓存大小。达到上限时淘汰最旧的条目。                                                                                    |
+| `allowed_source_cidrs` | `[]`（允许全部）   | 可选的源 IP 白名单。见下文。                                                                                                          |
 
 大多数设置也有对应的环境变量（`MSGRAPH_WEBHOOK_*`），在 gateway 启动时合并到配置中（例外是 `host`，它仅可通过配置文件设置——参见上方说明）——参见[环境变量参考](../../reference/environment-variables.md#microsoft-graph-teams-meetings)。
 
@@ -111,24 +111,24 @@ MSGRAPH_WEBHOOK_ALLOWED_SOURCE_CIDRS="52.96.0.0/14,52.104.0.0/14"
 
 状态码说明：
 
-| 结果 | 状态码 |
-|------|--------|
-| 通知已接受或已去重 | 202 |
-| 验证握手（带 `validationToken` 的 GET） | 200（原样回传 token） |
-| 批次中所有条目的 clientState 均失败 | 403 |
-| JSON 格式错误 / 缺少 `value` 数组 / 未知资源 | 400 |
-| 源 IP 不在白名单中 | 403 |
-| 不带 `validationToken` 的裸 GET | 400 |
+| 结果                                         | 状态码                |
+| -------------------------------------------- | --------------------- |
+| 通知已接受或已去重                           | 202                   |
+| 验证握手（带 `validationToken` 的 GET）      | 200（原样回传 token） |
+| 批次中所有条目的 clientState 均失败          | 403                   |
+| JSON 格式错误 / 缺少 `value` 数组 / 未知资源 | 400                   |
+| 源 IP 不在白名单中                           | 403                   |
+| 不带 `validationToken` 的裸 GET              | 400                   |
 
 ## 故障排查
 
-| 问题 | 检查项 |
-|------|--------|
-| Graph 订阅验证失败 | 公开 URL 可访问，`/msgraph/webhook` 路径匹配，带 `validationToken` 的 GET 在 10 秒内以 `text/plain` 原样回传 token。 |
-| 通知 POST 成功但无内容被摄取 | `client_state` 与订阅时注册的值一致。如值已漂移，重新运行 `openssl rand -hex 32` 并创建新订阅。检查 `accepted_resources` 是否包含 Graph 发送的资源路径。 |
-| 每条通知均返回 403 | `clientState` 不匹配（伪造，或订阅时使用了不同的值）。使用 `hermes teams-pipeline subscribe --client-state "$MSGRAPH_WEBHOOK_CLIENT_STATE" ...` 重新创建订阅（需要安装 `teams-pipeline` 插件）。 |
-| 监听器已启动，但 `curl http://localhost:8646/health` 挂起 | 端口绑定冲突。检查 `ss -tlnp \| grep 8646`，如有需要更改 `port:`。 |
-| 来自 Microsoft 的真实 Graph 请求返回 403 | 源 IP 白名单范围过窄。临时移除 `allowed_source_cidrs`，确认流量正常后，将列表扩展至包含当前 Microsoft 出口范围。 |
+| 问题                                                      | 检查项                                                                                                                                                                                           |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Graph 订阅验证失败                                        | 公开 URL 可访问，`/msgraph/webhook` 路径匹配，带 `validationToken` 的 GET 在 10 秒内以 `text/plain` 原样回传 token。                                                                             |
+| 通知 POST 成功但无内容被摄取                              | `client_state` 与订阅时注册的值一致。如值已漂移，重新运行 `openssl rand -hex 32` 并创建新订阅。检查 `accepted_resources` 是否包含 Graph 发送的资源路径。                                         |
+| 每条通知均返回 403                                        | `clientState` 不匹配（伪造，或订阅时使用了不同的值）。使用 `hermes teams-pipeline subscribe --client-state "$MSGRAPH_WEBHOOK_CLIENT_STATE" ...` 重新创建订阅（需要安装 `teams-pipeline` 插件）。 |
+| 监听器已启动，但 `curl http://localhost:8646/health` 挂起 | 端口绑定冲突。检查 `ss -tlnp \| grep 8646`，如有需要更改 `port:`。                                                                                                                               |
+| 来自 Microsoft 的真实 Graph 请求返回 403                  | 源 IP 白名单范围过窄。临时移除 `allowed_source_cidrs`，确认流量正常后，将列表扩展至包含当前 Microsoft 出口范围。                                                                                 |
 
 ## 相关文档
 

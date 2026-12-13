@@ -14,11 +14,11 @@ Remote config 是 for fleet deployments，例如 Hermes Cloud。single machine w
 
 Set following in environment、in `~/.hermes/.env`，或 in managed `/etc/hermes/.env`（which wins over other two）。`config.yaml` 中的 value cannot select backend，because backend 是 what serves config。
 
-| Variable | Meaning |
-|---|---|
-| `HERMES_CONFIG_BACKEND=remote` | Use config plane instead of `config.yaml`（default `file`）。 |
-| `HERMES_CONFIG_INSTANCE_ID` | This agent's id in plane。Hermes Cloud sets it；on-prem operator sets it when registering agent。Required。 |
-| `HERMES_CONFIG_REMOTE_URL` | plane's base URL（default `https://config-config.nousresearch.com`）。 |
+| Variable                       | Meaning                                                                                                     |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `HERMES_CONFIG_BACKEND=remote` | Use config plane instead of `config.yaml`（default `file`）。                                               |
+| `HERMES_CONFIG_INSTANCE_ID`    | This agent's id in plane。Hermes Cloud sets it；on-prem operator sets it when registering agent。Required。 |
+| `HERMES_CONFIG_REMOTE_URL`     | plane's base URL（default `https://config-config.nousresearch.com`）。                                      |
 
 agent authenticates as itself：
 

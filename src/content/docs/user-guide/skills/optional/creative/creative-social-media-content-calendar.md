@@ -12,15 +12,15 @@ description: "Plan multi-platform social campaigns: briefs to posting"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/creative/social-media-content-calendar` 安装 |
-| 路径 | `optional-skills/creative/social-media-content-calendar` |
-| 版本 | `0.1.0` |
-| 作者 | Ben Barclay (benbarclay), Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `Social-Media`、`Content-Calendar`、`Campaigns`、`Publishing` |
+|          |                                                                                                                        |
+| -------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 —— 通过 `hermes skills install official/creative/social-media-content-calendar` 安装                              |
+| 路径     | `optional-skills/creative/social-media-content-calendar`                                                               |
+| 版本     | `0.1.0`                                                                                                                |
+| 作者     | Ben Barclay (benbarclay), Hermes Agent                                                                                 |
+| 许可证   | MIT                                                                                                                    |
+| 平台     | linux, macos, windows                                                                                                  |
+| 标签     | `Social-Media`、`Content-Calendar`、`Campaigns`、`Publishing`                                                          |
 | 相关技能 | [`xurl`](../../bundled/social-media/social-media-xurl.md)、[`humanizer`](../../bundled/creative/creative-humanizer.md) |
 
 ## 参考：完整 SKILL.md

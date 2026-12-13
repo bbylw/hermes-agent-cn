@@ -16,7 +16,7 @@ Hermes 可以在音频从提供商到达时流式播放，而不是等待完整�
 3. **TTS provider** —— 注册的 `StreamingTTSProvider` 把每句转为原始 PCM chunks（提供商声明的 `sample_rate` 下的 int16 mono）
 4. **Audio sink** —— 本地播放用 `sounddevice.OutputStream`（`speech.synthesis.speaker.stream_tts_to_speaker`），或网关平台适配器的 `write_streaming_tts` 接缝（`gateway/streaming_tts_consumer.py`）
 
-没有 chunked API 的提供商仍通过 proven 的同步 `text_to_speech_tool` 路径获得 per-*sentence* 播放，因此 edge（默认）也是对话式的。所有朗读文本都由 `speech.synthesis.text_normalize.prepare_spoken_text` 清洗（一个 cleaner，所有路径）。
+没有 chunked API 的提供商仍通过 proven 的同步 `text_to_speech_tool` 路径获得 per-_sentence_ 播放，因此 edge（默认）也是对话式的。所有朗读文本都由 `speech.synthesis.text_normalize.prepare_spoken_text` 清洗（一个 cleaner，所有路径）。
 
 ## 如何挑选提供商
 
@@ -31,8 +31,8 @@ Hermes 可以在音频从提供商到达时流式播放，而不是等待完整�
 tts:
   provider: gemini
   streaming:
-    provider: gemini      # 或 "auto"
-    min_len: 20           # 最短第一句（字符）单独朗读；CJK 设置用 ~6
+    provider: gemini # 或 "auto"
+    min_len: 20 # 最短第一句（字符）单独朗读；CJK 设置用 ~6
   gemini:
     model: gemini-2.5-flash-preview-tts
     voice: Kore
@@ -40,14 +40,14 @@ tts:
 
 ## 能力矩阵
 
-| 提供商 | 传输 | Chunked PCM | 凭证 |
-|---|---|---|---|
-| elevenlabs | chunked HTTP (`pcm_24000`) | 是 | `ELEVENLABS_API_KEY` / `tts.elevenlabs` |
-| openai | chunked HTTP (`with_streaming_response`, `pcm`) | 是 | `tts.openai.api_key` → env → managed gateway |
-| gemini | SSE (`streamGenerateContent?alt=sse`) | 是 | `GEMINI_API_KEY` / `GOOGLE_API_KEY` |
-| xai | WebSocket (`wss://api.x.ai/v1/tts`) | 是 | `XAI_API_KEY` 优先，否则 xAI OAuth（订阅 bearer 在 metered TTS 上 403） |
-| edge, piper, kitten, neutts, mistral, minimax, deepinfra, … | — | 否（per-sentence 同步回退） | 如常 |
-| plugin `TTSProvider` with `streams_pcm` | 插件的 `stream(format="pcm")` | 是，在其 `stream_sample_rate` | 插件自己的 |
+| 提供商                                                      | 传输                                            | Chunked PCM                   | 凭证                                                                    |
+| ----------------------------------------------------------- | ----------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------- |
+| elevenlabs                                                  | chunked HTTP (`pcm_24000`)                      | 是                            | `ELEVENLABS_API_KEY` / `tts.elevenlabs`                                 |
+| openai                                                      | chunked HTTP (`with_streaming_response`, `pcm`) | 是                            | `tts.openai.api_key` → env → managed gateway                            |
+| gemini                                                      | SSE (`streamGenerateContent?alt=sse`)           | 是                            | `GEMINI_API_KEY` / `GOOGLE_API_KEY`                                     |
+| xai                                                         | WebSocket (`wss://api.x.ai/v1/tts`)             | 是                            | `XAI_API_KEY` 优先，否则 xAI OAuth（订阅 bearer 在 metered TTS 上 403） |
+| edge, piper, kitten, neutts, mistral, minimax, deepinfra, … | —                                               | 否（per-sentence 同步回退）   | 如常                                                                    |
+| plugin `TTSProvider` with `streams_pcm`                     | 插件的 `stream(format="pcm")`                   | 是，在其 `stream_sample_rate` | 插件自己的                                                              |
 
 所有凭证查找经 `resolve_provider_secret()`（config > env/.env > credential pool）——从不裸读 env。流式 body 每句上限 16 MiB，镜像同步提供商的有界上游 body 不变量。
 

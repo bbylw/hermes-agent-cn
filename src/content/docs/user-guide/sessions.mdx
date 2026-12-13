@@ -15,6 +15,7 @@ Hermes Agent 自动将每次对话保存为一个 session。Session 支持对话
 1. **SQLite 数据库**（`~/.hermes/state.db`）——包含 FTS5 全文搜索的结构化 session 元数据，以及完整消息历史
 
 SQLite 数据库存储：
+
 - Session ID、来源平台、用户 ID
 - **Session 标题**（唯一、人类可读的名称）
 - 模型名称和配置
@@ -47,30 +48,30 @@ Hermes 存储 session 历史以便恢复对话，但不会在每次对话时重�
 
 每个 session 都标记了其来源平台：
 
-| 来源 | 描述 |
-|--------|-------------|
-| `cli` | 交互式 CLI（`hermes` 或 `hermes chat`） |
-| `telegram` | Telegram 消息 |
-| `discord` | Discord 服务器/私信 |
-| `slack` | Slack 工作区 |
-| `whatsapp` | WhatsApp 消息 |
-| `signal` | Signal 消息 |
-| `matrix` | Matrix 房间和私信 |
-| `mattermost` | Mattermost 频道 |
-| `email` | 电子邮件（IMAP/SMTP） |
-| `sms` | 通过 Twilio 的短信 |
-| `dingtalk` | 钉钉消息 |
-| `feishu` | 飞书/Lark 消息 |
-| `wecom` | 企业微信 |
-| `weixin` | 微信（个人版） |
-| `bluebubbles` | 通过 BlueBubbles macOS 服务器的 Apple iMessage |
-| `qqbot` | QQ Bot（腾讯 QQ）通过官方 API v2 |
-| `homeassistant` | Home Assistant 事件（插件） |
-| `webhook` | 传入 webhook |
-| `api-server` | API 服务器请求 |
-| `acp` | ACP 编辑器集成 |
-| `cron` | 定时 cron 任务 |
-| `batch` | 批处理运行 |
+| 来源            | 描述                                           |
+| --------------- | ---------------------------------------------- |
+| `cli`           | 交互式 CLI（`hermes` 或 `hermes chat`）        |
+| `telegram`      | Telegram 消息                                  |
+| `discord`       | Discord 服务器/私信                            |
+| `slack`         | Slack 工作区                                   |
+| `whatsapp`      | WhatsApp 消息                                  |
+| `signal`        | Signal 消息                                    |
+| `matrix`        | Matrix 房间和私信                              |
+| `mattermost`    | Mattermost 频道                                |
+| `email`         | 电子邮件（IMAP/SMTP）                          |
+| `sms`           | 通过 Twilio 的短信                             |
+| `dingtalk`      | 钉钉消息                                       |
+| `feishu`        | 飞书/Lark 消息                                 |
+| `wecom`         | 企业微信                                       |
+| `weixin`        | 微信（个人版）                                 |
+| `bluebubbles`   | 通过 BlueBubbles macOS 服务器的 Apple iMessage |
+| `qqbot`         | QQ Bot（腾讯 QQ）通过官方 API v2               |
+| `homeassistant` | Home Assistant 事件（插件）                    |
+| `webhook`       | 传入 webhook                                   |
+| `api-server`    | API 服务器请求                                 |
+| `acp`           | ACP 编辑器集成                                 |
+| `cron`          | 定时 cron 任务                                 |
+| `batch`         | 批处理运行                                     |
 
 ## CLI Session 恢复
 
@@ -123,10 +124,17 @@ Session ID 在退出 CLI session 时显示，也可通过 `hermes sessions list`
 
 恢复 session 时，Hermes 会在输入提示符前以样式化面板显示之前对话的紧凑摘要：
 
-<img className="docs-terminal-figure" src="/docs/img/docs/session-recap.svg" alt="恢复 Hermes session 时显示的「上次对话」摘要面板的样式化预览。" />
-<p className="docs-figure-caption">恢复模式会在返回实时提示符前显示一个紧凑摘要面板，包含最近的用户和助手轮次。</p>
+<img
+  className="docs-terminal-figure"
+  src="/docs/img/docs/session-recap.svg"
+  alt="恢复 Hermes session 时显示的「上次对话」摘要面板的样式化预览。"
+/>
+<p className="docs-figure-caption">
+  恢复模式会在返回实时提示符前显示一个紧凑摘要面板，包含最近的用户和助手轮次。
+</p>
 
 摘要内容：
+
 - 显示**用户消息**（金色 `●`）和**助手回复**（绿色 `◆`）
 - **截断**长消息（用户 300 字符，助手 200 字符/3 行）
 - **折叠工具调用**为带工具名称的计数（例如 `[3 tool calls: terminal, web_search]`）
@@ -138,7 +146,7 @@ Session ID 在退出 CLI session 时显示，也可通过 `hermes sessions list`
 
 ```yaml
 display:
-  resume_display: minimal   # 默认值: full
+  resume_display: minimal # 默认值: full
 ```
 
 :::tip
@@ -177,6 +185,7 @@ Session ID 格式为 `YYYYMMDD_HHMMSS_<hex>`——CLI/TUI session 使用 6 位�
 **恢复到 CLI：** 当你想回到桌面时，只需运行 `/resume <title>`（或在 shell 中运行 `hermes -r "<title>"`），从平台停止的地方继续。
 
 **故障模式：**
+
 - 未配置主频道 → CLI 拒绝并提示 `/sethome`。
 - 平台未启用/gateway 未运行 → CLI 在 60 秒后超时并显示明确消息，CLI session 保持完整。
 - 线程创建失败（权限不足、话题模式未开启）→ 直接回退到主频道并仍然完成切换；没有线程隔离，但切换本身有效。
@@ -274,12 +283,12 @@ What's the weather in Las Vegas?                    3d ago        tele   2025030
 
 `hermes sessions export` 是所有导出格式的统一入口，用 `--format` 选择：
 
-| 格式 | 输出 | 适用场景 |
-|------|------|----------|
-| `jsonl`（默认） | 每个 session 一个 JSON 对象 | 备份、机器可读的往返格式 |
-| `md` / `qmd` | 每个 session 一个 Markdown/Quarto 文件 + manifest | 可读归档、笔记 |
-| `html` | 单个独立页面（多 session 带侧边栏） | 分享、浏览 |
-| `trace` | Claude Code JSONL | HF Agent Trace Viewer、`--upload` |
+| 格式            | 输出                                              | 适用场景                          |
+| --------------- | ------------------------------------------------- | --------------------------------- |
+| `jsonl`（默认） | 每个 session 一个 JSON 对象                       | 备份、机器可读的往返格式          |
+| `md` / `qmd`    | 每个 session 一个 Markdown/Quarto 文件 + manifest | 可读归档、笔记                    |
+| `html`          | 单个独立页面（多 session 带侧边栏）               | 分享、浏览                        |
+| `trace`         | Claude Code JSONL                                 | HF Agent Trace Viewer、`--upload` |
 
 另有 `--only user-prompts` 只导出你的 prompt（jsonl 或 md）。
 
@@ -508,7 +517,7 @@ session_search()
 
 Agent 被提示在以下情况自动使用 session 搜索：
 
-> *"当用户引用过去对话中的内容，或你怀疑存在相关的先前上下文时，在要求用户重复之前先使用 session_search 召回。"*
+> _"当用户引用过去对话中的内容，或你怀疑存在相关的先前上下文时，在要求用户重复之前先使用 session_search 召回。"_
 
 典型触发词：「我们之前做过这个」、「还记得吗」、「上次」、「正如我提到的」，或任何当前窗口中没有的项目/人物/概念的引用。
 
@@ -518,14 +527,14 @@ Agent 被提示在以下情况自动使用 session 搜索：
 
 在消息平台上，session 通过从消息来源构建的确定性 session 键来标识：
 
-| 聊天类型 | 默认键格式 | 行为 |
-|-----------|--------------------|----------|
-| Telegram 私信 | `agent:main:telegram:dm:<chat_id>` | 每个私信聊天一个 session |
-| Discord 私信 | `agent:main:discord:dm:<chat_id>` | 每个私信聊天一个 session |
-| WhatsApp 私信 | `agent:main:whatsapp:dm:<canonical_identifier>` | 每个私信用户一个 session（存在映射时 LID/手机号别名合并为一个身份） |
-| 群聊 | `agent:main:<platform>:group:<chat_id>:<user_id>` | 当平台暴露用户 ID 时，群内每用户独立 session |
+| 聊天类型      | 默认键格式                                          | 行为                                                                                     |
+| ------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Telegram 私信 | `agent:main:telegram:dm:<chat_id>`                  | 每个私信聊天一个 session                                                                 |
+| Discord 私信  | `agent:main:discord:dm:<chat_id>`                   | 每个私信聊天一个 session                                                                 |
+| WhatsApp 私信 | `agent:main:whatsapp:dm:<canonical_identifier>`     | 每个私信用户一个 session（存在映射时 LID/手机号别名合并为一个身份）                      |
+| 群聊          | `agent:main:<platform>:group:<chat_id>:<user_id>`   | 当平台暴露用户 ID 时，群内每用户独立 session                                             |
 | 群组线程/话题 | `agent:main:<platform>:group:<chat_id>:<thread_id>` | 所有线程参与者共享 session（默认）。设置 `thread_sessions_per_user: true` 则每用户独立。 |
-| 频道 | `agent:main:<platform>:channel:<chat_id>:<user_id>` | 当平台暴露用户 ID 时，频道内每用户独立 session |
+| 频道          | `agent:main:<platform>:channel:<chat_id>:<user_id>` | 当平台暴露用户 ID 时，频道内每用户独立 session                                           |
 
 当 Hermes 无法获取共享聊天的参与者标识符时，回退为该房间共享一个 session。
 
@@ -552,13 +561,12 @@ Gateway 不会因空闲时间或每日时间边界而重置对话。需要新对
 重置计时环境变量均被忽略。缓存中的 agent 可以释放资源，但不会替换持久化对话。
 重启恢复的新鲜度限制仅约束自动继续执行，不会清除用户发送消息时加载的历史。
 
-
 ## 存储位置
 
-| 内容 | 路径 | 描述 |
-|------|------|-------------|
-| SQLite 数据库 | `~/.hermes/state.db` | 所有 session 元数据 + 带 FTS5 的消息 |
-| Gateway 消息 | `~/.hermes/state.db` | SQLite——所有 session 消息的权威存储 |
+| 内容             | 路径                               | 描述                                                       |
+| ---------------- | ---------------------------------- | ---------------------------------------------------------- |
+| SQLite 数据库    | `~/.hermes/state.db`               | 所有 session 元数据 + 带 FTS5 的消息                       |
+| Gateway 消息     | `~/.hermes/state.db`               | SQLite——所有 session 消息的权威存储                        |
 | Gateway 路由索引 | `~/.hermes/sessions/sessions.json` | 将 session 键映射到活跃 session ID（来源元数据、过期标志） |
 
 SQLite 数据库使用 WAL 模式支持并发读取和单写入，非常适合 gateway 的多平台架构。
@@ -591,11 +599,11 @@ state.db 后可安全删除。
 
 ```yaml
 sessions:
-  auto_prune: true          # 选择启用——默认为 false
-  retention_days: 90        # 保留已结束 session 的天数
-  vacuum_after_prune: true  # 清理后回收磁盘空间
+  auto_prune: true # 选择启用——默认为 false
+  retention_days: 90 # 保留已结束 session 的天数
+  vacuum_after_prune: true # 清理后回收磁盘空间
   min_vacuum_interval_days: 30 # 数据库重写的最短间隔天数
-  min_interval_hours: 24    # 清理间隔不短于此值
+  min_interval_hours: 24 # 清理间隔不短于此值
 ```
 
 活跃 session 永远不会被自动清理，无论时间多长。被压缩拆分成多个 session 的对话同样如此：只要后续任一段仍保留，其较早的段就会保留，并在整个对话符合条件后一起清理。

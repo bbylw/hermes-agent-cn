@@ -12,15 +12,15 @@ description: "通过 FindMy 追踪 Apple 设备/AirTag"
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
-| 路径 | `skills/apple/findmy` |
-| 版本 | `1.0.0` |
-| 作者 | Hermes Agent |
-| 许可证 | MIT |
-| 平台 | macos |
-| 标签 | `FindMy`, `AirTag`, `location`, `tracking`, `macOS`, `Apple` |
+|        |                                                              |
+| ------ | ------------------------------------------------------------ |
+| 来源   | 内置（默认安装）                                             |
+| 路径   | `skills/apple/findmy`                                        |
+| 版本   | `1.0.0`                                                      |
+| 作者   | Hermes Agent                                                 |
+| 许可证 | MIT                                                          |
+| 平台   | macos                                                        |
+| 标签   | `FindMy`, `AirTag`, `location`, `tracking`, `macOS`, `Apple` |
 
 ## 参考：完整 SKILL.md
 
@@ -63,6 +63,7 @@ screencapture -w -o /tmp/findmy.png
 ```
 
 然后使用 `vision_analyze` 读取截图：
+
 ```
 vision_analyze(image_url="/tmp/findmy.png", question="What devices/items are shown and what are their locations?")
 ```
@@ -107,6 +108,7 @@ peekaboo image --app "FindMy" --path /tmp/findmy-detail.png
 ```
 
 然后使用 vision 进行分析：
+
 ```
 vision_analyze(image_url="/tmp/findmy-detail.png", question="What is the location shown for this device/item? Include address and coordinates if visible.")
 ```

@@ -12,15 +12,15 @@ description: "Extract cited obligations, deadlines, tasks from documents"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 捆绑（默认安装） |
-| 路径 | `skills/productivity/document-to-action-items` |
-| 版本 | `0.1.0` |
-| 作者 | Ben Barclay (benbarclay), Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `Documents`、`OCR`、`Action-Items`、`Deadlines`、`Extraction` |
+|          |                                                                                                                                            |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 来源     | 捆绑（默认安装）                                                                                                                           |
+| 路径     | `skills/productivity/document-to-action-items`                                                                                             |
+| 版本     | `0.1.0`                                                                                                                                    |
+| 作者     | Ben Barclay (benbarclay), Hermes Agent                                                                                                     |
+| 许可证   | MIT                                                                                                                                        |
+| 平台     | linux, macos, windows                                                                                                                      |
+| 标签     | `Documents`、`OCR`、`Action-Items`、`Deadlines`、`Extraction`                                                                              |
 | 相关技能 | [`pdf`](../../bundled/productivity/productivity-pdf.md)、[`microsoft-office`](../../bundled/productivity/productivity-microsoft-office.md) |
 
 ## 参考：完整 SKILL.md

@@ -11,6 +11,7 @@ description: "完全跳过 LLM 的经典看门狗 cron 任务——脚本按计�
 Hermes 将此称为**无 agent 模式**。这是去掉 LLM 的 cron 系统。
 
 <!-- ascii-guard-ignore -->
+
 ```
    ┌──────────────────┐          ┌──────────────────┐
    │ scheduler tick   │  every   │ run script       │
@@ -24,6 +25,7 @@ Hermes 将此称为**无 agent 模式**。这是去掉 LLM 的 cron 系统。
                                  │ (telegram/disc…) │
                                  └──────────────────┘
 ```
+
 <!-- ascii-guard-ignore-end -->
 
 - **无 LLM 调用。** 零 token，零 agent 循环，零模型费用。
@@ -51,7 +53,7 @@ Hermes 将此称为**无 agent 模式**。这是去掉 LLM 的 cron 系统。
 
 > **你：** 每 5 分钟检查一次，如果内存超过 85% 就在 telegram 通知我
 >
-> **Hermes：** *（写入 `~/.hermes/scripts/memory-watchdog.sh`，然后以 `no_agent=true` 调用 `cronjob(...)`）*
+> **Hermes：** _（写入 `~/.hermes/scripts/memory-watchdog.sh`，然后以 `no_agent=true` 调用 `cronjob(...)`）_
 >
 > 已设置。每 5 分钟运行一次，仅在内存超过 85% 时告警 Telegram。脚本：`memory-watchdog.sh`。任务 ID：`abc123`。
 
@@ -85,7 +87,7 @@ cronjob(
 
 ### agent 为你决定的内容
 
-当你的请求类似"当 X 时告警我"或"每 N 分钟检查 Y，如果 Z 则通知我"，Hermes 的 `cronjob` 工具描述会指示它在消息内容完全由脚本决定时使用 `no_agent=True`。当请求需要推理时（*"总结新 issue"*、*"挑选最有趣的头条"*、*"起草一条友好提醒"*），则回退到普通的 LLM 驱动路径。
+当你的请求类似"当 X 时告警我"或"每 N 分钟检查 Y，如果 Z 则通知我"，Hermes 的 `cronjob` 工具描述会指示它在消息内容完全由脚本决定时使用 `no_agent=True`。当请求需要推理时（_"总结新 issue"_、_"挑选最有趣的头条"_、_"起草一条友好提醒"_），则回退到普通的 LLM 驱动路径。
 
 你不必自己指定 `--no-agent`。只需描述你想要的行为即可。
 
@@ -95,13 +97,13 @@ agent 可以用与创建任务相同的方式暂停、恢复、编辑和删除�
 
 > **你：** 今晚先停掉内存看门狗
 >
-> **Hermes：** *（调用 `cronjob(action='pause', job_id='abc123')`）*
+> **Hermes：** _（调用 `cronjob(action='pause', job_id='abc123')`）_
 >
 > 已暂停。说"重新开启"或执行 `hermes cron resume abc123` 可恢复。
 
 > **你：** 改成每 15 分钟一次
 >
-> **Hermes：** *（调用 `cronjob(action='update', job_id='abc123', schedule='every 15m')`）*
+> **Hermes：** _（调用 `cronjob(action='update', job_id='abc123', schedule='every 15m')`）_
 
 完整生命周期（创建 / 列出 / 更新 / 暂停 / 恢复 / 立即运行 / 删除）均可由 agent 操作，无需你学习任何 CLI 命令。
 
@@ -136,16 +138,15 @@ hermes cron run <job_id>    # 触发一次以测试
 
 就这些。无 prompt（提示词），无技能，无模型。
 
-
 ## 脚本输出与投递的映射关系
 
-| 脚本行为 | 结果 |
-|-----------------|--------|
-| 退出码 0，stdout 非空 | stdout 原样投递 |
-| 退出码 0，stdout 为空 | 静默执行——不投递 |
-| 退出码 0，stdout 最后一行包含 `{"wakeAgent": false}` | 静默执行（与 LLM 任务共用的门控） |
-| 非零退出码 | 投递错误告警（确保损坏的看门狗不会静默失败） |
-| 脚本超时 | 投递错误告警 |
+| 脚本行为                                             | 结果                                         |
+| ---------------------------------------------------- | -------------------------------------------- |
+| 退出码 0，stdout 非空                                | stdout 原样投递                              |
+| 退出码 0，stdout 为空                                | 静默执行——不投递                             |
+| 退出码 0，stdout 最后一行包含 `{"wakeAgent": false}` | 静默执行（与 LLM 任务共用的门控）            |
+| 非零退出码                                           | 投递错误告警（确保损坏的看门狗不会静默失败） |
+| 脚本超时                                             | 投递错误告警                                 |
 
 "空则静默"的行为是经典看门狗模式的关键：脚本可以每分钟运行一次，但只有在真正需要关注时，频道才会收到消息。
 
@@ -155,9 +156,9 @@ hermes cron run <job_id>    # 触发一次以测试
 
 解释器由文件扩展名决定：
 
-| 扩展名 | 解释器 |
-|-----------|-------------|
-| `.sh`、`.bash` | `/bin/bash` |
+| 扩展名         | 解释器                                                                           |
+| -------------- | -------------------------------------------------------------------------------- |
+| `.sh`、`.bash` | `/bin/bash`                                                                      |
 | 其他任意扩展名 | `sys.executable`（当前 Python），或一个[自定义解释器](#使用你自己的-python-环境) |
 
 我们有意**不**遵循 `#!/...` shebang——保持解释器集合明确且精简，可减少调度器信任的攻击面。
@@ -262,11 +263,11 @@ hermes cron create "*/15 * * * *" \
 
 ## 与其他模式的对比
 
-| 方式 | 运行内容 | 适用场景 |
-|----------|-----------|-------------|
-| `cronjob --no-agent`（本页） | 你的脚本，由 Hermes 调度 | 不需要推理的周期性看门狗 / 告警 / 指标 |
-| `cronjob`（默认，LLM） | 带可选预检脚本的 agent | 消息内容需要对数据进行推理时 |
-| OS cron + `curl` 到 [webhook 订阅](../user-guide/messaging/webhooks.mdx) | 你的脚本，由 OS 调度 | 当 Hermes 本身可能不健康时（即被监控对象） |
+| 方式                                                                     | 运行内容                 | 适用场景                                   |
+| ------------------------------------------------------------------------ | ------------------------ | ------------------------------------------ |
+| `cronjob --no-agent`（本页）                                             | 你的脚本，由 Hermes 调度 | 不需要推理的周期性看门狗 / 告警 / 指标     |
+| `cronjob`（默认，LLM）                                                   | 带可选预检脚本的 agent   | 消息内容需要对数据进行推理时               |
+| OS cron + `curl` 到 [webhook 订阅](../user-guide/messaging/webhooks.mdx) | 你的脚本，由 OS 调度     | 当 Hermes 本身可能不健康时（即被监控对象） |
 
 对于必须在 **gateway 宕机时也能触发**的关键系统健康看门狗，请使用 OS 级 cron 配合 `curl` 调用 Hermes webhook 订阅（或任何外部告警端点）——这些作为独立 OS 进程运行，不依赖 Hermes 是否在线。当被监控对象是外部系统时，in-gateway 调度器才是正确选择。
 

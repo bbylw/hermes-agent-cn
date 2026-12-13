@@ -14,12 +14,12 @@ description: "使用 Socket Mode 将 Hermes Agent 设置为 Slack 机器人"
 
 ## 概述
 
-| 组件 | 值 |
-|-----------|-------|
-| **库** | Python 的 `slack-bolt` / `slack_sdk`（Socket Mode） |
-| **连接方式** | WebSocket——无需公开 URL |
-| **所需认证令牌** | Bot Token（`xoxb-`）+ App-Level Token（`xapp-`） |
-| **用户标识** | Slack Member ID（例如 `U01ABC2DEF3`） |
+| 组件             | 值                                                  |
+| ---------------- | --------------------------------------------------- |
+| **库**           | Python 的 `slack-bolt` / `slack_sdk`（Socket Mode） |
+| **连接方式**     | WebSocket——无需公开 URL                             |
+| **所需认证令牌** | Bot Token（`xoxb-`）+ App-Level Token（`xapp-`）    |
+| **用户标识**     | Slack Member ID（例如 `U01ABC2DEF3`）               |
 
 ---
 
@@ -55,21 +55,21 @@ description: "使用 Socket Mode 将 Hermes Agent 设置为 Slack 机器人"
 
 在侧边栏导航至 **Features → OAuth & Permissions**。向下滚动至 **Scopes → Bot Token Scopes**，添加以下权限：
 
-| 权限范围 | 用途 |
-|-------|---------|
-| `chat:write` | 以机器人身份发送消息 |
-| `app_mentions:read` | 检测在频道中被 @ 提及的情况 |
-| `channels:history` | 读取机器人所在公开频道的消息 |
-| `channels:read` | 列出并获取公开频道信息 |
-| `groups:history` | 读取机器人被邀请加入的私有频道消息 |
-| `im:history` | 读取私信历史记录 |
-| `im:read` | 查看基本私信信息 |
-| `im:write` | 打开并管理私信 |
-| `mpim:history` | 读取群组私信（多人私信）历史记录 |
-| `mpim:read` | 查看基本群组私信信息 |
-| `users:read` | 查询用户信息 |
-| `files:read` | 读取并下载附件文件，包括语音备忘录/音频 |
-| `files:write` | 上传文件（图片、音频、文档） |
+| 权限范围            | 用途                                    |
+| ------------------- | --------------------------------------- |
+| `chat:write`        | 以机器人身份发送消息                    |
+| `app_mentions:read` | 检测在频道中被 @ 提及的情况             |
+| `channels:history`  | 读取机器人所在公开频道的消息            |
+| `channels:read`     | 列出并获取公开频道信息                  |
+| `groups:history`    | 读取机器人被邀请加入的私有频道消息      |
+| `im:history`        | 读取私信历史记录                        |
+| `im:read`           | 查看基本私信信息                        |
+| `im:write`          | 打开并管理私信                          |
+| `mpim:history`      | 读取群组私信（多人私信）历史记录        |
+| `mpim:read`         | 查看基本群组私信信息                    |
+| `users:read`        | 查询用户信息                            |
+| `files:read`        | 读取并下载附件文件，包括语音备忘录/音频 |
+| `files:write`       | 上传文件（图片、音频、文档）            |
 
 :::caution[缺少权限范围 = 功能缺失]
 没有 `channels:history` 和 `groups:history`，机器人**将无法接收频道消息**——它只能在私信中工作。没有 `files:read`，Hermes 可以聊天，但**无法可靠读取用户上传的附件**。这是最常被遗漏的权限范围。
@@ -77,8 +77,8 @@ description: "使用 Socket Mode 将 Hermes Agent 设置为 Slack 机器人"
 
 **可选权限范围：**
 
-| 权限范围 | 用途 |
-|-------|---------|
+| 权限范围      | 用途                   |
+| ------------- | ---------------------- |
 | `groups:read` | 列出并获取私有频道信息 |
 
 ---
@@ -109,13 +109,13 @@ Socket Mode 让机器人通过 WebSocket 连接，无需公开 URL。
 2. 将 **Enable Events** 切换为开启
 3. 展开 **Subscribe to bot events** 并添加：
 
-| 事件 | 是否必需 | 用途 |
-|-------|-----------|---------|
-| `message.im` | **必需** | 机器人接收私信 |
-| `message.mpim` | **必需** | 机器人接收其加入的**群组私信**（多人私信）消息 |
-| `message.channels` | **必需** | 机器人接收其加入的**公开**频道消息 |
-| `message.groups` | **推荐** | 机器人接收被邀请加入的**私有**频道消息 |
-| `app_mention` | **必需** | 防止机器人被 @ 提及时出现 Bolt SDK 错误 |
+| 事件               | 是否必需 | 用途                                           |
+| ------------------ | -------- | ---------------------------------------------- |
+| `message.im`       | **必需** | 机器人接收私信                                 |
+| `message.mpim`     | **必需** | 机器人接收其加入的**群组私信**（多人私信）消息 |
+| `message.channels` | **必需** | 机器人接收其加入的**公开**频道消息             |
+| `message.groups`   | **推荐** | 机器人接收被邀请加入的**私有**频道消息         |
+| `app_mention`      | **必需** | 防止机器人被 @ 提及时出现 Bolt SDK 错误        |
 
 4. 点击页面底部的 **Save Changes**
 
@@ -227,6 +227,7 @@ hermes slack manifest --write
 ```
 
 然后在 Slack 中：
+
 1. 打开 [https://api.slack.com/apps](https://api.slack.com/apps) →
    你的 Hermes 应用
 2. **Features → App Manifest → Edit**
@@ -239,7 +240,7 @@ hermes slack manifest --write
 
 ### 在话题（thread）中使用命令（`!cmd` 前缀）
 
-Slack 本身会阻止在话题回复中使用原生斜杠命令——在话题中尝试 `/queue`，Slack 会回复 *"/queue is not supported in threads. Sorry!"*。没有任何应用端设置可以重新启用它们；Slack 从不将它们传递给 Hermes。
+Slack 本身会阻止在话题回复中使用原生斜杠命令——在话题中尝试 `/queue`，Slack 会回复 _"/queue is not supported in threads. Sorry!"_。没有任何应用端设置可以重新启用它们；Slack 从不将它们传递给 Hermes。
 
 作为解决方案，Hermes 识别前导 `!` 作为在话题（以及任何其他地方）中有效的替代命令前缀。在话题回复中输入 `!queue`、`!stop`、`!model gpt-5.4` 等普通回复——Hermes 会以与斜杠形式完全相同的方式处理，并在同一话题中回复。
 
@@ -261,10 +262,10 @@ hermes slack manifest --slashes-only > /tmp/slashes.json
 
 了解 Hermes 在不同场景下的行为：
 
-| 场景 | 行为 |
-|---------|----------|
-| **私信** | 机器人响应每条消息——无需 @ 提及 |
-| **频道** | 机器人**仅在被 @ 提及时响应**（例如 `@Hermes Agent what time is it?`）。在频道中，Hermes 在该消息附带的话题中回复。 |
+| 场景     | 行为                                                                                                                                            |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| **私信** | 机器人响应每条消息——无需 @ 提及                                                                                                                 |
+| **频道** | 机器人**仅在被 @ 提及时响应**（例如 `@Hermes Agent what time is it?`）。在频道中，Hermes 在该消息附带的话题中回复。                             |
 | **话题** | 如果你在现有话题中 @ 提及 Hermes，它会在同一话题中回复。一旦机器人在话题中有活跃会话，**该话题中的后续回复无需 @ 提及**——机器人会自然跟进对话。 |
 
 :::tip
@@ -315,12 +316,12 @@ platforms:
       cron_continuable_surface: thread
 ```
 
-| 键 | 默认值 | 描述 |
-|-----|---------|-------------|
-| `platforms.slack.reply_to_mode` | `"first"` | 多部分消息的话题模式：`"off"`、`"first"` 或 `"all"` |
-| `platforms.slack.extra.reply_in_thread` | `true` | 为 `false` 时，频道消息直接回复而非话题。已在话题中的消息仍在话题中回复。 |
-| `platforms.slack.extra.reply_broadcast` | `false` | 为 `true` 时，话题回复也会发布到主频道。仅广播第一个分块。 |
-| `platforms.slack.extra.rich_blocks` | `false` | 为 `true` 时，Agent 消息会渲染为 [Block Kit](https://docs.slack.dev/block-kit/) 区块（标题、分隔线、真正的嵌套列表以及原生表格）。始终附带纯文本回退。超出 Slack 限制的表格会回退为对齐的等宽文本。无需重新安装应用——这仅是发送端的改动。 |
+| 键                                               | 默认值     | 描述                                                                                                                                                                                                                                                |
+| ------------------------------------------------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `platforms.slack.reply_to_mode`                  | `"first"`  | 多部分消息的话题模式：`"off"`、`"first"` 或 `"all"`                                                                                                                                                                                                 |
+| `platforms.slack.extra.reply_in_thread`          | `true`     | 为 `false` 时，频道消息直接回复而非话题。已在话题中的消息仍在话题中回复。                                                                                                                                                                           |
+| `platforms.slack.extra.reply_broadcast`          | `false`    | 为 `true` 时，话题回复也会发布到主频道。仅广播第一个分块。                                                                                                                                                                                          |
+| `platforms.slack.extra.rich_blocks`              | `false`    | 为 `true` 时，Agent 消息会渲染为 [Block Kit](https://docs.slack.dev/block-kit/) 区块（标题、分隔线、真正的嵌套列表以及原生表格）。始终附带纯文本回退。超出 Slack 限制的表格会回退为对齐的等宽文本。无需重新安装应用——这仅是发送端的改动。           |
 | `platforms.slack.extra.cron_continuable_surface` | `"thread"` | [可继续 cron 任务](../features/cron.md)的投递方式。`"thread"` 为每次投递新建专用话题（默认）；`"in_channel"` 直接平铺投递到频道时间线。使用 `in_channel` 时需搭配 `reply_in_thread: false`（及 `require_mention: false`），纯文本回复即可继续任务。 |
 
 ### 会话隔离
@@ -374,8 +375,8 @@ Slack 支持两种模式：默认情况下需要 `@mention` 才能开始对话�
 ```yaml
 slack:
   allowed_channels:
-    - "C0123456789"   # #ops
-    - "C0987654321"   # #incident-response
+    - "C0123456789" # #ops
+    - "C0987654321" # #incident-response
 ```
 
 或通过环境变量（逗号分隔）：
@@ -563,26 +564,27 @@ slack:
 ```
 
 注意事项：
+
 - 绑定按频道 ID 匹配。对于绑定频道中的话题消息，话题继承父频道的绑定。
 - 技能仅在会话开始时加载（新会话开始时）。如果更改绑定，请运行 `/new` 使其生效。
 - 与 `channel_prompts` 结合使用，可在技能指令之上为每个频道设置语气/约束。
 
 ## 故障排除
 
-| 问题 | 解决方案 |
-|---------|----------|
-| 机器人不响应私信 | 验证 `message.im` 在事件订阅中，且应用已重新安装 |
-| 机器人在私信中正常但在频道中不响应 | **最常见问题。** 将 `message.channels` 和 `message.groups` 添加到事件订阅，重新安装应用，并用 `/invite @Hermes Agent` 邀请机器人加入频道 |
-| 机器人不响应频道中的 @mention | 1) 检查 `message.channels` 事件是否已订阅。2) 机器人必须被邀请到频道。3) 确保已添加 `channels:history` 权限范围。4) 更改权限范围/事件后重新安装应用 |
-| 机器人忽略私有频道中的消息 | 添加 `message.groups` 事件订阅和 `groups:history` 权限范围，然后重新安装应用并 `/invite` 机器人 |
-| 机器人不响应群组私信（多人私信） | 添加 `message.mpim` 事件订阅和 `mpim:history` 权限范围（以及 `mpim:read`），然后**重新安装**应用。没有 `message.mpim`，即使 1:1 私信正常，Slack 也永远不会向机器人投递群组私信消息。 |
-| 私信中出现"向此应用发送消息已被关闭" | 在 App Home 设置中启用 **Messages Tab**（见第五步） |
-| "not_authed" 或 "invalid_auth" 错误 | 重新生成 Bot Token 和 App Token，更新 `.env` |
-| 机器人响应但无法在频道中发帖 | 用 `/invite @Hermes Agent` 邀请机器人加入频道 |
-| 机器人可以聊天但无法读取上传的图片/文件 | 添加 `files:read`，然后**重新安装**应用。当 Slack 返回权限范围/认证/权限失败时，Hermes 现在会在聊天中显示附件访问诊断信息。 |
-| `missing_scope` 错误 | 在 OAuth & Permissions 中添加所需权限范围，然后**重新安装**应用 |
-| Socket 频繁断开 | 检查你的网络；Bolt 会自动重连，但不稳定的连接会导致延迟 |
-| 更改了权限范围/事件但没有任何变化 | 更改任何权限范围或事件订阅后，**必须重新安装**应用到工作区 |
+| 问题                                    | 解决方案                                                                                                                                                                             |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 机器人不响应私信                        | 验证 `message.im` 在事件订阅中，且应用已重新安装                                                                                                                                     |
+| 机器人在私信中正常但在频道中不响应      | **最常见问题。** 将 `message.channels` 和 `message.groups` 添加到事件订阅，重新安装应用，并用 `/invite @Hermes Agent` 邀请机器人加入频道                                             |
+| 机器人不响应频道中的 @mention           | 1) 检查 `message.channels` 事件是否已订阅。2) 机器人必须被邀请到频道。3) 确保已添加 `channels:history` 权限范围。4) 更改权限范围/事件后重新安装应用                                  |
+| 机器人忽略私有频道中的消息              | 添加 `message.groups` 事件订阅和 `groups:history` 权限范围，然后重新安装应用并 `/invite` 机器人                                                                                      |
+| 机器人不响应群组私信（多人私信）        | 添加 `message.mpim` 事件订阅和 `mpim:history` 权限范围（以及 `mpim:read`），然后**重新安装**应用。没有 `message.mpim`，即使 1:1 私信正常，Slack 也永远不会向机器人投递群组私信消息。 |
+| 私信中出现"向此应用发送消息已被关闭"    | 在 App Home 设置中启用 **Messages Tab**（见第五步）                                                                                                                                  |
+| "not_authed" 或 "invalid_auth" 错误     | 重新生成 Bot Token 和 App Token，更新 `.env`                                                                                                                                         |
+| 机器人响应但无法在频道中发帖            | 用 `/invite @Hermes Agent` 邀请机器人加入频道                                                                                                                                        |
+| 机器人可以聊天但无法读取上传的图片/文件 | 添加 `files:read`，然后**重新安装**应用。当 Slack 返回权限范围/认证/权限失败时，Hermes 现在会在聊天中显示附件访问诊断信息。                                                          |
+| `missing_scope` 错误                    | 在 OAuth & Permissions 中添加所需权限范围，然后**重新安装**应用                                                                                                                      |
+| Socket 频繁断开                         | 检查你的网络；Bolt 会自动重连，但不稳定的连接会导致延迟                                                                                                                              |
+| 更改了权限范围/事件但没有任何变化       | 更改任何权限范围或事件订阅后，**必须重新安装**应用到工作区                                                                                                                           |
 
 ### 快速检查清单
 

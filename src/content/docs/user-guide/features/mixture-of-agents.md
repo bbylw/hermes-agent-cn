@@ -34,12 +34,14 @@ Your prompt
 ## When to Use MoA
 
 MoA 最有用 when:
+
 - **Quality matters more than speed** — 你想要 best possible answer
 - **Complex reasoning** — 需要 multiple perspectives 的 tasks
 - **Creative work** — 结合 different stylistic approaches
 - **Analysis** — 不同 models 可能 catch different things
 
 MoA 用处较小 when:
+
 - **Speed is critical** — 它比 single-model responses 花更长时间
 - **Simple queries** — trivial questions 的 overhead 不值得
 - **Cost-sensitive** — 多个 model calls cost more
@@ -51,30 +53,30 @@ MoA 用处较小 when:
 ```yaml
 mixture_of_agents:
   enabled: true
-  
+
   # Models used as references (run in parallel)
   reference_models:
     - "openai/gpt-4o-mini"
     - "anthropic/claude-3-5-sonnet"
     - "google/gemini-2.0-flash"
-  
+
   # Model used to aggregate/synthesize responses
   aggregator_model: "anthropic/claude-3-opus"
-  
+
   # Optional settings
-  timeout: 120  # seconds
+  timeout: 120 # seconds
   max_retries: 2
 ```
 
 ### Configuration Options
 
-| Option | Default | Description |
-|--------|---------|-------------|
-| `enabled` | `false` | Enable/disable MoA |
-| `reference_models` | `[]` | List of models to use as references |
-| `aggregator_model` | `""` | Model for final synthesis |
-| `timeout` | `120` | Maximum time to wait for all models |
-| `max_retries` | `2` | Retries for failed model calls |
+| Option             | Default | Description                         |
+| ------------------ | ------- | ----------------------------------- |
+| `enabled`          | `false` | Enable/disable MoA                  |
+| `reference_models` | `[]`    | List of models to use as references |
+| `aggregator_model` | `""`    | Model for final synthesis           |
+| `timeout`          | `120`   | Maximum time to wait for all models |
+| `max_retries`      | `2`     | Retries for failed model calls      |
 
 ## Using MoA
 
@@ -108,17 +110,19 @@ print(result.reference_responses)  # Individual model responses
 ## Model Selection Tips
 
 For best results:
+
 - **Reference models**: Use diverse models with different strengths
 - **Aggregator model**: Use most capable model available
 - **Avoid**: Using same model family for all references
 
 Example good configuration:
+
 ```yaml
 reference_models:
-  - "openai/gpt-4o-mini"      # Fast, good general knowledge
-  - "anthropic/claude-3-haiku"  # Good reasoning
-  - "google/gemini-flash"       # Different training data
-aggregator_model: "anthropic/claude-3-5-sonnet"  # Strong synthesis
+  - "openai/gpt-4o-mini" # Fast, good general knowledge
+  - "anthropic/claude-3-haiku" # Good reasoning
+  - "google/gemini-flash" # Different training data
+aggregator_model: "anthropic/claude-3-5-sonnet" # Strong synthesis
 ```
 
 ## Performance Considerations
@@ -137,16 +141,19 @@ aggregator_model: "anthropic/claude-3-5-sonnet"  # Strong synthesis
 ## Troubleshooting
 
 ### "MoA timeout"
+
 - Increase `timeout` setting
 - Use faster reference models
 - Reduce number of reference models
 
 ### "Rate limit exceeded"
+
 - Stagger model calls
 - Use different providers
 - Reduce concurrency
 
 ### "Poor quality results"
+
 - Ensure aggregator model is capable enough
 - Use more diverse reference models
 - Check that reference models are actually different
@@ -154,6 +161,7 @@ aggregator_model: "anthropic/claude-3-5-sonnet"  # Strong synthesis
 ## Integration with Other Features
 
 MoA works alongside:
+
 - **Smart Model Routing**: MoA can be enabled only for complex tasks
 - **Context Compression**: Compressed context passed to all models
 - **Tool Use**: MoA responses can include tool calls

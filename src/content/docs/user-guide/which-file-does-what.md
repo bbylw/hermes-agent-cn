@@ -10,13 +10,13 @@ description: "SOUL.md vs USER.md vs MEMORY.md vs AGENTS.md — a one-page map of
 
 ## The Master Table
 
-| File | What it holds | Who writes it | When the agent sees it | Where it lives |
-|------|---------------|---------------|------------------------|----------------|
-| **SOUL.md** | agent's primary identity — personality、tone、communication style、what to avoid stylistically | You。Hermes seeds starter file automatically if one doesn't exist；existing files never overwritten | Slot #1 of system prompt，at session start | `~/.hermes/SOUL.md`（or `$HERMES_HOME/SOUL.md` with custom home）—— never working directory |
-| **USER.md** | User profile — your name、role、preferences、communication style、expectations | agent，via `memory` tool（you can gate saves with `write_approval`，或 edit entries via `hermes journey edit`） | Injected into system prompt as frozen snapshot at session start | `~/.hermes/memories/` |
-| **MEMORY.md** | Agent's personal notes — environment facts、project conventions、tool quirks、things learned | agent，via `memory` tool（same gating 与 editing options as USER.md） | Injected into system prompt as frozen snapshot at session start | `~/.hermes/memories/` |
-| **AGENTS.md** | Project instructions、conventions、architecture — commands、ports、paths、repo-specific workflows | You（or whoever authors project） | Loaded into system prompt at startup from working directory；nested copies discovered progressively as agent navigates subdirectories | Project working directory + subdirectories |
-| **.hermes.md** / **HERMES.md** | Project instructions，like AGENTS.md but Hermes-specific 且 highest priority | You | Loaded into system prompt at startup（first match wins over AGENTS.md） | Your project — discovery walks up to git root |
+| File                           | What it holds                                                                                     | Who writes it                                                                                                   | When the agent sees it                                                                                                                | Where it lives                                                                              |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **SOUL.md**                    | agent's primary identity — personality、tone、communication style、what to avoid stylistically    | You。Hermes seeds starter file automatically if one doesn't exist；existing files never overwritten             | Slot #1 of system prompt，at session start                                                                                            | `~/.hermes/SOUL.md`（or `$HERMES_HOME/SOUL.md` with custom home）—— never working directory |
+| **USER.md**                    | User profile — your name、role、preferences、communication style、expectations                    | agent，via `memory` tool（you can gate saves with `write_approval`，或 edit entries via `hermes journey edit`） | Injected into system prompt as frozen snapshot at session start                                                                       | `~/.hermes/memories/`                                                                       |
+| **MEMORY.md**                  | Agent's personal notes — environment facts、project conventions、tool quirks、things learned      | agent，via `memory` tool（same gating 与 editing options as USER.md）                                           | Injected into system prompt as frozen snapshot at session start                                                                       | `~/.hermes/memories/`                                                                       |
+| **AGENTS.md**                  | Project instructions、conventions、architecture — commands、ports、paths、repo-specific workflows | You（or whoever authors project）                                                                               | Loaded into system prompt at startup from working directory；nested copies discovered progressively as agent navigates subdirectories | Project working directory + subdirectories                                                  |
+| **.hermes.md** / **HERMES.md** | Project instructions，like AGENTS.md but Hermes-specific 且 highest priority                      | You                                                                                                             | Loaded into system prompt at startup（first match wins over AGENTS.md）                                                               | Your project — discovery walks up to git root                                               |
 
 :::info[One project context file per session]
 Only **one** project context type loaded per session，first match wins：`.hermes.md` → `AGENTS.md` → `CLAUDE.md` → `.cursorrules`。`SOUL.md` always loaded independently as agent identity——it is not part of that priority chain。full list including `CLAUDE.md` 与 `.cursorrules` compatibility 见 [Context Files](./features/context-files.md)。
@@ -24,10 +24,10 @@ Only **one** project context type loaded per session，first match wins：`.herm
 
 Useful shorthand：
 
-- **SOUL.md** 是 who agent *is* —— if it should follow you everywhere，it belongs here。
-- **USER.md** 是 who *you* are —— agent maintains it for you。
-- **MEMORY.md** 是 what agent has *learned* —— it maintains this itself too。
-- **AGENTS.md**（or `.hermes.md`）是 what *project* needs —— if it belongs to a project，it belongs here。
+- **SOUL.md** 是 who agent _is_ —— if it should follow you everywhere，it belongs here。
+- **USER.md** 是 who _you_ are —— agent maintains it for you。
+- **MEMORY.md** 是 what agent has _learned_ —— it maintains this itself too。
+- **AGENTS.md**（or `.hermes.md`）是 what _project_ needs —— if it belongs to a project，it belongs here。
 
 ## "Why did it forget what I just said?"
 
@@ -41,7 +41,7 @@ Memory（MEMORY.md 与 USER.md）injected into system prompt as **frozen snapsho
 
 ### "I told it my name mid-session and it acted like it never heard it"
 
-If agent saved your name to memory，save worked——check with `memory` tool's responses 或 `hermes journey list`。你 seeing 是 frozen-snapshot rule above：system prompt doesn't refresh mid-session，so *injected* memory block still shows session-start state。agent can still use what you told it within current conversation（it's in context），且 saved entry will be in system prompt from next session onward。same applies to edits you make to `SOUL.md` 或 `AGENTS.md` while session running：context assembled at session start，so restart session to pick up changes。long-running gateway conversations 你 don't want to reset，`hermes sessions refresh-prompts` makes them adopt updated files on next turn while keeping history（见 [Refresh Prompts After a Profile Update](./sessions.mdx#refresh-prompts-after-a-profile-update)）。
+If agent saved your name to memory，save worked——check with `memory` tool's responses 或 `hermes journey list`。你 seeing 是 frozen-snapshot rule above：system prompt doesn't refresh mid-session，so _injected_ memory block still shows session-start state。agent can still use what you told it within current conversation（it's in context），且 saved entry will be in system prompt from next session onward。same applies to edits you make to `SOUL.md` 或 `AGENTS.md` while session running：context assembled at session start，so restart session to pick up changes。long-running gateway conversations 你 don't want to reset，`hermes sessions refresh-prompts` makes them adopt updated files on next turn while keeping history（见 [Refresh Prompts After a Profile Update](./sessions.mdx#refresh-prompts-after-a-profile-update)）。
 
 :::tip[Quick decision guide]
 - Want to change how agent **talks**? Edit `~/.hermes/SOUL.md` — [Personality & SOUL.md](./features/personality.md)。

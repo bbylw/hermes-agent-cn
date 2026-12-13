@@ -24,19 +24,19 @@ hermes setup --portal
 
 Portal 代理了来自整个生态系统的精选 agentic 模型目录——统一计入你的 Nous 订阅，而非每个厂商单独充值。
 
-| 系列 | 模型 |
-|--------|--------|
-| **Anthropic Claude** | Opus、Sonnet、Haiku（4.x 系列） |
-| **OpenAI** | GPT-5.4、o 系列推理模型 |
-| **Google Gemini** | 2.5 Pro、2.5 Flash |
-| **DeepSeek** | DeepSeek V3.2、DeepSeek-R1 |
-| **Qwen** | Qwen3 系列、Qwen Coder |
-| **Kimi / Moonshot** | Kimi-K2、Kimi-Latest |
-| **GLM / Zhipu** | GLM-4.6、GLM-4-Plus |
-| **MiniMax** | M2.7、M1 |
-| **xAI** | Grok-4、Grok-3 |
-| **Hermes** | Hermes-4-70B、Hermes-4-405B（对话，见[下方说明](#a-note-on-hermes-4)） |
-| **+ 其他所有模型** | 240+ 额外模型——完整的 agentic 前沿生态 |
+| 系列                 | 模型                                                                   |
+| -------------------- | ---------------------------------------------------------------------- |
+| **Anthropic Claude** | Opus、Sonnet、Haiku（4.x 系列）                                        |
+| **OpenAI**           | GPT-5.4、o 系列推理模型                                                |
+| **Google Gemini**    | 2.5 Pro、2.5 Flash                                                     |
+| **DeepSeek**         | DeepSeek V3.2、DeepSeek-R1                                             |
+| **Qwen**             | Qwen3 系列、Qwen Coder                                                 |
+| **Kimi / Moonshot**  | Kimi-K2、Kimi-Latest                                                   |
+| **GLM / Zhipu**      | GLM-4.6、GLM-4-Plus                                                    |
+| **MiniMax**          | M2.7、M1                                                               |
+| **xAI**              | Grok-4、Grok-3                                                         |
+| **Hermes**           | Hermes-4-70B、Hermes-4-405B（对话，见[下方说明](#a-note-on-hermes-4)） |
+| **+ 其他所有模型**   | 240+ 额外模型——完整的 agentic 前沿生态                                 |
 
 底层上，Portal 会为每个模型选择最合适的后端——部分模型通过 OpenRouter 路由，其他模型则通过专有或备用提供商，且某个模型的路由方式可能随时间调整。所有用量都统一计入你的 Nous 订阅。在会话中途用 `/model` 即可在 Claude Sonnet 4.6（适合代码）和 Gemini 2.5 Pro（适合长上下文）之间切换——无需新凭证，无需充值，不会遇到余额为零的意外报错。
 
@@ -48,13 +48,13 @@ Portal 代理了来自整个生态系统的精选 agentic 模型目录——统�
 
 同一订阅还解锁了 [Tool Gateway](../user-guide/features/tool-gateway.md)，将 Hermes Agent 的工具调用路由至 Nous 托管的基础设施。五个后端，一次登录：
 
-| 工具 | 合作方 | 功能说明 |
-|------|---------|--------------|
-| **网页搜索与抓取** | Nous 托管 | Agent 级搜索与整页内容提取。无需搜索 API 密钥，无需管理速率限制。 |
-| **图像生成** | FAL | 单一端点下的九个模型：FLUX 2 Klein 9B、FLUX 2 Pro、Z-Image Turbo、Nano Banana Pro（Gemini 3 Pro Image）、GPT Image 1.5、GPT Image 2、Ideogram V3、Recraft V4 Pro、Qwen Image。 |
-| **文字转语音** | OpenAI TTS | 无需独立 OpenAI 密钥的高质量 TTS。在各消息平台上启用[语音模式](../user-guide/features/voice-mode.md)。 |
-| **云端浏览器自动化** | Browser Use | 由 `browser_exec` 通过 CDP 驱动的无头云端 Chromium 会话。无需 Browserbase 账号。 |
-| **云端终端沙箱** | Modal | 用于代码执行的无服务器终端沙箱（可选附加项）。 |
+| 工具                 | 合作方      | 功能说明                                                                                                                                                                       |
+| -------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **网页搜索与抓取**   | Nous 托管   | Agent 级搜索与整页内容提取。无需搜索 API 密钥，无需管理速率限制。                                                                                                              |
+| **图像生成**         | FAL         | 单一端点下的九个模型：FLUX 2 Klein 9B、FLUX 2 Pro、Z-Image Turbo、Nano Banana Pro（Gemini 3 Pro Image）、GPT Image 1.5、GPT Image 2、Ideogram V3、Recraft V4 Pro、Qwen Image。 |
+| **文字转语音**       | OpenAI TTS  | 无需独立 OpenAI 密钥的高质量 TTS。在各消息平台上启用[语音模式](../user-guide/features/voice-mode.md)。                                                                         |
+| **云端浏览器自动化** | Browser Use | 由 `browser_exec` 通过 CDP 驱动的无头云端 Chromium 会话。无需 Browserbase 账号。                                                                                               |
+| **云端终端沙箱**     | Modal       | 用于代码执行的无服务器终端沙箱（可选附加项）。                                                                                                                                 |
 
 不使用 gateway 的话，接入上述每项服务意味着：一个网页搜索账号、一个 FAL 账号、一个 Browser Use 账号、一个 OpenAI 密钥、一个 Modal 账号——五次独立注册、五个独立控制台、五套独立充值流程。使用 gateway 后，所有内容通过一个订阅统一路由。
 
@@ -204,7 +204,7 @@ Tool Gateway 是按工具单独选择启用的，而非全部或全不。完整�
 ```yaml
 model:
   provider: nous
-  default: anthropic/claude-sonnet-4.6     # 或你选择的其他模型
+  default: anthropic/claude-sonnet-4.6 # 或你选择的其他模型
   base_url: https://inference.nousresearch.com/v1
 ```
 
@@ -212,7 +212,7 @@ Tool Gateway 设置位于各自工具的配置节下：
 
 ```yaml
 web:
-  backend: nous       # 网页搜索/抓取通过 Tool Gateway 路由
+  backend: nous # 网页搜索/抓取通过 Tool Gateway 路由
 
 image_gen:
   provider: nous

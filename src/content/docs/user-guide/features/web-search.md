@@ -19,16 +19,16 @@ Hermes Agent 内置两个可供模型调用的网页工具，由多个提供商�
 
 ## 后端
 
-| 提供商 | 环境变量 | 搜索 | 提取 | 免费层级 |
-|----------|---------|--------|---------|-----------|
-| **Firecrawl**（默认） | `FIRECRAWL_API_KEY` | ✔ | ✔ | 500 积分/月 |
-| **SearXNG** | `SEARXNG_URL` | ✔ | — | ✔ 免费（自托管） |
-| **Brave Search（免费层级）** | `BRAVE_SEARCH_API_KEY` | ✔ | — | 2 000 次查询/月 |
-| **DDGS (DuckDuckGo)** | —（无需密钥） | ✔ | — | ✔ 免费 |
-| **Tavily** | `TAVILY_API_KEY` | ✔ | ✔ | 1 000 次搜索/月 |
-| **Exa** | `EXA_API_KEY` | ✔ | ✔ | 1 000 次搜索/月 |
-| **Parallel** | `PARALLEL_API_KEY` | ✔ | ✔ | 付费 |
-| **xAI (Grok)** | `XAI_API_KEY` 或 `hermes auth login xai-oauth` | ✔ | — | 付费（SuperGrok 或按 token 计费） |
+| 提供商                       | 环境变量                                       | 搜索 | 提取 | 免费层级                          |
+| ---------------------------- | ---------------------------------------------- | ---- | ---- | --------------------------------- |
+| **Firecrawl**（默认）        | `FIRECRAWL_API_KEY`                            | ✔    | ✔    | 500 积分/月                       |
+| **SearXNG**                  | `SEARXNG_URL`                                  | ✔    | —    | ✔ 免费（自托管）                  |
+| **Brave Search（免费层级）** | `BRAVE_SEARCH_API_KEY`                         | ✔    | —    | 2 000 次查询/月                   |
+| **DDGS (DuckDuckGo)**        | —（无需密钥）                                  | ✔    | —    | ✔ 免费                            |
+| **Tavily**                   | `TAVILY_API_KEY`                               | ✔    | ✔    | 1 000 次搜索/月                   |
+| **Exa**                      | `EXA_API_KEY`                                  | ✔    | ✔    | 1 000 次搜索/月                   |
+| **Parallel**                 | `PARALLEL_API_KEY`                             | ✔    | ✔    | 付费                              |
+| **xAI (Grok)**               | `XAI_API_KEY` 或 `hermes auth login xai-oauth` | ✔    | —    | 付费（SuperGrok 或按 token 计费） |
 
 Brave Search、DDGS 和 xAI 均为**仅搜索**——如果同时需要 `web_extract`，可将其中任意一个与 Firecrawl/Tavily/Exa/Parallel 配合使用。DDGS 底层使用 [`ddgs` Python 包](https://pypi.org/project/ddgs/)；若尚未安装，请运行 `python -c "import pm; pm.sync_venv(['ddgs'], explicit=True)"`（或让 Hermes 在首次使用时懒加载安装）。xAI 通过 Responses API 运行 Grok 服务端的 `web_search` 工具——结果由 LLM 生成而非基于索引，因此标题、描述和 URL 选择均为模型输出（参见下方[信任模型说明](#xai-grok)）。
 
@@ -44,11 +44,11 @@ Brave Search、DDGS 和 xAI 均为**仅搜索**——如果同时需要 `web_ext
 
 后端返回的原始页面 markdown 可能非常庞大（论坛帖子、文档站点、带嵌入评论的新闻文章）。为保持上下文窗口可用，`web_extract` 采用**确定性字符预算** —— 不涉及任何 LLM 摘要：
 
-| 页面大小（字符数） | 处理方式 |
-|------------------------|--------------|
-| 预算以内（默认 15 000） | 原样返回 —— 完整 markdown 直达 agent |
-| 超出预算 | 头+尾窗口（约 75% 头部 / 25% 尾部，按 markdown 行边界切分），并附带明确的 `[TRUNCATED]` 尾注。完整的干净文本存储到磁盘，尾注告知 agent 文件路径以及分页读取被省略中间部分的确切 `read_file` 调用 |
-| 超过 2 000 000 | 存储的文本上限为 2 MB |
+| 页面大小（字符数）      | 处理方式                                                                                                                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 预算以内（默认 15 000） | 原样返回 —— 完整 markdown 直达 agent                                                                                                                                                             |
+| 超出预算                | 头+尾窗口（约 75% 头部 / 25% 尾部，按 markdown 行边界切分），并附带明确的 `[TRUNCATED]` 尾注。完整的干净文本存储到磁盘，尾注告知 agent 文件路径以及分页读取被省略中间部分的确切 `read_file` 调用 |
+| 超过 2 000 000          | 存储的文本上限为 2 MB                                                                                                                                                                            |
 
 每页预算可通过 `config.yaml` 中的 `web.extract_char_limit` 配置（默认 `15000`，范围限制在 2 000–500 000），agent 也可以通过工具的 `char_limit` 参数按调用提高。
 
@@ -211,7 +211,7 @@ SearXNG 负责搜索；`web_extract` 需要单独的提供商。使用按能力�
 # ~/.hermes/config.yaml
 web:
   search_backend: "searxng"
-  extract_backend: "firecrawl"   # 或 tavily、exa、parallel
+  extract_backend: "firecrawl" # 或 tavily、exa、parallel
 ```
 
 使用此配置，Hermes 对所有搜索查询使用 SearXNG，对 URL 提取使用 Firecrawl——将免费搜索与高质量提取相结合。
@@ -288,12 +288,12 @@ web:
 web:
   backend: "xai"
   xai:
-    model: grok-build-0.1        # web_search 所需的推理模型（默认）
-    allowed_domains:             # 可选，最多 5 个——与 excluded_domains 互斥
+    model: grok-build-0.1 # web_search 所需的推理模型（默认）
+    allowed_domains: # 可选，最多 5 个——与 excluded_domains 互斥
       - arxiv.org
-    excluded_domains:            # 可选，最多 5 个
+    excluded_domains: # 可选，最多 5 个
       - example-spam.com
-    timeout: 90                  # 秒（默认）
+    timeout: 90 # 秒（默认）
 ```
 
 **仅搜索**——如果同时需要 `web_extract`，请与 Firecrawl / Tavily / Exa / Parallel 配合使用。遇到 401 时，提供商会执行一次强制 OAuth token 刷新并重试（覆盖窗口中途吊销和主动过期检查无法解码的不透明 token）；环境变量凭证跳过重试。
@@ -313,7 +313,7 @@ web:
 ```yaml
 # ~/.hermes/config.yaml
 web:
-  backend: "searxng"   # firecrawl | searxng | brave-free | ddgs | tavily | exa | parallel | xai
+  backend: "searxng" # firecrawl | searxng | brave-free | ddgs | tavily | exa | parallel | xai
 ```
 
 ### 按能力配置 [#per-capability-configuration]
@@ -323,13 +323,14 @@ web:
 ```yaml
 # ~/.hermes/config.yaml
 web:
-  search_backend: "searxng"     # 由 web_search 使用
-  extract_backend: "firecrawl"  # 由 web_extract 使用
+  search_backend: "searxng" # 由 web_search 使用
+  extract_backend: "firecrawl" # 由 web_extract 使用
 ```
 
 当按能力键为空时，两者均回退到 `web.backend`。当 `web.backend` 也为空时，后端根据存在的 API 密钥/URL 自动检测。
 
 **优先级顺序（按能力）：**
+
 1. `web.search_backend` / `web.extract_backend`（显式按能力配置）
 2. `web.backend`（共享回退）
 3. 从环境变量自动检测
@@ -338,13 +339,13 @@ web:
 
 如果未显式配置后端，Hermes 根据已设置的凭证选择第一个可用的后端：
 
-| 存在的凭证 | 自动选择的后端 |
-|--------------------|-----------------------|
-| `FIRECRAWL_API_KEY` 或 `FIRECRAWL_API_URL` | firecrawl |
-| `PARALLEL_API_KEY` | parallel |
-| `TAVILY_API_KEY` | tavily |
-| `EXA_API_KEY` | exa |
-| `SEARXNG_URL` | searxng |
+| 存在的凭证                                 | 自动选择的后端 |
+| ------------------------------------------ | -------------- |
+| `FIRECRAWL_API_KEY` 或 `FIRECRAWL_API_URL` | firecrawl      |
+| `PARALLEL_API_KEY`                         | parallel       |
+| `TAVILY_API_KEY`                           | tavily         |
+| `EXA_API_KEY`                              | exa            |
+| `SEARXNG_URL`                              | searxng        |
 
 xAI Web Search **不在**自动检测链中——设置了 `XAI_API_KEY`（或通过 xAI Grok OAuth 登录）不会自动将网页流量路由至 xAI，因为这些凭证同时用于推理/TTS/图像生成，用户可能希望为网页使用不同的后端。请通过 `web.backend: "xai"` 显式启用。
 
@@ -391,12 +392,13 @@ SearXNG 无法提取 URL 内容。将 `web.extract_backend` 设置为支持提�
 ```yaml
 web:
   search_backend: "searxng"
-  extract_backend: "firecrawl"  # 或 tavily / exa / parallel
+  extract_backend: "firecrawl" # 或 tavily / exa / parallel
 ```
 
 ### SearXNG 返回 0 条结果
 
 部分公共实例禁用了某些搜索引擎或分类。请尝试：
+
 - 换一个查询词
 - 从 [searx.space](https://searx.space/) 换一个公共实例
 - 自托管实例以获得稳定结果

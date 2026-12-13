@@ -53,14 +53,14 @@ hermes plugins disable disk-cleanup
 
 仓库在 `plugins/` 下附带了以下内置插件。所有插件均需手动启用——通过 `hermes plugins enable <name>` 启用。
 
-| 插件 | 类型 | 用途 |
-|---|---|---|
-| `disk-cleanup` | hook + 斜杠命令 | 自动追踪临时文件并在会话结束时清理 |
-| `image_gen/openai` | 图像后端 | OpenAI `gpt-image-2` 图像生成后端（FAL 的替代方案） |
-| `image_gen/openai-codex` | 图像后端 | 通过 Codex OAuth 使用 OpenAI 图像生成 |
-| `image_gen/xai` | 图像后端 | xAI `grok-2-image` 后端 |
-| `hermes-achievements` | 仪表盘标签页 | Steam 风格的可收集徽章，根据你真实的 Hermes 会话历史生成 |
-| `kanban/dashboard` | 仪表盘标签页 | 多智能体调度器的看板（Kanban）UI——任务、评论、扇出、切换看板。参见 [Kanban 多智能体](./kanban.md)。 |
+| 插件                     | 类型            | 用途                                                                                                |
+| ------------------------ | --------------- | --------------------------------------------------------------------------------------------------- |
+| `disk-cleanup`           | hook + 斜杠命令 | 自动追踪临时文件并在会话结束时清理                                                                  |
+| `image_gen/openai`       | 图像后端        | OpenAI `gpt-image-2` 图像生成后端（FAL 的替代方案）                                                 |
+| `image_gen/openai-codex` | 图像后端        | 通过 Codex OAuth 使用 OpenAI 图像生成                                                               |
+| `image_gen/xai`          | 图像后端        | xAI `grok-2-image` 后端                                                                             |
+| `hermes-achievements`    | 仪表盘标签页    | Steam 风格的可收集徽章，根据你真实的 Hermes 会话历史生成                                            |
+| `kanban/dashboard`       | 仪表盘标签页    | 多智能体调度器的看板（Kanban）UI——任务、评论、扇出、切换看板。参见 [Kanban 多智能体](./kanban.md)。 |
 
 内存提供者（`plugins/memory/*`）和上下文引擎（`plugins/context_engine/*`）在 [内存提供者](./memory-providers.md) 中单独列出——它们分别通过 `hermes memory` 和 `hermes plugins` 管理。以下是两个长期运行的基于 hook 的插件的详细说明。
 
@@ -70,22 +70,22 @@ hermes plugins disable disk-cleanup
 
 **工作原理：**
 
-| Hook | 行为 |
-|---|---|
+| Hook             | 行为                                                                                                                                                                         |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `post_tool_call` | 当 `write_file` / `terminal` / `patch` 在 `HERMES_HOME` 或 `/tmp/hermes-*` 内创建匹配 `test_*`、`tmp_*` 或 `*.test.*` 的文件时，静默追踪为 `test` / `temp` / `cron-output`。 |
-| `on_session_end` | 如果本轮中有任何测试文件被自动追踪，则执行安全的 `quick` 清理并记录一行摘要。否则保持静默。 |
+| `on_session_end` | 如果本轮中有任何测试文件被自动追踪，则执行安全的 `quick` 清理并记录一行摘要。否则保持静默。                                                                                  |
 
 **删除规则：**
 
-| 类别 | 阈值 | 确认 |
-|---|---|---|
-| `test` | 每次会话结束 | 从不 |
-| `temp` | 追踪后超过 7 天 | 从不 |
-| `cron-output` | 追踪后超过 14 天 | 从不 |
-| HERMES_HOME 下的空目录 | 始终 | 从不 |
-| `research` | 超过 30 天，且超出最新 10 个 | 始终（仅 deep 模式） |
-| `chrome-profile` | 追踪后超过 14 天 | 始终（仅 deep 模式） |
-| 超过 500 MB 的文件 | 从不自动删除 | 始终（仅 deep 模式） |
+| 类别                   | 阈值                         | 确认                 |
+| ---------------------- | ---------------------------- | -------------------- |
+| `test`                 | 每次会话结束                 | 从不                 |
+| `temp`                 | 追踪后超过 7 天              | 从不                 |
+| `cron-output`          | 追踪后超过 14 天             | 从不                 |
+| HERMES_HOME 下的空目录 | 始终                         | 从不                 |
+| `research`             | 超过 30 天，且超出最新 10 个 | 始终（仅 deep 模式） |
+| `chrome-profile`       | 追踪后超过 14 天             | 始终（仅 deep 模式） |
+| 超过 500 MB 的文件     | 从不自动删除                 | 始终（仅 deep 模式） |
 
 **斜杠命令** — `/disk-cleanup` 在 CLI 和 gateway 会话中均可用：
 
@@ -100,11 +100,11 @@ hermes plugins disable disk-cleanup
 
 **状态** — 所有内容存储在 `$HERMES_HOME/disk-cleanup/`：
 
-| 文件 | 内容 |
-|---|---|
-| `tracked.json` | 已追踪路径，包含类别、大小和时间戳 |
-| `tracked.json.bak` | 上述文件的原子写入备份 |
-| `cleanup.log` | 每次追踪 / 跳过 / 拒绝 / 删除操作的仅追加审计日志 |
+| 文件               | 内容                                              |
+| ------------------ | ------------------------------------------------- |
+| `tracked.json`     | 已追踪路径，包含类别、大小和时间戳                |
+| `tracked.json.bak` | 上述文件的原子写入备份                            |
+| `cleanup.log`      | 每次追踪 / 跳过 / 拒绝 / 删除操作的仅追加审计日志 |
 
 **安全性** — 清理操作仅涉及 `HERMES_HOME` 或 `/tmp/hermes-*` 下的路径。Windows 挂载点（`/mnt/c/...`）会被拒绝。已知的顶级状态目录（`logs/`、`memories/`、`sessions/`、`cron/`、`cache/`、`skills/`、`plugins/`、`disk-cleanup/` 本身）即使为空也不会被删除——全新安装不会在第一次会话结束时被清空。
 
@@ -162,30 +162,30 @@ hermes plugins install teams-pipeline --enable   # 基于 Graph 的 Teams 会议
 
 **成就状态：**
 
-| 状态 | 含义 |
-|---|---|
-| 已解锁 | 至少达到一个等级 |
-| 已发现 | 已知成就，进度可见，尚未获得 |
-| 隐藏 | 在 Hermes 检测到你历史中的第一个相关信号之前保持隐藏 |
+| 状态   | 含义                                                 |
+| ------ | ---------------------------------------------------- |
+| 已解锁 | 至少达到一个等级                                     |
+| 已发现 | 已知成就，进度可见，尚未获得                         |
+| 隐藏   | 在 Hermes 检测到你历史中的第一个相关信号之前保持隐藏 |
 
 **API** — 路由挂载在 `/api/plugins/hermes-achievements/` 下：
 
-| 端点 | 用途 |
-|---|---|
-| `GET /achievements` | 完整目录，包含每个徽章的解锁状态（首次冷扫描运行期间返回待处理占位符） |
-| `GET /scan-status` | 后台扫描器状态：`idle` / `running` / `failed`，上次耗时，运行次数 |
-| `GET /recent-unlocks` | 最近解锁的 20 个徽章，最新的在前 |
-| `GET /sessions/{id}/badges` | 主要在某个特定会话中获得的徽章 |
-| `POST /rescan` | 手动同步重新扫描（阻塞；在用户点击重新扫描按钮时使用） |
-| `POST /reset-state` | 清除解锁历史和缓存快照 |
+| 端点                        | 用途                                                                   |
+| --------------------------- | ---------------------------------------------------------------------- |
+| `GET /achievements`         | 完整目录，包含每个徽章的解锁状态（首次冷扫描运行期间返回待处理占位符） |
+| `GET /scan-status`          | 后台扫描器状态：`idle` / `running` / `failed`，上次耗时，运行次数      |
+| `GET /recent-unlocks`       | 最近解锁的 20 个徽章，最新的在前                                       |
+| `GET /sessions/{id}/badges` | 主要在某个特定会话中获得的徽章                                         |
+| `POST /rescan`              | 手动同步重新扫描（阻塞；在用户点击重新扫描按钮时使用）                 |
+| `POST /reset-state`         | 清除解锁历史和缓存快照                                                 |
 
 **状态文件** — 位于 `$HERMES_HOME/plugins/hermes-achievements/`：
 
-| 文件 | 内容 |
-|---|---|
-| `state.json` | 解锁历史：你获得了哪些徽章以及获得时间。在 Hermes 更新间保持稳定。 |
-| `scan_snapshot.json` | 上次完成的扫描载荷（在仪表盘加载时立即提供） |
-| `scan_checkpoint.json` | 按指纹键控的每会话统计缓存（使热重扫描更快） |
+| 文件                   | 内容                                                               |
+| ---------------------- | ------------------------------------------------------------------ |
+| `state.json`           | 解锁历史：你获得了哪些徽章以及获得时间。在 Hermes 更新间保持稳定。 |
+| `scan_snapshot.json`   | 上次完成的扫描载荷（在仪表盘加载时立即提供）                       |
+| `scan_checkpoint.json` | 按指纹键控的每会话统计缓存（使热重扫描更快）                       |
 
 **性能说明：**
 

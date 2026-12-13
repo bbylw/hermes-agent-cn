@@ -49,26 +49,26 @@ hermes send --list telegram
 
 ## 参数参考
 
-| 标志 | 说明 |
-|------|-------------|
-| `-t, --to TARGET` | 目标地址。参见[目标格式](#target-formats)。 |
-| `message`（位置参数） | 消息文本。省略时从 `--file` 或 stdin 读取。 |
-| `-f, --file PATH` | 从文件读取消息体。`--file -` 强制从 stdin 读取。 |
-| `-s, --subject LINE` | 在消息体前添加标题/主题行。 |
-| `-l, --list` | 列出可用目标。可选位置参数用于按平台过滤。 |
-| `-q, --quiet` | 成功时不输出到 stdout（仅返回退出码——适合脚本使用）。 |
-| `--json` | 输出发送结果的原始 JSON。 |
-| `-h, --help` | 显示内置帮助文本。 |
+| 标志                  | 说明                                                  |
+| --------------------- | ----------------------------------------------------- |
+| `-t, --to TARGET`     | 目标地址。参见[目标格式](#target-formats)。           |
+| `message`（位置参数） | 消息文本。省略时从 `--file` 或 stdin 读取。           |
+| `-f, --file PATH`     | 从文件读取消息体。`--file -` 强制从 stdin 读取。      |
+| `-s, --subject LINE`  | 在消息体前添加标题/主题行。                           |
+| `-l, --list`          | 列出可用目标。可选位置参数用于按平台过滤。            |
+| `-q, --quiet`         | 成功时不输出到 stdout（仅返回退出码——适合脚本使用）。 |
+| `--json`              | 输出发送结果的原始 JSON。                             |
+| `-h, --help`          | 显示内置帮助文本。                                    |
 
 ### 目标格式 [#target-formats]
 
-| 格式 | 示例 | 含义 |
-|--------|---------|---------|
-| `platform` | `telegram` | 发送到该平台配置的默认频道 |
-| `platform:chat_id` | `telegram:-1001234567890` | 指定数字 chat / 群组 / 用户 |
-| `platform:chat_id:thread_id` | `telegram:-1001234567890:17585` | 指定线程或 Telegram 论坛话题 |
-| `platform:#channel` | `discord:#ops` | 易读的频道名称（通过频道目录解析） |
-| `platform:+E164` | `signal:+15551234567` | 以电话号码寻址的平台：Signal、SMS、WhatsApp |
+| 格式                         | 示例                            | 含义                                        |
+| ---------------------------- | ------------------------------- | ------------------------------------------- |
+| `platform`                   | `telegram`                      | 发送到该平台配置的默认频道                  |
+| `platform:chat_id`           | `telegram:-1001234567890`       | 指定数字 chat / 群组 / 用户                 |
+| `platform:chat_id:thread_id` | `telegram:-1001234567890:17585` | 指定线程或 Telegram 论坛话题                |
+| `platform:#channel`          | `discord:#ops`                  | 易读的频道名称（通过频道目录解析）          |
+| `platform:+E164`             | `signal:+15551234567`           | 以电话号码寻址的平台：Signal、SMS、WhatsApp |
 
 Hermes 附带适配器的所有平台均可作为目标：
 `telegram`、`discord`、`slack`、`signal`、`sms`、`whatsapp`、`matrix`、
@@ -76,11 +76,11 @@ Hermes 附带适配器的所有平台均可作为目标：
 
 ### 退出码
 
-| 码 | 含义 |
-|------|---------|
-| `0` | 发送（或列出）成功 |
+| 码  | 含义                                 |
+| --- | ------------------------------------ |
+| `0` | 发送（或列出）成功                   |
 | `1` | 平台层面投递失败（认证、权限、网络） |
-| `2` | 用法 / 参数 / 配置错误 |
+| `2` | 用法 / 参数 / 配置错误               |
 
 退出码遵循标准 Unix 惯例，脚本可以像处理 `curl` 或 `grep` 一样对其进行分支判断。
 
@@ -196,12 +196,12 @@ hermes send --list --json
 
 ## 与其他方案的对比
 
-| 方案 | 多平台 | 复用 Hermes 凭据 | 需要 gateway | 最适合 |
-|----------|----------------|---------------------|---------------|----------|
-| `hermes send` | ✅ | ✅ | 否（bot token） | 以下所有场景 |
-| 对各平台直接 `curl` | 各自单独编写 | 手动管理 | 否 | 关键 watchdog |
-| 带 `--deliver` 的 `cron` 任务 | ✅ | ✅ | 否 | 定时 agent 任务 |
-| `send_message` agent 工具 | ✅ | ✅ | 否 | agent 循环内部 |
+| 方案                          | 多平台       | 复用 Hermes 凭据 | 需要 gateway    | 最适合          |
+| ----------------------------- | ------------ | ---------------- | --------------- | --------------- |
+| `hermes send`                 | ✅           | ✅               | 否（bot token） | 以下所有场景    |
+| 对各平台直接 `curl`           | 各自单独编写 | 手动管理         | 否              | 关键 watchdog   |
+| 带 `--deliver` 的 `cron` 任务 | ✅           | ✅               | 否              | 定时 agent 任务 |
+| `send_message` agent 工具     | ✅           | ✅               | 否              | agent 循环内部  |
 
 `hermes send` 有意保持最简接口。如果需要 agent 决定说什么，请在对话或 cron 任务中使用 `send_message` 工具。如果需要定时运行并生成 LLM 内容，请使用带 `deliver='telegram:...'` 的 `cronjob(action='create', prompt=...)`。如果只需要管道传输原始字符串，直接用 `hermes send`。
 

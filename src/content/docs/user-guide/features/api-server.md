@@ -60,30 +60,34 @@ curl http://localhost:8642/v1/chat/completions \
 标准 OpenAI Chat Completions 格式。无状态——完整对话通过每次请求的 `messages` 数组传入。
 
 **请求：**
+
 ```json
 {
   "model": "hermes-agent",
   "messages": [
-    {"role": "system", "content": "You are a Python expert."},
-    {"role": "user", "content": "Write a fibonacci function"}
+    { "role": "system", "content": "You are a Python expert." },
+    { "role": "user", "content": "Write a fibonacci function" }
   ],
   "stream": false
 }
 ```
 
 **响应：**
+
 ```json
 {
   "id": "chatcmpl-abc123",
   "object": "chat.completion",
   "created": 1710000000,
   "model": "hermes-agent",
-  "choices": [{
-    "index": 0,
-    "message": {"role": "assistant", "content": "Here's a fibonacci function..."},
-    "finish_reason": "stop"
-  }],
-  "usage": {"prompt_tokens": 50, "completion_tokens": 200, "total_tokens": 250}
+  "choices": [
+    {
+      "index": 0,
+      "message": { "role": "assistant", "content": "Here's a fibonacci function..." },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": { "prompt_tokens": 50, "completion_tokens": 200, "total_tokens": 250 }
 }
 ```
 
@@ -96,8 +100,11 @@ curl http://localhost:8642/v1/chat/completions \
     {
       "role": "user",
       "content": [
-        {"type": "text", "text": "What is in this image?"},
-        {"type": "image_url", "image_url": {"url": "https://example.com/cat.png", "detail": "high"}}
+        { "type": "text", "text": "What is in this image?" },
+        {
+          "type": "image_url",
+          "image_url": { "url": "https://example.com/cat.png", "detail": "high" }
+        }
       ]
     }
   ]
@@ -109,9 +116,10 @@ curl http://localhost:8642/v1/chat/completions \
 **流式传输**（`"stream": true`）：返回逐 token 响应块的 Server-Sent Events（SSE）。对于 **Chat Completions**，流使用标准 `chat.completion.chunk` 事件，以及 Hermes 自定义的 `hermes.tool.progress` 事件用于工具启动的 UX 展示。对于 **Responses**，流使用 OpenAI Responses 事件类型，如 `response.created`、`response.output_text.delta`、`response.output_item.added`、`response.output_item.done` 和 `response.completed`。
 
 **流中的工具进度：**
+
 - **Chat Completions**：Hermes 发出 `event: hermes.tool.progress` 以提供工具启动可见性，同时不污染持久化的 assistant 文本。无法处理具名 SSE 事件的严格 OpenAI 客户端可设置 `gateway.platforms.api_server.tool_progress_events: false`（默认 `true`）关闭这些帧；内容块不受影响。该开关仅作用于 Chat Completions——`/v1/runs/{id}/events` 始终发出工具事件，`/v1/capabilities` 中的 `tool_progress_events` 功能描述的正是这一点。
 - **Responses**：Hermes 在 SSE 流期间发出符合规范的 `function_call` 和 `function_call_output` 输出项，让客户端能够实时渲染结构化工具 UI。
-**模型推理**（仅当模型确实产生了推理内容且解析后的 `reasoning` 配置允许时才会发出；输入侧的关闭方式是 `model_options.reasoning.enabled: false`）：
+  **模型推理**（仅当模型确实产生了推理内容且解析后的 `reasoning` 配置允许时才会发出；输入侧的关闭方式是 `model_options.reasoning.enabled: false`）：
 - **Chat Completions**：推理增量以 `choices[0].delta.reasoning_content` 块的形式到达（DeepSeek 风格的字段，Open WebUI、opencode 和 Vercel AI SDK 会将其渲染为思考块）；回答文本仍留在 `delta.content` 中。
 - **Responses**：每一段思考都是一个符合规范的 `reasoning` 输出项——`response.output_item.added`（`item.type: "reasoning"`）、`response.reasoning_summary_part.added`、`response.reasoning_summary_text.delta` … `response.reasoning_summary_text.done`、`response.reasoning_summary_part.done`、`response.output_item.done`——在下一个 message 或 `function_call` 项打开之前关闭，并在 `response.completed` 的 output 中以 `{"id": "rs_…", "type": "reasoning", "status": "completed", "summary": [{"type": "summary_text", "text": "…"}]}` 的形式回显。`sequence_number` 在推理、文本和工具事件之间保持单调递增。
 - **非流式**：`/v1/chat/completions` 在 `choices[0].message.reasoning_content` 上返回本轮的推理内容；`/v1/responses` 在 message（以及该步骤的 `function_call` 项）之前返回同样的 `reasoning` 输出项，`GET /v1/responses/{id}` 回放时亦然。
@@ -123,6 +131,7 @@ curl http://localhost:8642/v1/chat/completions \
 OpenAI Responses API 格式。通过 `previous_response_id` 支持服务端对话状态——服务器存储完整的对话历史（包括工具调用和结果），因此多轮上下文无需客户端自行管理。
 
 **请求：**
+
 ```json
 {
   "model": "hermes-agent",
@@ -133,6 +142,7 @@ OpenAI Responses API 格式。通过 `previous_response_id` 支持服务端对�
 ```
 
 **响应：**
+
 ```json
 {
   "id": "resp_abc123",
@@ -140,11 +150,20 @@ OpenAI Responses API 格式。通过 `previous_response_id` 支持服务端对�
   "status": "completed",
   "model": "hermes-agent",
   "output": [
-    {"type": "function_call", "name": "terminal", "arguments": "{\"command\": \"ls\"}", "call_id": "call_1"},
-    {"type": "function_call_output", "call_id": "call_1", "output": "README.md src/ tests/"},
-    {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": "Your project has..."}]}
+    {
+      "type": "function_call",
+      "name": "terminal",
+      "arguments": "{\"command\": \"ls\"}",
+      "call_id": "call_1"
+    },
+    { "type": "function_call_output", "call_id": "call_1", "output": "README.md src/ tests/" },
+    {
+      "type": "message",
+      "role": "assistant",
+      "content": [{ "type": "output_text", "text": "Your project has..." }]
+    }
   ],
-  "usage": {"input_tokens": 50, "output_tokens": 200, "total_tokens": 250}
+  "usage": { "input_tokens": 50, "output_tokens": 200, "total_tokens": 250 }
 }
 ```
 
@@ -157,8 +176,8 @@ OpenAI Responses API 格式。通过 `previous_response_id` 支持服务端对�
     {
       "role": "user",
       "content": [
-        {"type": "input_text", "text": "Describe this screenshot."},
-        {"type": "input_image", "image_url": "data:image/png;base64,iVBORw0K..."}
+        { "type": "input_text", "text": "Describe this screenshot." },
+        { "type": "input_image", "image_url": "data:image/png;base64,iVBORw0K..." }
       ]
     }
   ]
@@ -213,7 +232,7 @@ OpenAI Responses API 格式。通过 `previous_response_id` 支持服务端对�
   "object": "hermes.api_server.capabilities",
   "platform": "hermes-agent",
   "model": "hermes-agent",
-  "auth": {"type": "bearer", "required": true},
+  "auth": { "type": "bearer", "required": true },
   "features": {
     "chat_completions": true,
     "responses_api": true,
@@ -267,7 +286,7 @@ Runs 接受简单的 `input` 字符串，以及可选的 `session_id`、`instruc
   "session_id": "space-session",
   "model": "hermes-agent",
   "output": "Done.",
-  "usage": {"input_tokens": 50, "output_tokens": 200, "total_tokens": 250}
+  "usage": { "input_tokens": 50, "output_tokens": 200, "total_tokens": 250 }
 }
 ```
 
@@ -325,6 +344,7 @@ run 会保持 `stopping` 并继续被跟踪，直到 executor 支持的工作退
 当前端发送 `system` 消息（Chat Completions）或 `instructions` 字段（Responses API）时，hermes-agent 会将其**叠加在**核心系统 prompt 之上。你的 agent 保留所有工具、记忆和技能——前端的系统 prompt 只是添加额外指令。
 
 这意味着你可以按前端自定义行为，而不会失去能力：
+
 - Open WebUI 系统 prompt："You are a Python expert. Always include type hints."
 - agent 仍然拥有终端、文件工具、网络搜索、记忆等。
 
@@ -348,14 +368,14 @@ API 服务器提供对 hermes-agent 工具集的完整访问权限，**包括终
 
 ### 环境变量
 
-| 变量 | 默认值 | 描述 |
-|----------|---------|-------------|
-| `API_SERVER_ENABLED` | `false` | 启用 API 服务器 |
-| `API_SERVER_PORT` | `8642` | HTTP 服务器端口 |
-| `API_SERVER_HOST` | `127.0.0.1` | 绑定地址（默认仅限本地） |
-| `API_SERVER_KEY` | _（无）_ | 认证用 Bearer token |
-| `API_SERVER_CORS_ORIGINS` | _（无）_ | 逗号分隔的允许浏览器来源 |
-| `API_SERVER_MODEL_NAME` | _（智能体名称）_ | `/v1/models` 上的模型名称。默认为智能体名称，默认智能体则为 `hermes-agent`。 |
+| 变量                      | 默认值           | 描述                                                                         |
+| ------------------------- | ---------------- | ---------------------------------------------------------------------------- |
+| `API_SERVER_ENABLED`      | `false`          | 启用 API 服务器                                                              |
+| `API_SERVER_PORT`         | `8642`           | HTTP 服务器端口                                                              |
+| `API_SERVER_HOST`         | `127.0.0.1`      | 绑定地址（默认仅限本地）                                                     |
+| `API_SERVER_KEY`          | _（无）_         | 认证用 Bearer token                                                          |
+| `API_SERVER_CORS_ORIGINS` | _（无）_         | 逗号分隔的允许浏览器来源                                                     |
+| `API_SERVER_MODEL_NAME`   | _（智能体名称）_ | `/v1/models` 上的模型名称。默认为智能体名称，默认智能体则为 `hermes-agent`。 |
 
 ### config.yaml
 
@@ -377,6 +397,7 @@ gateway:
 ## 安全响应头
 
 所有响应均包含安全响应头：
+
 - `X-Content-Type-Options: nosniff` — 防止 MIME 类型嗅探
 - `Referrer-Policy: no-referrer` — 防止 referrer 泄露
 
@@ -391,6 +412,7 @@ API_SERVER_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 ```
 
 启用 CORS 后：
+
 - **预检响应**包含 `Access-Control-Max-Age: 600`（10 分钟缓存）
 - **SSE 流式响应**包含 CORS 头，使浏览器 EventSource 客户端能够正常工作
 - **`Idempotency-Key`** 是允许的请求头——客户端可发送它用于去重（响应按 key 缓存 5 分钟）
@@ -401,19 +423,19 @@ API_SERVER_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 
 任何支持 OpenAI API 格式的前端均可使用。已测试/记录的集成：
 
-| 前端 | Stars | 连接方式 |
-|----------|-------|------------|
-| [Open WebUI](../messaging/open-webui.md) | 126k | 提供完整指南 |
-| LobeChat | 73k | 自定义 provider 端点 |
-| LibreChat | 34k | librechat.yaml 中的自定义端点 |
-| AnythingLLM | 56k | 通用 OpenAI provider |
-| NextChat | 87k | BASE_URL 环境变量 |
-| ChatBox | 39k | API Host 设置 |
-| Jan | 26k | 远程模型配置 |
-| HF Chat-UI | 8k | OPENAI_BASE_URL |
-| big-AGI | 7k | 自定义端点 |
-| OpenAI Python SDK | — | `OpenAI(base_url="http://localhost:8642/v1")` |
-| curl | — | 直接 HTTP 请求 |
+| 前端                                     | Stars | 连接方式                                      |
+| ---------------------------------------- | ----- | --------------------------------------------- |
+| [Open WebUI](../messaging/open-webui.md) | 126k  | 提供完整指南                                  |
+| LobeChat                                 | 73k   | 自定义 provider 端点                          |
+| LibreChat                                | 34k   | librechat.yaml 中的自定义端点                 |
+| AnythingLLM                              | 56k   | 通用 OpenAI provider                          |
+| NextChat                                 | 87k   | BASE_URL 环境变量                             |
+| ChatBox                                  | 39k   | API Host 设置                                 |
+| Jan                                      | 26k   | 远程模型配置                                  |
+| HF Chat-UI                               | 8k    | OPENAI_BASE_URL                               |
+| big-AGI                                  | 7k    | 自定义端点                                    |
+| OpenAI Python SDK                        | —     | `OpenAI(base_url="http://localhost:8642/v1")` |
+| curl                                     | —     | 直接 HTTP 请求                                |
 
 ## 使用智能体的多用户设置 [#使用-profiles-的多用户设置]
 

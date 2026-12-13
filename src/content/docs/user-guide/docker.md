@@ -15,11 +15,11 @@ Docker 与 Hermes Agent 的交集有两种截然不同的方式：
 
 ## 镜像标签和更新
 
-| 标签 | 含义 |
-|---|---|
-| `stable` / `latest` | 通过完整稳定发布验收后提升的镜像 |
-| `main` | 主分支开发构建 |
-| `X.Y.Z` | 发布流程生成的版本化稳定镜像；精确部署使用摘要 |
+| 标签                              | 含义                                                                                    |
+| --------------------------------- | --------------------------------------------------------------------------------------- |
+| `stable` / `latest`               | 通过完整稳定发布验收后提升的镜像                                                        |
+| `main`                            | 主分支开发构建                                                                          |
+| `X.Y.Z`                           | 发布流程生成的版本化稳定镜像；精确部署使用摘要                                          |
 | `vX.Y.Z-prN-<sha7>` / `…-desktop` | 为维护者构建的拉取请求预览镜像；不是发布版本，不会移动 `latest` 或 `stable`，可能被删除 |
 
 镜像流程构建并测试 amd64 和 arm64。稳定发布复用已测试归档，不重新构建。
@@ -88,12 +88,12 @@ docker run -d \
 
 Dashboard 由 s6 监管：若进程崩溃，`s6-supervise` 会在短暂退避后自动重启。Dashboard 的 stdout/stderr 会直接转发到 `docker logs <container>`；gateway 的主输出现在写入每个智能体的 s6 日志文件，见下方的每个智能体日志说明。
 
-| 环境变量 | 描述 | 默认值 |
-|---------------------|-------------|---------|
-| `HERMES_DASHBOARD` | 设为 `1`（或 `true` / `yes`）以启用受监管的 dashboard 服务 | *（未设置——服务已注册但保持关闭）* |
-| `HERMES_DASHBOARD_HOST` | dashboard HTTP 服务器的绑定地址 | `0.0.0.0` |
-| `HERMES_DASHBOARD_PORT` | dashboard HTTP 服务器的端口 | `9119` |
-| `HERMES_DASHBOARD_INSECURE` | **已弃用 / 空操作。** 以前用于绕过鉴权门控；自 2026 年 6 月的安全加固起，它不再禁用鉴权。任何非回环绑定都必须配置鉴权提供方 | *（被忽略——请改为配置提供方）* |
+| 环境变量                    | 描述                                                                                                                        | 默认值                             |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `HERMES_DASHBOARD`          | 设为 `1`（或 `true` / `yes`）以启用受监管的 dashboard 服务                                                                  | _（未设置——服务已注册但保持关闭）_ |
+| `HERMES_DASHBOARD_HOST`     | dashboard HTTP 服务器的绑定地址                                                                                             | `0.0.0.0`                          |
+| `HERMES_DASHBOARD_PORT`     | dashboard HTTP 服务器的端口                                                                                                 | `9119`                             |
+| `HERMES_DASHBOARD_INSECURE` | **已弃用 / 空操作。** 以前用于绕过鉴权门控；自 2026 年 6 月的安全加固起，它不再禁用鉴权。任何非回环绑定都必须配置鉴权提供方 | _（被忽略——请改为配置提供方）_     |
 
 容器内的 dashboard 默认绑定 `0.0.0.0`，否则发布的 `-p 9119:9119` 端口将无法从宿主机访问。若你要把它限制在容器回环地址（例如 sidecar / 反向代理拓扑），请显式设置 `HERMES_DASHBOARD_HOST=127.0.0.1`。
 
@@ -143,19 +143,19 @@ docker run -it --rm \
 
 `/opt/data` 卷是所有 Hermes 状态的唯一数据来源。它映射到宿主机的 `~/.hermes/` 目录，包含：
 
-| 路径 | 内容 |
-|------|----------|
-| `.env` | API 密钥和机密 |
-| `config.yaml` | 所有 Hermes 配置 |
-| `SOUL.md` | Agent 个性/身份 |
-| `sessions/` | 对话历史 |
-| `memories/` | 持久化记忆存储 |
-| `skills/` | 已安装的技能 |
-| `home/` | Hermes 工具子进程（`git`、`ssh`、`gh`、`npm` 及 skill CLI）的每个智能体 HOME |
-| `cron/` | 定时任务定义 |
-| `hooks/` | 事件 hook |
-| `logs/` | 运行时日志 |
-| `skins/` | 自定义 CLI 皮肤 |
+| 路径          | 内容                                                                         |
+| ------------- | ---------------------------------------------------------------------------- |
+| `.env`        | API 密钥和机密                                                               |
+| `config.yaml` | 所有 Hermes 配置                                                             |
+| `SOUL.md`     | Agent 个性/身份                                                              |
+| `sessions/`   | 对话历史                                                                     |
+| `memories/`   | 持久化记忆存储                                                               |
+| `skills/`     | 已安装的技能                                                                 |
+| `home/`       | Hermes 工具子进程（`git`、`ssh`、`gh`、`npm` 及 skill CLI）的每个智能体 HOME |
+| `cron/`       | 定时任务定义                                                                 |
+| `hooks/`      | 事件 hook                                                                    |
+| `logs/`       | 运行时日志                                                                   |
+| `skins/`      | 自定义 CLI 皮肤                                                              |
 
 ### 不可变安装树
 
@@ -229,8 +229,8 @@ services:
     restart: unless-stopped
     command: gateway run
     ports:
-      - "8642:8642"   # gateway API
-      - "9119:9119"   # dashboard（仅在 HERMES_DASHBOARD=1 时生效）
+      - "8642:8642" # gateway API
+      - "9119:9119" # dashboard（仅在 HERMES_DASHBOARD=1 时生效）
     volumes:
       - ~/.hermes:/opt/data
     environment:
@@ -252,10 +252,10 @@ services:
 
 Hermes 容器需要适量资源。推荐最低配置：
 
-| 资源 | 最低 | 推荐 |
-|----------|---------|-------------|
-| 内存 | 1 GB | 2–4 GB |
-| CPU | 1 核 | 2 核 |
+| 资源           | 最低   | 推荐                     |
+| -------------- | ------ | ------------------------ |
+| 内存           | 1 GB   | 2–4 GB                   |
+| CPU            | 1 核   | 2 核                     |
 | 磁盘（数据卷） | 500 MB | 2+ GB（随会话/技能增长） |
 
 浏览器自动化（Playwright/Chromium）是最耗内存的功能。如果不需要浏览器工具，1 GB 即可。启用浏览器工具时，请至少分配 2 GB。
@@ -274,7 +274,6 @@ docker run -d \
 ## Dockerfile 说明 [#what-the-dockerfile-does]
 
 官方镜像基于 Debian 13.4，包含：
-
 
 - 按提交的 `uv.lock` 同步的 Python 3.14 环境，然后无依赖地安装 Hermes 源码。
 - 选定的 extras：`all`、`messaging`、`otlp`、`anthropic`、`bedrock`、`azure-identity` 和 `matrix`，不是 `--all-extras`。
@@ -574,6 +573,7 @@ model:
 ### 容器立即退出
 
 检查日志：`docker logs hermes`。常见原因：
+
 - `.env` 文件缺失或无效——先以交互方式运行以完成设置
 - 开放端口时存在端口冲突
 

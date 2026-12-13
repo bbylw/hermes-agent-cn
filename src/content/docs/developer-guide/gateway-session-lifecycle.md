@@ -28,28 +28,28 @@ The session system lives primarily in two modules:
 
 ## 1. SessionSource — Message Origin Descriptor
 
-`SessionSource` is a frozen record of *where a message came from*. It is attached to every
+`SessionSource` is a frozen record of _where a message came from_. It is attached to every
 incoming `MessageEvent` and used for routing, isolation, and context injection.
 
 ### Fields
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `platform` | `Platform` | *(required)* | Enum identifying the messaging platform (telegram, discord, slack, signal, whatsapp, matrix, local, etc.). |
-| `chat_id` | `str` | *(required)* | Platform-level chat/group/channel identifier. Routed through the adapter's `chat_id_key` transform. |
-| `chat_name` | `Optional[str]` | `None` | Human-readable name of the chat or group. |
-| `chat_type` | `str` | `"dm"` | One of `"dm"`, `"group"`, `"channel"`, `"thread"`. Controls session key generation and isolation. |
-| `user_id` | `Optional[str]` | `None` | Platform-specific user identifier. Used for authorization and per-user session isolation. |
-| `user_name` | `Optional[str]` | `None` | Display name of the message author. Injected into system prompt. |
-| `thread_id` | `Optional[str]` | `None` | Forum topic / Discord thread / Slack thread identifier. Differentiates threaded conversations. |
-| `chat_topic` | `Optional[str]` | `None` | Channel topic or description (Discord channel topic, Slack channel purpose). |
-| `user_id_alt` | `Optional[str]` | `None` | Platform-specific stable alternative ID (Signal UUID, Feishu union_id). Used when `user_id` is ephemeral. |
-| `chat_id_alt` | `Optional[str]` | `None` | Signal group internal ID — maps a Signal group V2 identifier to its canonical form. |
-| `is_bot` | `bool` | `False` | True when the message author is a bot or webhook (Discord bots). |
-| `guild_id` | `Optional[str]` | `None` | Discord guild / Slack workspace / Matrix server scope identifier. |
-| `parent_chat_id` | `Optional[str]` | `None` | Parent channel when `chat_id` refers to a thread. |
-| `message_id` | `Optional[str]` | `None` | ID of the triggering message. Used for pin/reply/react operations and Discord ID injection (the injected `[Triggering message id: …]` note rides the API-bound message only; the persisted user row keeps the authored text). |
-| `role_authorized` | `bool` | `False` | True when adapter granted access via a platform role (not individual user ID). |
+| Field             | Type            | Default      | Description                                                                                                                                                                                                                   |
+| ----------------- | --------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `platform`        | `Platform`      | _(required)_ | Enum identifying the messaging platform (telegram, discord, slack, signal, whatsapp, matrix, local, etc.).                                                                                                                    |
+| `chat_id`         | `str`           | _(required)_ | Platform-level chat/group/channel identifier. Routed through the adapter's `chat_id_key` transform.                                                                                                                           |
+| `chat_name`       | `Optional[str]` | `None`       | Human-readable name of the chat or group.                                                                                                                                                                                     |
+| `chat_type`       | `str`           | `"dm"`       | One of `"dm"`, `"group"`, `"channel"`, `"thread"`. Controls session key generation and isolation.                                                                                                                             |
+| `user_id`         | `Optional[str]` | `None`       | Platform-specific user identifier. Used for authorization and per-user session isolation.                                                                                                                                     |
+| `user_name`       | `Optional[str]` | `None`       | Display name of the message author. Injected into system prompt.                                                                                                                                                              |
+| `thread_id`       | `Optional[str]` | `None`       | Forum topic / Discord thread / Slack thread identifier. Differentiates threaded conversations.                                                                                                                                |
+| `chat_topic`      | `Optional[str]` | `None`       | Channel topic or description (Discord channel topic, Slack channel purpose).                                                                                                                                                  |
+| `user_id_alt`     | `Optional[str]` | `None`       | Platform-specific stable alternative ID (Signal UUID, Feishu union_id). Used when `user_id` is ephemeral.                                                                                                                     |
+| `chat_id_alt`     | `Optional[str]` | `None`       | Signal group internal ID — maps a Signal group V2 identifier to its canonical form.                                                                                                                                           |
+| `is_bot`          | `bool`          | `False`      | True when the message author is a bot or webhook (Discord bots).                                                                                                                                                              |
+| `guild_id`        | `Optional[str]` | `None`       | Discord guild / Slack workspace / Matrix server scope identifier.                                                                                                                                                             |
+| `parent_chat_id`  | `Optional[str]` | `None`       | Parent channel when `chat_id` refers to a thread.                                                                                                                                                                             |
+| `message_id`      | `Optional[str]` | `None`       | ID of the triggering message. Used for pin/reply/react operations and Discord ID injection (the injected `[Triggering message id: …]` note rides the API-bound message only; the persisted user row keeps the authored text). |
+| `role_authorized` | `bool`          | `False`      | True when adapter granted access via a platform role (not individual user ID).                                                                                                                                                |
 
 ### Key Methods
 
@@ -66,41 +66,41 @@ incoming `MessageEvent` and used for routing, isolation, and context injection.
 
 ### Fields
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `session_key` | `str` | *(required)* | Deterministic key identifying the conversation lane (see §4). |
-| `session_id` | `str` | *(required)* | Unique identifier for this specific conversation incarnation. Format: `YYYYMMDD_HHMMSS_<8hex>`. |
-| `created_at` | `datetime` | *(required)* | When this session incarnation was created. |
-| `updated_at` | `datetime` | *(required)* | Last activity timestamp used for resource housekeeping. |
-| `origin` | `Optional[SessionSource]` | `None` | The source that created this session, used for delivery routing. |
-| `display_name` | `Optional[str]` | `None` | Chat display name (sourced from `SessionSource.chat_name`). |
-| `platform` | `Optional[Platform]` | `None` | Platform enum persisted for routing across restarts. |
-| `chat_type` | `str` | `"dm"` | Chat type, also persisted for policy lookup. |
-| `input_tokens` | `int` | `0` | Cumulative LLM input (prompt) tokens consumed. |
-| `output_tokens` | `int` | `0` | Cumulative LLM output (completion) tokens consumed. |
-| `cache_read_tokens` | `int` | `0` | Cumulative prompt cache read tokens. |
-| `cache_write_tokens` | `int` | `0` | Cumulative prompt cache write tokens. |
-| `total_tokens` | `int` | `0` | Total token count across all turns. |
-| `estimated_cost_usd` | `float` | `0.0` | Estimated cumulative USD cost. |
-| `cost_status` | `str` | `"unknown"` | Cost tracking status label. |
-| `last_prompt_tokens` | `int` | `0` | Last API-reported prompt token count. Used for accurate compression pre-check. |
+| Field                | Type                      | Default      | Description                                                                                     |
+| -------------------- | ------------------------- | ------------ | ----------------------------------------------------------------------------------------------- |
+| `session_key`        | `str`                     | _(required)_ | Deterministic key identifying the conversation lane (see §4).                                   |
+| `session_id`         | `str`                     | _(required)_ | Unique identifier for this specific conversation incarnation. Format: `YYYYMMDD_HHMMSS_<8hex>`. |
+| `created_at`         | `datetime`                | _(required)_ | When this session incarnation was created.                                                      |
+| `updated_at`         | `datetime`                | _(required)_ | Last activity timestamp used for resource housekeeping.                                         |
+| `origin`             | `Optional[SessionSource]` | `None`       | The source that created this session, used for delivery routing.                                |
+| `display_name`       | `Optional[str]`           | `None`       | Chat display name (sourced from `SessionSource.chat_name`).                                     |
+| `platform`           | `Optional[Platform]`      | `None`       | Platform enum persisted for routing across restarts.                                            |
+| `chat_type`          | `str`                     | `"dm"`       | Chat type, also persisted for policy lookup.                                                    |
+| `input_tokens`       | `int`                     | `0`          | Cumulative LLM input (prompt) tokens consumed.                                                  |
+| `output_tokens`      | `int`                     | `0`          | Cumulative LLM output (completion) tokens consumed.                                             |
+| `cache_read_tokens`  | `int`                     | `0`          | Cumulative prompt cache read tokens.                                                            |
+| `cache_write_tokens` | `int`                     | `0`          | Cumulative prompt cache write tokens.                                                           |
+| `total_tokens`       | `int`                     | `0`          | Total token count across all turns.                                                             |
+| `estimated_cost_usd` | `float`                   | `0.0`        | Estimated cumulative USD cost.                                                                  |
+| `cost_status`        | `str`                     | `"unknown"`  | Cost tracking status label.                                                                     |
+| `last_prompt_tokens` | `int`                     | `0`          | Last API-reported prompt token count. Used for accurate compression pre-check.                  |
 
 ### Boolean Flags (State Machine)
 
 SessionEntry has several boolean flags that form a simple state machine governing session
 behavior on the next access.
 
-| Flag | Type | Default | Description |
-|---|---|---|---|
-| `was_auto_reset` | `bool` | `False` | Set when explicit suspension causes a replacement session. Also retained for historical records. |
-| `auto_reset_reason` | `Optional[str]` | `None` | `"suspended"` for explicit suspension; older rows may retain historical reset reasons. |
-| `reset_had_activity` | `bool` | `False` | Whether the replaced session had prior activity. |
-| `is_fresh_reset` | `bool` | `False` | Set by explicit `/new` or `/reset`. Triggers topic/channel skill re-injection on first message. Distinguished from `was_auto_reset` to avoid misleading "session expired" notices. |
-| `expiry_finalized` | `bool` | `False` | Historical finalization fence retained for recovery; no timer writes it. |
-| `suspended` | `bool` | `False` | Hard force-wipe signal. Set by `/stop` or stuck-loop escalation (3+ consecutive restart failures). On next `get_or_create_session()`, forces a new `session_id` regardless of `resume_pending`. |
-| `resume_pending` | `bool` | `False` | Soft recovery marker. Set by `recover_interrupted_turns()` (crash recovery of a marked, unreplied turn) or drain timeout. On next access, preserves the existing `session_id` — the user continues on the same transcript. Cleared after the next successful turn completes. |
-| `resume_reason` | `Optional[str]` | `None` | Why resume was marked: `"restart_timeout"`, `"shutdown_timeout"`, `"restart_interrupted"`. |
-| `last_resume_marked_at` | `Optional[datetime]` | `None` | Timestamp of the last resume-pending marking. |
+| Flag                    | Type                 | Default | Description                                                                                                                                                                                                                                                                  |
+| ----------------------- | -------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `was_auto_reset`        | `bool`               | `False` | Set when explicit suspension causes a replacement session. Also retained for historical records.                                                                                                                                                                             |
+| `auto_reset_reason`     | `Optional[str]`      | `None`  | `"suspended"` for explicit suspension; older rows may retain historical reset reasons.                                                                                                                                                                                       |
+| `reset_had_activity`    | `bool`               | `False` | Whether the replaced session had prior activity.                                                                                                                                                                                                                             |
+| `is_fresh_reset`        | `bool`               | `False` | Set by explicit `/new` or `/reset`. Triggers topic/channel skill re-injection on first message. Distinguished from `was_auto_reset` to avoid misleading "session expired" notices.                                                                                           |
+| `expiry_finalized`      | `bool`               | `False` | Historical finalization fence retained for recovery; no timer writes it.                                                                                                                                                                                                     |
+| `suspended`             | `bool`               | `False` | Hard force-wipe signal. Set by `/stop` or stuck-loop escalation (3+ consecutive restart failures). On next `get_or_create_session()`, forces a new `session_id` regardless of `resume_pending`.                                                                              |
+| `resume_pending`        | `bool`               | `False` | Soft recovery marker. Set by `recover_interrupted_turns()` (crash recovery of a marked, unreplied turn) or drain timeout. On next access, preserves the existing `session_id` — the user continues on the same transcript. Cleared after the next successful turn completes. |
+| `resume_reason`         | `Optional[str]`      | `None`  | Why resume was marked: `"restart_timeout"`, `"shutdown_timeout"`, `"restart_interrupted"`.                                                                                                                                                                                   |
+| `last_resume_marked_at` | `Optional[datetime]` | `None`  | Timestamp of the last resume-pending marking.                                                                                                                                                                                                                                |
 
 ### State Transition Logic (get_or_create_session)
 
@@ -140,6 +140,7 @@ behavior on the next access.
 ```
 
 **Priority order in `get_or_create_session()`:**
+
 1. `suspended=True` → always force-reset (hard wipe)
 2. `resume_pending=True` → preserve session_id (soft recovery)
 3. No trigger → return existing entry (bump `updated_at`)
@@ -165,24 +166,24 @@ SessionStore(sessions_dir: Path, config: GatewayConfig, has_active_processes_fn=
 
 ### Operations (Methods)
 
-| Method | Description |
-|---|---|
-| `get_or_create_session(source, force_new=False)` | Core entry point. Returns existing or creates new `SessionEntry`. Evaluates explicit suspension and restart recovery state. Creates/ends SQLite records. |
-| `update_session(session_key, last_prompt_tokens=None)` | Lightweight metadata update after an interaction. Bumps `updated_at`, optionally records `last_prompt_tokens`. |
-| `reset_session(session_key, display_name=None)` | Explicit reset (from `/new` or `/reset`). Creates new `session_id`, sets `is_fresh_reset=True`. Ends old SQLite session, creates new one. |
+| Method                                                                        | Description                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_or_create_session(source, force_new=False)`                              | Core entry point. Returns existing or creates new `SessionEntry`. Evaluates explicit suspension and restart recovery state. Creates/ends SQLite records.                                                                                                                                                                                                                                                                         |
+| `update_session(session_key, last_prompt_tokens=None)`                        | Lightweight metadata update after an interaction. Bumps `updated_at`, optionally records `last_prompt_tokens`.                                                                                                                                                                                                                                                                                                                   |
+| `reset_session(session_key, display_name=None)`                               | Explicit reset (from `/new` or `/reset`). Creates new `session_id`, sets `is_fresh_reset=True`. Ends old SQLite session, creates new one.                                                                                                                                                                                                                                                                                        |
 | `switch_session(session_key, target_session_id, *, expected_session_id=None)` | Switch to a different existing session ID (from `/resume`). Ends current SQLite session, reopens target. With `expected_session_id=` the repoint is a compare-and-swap: returns `None` without switching when the key no longer points at that session, so a caller that resolved against a snapshot across an `await` (async-delegation re-pin, Telegram topic-binding heal) cannot overwrite a concurrent `/new` or `/resume`. |
-| `suspend_session(session_key)` | Mark session as `suspended=True` (from `/stop`). Forces auto-reset on next access. |
-| `mark_resume_pending(session_key, reason)` | Mark session as `resume_pending=True` (from drain timeout). Preserves session_id on next access. Will NOT override `suspended=True`. |
-| `clear_resume_pending(session_key)` | Clear `resume_pending` after a successful resumed turn. Called from gateway after `run_conversation()` returns. |
-| `recover_interrupted_turns(max_age_seconds)` | Crash recovery: promote durable active-turn markers the dead process left behind to `resume_pending=True` (`restart_interrupted`). Sessions without a marker finished their turn and are left alone. Called on startup after unclean shutdown. |
-| `prune_old_entries(max_age_days)` | Drop entries older than `max_age_days` (based on `updated_at`). Skips `suspended` entries and sessions with active processes. |
-| `list_sessions(active_minutes=None)` | Return all sessions, optionally filtered by recent activity. Sorted by `updated_at` descending. |
-| `lookup_by_session_id(session_id)` | Find the active `SessionEntry` for a persisted session ID. |
-| `has_any_sessions()` | Check if any sessions have ever been created (uses SQLite for history, not just in-memory dict). |
-| `append_to_transcript(session_id, message, skip_db=False)` | Append a message to SQLite transcript. `skip_db=True` prevents duplicate writes when the agent already persisted. |
-| `rewrite_transcript(session_id, messages)` | Full replacement of session transcript (used by `/retry`, `/undo`, `/compress`). |
-| `load_transcript(session_id)` | Load all messages from a session's SQLite transcript. |
-| `rewind_session(session_id, n=1)` | Back up `n` user turns via soft-delete (keeps audit trail); thin wrapper over the store's `messages.rewind_user_turn` (`persistence/sqlite/conversation/_store/rewind.py`), the one rewind shared with CLI `/undo`/`/retry` and the TUI. Returns `{rewound_count, turns_undone, target_text}`. |
+| `suspend_session(session_key)`                                                | Mark session as `suspended=True` (from `/stop`). Forces auto-reset on next access.                                                                                                                                                                                                                                                                                                                                               |
+| `mark_resume_pending(session_key, reason)`                                    | Mark session as `resume_pending=True` (from drain timeout). Preserves session_id on next access. Will NOT override `suspended=True`.                                                                                                                                                                                                                                                                                             |
+| `clear_resume_pending(session_key)`                                           | Clear `resume_pending` after a successful resumed turn. Called from gateway after `run_conversation()` returns.                                                                                                                                                                                                                                                                                                                  |
+| `recover_interrupted_turns(max_age_seconds)`                                  | Crash recovery: promote durable active-turn markers the dead process left behind to `resume_pending=True` (`restart_interrupted`). Sessions without a marker finished their turn and are left alone. Called on startup after unclean shutdown.                                                                                                                                                                                   |
+| `prune_old_entries(max_age_days)`                                             | Drop entries older than `max_age_days` (based on `updated_at`). Skips `suspended` entries and sessions with active processes.                                                                                                                                                                                                                                                                                                    |
+| `list_sessions(active_minutes=None)`                                          | Return all sessions, optionally filtered by recent activity. Sorted by `updated_at` descending.                                                                                                                                                                                                                                                                                                                                  |
+| `lookup_by_session_id(session_id)`                                            | Find the active `SessionEntry` for a persisted session ID.                                                                                                                                                                                                                                                                                                                                                                       |
+| `has_any_sessions()`                                                          | Check if any sessions have ever been created (uses SQLite for history, not just in-memory dict).                                                                                                                                                                                                                                                                                                                                 |
+| `append_to_transcript(session_id, message, skip_db=False)`                    | Append a message to SQLite transcript. `skip_db=True` prevents duplicate writes when the agent already persisted.                                                                                                                                                                                                                                                                                                                |
+| `rewrite_transcript(session_id, messages)`                                    | Full replacement of session transcript (used by `/retry`, `/undo`, `/compress`).                                                                                                                                                                                                                                                                                                                                                 |
+| `load_transcript(session_id)`                                                 | Load all messages from a session's SQLite transcript.                                                                                                                                                                                                                                                                                                                                                                            |
+| `rewind_session(session_id, n=1)`                                             | Back up `n` user turns via soft-delete (keeps audit trail); thin wrapper over the store's `messages.rewind_user_turn` (`persistence/sqlite/conversation/_store/rewind.py`), the one rewind shared with CLI `/undo`/`/retry` and the TUI. Returns `{rewound_count, turns_undone, target_text}`.                                                                                                                                   |
 
 ### Internal Helpers
 
@@ -219,13 +220,13 @@ agent:main:{platform}:{chat_type}[:{chat_id}][:{thread_id}][:{participant_id}]
 
 ### DM Rules
 
-| Scenario | Key |
-|---|---|
-| DM with chat_id | `agent:main:telegram:dm:12345` |
-| DM with chat_id + thread | `agent:main:telegram:dm:12345:thread_678` |
-| DM without chat_id, with participant_id | `agent:main:signal:dm:user_abc` |
-| DM without chat_id or participant_id | `agent:main:telegram:dm` |
-| WhatsApp DM (canonicalized) | `agent:main:whatsapp:dm:{canonical_number}` |
+| Scenario                                | Key                                         |
+| --------------------------------------- | ------------------------------------------- |
+| DM with chat_id                         | `agent:main:telegram:dm:12345`              |
+| DM with chat_id + thread                | `agent:main:telegram:dm:12345:thread_678`   |
+| DM without chat_id, with participant_id | `agent:main:signal:dm:user_abc`             |
+| DM without chat_id or participant_id    | `agent:main:telegram:dm`                    |
+| WhatsApp DM (canonicalized)             | `agent:main:whatsapp:dm:{canonical_number}` |
 
 - DMs always include `chat_id` when present, isolating each private conversation.
 - `thread_id` further differentiates threaded DMs within the same DM chat.
@@ -234,13 +235,13 @@ agent:main:{platform}:{chat_type}[:{chat_id}][:{thread_id}][:{participant_id}]
 
 ### Group/Channel Rules
 
-| Scenario | Key |
-|---|---|
-| Group chat | `agent:main:telegram:group:-10012345` |
-| Group chat, per-user isolation | `agent:main:telegram:group:-10012345:user_abc` |
-| Thread in group, shared | `agent:main:discord:group:12345:thread_678` |
-| Thread in group, per-user | `agent:main:discord:group:12345:thread_678:user_abc` |
-| Channel | `agent:main:slack:channel:C12345` |
+| Scenario                       | Key                                                      |
+| ------------------------------ | -------------------------------------------------------- |
+| Group chat                     | `agent:main:telegram:group:-10012345`                    |
+| Group chat, per-user isolation | `agent:main:telegram:group:-10012345:user_abc`           |
+| Thread in group, shared        | `agent:main:discord:group:12345:thread_678`              |
+| Thread in group, per-user      | `agent:main:discord:group:12345:thread_678:user_abc`     |
+| Channel                        | `agent:main:slack:channel:C12345`                        |
 | WhatsApp group (canonicalized) | `agent:main:whatsapp:group:{canonical_id}:{participant}` |
 
 - `chat_id` identifies the parent group/channel.
@@ -278,17 +279,17 @@ def is_shared_multi_user_session(source, *, group_sessions_per_user, thread_sess
 
 ### Summary
 
-| Chat Type | Default | Config Control |
-|---|---|---|
-| DM | Private (never shared) | N/A |
-| Group/Channel | Per-user isolation | `group_sessions_per_user` (default: True) |
+| Chat Type               | Default                                    | Config Control                              |
+| ----------------------- | ------------------------------------------ | ------------------------------------------- |
+| DM                      | Private (never shared)                     | N/A                                         |
+| Group/Channel           | Per-user isolation                         | `group_sessions_per_user` (default: True)   |
 | Thread (forum, discord) | Shared (all participants see same context) | `thread_sessions_per_user` (default: False) |
 
 ### Impact on System Prompt
 
 When `shared_multi_user_session=True`, the system prompt omits a fixed user name and instead
-states: *"Multi-user \{thread|session\} — messages are prefixed with [sender name]. Multiple
-users may participate."* Individual sender names are prefixed on each user message by the
+states: _"Multi-user \{thread|session\} — messages are prefixed with [sender name]. Multiple
+users may participate."_ Individual sender names are prefixed on each user message by the
 gateway at runtime, preserving prompt caching (the system prompt doesn't change per-turn).
 
 ---
@@ -656,18 +657,18 @@ conversation boundaries and shutdown.
 
 ## Appendix: Key Configuration
 
-| Config Key | Type | Default | Description |
-|---|---|---|---|
-| `group_sessions_per_user` | `bool` | `true` | Isolate group/channel sessions per user |
-| `thread_sessions_per_user` | `bool` | `false` | Isolate thread sessions per user |
-| `session_store_max_age_days` | `int` | `90` | Hourly, drop routing entries idle longer than N days (0=disabled); `config.yaml` top level or `gateway.session_store_max_age_days` |
-| `agent.gateway_auto_continue_freshness` | `int` | `3600` | Seconds for resume freshness window |
-| `agent.gateway_timeout` | `int` | `1800` | Agent turn timeout (30 min default) |
-| `agent.agent_cache.max_size` | `int` | `128` | LRU entry cap on cached AIAgents |
-| `agent.agent_cache.idle_ttl_secs` | `int` | `3600` | Evict agents idle this long |
-| `agent.agent_cache.memory_high_mb` | `int`/`str` | `auto` | Anon-RSS budget above which LRU transcripts are shed |
-| `agent.agent_cache.max_evictions_per_pass` | `int` | `16` | Cap on sessions shed per pressure pass |
-| `agent.agent_cache.protect_recent` | `int` | `8` | MRU sessions the pressure pass never touches |
+| Config Key                                 | Type        | Default | Description                                                                                                                        |
+| ------------------------------------------ | ----------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `group_sessions_per_user`                  | `bool`      | `true`  | Isolate group/channel sessions per user                                                                                            |
+| `thread_sessions_per_user`                 | `bool`      | `false` | Isolate thread sessions per user                                                                                                   |
+| `session_store_max_age_days`               | `int`       | `90`    | Hourly, drop routing entries idle longer than N days (0=disabled); `config.yaml` top level or `gateway.session_store_max_age_days` |
+| `agent.gateway_auto_continue_freshness`    | `int`       | `3600`  | Seconds for resume freshness window                                                                                                |
+| `agent.gateway_timeout`                    | `int`       | `1800`  | Agent turn timeout (30 min default)                                                                                                |
+| `agent.agent_cache.max_size`               | `int`       | `128`   | LRU entry cap on cached AIAgents                                                                                                   |
+| `agent.agent_cache.idle_ttl_secs`          | `int`       | `3600`  | Evict agents idle this long                                                                                                        |
+| `agent.agent_cache.memory_high_mb`         | `int`/`str` | `auto`  | Anon-RSS budget above which LRU transcripts are shed                                                                               |
+| `agent.agent_cache.max_evictions_per_pass` | `int`       | `16`    | Cap on sessions shed per pressure pass                                                                                             |
+| `agent.agent_cache.protect_recent`         | `int`       | `8`     | MRU sessions the pressure pass never touches                                                                                       |
 
 ## State database and FTS recovery
 

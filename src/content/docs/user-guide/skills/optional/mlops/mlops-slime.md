@@ -12,16 +12,16 @@ description: "使用 slime（Megatron+SGLang 框架）进行 LLM RL 后训练的
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 可选 — 通过 `hermes skills install official/mlops/slime` 安装 |
-| 路径 | `optional-skills/mlops/slime` |
-| 版本 | `1.0.0` |
-| 作者 | Orchestra Research |
-| 许可证 | MIT |
-| 依赖 | `sglang-router>=0.2.3`, `ray`, `torch>=2.0.0`, `transformers>=4.40.0` |
-| 平台 | linux, macos |
-| 标签 | `Reinforcement Learning`, `Megatron-LM`, `SGLang`, `GRPO`, `Post-Training`, `GLM` |
+|        |                                                                                   |
+| ------ | --------------------------------------------------------------------------------- |
+| 来源   | 可选 — 通过 `hermes skills install official/mlops/slime` 安装                     |
+| 路径   | `optional-skills/mlops/slime`                                                     |
+| 版本   | `1.0.0`                                                                           |
+| 作者   | Orchestra Research                                                                |
+| 许可证 | MIT                                                                               |
+| 依赖   | `sglang-router>=0.2.3`, `ray`, `torch>=2.0.0`, `transformers>=4.40.0`             |
+| 平台   | linux, macos                                                                      |
+| 标签   | `Reinforcement Learning`, `Megatron-LM`, `SGLang`, `GRPO`, `Post-Training`, `GLM` |
 
 ## 参考：完整 SKILL.md
 
@@ -36,12 +36,14 @@ slime 是清华大学 THUDM 团队开发的 LLM 后训练框架，为 GLM-4.5、
 ## 何时使用 slime
 
 **在以下情况下选择 slime：**
+
 - 需要 Megatron-LM 原生训练配合 SGLang 推理
 - 需要带有灵活数据缓冲区的自定义数据生成工作流
 - 训练 GLM、Qwen3、DeepSeek V3 或 Llama 3 模型
 - 需要具有生产级支持（Z.ai）的研究级框架
 
 **在以下情况下考虑替代方案：**
+
 - 需要企业级稳定性功能 → 使用 **miles**
 - 需要灵活的后端切换 → 使用 **verl**
 - 需要 PyTorch 原生抽象 → 使用 **torchforge**
@@ -56,6 +58,7 @@ slime 是清华大学 THUDM 团队开发的 LLM 后训练框架，为 GLM-4.5、
 ## 架构概览
 
 <!-- ascii-guard-ignore -->
+
 ```
 ┌─────────────────────────────────────────────────────────┐
 │                    Data Buffer                          │
@@ -71,6 +74,7 @@ slime 是清华大学 THUDM 团队开发的 LLM 后训练框架，为 GLM-4.5、
 │ - Weight sync to rollout│ │ - Multi-turn support        │
 └─────────────────────────┘ └─────────────────────────────┘
 ```
+
 <!-- ascii-guard-ignore-end -->
 
 ## 安装
@@ -122,6 +126,7 @@ python train.py \
 使用此工作流通过组相对优势（group-relative advantages）训练推理模型。
 
 ### 前置条件清单
+
 - [ ] Docker 环境，或已安装 Megatron-LM + SGLang
 - [ ] 模型检查点（HuggingFace 或 Megatron 格式）
 - [ ] JSONL 格式的训练数据
@@ -135,6 +140,7 @@ python train.py \
 ```
 
 或使用对话格式：
+
 ```python
 {
     "prompt": [
@@ -182,6 +188,7 @@ python train.py \
 ```
 
 ### 第四步：监控训练
+
 - [ ] 查看 TensorBoard：`tensorboard --logdir outputs/`
 - [ ] 确认奖励曲线持续上升
 - [ ] 监控各节点 GPU 利用率
@@ -193,6 +200,7 @@ python train.py \
 使用异步模式通过重叠 rollout 与训练来提高吞吐量。
 
 ### 何时使用异步模式
+
 - 大型模型生成时间较长
 - 同步模式下 GPU 空闲时间较多
 - 有足够内存用于缓冲
@@ -224,6 +232,7 @@ python train_async.py \
 使用此工作流训练具备工具调用或多步推理能力的 agent。
 
 ### 前置条件
+
 - [ ] 用于多轮逻辑的自定义 generate 函数
 - [ ] 工具/环境接口
 
@@ -276,6 +285,7 @@ python train.py \
 slime 使用三种类型的参数：
 
 **1. Megatron 参数**（直接传入）：
+
 ```bash
 --tensor-model-parallel-size 2
 --pipeline-model-parallel-size 1
@@ -284,6 +294,7 @@ slime 使用三种类型的参数：
 ```
 
 **2. SGLang 参数**（以 `--sglang-` 为前缀）：
+
 ```bash
 --sglang-mem-fraction-static 0.8
 --sglang-context-length 8192
@@ -291,6 +302,7 @@ slime 使用三种类型的参数：
 ```
 
 **3. slime 参数**：
+
 ```bash
 # 资源分配
 --actor-num-nodes 1
@@ -367,6 +379,7 @@ class RolloutDataSourceWithBuffer(RolloutDataSource):
 **现象**：推理引擎在训练中途退出
 
 **解决方案**：
+
 ```bash
 # 启用容错
 --use-fault-tolerance
@@ -383,6 +396,7 @@ class RolloutDataSourceWithBuffer(RolloutDataSource):
 **现象**：rollout 后训练挂起
 
 **解决方案**：
+
 ```bash
 # 增大同步间隔
 --update-weights-interval 5
@@ -396,6 +410,7 @@ class RolloutDataSourceWithBuffer(RolloutDataSource):
 **现象**：反向传播时 CUDA OOM
 
 **解决方案**：
+
 ```bash
 # 启用梯度检查点
 --recompute-activations
@@ -412,6 +427,7 @@ class RolloutDataSourceWithBuffer(RolloutDataSource):
 **现象**：数据获取期间 GPU 空闲
 
 **解决方案**：
+
 ```bash
 # 增加数据 worker 数量
 --num-data-workers 4
@@ -424,13 +440,13 @@ class RolloutDataSourceWithBuffer(RolloutDataSource):
 
 ## 支持的模型
 
-| 模型系列 | 配置 |
-|--------------|----------------|
-| GLM | GLM-4.5、GLM-4.6、GLM-4.7、GLM-Z1-9B |
-| Qwen | Qwen3（4B、8B、30B-A3B）、Qwen3-MoE、Qwen2.5 |
-| DeepSeek | V3、V3.1、R1 |
-| Llama | Llama 3（8B、70B） |
-| 其他 | Kimi K2、Moonlight-16B |
+| 模型系列 | 配置                                         |
+| -------- | -------------------------------------------- |
+| GLM      | GLM-4.5、GLM-4.6、GLM-4.7、GLM-Z1-9B         |
+| Qwen     | Qwen3（4B、8B、30B-A3B）、Qwen3-MoE、Qwen2.5 |
+| DeepSeek | V3、V3.1、R1                                 |
+| Llama    | Llama 3（8B、70B）                           |
+| 其他     | Kimi K2、Moonlight-16B                       |
 
 每个模型在 `scripts/models/` 中均有预配置脚本。
 

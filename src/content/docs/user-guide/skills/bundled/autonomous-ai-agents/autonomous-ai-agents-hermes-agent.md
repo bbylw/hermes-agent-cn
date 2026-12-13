@@ -12,15 +12,15 @@ Use, configure, theme, extend, and orchestrate Hermes Agent.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Bundled (installed by default) |
-| Path | `skills/autonomous-ai-agents/hermes-agent` |
-| Version | `3.2.0` |
-| Author | Hermes Agent + Teknium |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `hermes`, `setup`, `configuration`, `multi-agent`, `spawning`, `cli`, `gateway`, `bots`, `bot-mode`, `features`, `themes`, `skins`, `desktop-plugins`, `tui-widgets`, `petdex`, `development` |
+|                |                                                                                                                                                                                                                                                                                        |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source         | Bundled (installed by default)                                                                                                                                                                                                                                                         |
+| Path           | `skills/autonomous-ai-agents/hermes-agent`                                                                                                                                                                                                                                             |
+| Version        | `3.2.0`                                                                                                                                                                                                                                                                                |
+| Author         | Hermes Agent + Teknium                                                                                                                                                                                                                                                                 |
+| License        | MIT                                                                                                                                                                                                                                                                                    |
+| Platforms      | linux, macos, windows                                                                                                                                                                                                                                                                  |
+| Tags           | `hermes`, `setup`, `configuration`, `multi-agent`, `spawning`, `cli`, `gateway`, `bots`, `bot-mode`, `features`, `themes`, `skins`, `desktop-plugins`, `tui-widgets`, `petdex`, `development`                                                                                          |
 | Related skills | [`claude-code`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code), [`codex`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex), [`opencode`](/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-opencode) |
 
 ## 参考：当前 SKILL.md 英文原文
@@ -104,29 +104,29 @@ Profiles use `~/.hermes/profiles/<name>/` with the same layout. When a profile i
 
 ## Routing Table — load the reference for the task
 
-| User wants... | Load |
-|---|---|
-| **Anything not listed below — "can Hermes do X?", "how do I set up X?"** | **https://hermesagent.com/docs/llms.txt** |
-| Bot Mode: agents that chat, run routines, share group chats, or message each other (Agents sidebar in Desktop & Webapp; classic Bots tab) | docs: `/user-guide/bot-mode` |
-| CLI commands, subcommands, flags, "how do I run X" | `references/cli-reference.md` |
-| In-session slash commands | `references/slash-commands.md` |
-| Provider setup, API keys, OAuth | `references/providers-and-models.md` |
-| config.yaml sections, toolsets, voice/STT/TTS | `references/configuration.md` |
-| AGENTS.md / .hermes.md / CLAUDE.md project rules | `references/project-context-files.md` |
-| Secret redaction, PII, approval modes, "reset permissions" | `references/security-privacy.md` |
-| Delegation, cron, curator, kanban | `references/background-systems.md` |
-| MCP servers (add, configure, `hermes mcp`) | `references/native-mcp.md` |
-| Webhook routes and event-driven runs | `references/webhooks.md` |
-| A custom theme/skin ("synthwave theme", "change the gold ●") | `references/themes.md` + `templates/skin.yaml` |
-| A desktop app UI element (pane, widget, ⌘K command, page) | `references/desktop-plugins.md` + `templates/plugin.js` |
-| A live TUI panel or modal widget (ticker, clock, dashboard) | `references/tui-widgets.md` + `templates/clock.mjs` |
-| Pet mascots — install, select, scale, diagnose | `references/petdex.md` |
-| Windows-specific issues (keybinds, WinError 10106, BOM) | `references/windows-quirks.md` |
-| Debugging: voice, tools missing, gateway, aux models | `references/troubleshooting.md` |
-| Contributing code: adding tools, slash commands, tests | `references/contributor-guide.md` |
-| delegate_task "capped at N" reports | `references/delegate-task-concurrency-diagnosis.md` |
-| "Can app X use my Nous Portal subscription/OAuth?" | `references/portal-auth-for-third-party-apps.md` |
-| Connecting a messaging platform (Telegram, Discord, Slack, WhatsApp, …) | docs: `/user-guide/messaging` |
+| User wants...                                                                                                                             | Load                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| **Anything not listed below — "can Hermes do X?", "how do I set up X?"**                                                                  | **https://hermesagent.com/docs/llms.txt**               |
+| Bot Mode: agents that chat, run routines, share group chats, or message each other (Agents sidebar in Desktop & Webapp; classic Bots tab) | docs: `/user-guide/bot-mode`                            |
+| CLI commands, subcommands, flags, "how do I run X"                                                                                        | `references/cli-reference.md`                           |
+| In-session slash commands                                                                                                                 | `references/slash-commands.md`                          |
+| Provider setup, API keys, OAuth                                                                                                           | `references/providers-and-models.md`                    |
+| config.yaml sections, toolsets, voice/STT/TTS                                                                                             | `references/configuration.md`                           |
+| AGENTS.md / .hermes.md / CLAUDE.md project rules                                                                                          | `references/project-context-files.md`                   |
+| Secret redaction, PII, approval modes, "reset permissions"                                                                                | `references/security-privacy.md`                        |
+| Delegation, cron, curator, kanban                                                                                                         | `references/background-systems.md`                      |
+| MCP servers (add, configure, `hermes mcp`)                                                                                                | `references/native-mcp.md`                              |
+| Webhook routes and event-driven runs                                                                                                      | `references/webhooks.md`                                |
+| A custom theme/skin ("synthwave theme", "change the gold ●")                                                                              | `references/themes.md` + `templates/skin.yaml`          |
+| A desktop app UI element (pane, widget, ⌘K command, page)                                                                                 | `references/desktop-plugins.md` + `templates/plugin.js` |
+| A live TUI panel or modal widget (ticker, clock, dashboard)                                                                               | `references/tui-widgets.md` + `templates/clock.mjs`     |
+| Pet mascots — install, select, scale, diagnose                                                                                            | `references/petdex.md`                                  |
+| Windows-specific issues (keybinds, WinError 10106, BOM)                                                                                   | `references/windows-quirks.md`                          |
+| Debugging: voice, tools missing, gateway, aux models                                                                                      | `references/troubleshooting.md`                         |
+| Contributing code: adding tools, slash commands, tests                                                                                    | `references/contributor-guide.md`                       |
+| delegate_task "capped at N" reports                                                                                                       | `references/delegate-task-concurrency-diagnosis.md`     |
+| "Can app X use my Nous Portal subscription/OAuth?"                                                                                        | `references/portal-auth-for-third-party-apps.md`        |
+| Connecting a messaging platform (Telegram, Discord, Slack, WhatsApp, …)                                                                   | docs: `/user-guide/messaging`                           |
 
 The reference list above is not the feature list — it is the set of topics that
 need more than their docs page. For everything else Hermes ships, fetch
@@ -140,13 +140,13 @@ Run additional Hermes processes as fully independent subprocesses — separate s
 
 ### When to Use This vs delegate_task
 
-| | `delegate_task` | Spawning `hermes` process |
-|-|-----------------|--------------------------|
-| Isolation | Separate conversation, shared process | Fully independent process |
-| Duration | Minutes (bounded by parent loop) | Hours/days |
-| Tool access | Subset of parent's tools | Full tool access |
-| Interactive | No | Yes (PTY mode) |
-| Use case | Quick parallel subtasks | Long autonomous missions |
+|             | `delegate_task`                       | Spawning `hermes` process |
+| ----------- | ------------------------------------- | ------------------------- |
+| Isolation   | Separate conversation, shared process | Fully independent process |
+| Duration    | Minutes (bounded by parent loop)      | Hours/days                |
+| Tool access | Subset of parent's tools              | Full tool access          |
+| Interactive | No                                    | Yes (PTY mode)            |
+| Use case    | Quick parallel subtasks               | Long autonomous missions  |
 
 ### One-Shot Mode
 

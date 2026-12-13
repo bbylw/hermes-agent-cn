@@ -257,32 +257,32 @@ Hermes 会在执行器或调度提供程序分派之前，将每次已领取的 
 
 调度任务时，你可以指定输出的去向：
 
-| 选项 | 说明 | 示例 |
-|--------|-------------|---------|
-| `"origin"` | 回传到任务创建的来源 | 消息平台上的默认值 |
-| `"local"` | 仅保存到本地文件（`~/.hermes/cron/output/`） | CLI 上的默认值 |
-| `"telegram"` | Telegram 主频道 | 使用 `TELEGRAM_HOME_CHANNEL` |
-| `"telegram:123456"` | 按 ID 指定的 Telegram 会话 | 直接投递 |
-| `"telegram:-100123:17585"` | 指定 Telegram 话题 | `chat_id:thread_id` 格式 |
-| `"discord"` | Discord 主频道 | 使用 `DISCORD_HOME_CHANNEL` |
-| `"discord:#engineering"` | 按频道名指定的 Discord 频道 | 按频道名 |
-| `"slack"` | Slack 主频道 | |
-| `"whatsapp"` | WhatsApp 主账号 | |
-| `"signal"` | Signal | |
-| `"matrix"` | Matrix 主房间 | |
-| `"mattermost"` | Mattermost 主频道 | |
-| `"email"` | 邮件 | |
-| `"sms"` | 通过 Twilio 发送 SMS | |
-| `"homeassistant"` | Home Assistant（插件） | 使用 `HASS_HOME_CHANNEL`；需要 [`homeassistant` 插件](../messaging/homeassistant.md) |
-| `"dingtalk"` | 钉钉 | |
-| `"feishu"` | 飞书/Lark | |
-| `"wecom"` | 企业微信 | |
-| `"weixin"` | 微信（WeChat） | |
-| `"bluebubbles"` | BlueBubbles（iMessage） | |
-| `"qqbot"` | QQ Bot（腾讯 QQ） | |
-| `"all"` | 扇出到所有已连接的主频道 | 触发时解析 |
-| `"telegram,discord"` | 扇出到指定的一组频道 | 逗号分隔列表 |
-| `"origin,all"` | 投递到来源**加上**所有其他已连接频道 | 可组合任意 token |
+| 选项                       | 说明                                         | 示例                                                                                 |
+| -------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `"origin"`                 | 回传到任务创建的来源                         | 消息平台上的默认值                                                                   |
+| `"local"`                  | 仅保存到本地文件（`~/.hermes/cron/output/`） | CLI 上的默认值                                                                       |
+| `"telegram"`               | Telegram 主频道                              | 使用 `TELEGRAM_HOME_CHANNEL`                                                         |
+| `"telegram:123456"`        | 按 ID 指定的 Telegram 会话                   | 直接投递                                                                             |
+| `"telegram:-100123:17585"` | 指定 Telegram 话题                           | `chat_id:thread_id` 格式                                                             |
+| `"discord"`                | Discord 主频道                               | 使用 `DISCORD_HOME_CHANNEL`                                                          |
+| `"discord:#engineering"`   | 按频道名指定的 Discord 频道                  | 按频道名                                                                             |
+| `"slack"`                  | Slack 主频道                                 |                                                                                      |
+| `"whatsapp"`               | WhatsApp 主账号                              |                                                                                      |
+| `"signal"`                 | Signal                                       |                                                                                      |
+| `"matrix"`                 | Matrix 主房间                                |                                                                                      |
+| `"mattermost"`             | Mattermost 主频道                            |                                                                                      |
+| `"email"`                  | 邮件                                         |                                                                                      |
+| `"sms"`                    | 通过 Twilio 发送 SMS                         |                                                                                      |
+| `"homeassistant"`          | Home Assistant（插件）                       | 使用 `HASS_HOME_CHANNEL`；需要 [`homeassistant` 插件](../messaging/homeassistant.md) |
+| `"dingtalk"`               | 钉钉                                         |                                                                                      |
+| `"feishu"`                 | 飞书/Lark                                    |                                                                                      |
+| `"wecom"`                  | 企业微信                                     |                                                                                      |
+| `"weixin"`                 | 微信（WeChat）                               |                                                                                      |
+| `"bluebubbles"`            | BlueBubbles（iMessage）                      |                                                                                      |
+| `"qqbot"`                  | QQ Bot（腾讯 QQ）                            |                                                                                      |
+| `"all"`                    | 扇出到所有已连接的主频道                     | 触发时解析                                                                           |
+| `"telegram,discord"`       | 扇出到指定的一组频道                         | 逗号分隔列表                                                                         |
+| `"origin,all"`             | 投递到来源**加上**所有其他已连接频道         | 可组合任意 token                                                                     |
 
 Agent 的最终响应会自动投递，无需在 cron prompt 中调用 `send_message`。
 
@@ -339,7 +339,7 @@ cron:
 ```yaml
 # ~/.hermes/config.yaml
 cron:
-  mirror_delivery: false   # 设为 true 使 cron 投递可继续
+  mirror_delivery: false # 设为 true 使 cron 投递可继续
 ```
 
 行为为**优先使用话题**，范围限定在任务的来源聊天：
@@ -359,9 +359,9 @@ cron:
 ```yaml
 # ~/.hermes/config.yaml
 slack:
-  cron_continuable_surface: in_channel   # 默认："thread"
-  reply_in_thread: false                 # 必需搭配（见下）
-  require_mention: false                 # 纯文本回复即可继续任务
+  cron_continuable_surface: in_channel # 默认："thread"
+  reply_in_thread: false # 必需搭配（见下）
+  require_mention: false # 纯文本回复即可继续任务
 ```
 
 在 `in_channel` 模式下，简报作为普通的顶层频道消息投递（不新建话题），你的回复通过
@@ -418,7 +418,7 @@ Otherwise, report the issue.
 ```yaml
 # ~/.hermes/config.yaml
 cron:
-  script_timeout_seconds: 300   # 5 分钟
+  script_timeout_seconds: 300 # 5 分钟
 ```
 
 或设置 `HERMES_CRON_SCRIPT_TIMEOUT` 环境变量。解析顺序为：环境变量 → config.yaml → 默认 120 秒。
@@ -507,10 +507,10 @@ cronjob(
 
 **`context_from` 接受的格式：**
 
-| 格式 | 示例 |
-|--------|---------|
-| 单个任务 ID（字符串） | `context_from="a1b2c3d4"` |
-| 多个任务 ID（列表） | `context_from=["job_a", "job_b"]` |
+| 格式                  | 示例                              |
+| --------------------- | --------------------------------- |
+| 单个任务 ID（字符串） | `context_from="a1b2c3d4"`         |
+| 多个任务 ID（列表）   | `context_from=["job_a", "job_b"]` |
 
 输出按列表顺序拼接。
 
@@ -567,11 +567,11 @@ every 1d     → 每天
 
 ## 重复行为
 
-| 调度类型 | 默认重复次数 | 行为 |
-|--------------|----------------|----------|
-| 一次性（`30m`、时间戳） | 1 | 运行一次 |
-| 间隔（`every 2h`） | 永久 | 运行直到删除 |
-| Cron 表达式 | 永久 | 运行直到删除 |
+| 调度类型                | 默认重复次数 | 行为         |
+| ----------------------- | ------------ | ------------ |
+| 一次性（`30m`、时间戳） | 1            | 运行一次     |
+| 间隔（`every 2h`）      | 永久         | 运行直到删除 |
+| Cron 表达式             | 永久         | 运行直到删除 |
 
 可以覆盖：
 

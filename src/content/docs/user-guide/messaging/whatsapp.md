@@ -10,6 +10,7 @@ Hermes 通过基于 **Baileys** 的内置桥接连接到 WhatsApp。其工作原
 
 :::warning[非官方 API — 封号风险]
 WhatsApp **不**官方支持 Business API 以外的第三方机器人。使用第三方桥接存在账号受限的小概率风险。为降低风险：
+
 - **为机器人使用专用手机号**（而非个人号码）
 - **不要发送批量/垃圾消息**——保持对话式使用
 - **不要向未主动发消息的用户自动发送外发消息**
@@ -23,10 +24,10 @@ WhatsApp 会定期更新其 Web 协议，这可能导致第三方桥接暂时失
 
 ## 两种模式
 
-| 模式 | 工作方式 | 适用场景 |
-|------|---------|---------|
-| **独立机器人号码**（推荐） | 为机器人专用一个手机号，用户直接向该号码发消息。 | 体验简洁、多用户、封号风险低 |
-| **个人自聊** | 使用你自己的 WhatsApp，向自己发消息与 Agent 对话。 | 快速配置、单用户、测试用途 |
+| 模式                       | 工作方式                                           | 适用场景                     |
+| -------------------------- | -------------------------------------------------- | ---------------------------- |
+| **独立机器人号码**（推荐） | 为机器人专用一个手机号，用户直接向该号码发消息。   | 体验简洁、多用户、封号风险低 |
+| **个人自聊**               | 使用你自己的 WhatsApp，向自己发消息与 Agent 对话。 | 快速配置、单用户、测试用途   |
 
 ---
 
@@ -72,11 +73,11 @@ hermes whatsapp
 
 机器人模式需要一个尚未注册 WhatsApp 的手机号。有三种选择：
 
-| 选项 | 费用 | 说明 |
-|------|------|------|
-| **Google Voice** | 免费 | 仅限美国。在 [voice.google.com](https://voice.google.com) 获取号码，通过 Google Voice 应用以短信验证 WhatsApp。 |
-| **预付费 SIM 卡** | 一次性 $5–15 | 任意运营商。激活后验证 WhatsApp，SIM 卡可放置不用。号码需保持有效（每 90 天拨打一次电话）。 |
-| **VoIP 服务** | 免费–$5/月 | TextNow、TextFree 等。部分 VoIP 号码被 WhatsApp 屏蔽——如第一个不可用，可多试几个。 |
+| 选项              | 费用         | 说明                                                                                                            |
+| ----------------- | ------------ | --------------------------------------------------------------------------------------------------------------- |
+| **Google Voice**  | 免费         | 仅限美国。在 [voice.google.com](https://voice.google.com) 获取号码，通过 Google Voice 应用以短信验证 WhatsApp。 |
+| **预付费 SIM 卡** | 一次性 $5–15 | 任意运营商。激活后验证 WhatsApp，SIM 卡可放置不用。号码需保持有效（每 90 天拨打一次电话）。                     |
+| **VoIP 服务**     | 免费–$5/月   | TextNow、TextFree 等。部分 VoIP 号码被 WhatsApp 屏蔽——如第一个不可用，可多试几个。                              |
 
 获取号码后：
 
@@ -165,7 +166,7 @@ Hermes 支持 WhatsApp 上的语音功能：
 ```yaml
 # ~/.hermes/config.yaml
 whatsapp:
-  reply_prefix: ""                          # 空字符串禁用标题
+  reply_prefix: "" # 空字符串禁用标题
   # reply_prefix: "🤖 *My Bot*\n──────\n"  # 自定义前缀（支持 \n 换行）
 ```
 
@@ -183,12 +184,12 @@ WhatsApp 支持**流式（渐进式）响应**——机器人在 AI 生成文本
 
 AI 响应中的标准 Markdown 会自动转换为 WhatsApp 的原生格式：
 
-| Markdown | WhatsApp | 渲染效果 |
-|----------|----------|---------|
-| `**bold**` | `*bold*` | **粗体** |
-| `~~strikethrough~~` | `~strikethrough~` | ~~删除线~~ |
-| `# Heading` | `*Heading*` | 粗体文本（无原生标题） |
-| `[link text](url)` | `link text (url)` | 内联 URL |
+| Markdown            | WhatsApp          | 渲染效果               |
+| ------------------- | ----------------- | ---------------------- |
+| `**bold**`          | `*bold*`          | **粗体**               |
+| `~~strikethrough~~` | `~strikethrough~` | ~~删除线~~             |
+| `# Heading`         | `*Heading*`       | 粗体文本（无原生标题） |
+| `[link text](url)`  | `link text (url)` | 内联 URL               |
 
 代码块和内联代码保持原样，因为 WhatsApp 原生支持三反引号格式。
 
@@ -208,19 +209,19 @@ AI 响应中的标准 Markdown 会自动转换为 WhatsApp 的原生格式：
 display:
   platforms:
     whatsapp:
-      tool_progress: "off"              # 或 "log"：聊天中不显示工具进度气泡
+      tool_progress: "off" # 或 "log"：聊天中不显示工具进度气泡
       interim_assistant_messages: false # 不发送轮次中的中间评论，只发送最终回复
 
 platforms:
   whatsapp:
-    home_channel:                       # 或在 ~/.hermes/.env 中设置 WHATSAPP_HOME_CHANNEL
+    home_channel: # 或在 ~/.hermes/.env 中设置 WHATSAPP_HOME_CHANNEL
       platform: whatsapp
-      chat_id: "15551234567@s.whatsapp.net"   # 你的运营者聊天，而非客户的
+      chat_id: "15551234567@s.whatsapp.net" # 你的运营者聊天，而非客户的
       name: Operator
     extra:
-      allow_admin_from:                 # 只有这些发送者可以运行管理类斜杠命令
+      allow_admin_from: # 只有这些发送者可以运行管理类斜杠命令
         - "15551234567@s.whatsapp.net"
-      group_allow_admin_from:           # 同上，用于群聊（私聊管理员不是群管理员）
+      group_allow_admin_from: # 同上，用于群聊（私聊管理员不是群管理员）
         - "15551234567@s.whatsapp.net"
       # user_allowed_commands: [new]    # 可选：客户仍可运行的命令
 ```
@@ -239,17 +240,17 @@ platforms:
 
 ## 故障排查
 
-| 问题 | 解决方案 |
-|------|---------|
-| **二维码无法扫描** | 确保终端宽度足够（60 列以上）。尝试换用其他终端。确保从正确的 WhatsApp 账号（机器人号码，而非个人号码）扫描。 |
-| **二维码过期** | 二维码约每 20 秒刷新一次。如果超时，重新运行 `hermes whatsapp`。 |
-| **会话未持久化** | 检查 `~/.hermes/platforms/whatsapp/session` 是否存在且可写。如在容器中运行，请将其挂载为持久卷。 |
-| **意外退出登录** | WhatsApp 会在长时间不活跃后取消关联设备。保持手机开机并连接网络，如有需要使用 `hermes whatsapp` 重新配对。 |
-| **桥接崩溃或重连循环** | 重启 gateway，更新 Hermes，如会话因 WhatsApp 协议变更而失效则重新配对。 |
-| **WhatsApp 更新后机器人停止工作** | 更新 Hermes 以获取最新桥接版本，然后重新配对。 |
-| **macOS："Node.js not installed"但终端中 node 可用** | launchd 服务不继承你的 shell PATH。运行 `hermes gateway install` 将当前 PATH 重新快照到 plist 中，然后运行 `hermes gateway start`。详见 [Gateway 服务文档](./index.md#macos-launchd)。 |
-| **未收到消息** | 确认 `WHATSAPP_ALLOWED_USERS` 包含发送者号码（含国家代码，不含 `+` 或空格），或将其设为 `*` 允许所有人。在 `.env` 中设置 `WHATSAPP_DEBUG=true` 并重启 gateway，可在 `bridge.log` 中查看原始消息事件。 |
-| **机器人向陌生人回复配对码** | 如需对未授权私信静默处理，在 `~/.hermes/config.yaml` 中设置 `whatsapp.unauthorized_dm_behavior: ignore`。 |
+| 问题                                                 | 解决方案                                                                                                                                                                                              |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **二维码无法扫描**                                   | 确保终端宽度足够（60 列以上）。尝试换用其他终端。确保从正确的 WhatsApp 账号（机器人号码，而非个人号码）扫描。                                                                                         |
+| **二维码过期**                                       | 二维码约每 20 秒刷新一次。如果超时，重新运行 `hermes whatsapp`。                                                                                                                                      |
+| **会话未持久化**                                     | 检查 `~/.hermes/platforms/whatsapp/session` 是否存在且可写。如在容器中运行，请将其挂载为持久卷。                                                                                                      |
+| **意外退出登录**                                     | WhatsApp 会在长时间不活跃后取消关联设备。保持手机开机并连接网络，如有需要使用 `hermes whatsapp` 重新配对。                                                                                            |
+| **桥接崩溃或重连循环**                               | 重启 gateway，更新 Hermes，如会话因 WhatsApp 协议变更而失效则重新配对。                                                                                                                               |
+| **WhatsApp 更新后机器人停止工作**                    | 更新 Hermes 以获取最新桥接版本，然后重新配对。                                                                                                                                                        |
+| **macOS："Node.js not installed"但终端中 node 可用** | launchd 服务不继承你的 shell PATH。运行 `hermes gateway install` 将当前 PATH 重新快照到 plist 中，然后运行 `hermes gateway start`。详见 [Gateway 服务文档](./index.md#macos-launchd)。                |
+| **未收到消息**                                       | 确认 `WHATSAPP_ALLOWED_USERS` 包含发送者号码（含国家代码，不含 `+` 或空格），或将其设为 `*` 允许所有人。在 `.env` 中设置 `WHATSAPP_DEBUG=true` 并重启 gateway，可在 `bridge.log` 中查看原始消息事件。 |
+| **机器人向陌生人回复配对码**                         | 如需对未授权私信静默处理，在 `~/.hermes/config.yaml` 中设置 `whatsapp.unauthorized_dm_behavior: ignore`。                                                                                             |
 
 ---
 

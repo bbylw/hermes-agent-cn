@@ -7,11 +7,11 @@ interfaces, not proof that every distribution passed native acceptance.
 
 ## Providers, products, and distributions
 
-| Layer | Responsibility | Implementation |
-|---|---|---|
-| Dependency providers | Prepare tools, Python environments, JavaScript dependencies, and native bindings | PM (`pm.build_environment`), `scripts/build/node-deps.mjs`, Nix, and Termux |
-| Product builders | Compile icons/TUI/web/desktop UI or assemble a runnable agent from prepared inputs | `scripts/generate_icons.py` and `scripts/build/` |
-| Distribution adapters | Select products and package them for their target | `scripts/bundles/`, `Dockerfile`, `nix/`, and `scripts/termux/` |
+| Layer                 | Responsibility                                                                     | Implementation                                                              |
+| --------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Dependency providers  | Prepare tools, Python environments, JavaScript dependencies, and native bindings   | PM (`pm.build_environment`), `scripts/build/node-deps.mjs`, Nix, and Termux |
+| Product builders      | Compile icons/TUI/web/desktop UI or assemble a runnable agent from prepared inputs | `scripts/generate_icons.py` and `scripts/build/`                            |
+| Distribution adapters | Select products and package them for their target                                  | `scripts/bundles/`, `Dockerfile`, `nix/`, and `scripts/termux/`             |
 
 Providers retain their package managers and locks. Product builders do not
 install missing dependencies or download inputs. The Node dependency provider
@@ -19,13 +19,13 @@ uses one locked workspace union. Nix supplies its own Node and Python inputs.
 Termux supplies bionic tools and wheels. Shared recipes do not imply identical
 bytes, dependency selections, or Python environments across targets.
 
-| Product | Implementation | Inputs |
-|---|---|---|
-| Icons | `scripts/generate_icons.py` | Artwork and a Python with the runtime dependencies |
-| TUI | `scripts/build/tui.mjs` | Prepared TUI workspace |
-| Dashboard | `scripts/build/web.mjs` | Prepared web workspace and generated icons |
-| Desktop UI | `scripts/build/desktop.mjs` | Prepared desktop workspace, icons, stamp, and native bindings |
-| Runnable agent | `scripts/build/agent.py` | Code, interpreter, dependencies, independent PM runtime, resources, and selected frontends |
+| Product        | Implementation              | Inputs                                                                                     |
+| -------------- | --------------------------- | ------------------------------------------------------------------------------------------ |
+| Icons          | `scripts/generate_icons.py` | Artwork and a Python with the runtime dependencies                                         |
+| TUI            | `scripts/build/tui.mjs`     | Prepared TUI workspace                                                                     |
+| Dashboard      | `scripts/build/web.mjs`     | Prepared web workspace and generated icons                                                 |
+| Desktop UI     | `scripts/build/desktop.mjs` | Prepared desktop workspace, icons, stamp, and native bindings                              |
+| Runnable agent | `scripts/build/agent.py`    | Code, interpreter, dependencies, independent PM runtime, resources, and selected frontends |
 
 The desktop UI compiler does not depend on the dashboard. A bundled desktop
 selects an agent with TUI and dashboard products. A light desktop does not
@@ -235,16 +235,16 @@ admission, generation selection, and transaction state. Both paths use
 
 ## Distribution boundaries and output paths
 
-| Distribution | Selected products | Current output layout |
-|---|---|---|
+| Distribution          | Selected products                          | Current output layout                                                                                                                             |
+| --------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Desktop bundled/Store | Icons, TUI, web, Webapp, agent, desktop UI | Products: `apps/desktop/build/products/`. Agent: `apps/desktop/build/agent-payload/`. UI: `apps/desktop/dist/`. Packages: `apps/desktop/release/` |
-| Desktop light | Icons and desktop UI | `apps/desktop/dist/` and `apps/desktop/release/`, without an agent payload |
-| Docker | Icons, TUI, web, agent | Agent at `/opt/hermes`, dependencies at `.venv`, PM at `pm-runtime`, generated commands at `libexec` |
-| Nix TUI | TUI | `$out/lib/hermes-tui/{dist/entry.js,package.json}` |
-| Nix web | Web | `$out/index.html` and assets |
-| Nix agent | Agent with TUI/web references | `$out/bin`, `$out/share/hermes-agent`, `$out/ui-tui`, `manifest.json`, and `command-map.json` |
-| Nix desktop | Icons and desktop UI, with the Nix agent | `$out/share/hermes-desktop` and `$out/bin/hermes-desktop` |
-| Termux | TUI and agent | `OUT/hermes-agent_<version>_aarch64.deb`, installed at `$PREFIX/lib/hermes-agent/` |
+| Desktop light         | Icons and desktop UI                       | `apps/desktop/dist/` and `apps/desktop/release/`, without an agent payload                                                                        |
+| Docker                | Icons, TUI, web, agent                     | Agent at `/opt/hermes`, dependencies at `.venv`, PM at `pm-runtime`, generated commands at `libexec`                                              |
+| Nix TUI               | TUI                                        | `$out/lib/hermes-tui/{dist/entry.js,package.json}`                                                                                                |
+| Nix web               | Web                                        | `$out/index.html` and assets                                                                                                                      |
+| Nix agent             | Agent with TUI/web references              | `$out/bin`, `$out/share/hermes-agent`, `$out/ui-tui`, `manifest.json`, and `command-map.json`                                                     |
+| Nix desktop           | Icons and desktop UI, with the Nix agent   | `$out/share/hermes-desktop` and `$out/bin/hermes-desktop`                                                                                         |
+| Termux                | TUI and agent                              | `OUT/hermes-agent_<version>_aarch64.deb`, installed at `$PREFIX/lib/hermes-agent/`                                                                |
 
 Native payloads contain `hermes-agent`, `tools`, `venv`, `pm-runtime`, `bin`,
 `uv-cache`, and their manifests/facts. Copied frontend assets live at

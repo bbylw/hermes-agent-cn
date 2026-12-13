@@ -12,7 +12,12 @@ own execution, approval waiters, tool calls, session storage, and canonical even
 A server-authenticated identity with `session:create` can call:
 
 ```json
-{"jsonrpc":"2.0","id":1,"method":"session.create","params":{"request_id":"stable-client-create-id","source":"cli"}}
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "session.create",
+  "params": { "request_id": "stable-client-create-id", "source": "cli" }
+}
 ```
 
 The result preserves `session_id`, `stored_session_id`, `messages`, `message_count`, and

@@ -27,12 +27,12 @@ flowchart TD
 
 两个 env vars name canonical checkout：
 
-| Variable | Meaning |
-|----------|---------|
-| `HERMES_MAIN_CHECKOUT` | deps checkout——`node_modules` 真正 live 的地方，whose `.venv/bin/python` runs backend。 |
+| Variable                   | Meaning                                                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `HERMES_MAIN_CHECKOUT`     | deps checkout——`node_modules` 真正 live 的地方，whose `.venv/bin/python` runs backend。                                        |
 | `HERMES_GUI_DEPS_CHECKOUT` | desktop deps（`apps/desktop/node_modules`）live 的地方。默认 `HERMES_MAIN_CHECKOUT`；仅当 desktop deps 另处 keep 时 override。 |
 
-Neither 由 Hermes 本身读——private to these helpers。Hermes *does* 读的 variables 见 [Environment Variables](../reference/environment-variables.md)。
+Neither 由 Hermes 本身读——private to these helpers。Hermes _does_ 读的 variables 见 [Environment Variables](../reference/environment-variables.md)。
 
 ## `htui` — TUI from the worktree
 
@@ -50,7 +50,7 @@ htui() {
 `--dev` 从 source compile，所以当 root lockfile matches 时 link `ui-tui/node_modules` from `HERMES_MAIN_CHECKOUT`，否则 locally install（见 [`_hermes_root` / linking helpers](#shared-helpers)）。
 
 :::warning[`--dev` 与 `HERMES_TUI_DIR` 互斥]
-`HERMES_TUI_DIR` point Hermes at a *prebuilt* bundle（Nix、system packages），没有 source to hot-reload。如果 shell 中 set，`hermes --tui --dev` exits with error。`htui` 前 `unset HERMES_TUI_DIR`。
+`HERMES_TUI_DIR` point Hermes at a _prebuilt_ bundle（Nix、system packages），没有 source to hot-reload。如果 shell 中 set，`hermes --tui --dev` exits with error。`htui` 前 `unset HERMES_TUI_DIR`。
 :::
 
 ## `hgui` — desktop app from the worktree
@@ -116,16 +116,16 @@ HGUI_SLOT=1 hgui
 
 Slot `0` 用 ports `5174`/`9222`；slot `1` 用 `5175`/`9223`。Slots 由 caller assign，非 atomically reserved：simultaneous starts 始终用 distinct slots。Busy ports 被 reject，never evicted。用 separate checkouts for separate builds 因 launches in same checkout still share build outputs。
 
-| Variable | Role in `hgui` |
-|----------|----------------|
-| `HGUI_SLOT` | helper-only slot number，`0`–`9`；不是 Hermes setting。 |
-| `HERMES_DESKTOP_HERMES_ROOT` | 从 this worktree run backend，不是 packaged/PATH runtime。 |
-| `HERMES_DESKTOP_PYTHON` | 复用 main checkout 的 Python environment。为用 `venv` 而非 `.venv` 的 installation adjust。 |
-| `HERMES_DESKTOP_CWD` | roots new desktop work in worktree。 |
-| `HERMES_DESKTOP_DEV_SERVER` | point Electron at this instance 的 Vite server。 |
-| `HERMES_DESKTOP_CDP_PORT` | 给每个 instance its own renderer debugging port。 |
-| `HERMES_DESKTOP_USER_DATA_DIR` | 分离 Electron 的 single-instance lock、browser storage 与 desktop preferences。 |
-| `HERMES_HOME` | 显式 preserve agent home 尽管 Electron user-data override。 |
+| Variable                       | Role in `hgui`                                                                              |
+| ------------------------------ | ------------------------------------------------------------------------------------------- |
+| `HGUI_SLOT`                    | helper-only slot number，`0`–`9`；不是 Hermes setting。                                     |
+| `HERMES_DESKTOP_HERMES_ROOT`   | 从 this worktree run backend，不是 packaged/PATH runtime。                                  |
+| `HERMES_DESKTOP_PYTHON`        | 复用 main checkout 的 Python environment。为用 `venv` 而非 `.venv` 的 installation adjust。 |
+| `HERMES_DESKTOP_CWD`           | roots new desktop work in worktree。                                                        |
+| `HERMES_DESKTOP_DEV_SERVER`    | point Electron at this instance 的 Vite server。                                            |
+| `HERMES_DESKTOP_CDP_PORT`      | 给每个 instance its own renderer debugging port。                                           |
+| `HERMES_DESKTOP_USER_DATA_DIR` | 分离 Electron 的 single-instance lock、browser storage 与 desktop preferences。             |
+| `HERMES_HOME`                  | 显式 preserve agent home 尽管 Electron user-data override。                                 |
 
 每个 slot 以 fresh desktop preferences 启动并在 later launches remember。这个 example 不 copy browser storage、saved navigation 或 backend ownership from running app。
 

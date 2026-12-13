@@ -12,15 +12,15 @@ description: "用 agent 驱动和脚本化 tldraw 离线画布"
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/creative/tldraw-offline` |
-| Path | `optional-skills/creative/tldraw-offline` |
-| Version | `1.0.0` |
-| Author | Teknium + Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `tldraw`, `canvas`, `whiteboard`, `document-script`, `diagramming` |
+|           |                                                                                  |
+| --------- | -------------------------------------------------------------------------------- |
+| Source    | Optional — install with `hermes skills install official/creative/tldraw-offline` |
+| Path      | `optional-skills/creative/tldraw-offline`                                        |
+| Version   | `1.0.0`                                                                          |
+| Author    | Teknium + Hermes Agent                                                           |
+| License   | MIT                                                                              |
+| Platforms | linux, macos, windows                                                            |
+| Tags      | `tldraw`, `canvas`, `whiteboard`, `document-script`, `diagramming`               |
 
 ## Reference: full SKILL.md
 
@@ -84,18 +84,25 @@ curl -s "$BASE/api/doc/$DOC/script-status" -H "Authorization: Bearer $TOKEN"
 document-script 契约（对照应用捆绑的 `script-context.d.ts` 验证）：
 
 ```js
-import { createShapeId, toRichText } from 'tldraw'   // primitives: import，而非 globals
+import { createShapeId, toRichText } from "tldraw"; // primitives: import，而非 globals
 
 export default function ({ editor, helpers, signal }) {
-  editor.run(() => {                                 // batch = one undo step
-    helpers.createShapeIfMissing({                   // idempotent furniture
-      id: createShapeId('node-1'), type: 'geo', x: 0, y: 0,
-      props: { geo: 'rectangle', w: 200, h: 100, richText: toRichText('hi') },
-    })
-  })
+  editor.run(() => {
+    // batch = one undo step
+    helpers.createShapeIfMissing({
+      // idempotent furniture
+      id: createShapeId("node-1"),
+      type: "geo",
+      x: 0,
+      y: 0,
+      props: { geo: "rectangle", w: 200, h: 100, richText: toRichText("hi") },
+    });
+  });
 
-  const stop = editor.store.listen(() => { /* react */ })  // 在 commit 之后触发 tick
-  signal.addEventListener('abort', () => stop())           // rerun/close 时 REQUIRED 清理
+  const stop = editor.store.listen(() => {
+    /* react */
+  }); // 在 commit 之后触发 tick
+  signal.addEventListener("abort", () => stop()); // rerun/close 时 REQUIRED 清理
 }
 ```
 
@@ -120,21 +127,24 @@ export default function ({ editor, helpers, signal }) {
   // 1. idempotently build buttons; tag each with meta so handler finds them.
   //    Give buttons a visible label AND a meta.action.
   // 2. Hit-test pointer_down in PAGE coordinates against the button bounds:
-  const inside = (b, p) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h
+  const inside = (b, p) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
   function onEvent(info) {
-    if (!info || info.name !== 'pointer_down') return
-    let p = null
-    try { if (info.point && editor.screenToPage) p = editor.screenToPage(info.point) } catch {}
-    p = p ?? editor.inputs?.currentPagePoint
-    if (!p) return
-    const hit = editor.getCurrentPageShapes().find(
-      (s) => s.meta?.ui === 'button' &&
-        inside({ x: s.x, y: s.y, w: s.props.w, h: s.props.h }, p)
-    )
-    if (hit) runAction(hit.meta.action)   // mutate state; store it in a shape's meta
+    if (!info || info.name !== "pointer_down") return;
+    let p = null;
+    try {
+      if (info.point && editor.screenToPage) p = editor.screenToPage(info.point);
+    } catch {}
+    p = p ?? editor.inputs?.currentPagePoint;
+    if (!p) return;
+    const hit = editor
+      .getCurrentPageShapes()
+      .find(
+        (s) => s.meta?.ui === "button" && inside({ x: s.x, y: s.y, w: s.props.w, h: s.props.h }, p),
+      );
+    if (hit) runAction(hit.meta.action); // mutate state; store it in a shape's meta
   }
-  editor.on('event', onEvent)
-  signal.addEventListener('abort', () => editor.off('event', onEvent))  // REQUIRED
+  editor.on("event", onEvent);
+  signal.addEventListener("abort", () => editor.off("event", onEvent)); // REQUIRED
 }
 ```
 
@@ -164,12 +174,12 @@ export default function ({ editor, helpers, signal }) {
 
 `editor.createShape` / `createShapeIfMissing` 接受 partial props（shape utils 填默认）。当为文件快照构建 **raw records** 时，下面每个 prop 都是必需的（运行 `scripts/validate_shapes.mjs`）：
 
-| Shape | Required props |
-|-------|----------------|
+| Shape   | Required props                                                                                                                                 |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `note`  | `richText`, `color`, `labelColor`, `size`, `font`, `align`, `verticalAlign`, `growY`, `fontSizeAdjustment`, `url`, `scale`, `textLastEditedBy` |
-| `text`  | `richText`, `color`, `size`, `font`, `textAlign`, `w`, `scale`, `autoSize` |
-| `frame` | `w`, `h`, `name`, `color` |
-| `geo`   | `geo`, `w`, `h`, `color`, `fill`, `richText` (+ dash/size/etc. defaulted) |
+| `text`  | `richText`, `color`, `size`, `font`, `textAlign`, `w`, `scale`, `autoSize`                                                                     |
+| `frame` | `w`, `h`, `name`, `color`                                                                                                                      |
+| `geo`   | `geo`, `w`, `h`, `color`, `fill`, `richText` (+ dash/size/etc. defaulted)                                                                      |
 
 `richText` 必须是 `toRichText('...')` —— 裸字符串被拒绝。`color` enum：`black grey light-violet violet blue light-blue yellow orange green light-green light-red red white`。`font` enum：`draw sans serif mono`。
 

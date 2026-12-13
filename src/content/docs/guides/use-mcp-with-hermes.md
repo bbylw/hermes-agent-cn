@@ -16,12 +16,14 @@ description: "将 MCP 服务器连接到 Hermes Agent、过滤其工具并在实
 ## 何时应该使用 MCP？
 
 在以下情况下使用 MCP：
+
 - 工具已以 MCP 形式存在，且你不想构建原生 Hermes 工具
 - 你希望 Hermes 通过干净的 RPC 层操作本地或远程系统
 - 你需要细粒度的按服务器暴露控制
 - 你希望将 Hermes 连接到内部 API、数据库或公司系统，而无需修改 Hermes 核心
 
 在以下情况下不要使用 MCP：
+
 - 内置 Hermes 工具已能很好地完成该工作
 - 服务器暴露了大量危险工具，而你没有准备好对其进行过滤
 - 你只需要一个非常窄的集成，原生工具会更简单、更安全
@@ -215,11 +217,13 @@ mcp_servers:
 Hermes 中 MCP 暴露的功能分为两类：
 
 1. 服务器原生 MCP 工具
+
 - 通过以下方式过滤：
   - `tools.include`
   - `tools.exclude`
 
 2. Hermes 添加的实用工具包装器
+
 - 通过以下方式过滤：
   - `tools.resources`
   - `tools.prompts`
@@ -227,14 +231,17 @@ Hermes 中 MCP 暴露的功能分为两类：
 ### 你可能看到的实用工具包装器
 
 Resources（资源）：
+
 - `list_resources`
 - `read_resource`
 
 Prompts（提示词）：
+
 - `list_prompts`
 - `get_prompt`
 
 这些包装器仅在以下情况下出现：
+
 - 你的配置允许它们，且
 - MCP 服务器会话实际支持这些能力
 
@@ -409,6 +416,7 @@ Inspect the local project files, then create a GitHub issue summarizing the bug 
 ### 对危险系统优先使用白名单
 
 对于任何涉及财务、面向客户或具有破坏性的系统：
+
 - 使用 `tools.include`
 - 从尽可能小的集合开始
 
@@ -425,6 +433,7 @@ tools:
 ### 保持服务器范围狭窄
 
 示例：
+
 - 文件系统服务器根目录指向一个项目目录，而非整个主目录
 - git 服务器指向一个仓库
 - 内部 API 服务器默认以读取为主的工具暴露
@@ -436,6 +445,7 @@ tools:
 ```
 
 在更改以下内容后执行此操作：
+
 - include/exclude 列表
 - enabled 标志
 - resources/prompts 开关
@@ -446,6 +456,7 @@ tools:
 ### "服务器已连接，但我期望的工具不见了"
 
 可能原因：
+
 - 被 `tools.include` 过滤
 - 被 `tools.exclude` 排除
 - 实用工具包装器通过 `resources: false` 或 `prompts: false` 禁用
@@ -454,6 +465,7 @@ tools:
 ### "服务器已配置，但什么都没加载"
 
 检查：
+
 - 配置中是否遗留了 `enabled: false`
 - 命令/运行时是否存在（`npx`、`uvx` 等）
 - HTTP 端点是否可达
@@ -476,6 +488,7 @@ enabled: false
 ## 推荐的首批 MCP 配置
 
 适合大多数用户的首选服务器：
+
 - filesystem
 - git
 - GitHub
@@ -483,6 +496,7 @@ enabled: false
 - 一个范围窄的内部 API
 
 不适合作为首选的服务器：
+
 - 具有大量破坏性操作且未经过滤的大型业务系统
 - 任何你不够了解、无法加以约束的系统
 

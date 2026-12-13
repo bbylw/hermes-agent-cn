@@ -12,15 +12,15 @@ description: "将编码委托给 xAI Grok Build CLI（功能、PR）"
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/autonomous-ai-agents/grok` |
-| Path | `optional-skills/autonomous-ai-agents/grok` |
-| Version | `0.1.1` |
-| Author | Matt Maximo (MattMaximo), Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `Coding-Agent`, `Grok`, `xAI`, `Code-Review`, `Refactoring`, `Automation` |
+|                |                                                                                                                                                                                                                                                                 |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/autonomous-ai-agents/grok`                                                                                                                                                                              |
+| Path           | `optional-skills/autonomous-ai-agents/grok`                                                                                                                                                                                                                     |
+| Version        | `0.1.1`                                                                                                                                                                                                                                                         |
+| Author         | Matt Maximo (MattMaximo), Hermes Agent                                                                                                                                                                                                                          |
+| License        | MIT                                                                                                                                                                                                                                                             |
+| Platforms      | linux, macos, windows                                                                                                                                                                                                                                           |
+| Tags           | `Coding-Agent`, `Grok`, `xAI`, `Code-Review`, `Refactoring`, `Automation`                                                                                                                                                                                       |
 | Related skills | [`codex`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-codex.md), [`claude-code`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code.md), [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md) |
 
 ## Reference: full SKILL.md
@@ -69,6 +69,7 @@ terminal(command="grok --no-auto-update -p 'Add a dark mode toggle to settings'"
 在自动化中始终传递 `--no-auto-update` 以跳过后台更新检查。
 
 **何时使用 headless：**
+
 - 一次性编码任务（修 bug、加功能、重构）
 - CI/CD 自动化与脚本
 - 使用 `--output-format json` 解析结构化输出
@@ -99,20 +100,20 @@ terminal(command="tmux send-keys -t grok-work '/quit' Enter && sleep 1 && tmux k
 
 ### Common Flags
 
-| 标志 | 效果 |
-|------|--------|
-| `-p, --single <PROMPT>` | 发送一个提示，无头运行，退出 |
-| `-m, --model <MODEL>` | 选择模型 |
+| 标志                      | 效果                                                                                                                                                              |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-p, --single <PROMPT>`   | 发送一个提示，无头运行，退出                                                                                                                                      |
+| `-m, --model <MODEL>`     | 选择模型                                                                                                                                                          |
 | `-s, --session-id <UUID>` | 为新对话分配一个 **新的** 有效 UUID（必须尚不存在）。**不**恢复 — 用 `--resume`/`--continue`。仅在与 `--fork-session` 配对时才与 `--resume`/`--continue` 一起有效 |
-| `-r, --resume [<UUID>]` | 按 UUID 恢复现有会话（省略则最近） |
-| `-c, --continue` | 继续当前目录的最近会话 |
-| `--fork-session` | 恢复时创建新会话 ID 而非重用原始 |
-| `--max-turns <N>` | 限制最大 agent 轮数 |
-| `--cwd <PATH>` | 设置工作目录 |
-| `--output-format <FMT>` | `plain`（默认）、`json` 或 `streaming-json` |
-| `--always-approve` | 自动批准所有工具执行（`--full-auto` / `--yolo` 等价） |
-| `--no-alt-screen` | 内联运行，无全屏 TUI 接管 |
-| `--no-auto-update` | 跳过后台更新检查（在所有自动化中使用；隐藏自 `--help` 但仍有效） |
+| `-r, --resume [<UUID>]`   | 按 UUID 恢复现有会话（省略则最近）                                                                                                                                |
+| `-c, --continue`          | 继续当前目录的最近会话                                                                                                                                            |
+| `--fork-session`          | 恢复时创建新会话 ID 而非重用原始                                                                                                                                  |
+| `--max-turns <N>`         | 限制最大 agent 轮数                                                                                                                                               |
+| `--cwd <PATH>`            | 设置工作目录                                                                                                                                                      |
+| `--output-format <FMT>`   | `plain`（默认）、`json` 或 `streaming-json`                                                                                                                       |
+| `--always-approve`        | 自动批准所有工具执行（`--full-auto` / `--yolo` 等价）                                                                                                             |
+| `--no-alt-screen`         | 内联运行，无全屏 TUI 接管                                                                                                                                         |
+| `--no-auto-update`        | 跳过后台更新检查（在所有自动化中使用；隐藏自 `--help` 但仍有效）                                                                                                  |
 
 ### Output Formats
 
@@ -147,7 +148,7 @@ process(action="kill", session_id="<id>")
 
 ### Session Continuation
 
-会话按键 **UUID**，而非名称。`--session-id` 为新运行分配一个 *新的* UUID（它 **不** 恢复）；`--resume` 接受现有会话的 UUID（或省略值以恢复最近）。
+会话按键 **UUID**，而非名称。`--session-id` 为新运行分配一个 _新的_ UUID（它 **不** 恢复）；`--resume` 接受现有会话的 UUID（或省略值以恢复最近）。
 
 ```
 # 用自分配 UUID 启动会话（必须是有效且未使用的 UUID）
@@ -219,14 +220,14 @@ terminal(command="git worktree remove ~/.hermes/cache/scratch/issue-78", workdir
 
 ## Useful Subcommands & TUI Commands
 
-| 命令 | 用途 |
-|---------|---------|
-| `grok` | 启动交互式 TUI |
-| `grok -p "query"` | 无头单次 |
-| `grok login` / `grok logout` | 登录/登出（SuperGrok / X Premium+ OAuth） |
-| `grok inspect` | 显示 Grok 在 cwd 发现的内容：配置来源、指令、skills、plugins、hooks、MCP 服务器 |
-| `grok agent stdio` | 作为 ACP agent 通过 JSON-RPC 运行（用于 IDE/工具集成） |
-| `grok update` | 更新 CLI（需要 `x.ai` 主机；自动化中跳过） |
+| 命令                         | 用途                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------- |
+| `grok`                       | 启动交互式 TUI                                                                  |
+| `grok -p "query"`            | 无头单次                                                                        |
+| `grok login` / `grok logout` | 登录/登出（SuperGrok / X Premium+ OAuth）                                       |
+| `grok inspect`               | 显示 Grok 在 cwd 发现的内容：配置来源、指令、skills、plugins、hooks、MCP 服务器 |
+| `grok agent stdio`           | 作为 ACP agent 通过 JSON-RPC 运行（用于 IDE/工具集成）                          |
+| `grok update`                | 更新 CLI（需要 `x.ai` 主机；自动化中跳过）                                      |
 
 TUI 斜杠命令（仅交互式）：`/model <name>`、`/always-approve`、`/plan`、`/context`、`/compact`、`/resume`、`/sessions`、`/fork`、`/usage`、`/quit`。`Shift+Tab` 循环会话模式（包括 Plan 模式，它阻止写入工具，除会话计划文件外）。
 
@@ -234,10 +235,10 @@ TUI 斜杠命令（仅交互式）：`/model <name>`、`/always-approve`、`/pla
 
 ```toml
 [cli]
-auto_update = false          # 持久跳过后台更新检查
+auto_update = false # 持久跳过后台更新检查
 
 [ui]
-permission_mode = "ask"      # 或 "always-approve" 默认跳过工具提示
+permission_mode = "ask" # 或 "always-approve" 默认跳过工具提示
 
 [models]
 default = "grok-build-0.1"

@@ -12,14 +12,14 @@ description: "通过 Hermes CLI 操作 Teams 会议摘要流水线 — 总结会
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
-| 路径 | `skills/productivity/teams-meeting-pipeline` |
-| 版本 | `1.1.0` |
-| 作者 | Hermes Agent + Teknium |
-| 许可证 | MIT |
-| 标签 | `Teams`, `Microsoft Graph`, `Meetings`, `Productivity`, `Operations` |
+|        |                                                                      |
+| ------ | -------------------------------------------------------------------- |
+| 来源   | 内置（默认安装）                                                     |
+| 路径   | `skills/productivity/teams-meeting-pipeline`                         |
+| 版本   | `1.1.0`                                                              |
+| 作者   | Hermes Agent + Teknium                                               |
+| 许可证 | MIT                                                                  |
+| 标签   | `Teams`, `Microsoft Graph`, `Meetings`, `Productivity`, `Operations` |
 
 ## 参考：完整 SKILL.md
 
@@ -36,6 +36,7 @@ description: "通过 Hermes CLI 操作 Teams 会议摘要流水线 — 总结会
 ## 使用场景
 
 用户希望：
+
 - 总结 Teams 会议 / 提取行动项 / 获取会议记录
 - 检查流水线状态、查看已存储的会议任务，或查看近期会议
 - 重放 / 重新运行失败或需要重新生成摘要的已存储任务
@@ -45,6 +46,7 @@ description: "通过 Hermes CLI 操作 Teams 会议摘要流水线 — 总结会
 - 设置自动订阅续期（参见下方注意事项）
 
 多语言触发示例（非完整列表）：
+
 - 英语："summarize the Teams meeting"、"pipeline status"、"replay job X"
 - 土耳其语："Teams meeting özetle"、"action item çıkar"、"toplantı notu"、"pipeline durumu"、"replay job"
 
@@ -114,6 +116,7 @@ hermes teams-pipeline maintain-subscriptions --dry-run  # 显示将被续期的�
 Microsoft Graph 将 webhook 订阅上限设为 72 小时，且**不会自动续期**。如果未调度 `maintain-subscriptions`，手动创建订阅 3 天后会议通知将静默停止。
 
 当用户反馈"昨天流水线还正常，今天没有任何内容进来"时：
+
 1. 执行 `hermes teams-pipeline subscriptions` — 如果结果为空，或所有条目的 `expirationDateTime` 均已过期，即为原因所在。
 2. 按上方示例使用 `subscribe` 重新创建订阅。
 3. **立即设置自动续期**，可通过 `hermes cron add`、systemd timer 或普通 crontab 实现。运维手册 `/docs/guides/operate-teams-meeting-pipeline#automating-subscription-renewal-required-for-production` 提供了三种方案的完整说明。12 小时间隔是安全的（相对 72 小时上限有 6 倍余量）。
@@ -127,6 +130,7 @@ Microsoft Graph 将 webhook 订阅上限设为 72 小时，且**不会自动续�
 ## 相关文档
 
 当用户需要比本 skill 更深入的内容时，请将其引导至以下资源：
+
 - Azure 应用注册操作指南：`/docs/guides/microsoft-graph-app-registration`
 - 完整流水线设置：`/docs/user-guide/messaging/teams-meetings`
 - 运维手册（续期自动化、故障排查、上线检查清单）：`/docs/guides/operate-teams-meeting-pipeline`

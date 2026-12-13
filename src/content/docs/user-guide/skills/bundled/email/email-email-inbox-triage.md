@@ -12,16 +12,16 @@ Triage an inbox: prioritize threads, draft replies safely。
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
-| 路径 | `skills/email/email-inbox-triage` |
-| 版本 | `0.2.0` |
-| 作者 | Ben Barclay (benbarclay), Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `Email`、`Inbox`、`Triage`、`Replies`、`Productivity` |
-| 相关技能 | [`himalaya`](../../bundled/email/email-himalaya.md) |
+|          |                                                       |
+| -------- | ----------------------------------------------------- |
+| 来源     | 内置（默认安装）                                      |
+| 路径     | `skills/email/email-inbox-triage`                     |
+| 版本     | `0.2.0`                                               |
+| 作者     | Ben Barclay (benbarclay), Hermes Agent                |
+| 许可证   | MIT                                                   |
+| 平台     | linux, macos, windows                                 |
+| 标签     | `Email`、`Inbox`、`Triage`、`Replies`、`Productivity` |
+| 相关技能 | [`himalaya`](../../bundled/email/email-himalaya.md)   |
 
 ## 参考：完整 SKILL.md
 
@@ -57,14 +57,14 @@ Resolve account、folders/labels、half-open time window、unread/all status、m
 
 Use these dispositions：
 
-| Disposition | Meaning |
-|---|---|
-| urgent reply | Deadline、blocker、customer risk、security、money 或 executive request |
-| reply | A direct question 或 request requires an answer |
-| action without reply | Schedule、pay、review、file 或 update another system |
-| waiting | user already replied 且 another party owes next move |
-| reference | Useful information with no action |
-| noise | Automated 或 irrelevant mail safe to archive under approved policy |
+| Disposition          | Meaning                                                                |
+| -------------------- | ---------------------------------------------------------------------- |
+| urgent reply         | Deadline、blocker、customer risk、security、money 或 executive request |
+| reply                | A direct question 或 request requires an answer                        |
+| action without reply | Schedule、pay、review、file 或 update another system                   |
+| waiting              | user already replied 且 another party owes next move                   |
+| reference            | Useful information with no action                                      |
+| noise                | Automated 或 irrelevant mail safe to archive under approved policy     |
 
 Extract sender request、deadline、commitments already made、attachments 与 missing information。Done when every surfaced thread has disposition 与 stated reason。
 

@@ -35,7 +35,7 @@ Partial downloads 使用 PM 的 writable `cache/partials` area，在 signed app 
 
 catalog 中每个 model 在下载前针对 **your machine** priced。每行显示：
 
-- **Memory fit** — green（*Fits your GPU*：完全在 GPU memory 运行）、amber（*Uses system RAM*：works, but slower）或 red（*Too big for this machine*）。
+- **Memory fit** — green（_Fits your GPU_：完全在 GPU memory 运行）、amber（_Uses system RAM_：works, but slower）或 red（_Too big for this machine_）。
 - **Context** — model 启动的 window 和它能 grow to 的 maximum。
 - 为你的硬件选中的 build 的 download size。
 
@@ -77,11 +77,11 @@ managed runtime 由 `config.yaml` 的 `local_runtime` section 控制。desktop U
 
 ```yaml
 local_runtime:
-  enabled: false     # true = start managed server with Hermes.
-                     # The desktop "Use" button sets this automatically.
-  backend: auto      # auto | cuda | metal | vulkan | hip | cpu
-  detect_ports: [8081]  # extra ports to probe for a llama-server you run
-                        # yourself (the default probe is :8080 only)
+  enabled: false # true = start managed server with Hermes.
+    # The desktop "Use" button sets this automatically.
+  backend: auto # auto | cuda | metal | vulkan | hip | cpu
+  detect_ports: [8081] # extra ports to probe for a llama-server you run
+    # yourself (the default probe is :8080 only)
 ```
 
 Running `llama-server` yourself on fixed port works with same `model.provider: llamacpp` selection — either list port in `local_runtime.detect_ports`，或 define endpoint explicitly under `providers:`（explicit entry wins over server detection）：

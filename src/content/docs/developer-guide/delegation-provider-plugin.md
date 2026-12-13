@@ -59,9 +59,14 @@ description: Pick a model tier per subagent.
 delegation:
   backend: tiers
   backends:
-    tiers:                                  # == the backend name
+    tiers: # == the backend name
       tiers:
-        - {name: quick, description: Lookups and summaries., provider: openrouter, model: google/gemini-3-flash-preview}
+        - {
+            name: quick,
+            description: Lookups and summaries.,
+            provider: openrouter,
+            model: google/gemini-3-flash-preview,
+          }
 ```
 
 ```bash
@@ -72,14 +77,14 @@ hermes plugins enable delegation-tiers
 
 `DelegationProvider` (`agent/delegation_provider.py`) subclasses the shared `ProviderBase`. Every method receives `config`, the `delegation` section of the active agent's `config.yaml`: `dict(config)` is the default route, and `self.settings(config)` is your backend's own block, `delegation.backends.<name>` (empty when unset). Keep your settings there, never beside the core `delegation` keys.
 
-| Member | Required | Contract |
-|---|---|---|
-| `name` | yes | The `delegation.backend` value. `default` belongs to the bundled default strategy. |
-| `route_task(task, config)` | yes | Return the route dict for one task. `task` carries `goal`, `context`, `index` and the values the model supplied for your parameters. Raise `DelegationRouteError` to refuse; its message is the tool error the model reads. |
-| `task_parameters(config)` | no | `{name: json_schema}` merged into `tasks.items.properties`. Core enforces `enum` before `route_task` runs and refuses core-owned names (`goal`, `context`, `index`, `output_schema`, `images`, `group`, `role`, `toolsets`, `provider`, `model`, `base_url`, `api_key`, `api_mode`, `acp_command`, `acp_args`). |
-| `description(config)` | no | Guidance appended to the `delegate_task` description. |
-| `is_available()` | no | No network calls. `False` fails delegation closed while your backend is selected: `delegate_task` returns a tool error naming it and the fix (`/delegation default`, or `hermes config set delegation.backend default`); it never switches to `default` on its own. |
-| `settings(config)` | inherited | `delegation.backends.<name>` as a mapping (empty when unset). Do not override. |
+| Member                     | Required  | Contract                                                                                                                                                                                                                                                                                                        |
+| -------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                     | yes       | The `delegation.backend` value. `default` belongs to the bundled default strategy.                                                                                                                                                                                                                              |
+| `route_task(task, config)` | yes       | Return the route dict for one task. `task` carries `goal`, `context`, `index` and the values the model supplied for your parameters. Raise `DelegationRouteError` to refuse; its message is the tool error the model reads.                                                                                     |
+| `task_parameters(config)`  | no        | `{name: json_schema}` merged into `tasks.items.properties`. Core enforces `enum` before `route_task` runs and refuses core-owned names (`goal`, `context`, `index`, `output_schema`, `images`, `group`, `role`, `toolsets`, `provider`, `model`, `base_url`, `api_key`, `api_mode`, `acp_command`, `acp_args`). |
+| `description(config)`      | no        | Guidance appended to the `delegate_task` description.                                                                                                                                                                                                                                                           |
+| `is_available()`           | no        | No network calls. `False` fails delegation closed while your backend is selected: `delegate_task` returns a tool error naming it and the fix (`/delegation default`, or `hermes config set delegation.backend default`); it never switches to `default` on its own.                                             |
+| `settings(config)`         | inherited | `delegation.backends.<name>` as a mapping (empty when unset). Do not override.                                                                                                                                                                                                                                  |
 
 ### Routes
 
@@ -113,9 +118,9 @@ Every result entry of a task routed by a non-default backend carries `route`: th
 
 `display_name` and `summary` (one user-facing line; never shown to the model) label your backend in pickers such as `/delegation`. A plugin uses `ctx.delegation_backends` (same methods; `list_backends()` returns plain dicts). It is a host remote facade, so under `plugins.isolation: host` it acts on the Hermes process, not the plugin host. Core code calls `agent.delegation_backends` directly:
 
-| Call | Does |
-|---|---|
-| `list_backends() -> list[BackendInfo]` | `default` first, then every registered backend: `name`, `label`, `description`, `available`, `reason` (the fix, when unavailable). |
+| Call                                                           | Does                                                                                                                                                                                                                                                                                                                                                               |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `list_backends() -> list[BackendInfo]`                         | `default` first, then every registered backend: `name`, `label`, `description`, `available`, `reason` (the fix, when unavailable).                                                                                                                                                                                                                                 |
 | `set_global_backend(name, *, session_key="", apply_now=False)` | Write `delegation.backend` to the active agent's `config.yaml`. `apply_now=True` also rebuilds the tool list of the session `session_key` names at its next turn. Raises `PermissionError` on a package-manager-managed install, and `ValueError` with the reason for a backend that cannot run (or `apply_now` without a `session_key`); nothing is written then. |
 
 A plugin command that edits model routes can reuse the interactive model picker under its own heading: `hermes_cli.auth_model_picker.prompt_model_selection(model_ids, current_model="", title="Select the model for this route:")` returns the chosen model id, or `None` when cancelled.

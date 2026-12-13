@@ -12,16 +12,16 @@ description: "使用 Pillow 选取模板并叠加文字，生成真实的表情�
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 可选 — 通过 `hermes skills install official/creative/meme-generation` 安装 |
-| 路径 | `optional-skills/creative/meme-generation` |
-| 版本 | `2.0.0` |
-| 作者 | adanaleycio |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `creative`, `memes`, `humor`, `images` |
-| 相关 skill | [`ascii-art`](/user-guide/skills/optional/creative/creative-ascii-art) |
+|            |                                                                            |
+| ---------- | -------------------------------------------------------------------------- |
+| 来源       | 可选 — 通过 `hermes skills install official/creative/meme-generation` 安装 |
+| 路径       | `optional-skills/creative/meme-generation`                                 |
+| 版本       | `2.0.0`                                                                    |
+| 作者       | adanaleycio                                                                |
+| 许可证     | MIT                                                                        |
+| 平台       | linux, macos, windows                                                      |
+| 标签       | `creative`, `memes`, `humor`, `images`                                     |
+| 相关 skill | [`ascii-art`](/user-guide/skills/optional/creative/creative-ascii-art)     |
 
 ## 参考：完整 SKILL.md
 
@@ -45,22 +45,23 @@ description: "使用 Pillow 选取模板并叠加文字，生成真实的表情�
 
 ### 精选模板（自定义文字位置）
 
-| ID | 名称 | 字段 | 最适合 |
-|----|------|--------|----------|
-| `this-is-fine` | This is Fine | top, bottom | 混乱、否认 |
-| `drake` | Drake Hotline Bling | reject, approve | 拒绝/偏好 |
-| `distracted-boyfriend` | Distracted Boyfriend | distraction, current, person | 诱惑、转移注意力 |
-| `two-buttons` | Two Buttons | left, right, person | 两难抉择 |
-| `expanding-brain` | Expanding Brain | 4 个层级 | 层层递进的讽刺 |
-| `change-my-mind` | Change My Mind | statement | 热门观点 |
-| `woman-yelling-at-cat` | Woman Yelling at Cat | woman, cat | 争论 |
-| `one-does-not-simply` | One Does Not Simply | top, bottom | 出乎意料的难事 |
-| `grus-plan` | Gru's Plan | step1-3, realization | 计划反噬 |
-| `batman-slapping-robin` | Batman Slapping Robin | robin, batman | 驳斥烂主意 |
+| ID                      | 名称                  | 字段                         | 最适合           |
+| ----------------------- | --------------------- | ---------------------------- | ---------------- |
+| `this-is-fine`          | This is Fine          | top, bottom                  | 混乱、否认       |
+| `drake`                 | Drake Hotline Bling   | reject, approve              | 拒绝/偏好        |
+| `distracted-boyfriend`  | Distracted Boyfriend  | distraction, current, person | 诱惑、转移注意力 |
+| `two-buttons`           | Two Buttons           | left, right, person          | 两难抉择         |
+| `expanding-brain`       | Expanding Brain       | 4 个层级                     | 层层递进的讽刺   |
+| `change-my-mind`        | Change My Mind        | statement                    | 热门观点         |
+| `woman-yelling-at-cat`  | Woman Yelling at Cat  | woman, cat                   | 争论             |
+| `one-does-not-simply`   | One Does Not Simply   | top, bottom                  | 出乎意料的难事   |
+| `grus-plan`             | Gru's Plan            | step1-3, realization         | 计划反噬         |
+| `batman-slapping-robin` | Batman Slapping Robin | robin, batman                | 驳斥烂主意       |
 
 ### 动态模板（来自 imgflip API）
 
 不在精选列表中的任何模板均可通过名称或 imgflip ID 使用。这些模板会自动应用智能默认文字位置（2 个字段时为上/下，3 个及以上时均匀分布）。搜索方式：
+
 ```bash
 python "$SKILL_DIR/scripts/generate_meme.py" --search "disaster"
 ```
@@ -109,16 +110,19 @@ python "$SKILL_DIR/scripts/generate_meme.py" --search "disaster"
 ## 示例
 
 **"凌晨 2 点调试生产环境"：**
+
 ```bash
 python generate_meme.py this-is-fine /tmp/meme.png "SERVERS ARE ON FIRE" "This is fine"
 ```
 
 **"在睡觉和再看一集之间做选择"：**
+
 ```bash
 python generate_meme.py drake /tmp/meme.png "Getting 8 hours of sleep" "One more episode at 3 AM"
 ```
 
 **"周一早晨的各个阶段"：**
+
 ```bash
 python generate_meme.py expanding-brain /tmp/meme.png "Setting an alarm" "Setting 5 alarms" "Sleeping through all alarms" "Working from bed"
 ```
@@ -126,6 +130,7 @@ python generate_meme.py expanding-brain /tmp/meme.png "Setting an alarm" "Settin
 ## 列出模板
 
 查看所有可用模板：
+
 ```bash
 python generate_meme.py --list
 ```
@@ -141,6 +146,7 @@ python generate_meme.py --list
 ## 验证
 
 以下情况说明输出正确：
+
 - 在输出路径创建了 .png 文件
 - 文字在模板上清晰可读（白色带黑色描边）
 - 笑点成立 — 说明文字与模板的预期结构相符

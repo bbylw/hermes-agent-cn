@@ -45,10 +45,12 @@ hermes vault init
 ```
 
 Prompts:
+
 - Enter password (min 8 characters)
 - Confirm password
 
 Creates:
+
 - `~/.hermes/vault.enc` — encrypted empty vault
 - `~/.hermes/vault.meta.json` — salt and metadata
 
@@ -81,6 +83,7 @@ hermes vault status
 ```
 
 Output:
+
 ```
 Vault: initialized
 Status: locked
@@ -96,6 +99,7 @@ hermes vault add API_KEY "your-secret-value"
 ```
 
 Or interactively:
+
 ```bash
 hermes vault add
 # Prompts for name and value
@@ -182,6 +186,7 @@ token = request_secret("GITHUB_TOKEN", prompt="Enter GitHub token:")
 ```
 
 The vault will:
+
 1. Check if secret exists
 2. If yes, return it (cached for session)
 3. If no, prompt user and store
@@ -206,11 +211,13 @@ The vault will:
 ### Threat Model
 
 **Protected against:**
+
 - Disk theft (encrypted at rest)
 - Other users on same machine (file permissions)
 - Accidental secret exposure in logs (values never logged)
 
 **Not protected against:**
+
 - Memory dumps while unlocked
 - Malicious code running as same user
 - Physical access with unlocked session
@@ -230,24 +237,29 @@ Vault settings in `~/.hermes/config.yaml`:
 ```yaml
 vault:
   enabled: true
-  session_timeout: 3600  # seconds (1 hour)
-  auto_lock: true        # lock on inactivity
-  iterations: 100000     # PBKDF2 iterations
+  session_timeout: 3600 # seconds (1 hour)
+  auto_lock: true # lock on inactivity
+  iterations: 100000 # PBKDF2 iterations
 ```
 
 ## Troubleshooting
 
 ### "Vault not initialized"
+
 Run `hermes vault init` first。
 
 ### "Vault is locked"
+
 Run `hermes vault unlock` and enter password。
 
 ### "Wrong password"
+
 Vault cannot be unlocked without correct password。If forgotten, must delete vault files and reinitialize (secrets lost)。
 
 ### "Permission denied"
+
 Ensure `~/.hermes/` is owned by current user:
+
 ```bash
 chown -R $(whoami) ~/.hermes/
 ```
@@ -255,6 +267,7 @@ chown -R $(whoami) ~/.hermes/
 ### Lost Password Recovery
 
 There is **no password recovery**。If password is lost:
+
 1. Delete `~/.hermes/vault.enc` and `~/.hermes/vault.meta.json`
 2. Run `hermes vault init` with new password
 3. Re-add all secrets
@@ -280,6 +293,7 @@ hermes vault export backup.vault
 ```
 
 Import on new machine:
+
 ```bash
 hermes vault import backup.vault
 ```
@@ -329,20 +343,20 @@ token = request_secret("TOKEN", prompt="Enter token:")
 
 ### CLI Reference
 
-| Command | Description |
-|---------|-------------|
-| `vault init` | Initialize vault |
-| `vault unlock` | Unlock for session |
-| `vault lock` | Lock vault |
-| `vault status` | Show status |
-| `vault add [name] [value]` | Add secret |
-| `vault get <name>` | Get secret value |
-| `vault list` | List secret names |
-| `vault remove <name>` | Remove secret |
-| `vault change-password` | Change password |
-| `vault import-env` | Import from environment |
-| `vault export <file>` | Export encrypted backup |
-| `vault import <file>` | Import from backup |
+| Command                    | Description             |
+| -------------------------- | ----------------------- |
+| `vault init`               | Initialize vault        |
+| `vault unlock`             | Unlock for session      |
+| `vault lock`               | Lock vault              |
+| `vault status`             | Show status             |
+| `vault add [name] [value]` | Add secret              |
+| `vault get <name>`         | Get secret value        |
+| `vault list`               | List secret names       |
+| `vault remove <name>`      | Remove secret           |
+| `vault change-password`    | Change password         |
+| `vault import-env`         | Import from environment |
+| `vault export <file>`      | Export encrypted backup |
+| `vault import <file>`      | Import from backup      |
 
 ## See Also
 

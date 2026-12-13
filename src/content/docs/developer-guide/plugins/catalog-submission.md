@@ -69,7 +69,8 @@ the same file. The README at the pinned commit renders there by default, and
 ## Admission rules
 
 <!-- admission-rules:start (mirrored in apps/docs/content/en/developer-guide/plugins/catalog-submission.md; tests/docs_site/test_catalog_rules_mirror.py keeps them identical) -->
-1. **Human-merged gate.** Entries are added *only* via a PR to the
+
+1. **Human-merged gate.** Entries are added _only_ via a PR to the
    `hermes-agent` repository, reviewed and merged by a maintainer. There is
    no self-serve registry, no automated ingestion.
 2. **Exact SHA pins are mandatory.** Every entry pins a full 40-character
@@ -77,7 +78,7 @@ the same file. The README at the pinned commit renders there by default, and
    Installs clone the repository and check out exactly that commit.
 3. **No self-updating code.** A listed plugin must not fetch and replace
    its own files (in-app "check for updates", signed release downloaders,
-   remote `plugin.js` loaders). The exact SHA pin *is* the trust model; a
+   remote `plugin.js` loaders). The exact SHA pin _is_ the trust model; a
    self-updater lets an installed copy move to a commit nobody reviewed.
    Updates reach users only through a SHA-bump PR here plus
    `hermes plugins update <name>`. Keep the updater in the standalone
@@ -157,116 +158,117 @@ the same file. The README at the pinned commit renders there by default, and
    exist, open an issue describing it: we would rather add the seam than list
    a patch.
 10. **Dependency security policy is the plugin's.** Hermes's 3-day
-   `exclude-newer` release-age check covers Hermes's own dependencies only, at
-   the time Hermes locks them; a plugin's `python_dependencies` /
-   `pyproject.toml` install under the plugin's policy (no age check), inside
-   Hermes's core constraints: Hermes's exact pins cannot move. Reviewers read the
-   dependency list at the pinned SHA: bare floors (`>=X` with no upper bound)
-   and floors on the newest release get a request for the oldest
-   API-compatible floor plus an upper bound, and authors are strongly
-   recommended to run their own release quarantine (`uv --exclude-newer` in
-   their CI) — see the developer guide's *Dependency security policy*. A
-   recent floor alone is not grounds to hold an entry.
+    `exclude-newer` release-age check covers Hermes's own dependencies only, at
+    the time Hermes locks them; a plugin's `python_dependencies` /
+    `pyproject.toml` install under the plugin's policy (no age check), inside
+    Hermes's core constraints: Hermes's exact pins cannot move. Reviewers read the
+    dependency list at the pinned SHA: bare floors (`>=X` with no upper bound)
+    and floors on the newest release get a request for the oldest
+    API-compatible floor plus an upper bound, and authors are strongly
+    recommended to run their own release quarantine (`uv --exclude-newer` in
+    their CI) — see the developer guide's _Dependency security policy_. A
+    recent floor alone is not grounds to hold an entry.
 
 11. **Credentials come through Hermes, never from files.** A plugin gets
-   secrets only through Hermes's routes. Its declared `requires_env` and
-   `config_schema` secrets are read with `agent.secret_scope.get_secret(NAME)`,
-   which honours the active agent (a bare `os.environ` read can pick up another
-   agent's key under multiplexing). A subscription sign-in (Codex / ChatGPT
-   today) is used only through `credentialed_provider_request` with
-   `requires_auth`, so Hermes attaches the token and the plugin never holds it. An
-   OAuth client for a third-party API (the user's own Google Cloud client, for
-   example) is declared under `oauth:` in `plugin.yaml`, signed in with
-   `hermes auth add <plugin>:<id>` and used through the same helper; Hermes
-   stores and refreshes that token too. Its `authorize_url`, `token_url` and
-   `hosts` are `https` only, and its `hosts` belong to the API the scopes are for. A plugin never reads `.env` files, Hermes's `auth.json`, another tool's login (a
-   vendor CLI's token file, a browser profile, a keychain) or any other
-   credential store directly, and never refreshes, rotates or writes OAuth tokens
-   or presents itself as another vendor's client. If Hermes has no route for a
-   credential a plugin needs, ask for one in a Hermes issue or PR; the plugin
-   does not work around it.
+    secrets only through Hermes's routes. Its declared `requires_env` and
+    `config_schema` secrets are read with `agent.secret_scope.get_secret(NAME)`,
+    which honours the active agent (a bare `os.environ` read can pick up another
+    agent's key under multiplexing). A subscription sign-in (Codex / ChatGPT
+    today) is used only through `credentialed_provider_request` with
+    `requires_auth`, so Hermes attaches the token and the plugin never holds it. An
+    OAuth client for a third-party API (the user's own Google Cloud client, for
+    example) is declared under `oauth:` in `plugin.yaml`, signed in with
+    `hermes auth add <plugin>:<id>` and used through the same helper; Hermes
+    stores and refreshes that token too. Its `authorize_url`, `token_url` and
+    `hosts` are `https` only, and its `hosts` belong to the API the scopes are for. A plugin never reads `.env` files, Hermes's `auth.json`, another tool's login (a
+    vendor CLI's token file, a browser profile, a keychain) or any other
+    credential store directly, and never refreshes, rotates or writes OAuth tokens
+    or presents itself as another vendor's client. If Hermes has no route for a
+    credential a plugin needs, ask for one in a Hermes issue or PR; the plugin
+    does not work around it.
 12. **Approvals and unattended runs are respected.** A plugin never routes around
-   Hermes's approval system: no auto-approving, no disabling guards, and no
-   spawning Hermes or shell children that inherit YOLO or non-interactive mode
-   to run commands nobody approved. Anything that waits for a person (a prompt,
-   an OAuth browser flow) fails cleanly or times out under cron, the messaging
-   gateway and other unattended runs instead of hanging the agent.
+    Hermes's approval system: no auto-approving, no disabling guards, and no
+    spawning Hermes or shell children that inherit YOLO or non-interactive mode
+    to run commands nobody approved. Anything that waits for a person (a prompt,
+    an OAuth browser flow) fails cleanly or times out under cron, the messaging
+    gateway and other unattended runs instead of hanging the agent.
 13. **Risky behaviour is disclosed.** What a user would want to know before
-   installing goes in the PR description and the plugin's README: network calls
-   to third-party services, reads outside the plugin's own data, shell commands,
-   long-running background processes, stored credentials. Telemetry and usage
-   reporting are opt-in. Reviewers summarise these as disclosure lines on the
-   entry PR; undisclosed behaviour found in review is a request for changes.
+    installing goes in the PR description and the plugin's README: network calls
+    to third-party services, reads outside the plugin's own data, shell commands,
+    long-running background processes, stored credentials. Telemetry and usage
+    reporting are opt-in. Reviewers summarise these as disclosure lines on the
+    entry PR; undisclosed behaviour found in review is a request for changes.
 14. **Compatibility metadata is truthful.** `requires_hermes` is a SemVer floor
-   (`">=0.21.5"`), never a CalVer date, and never newer than the current release.
-   The entry's `requires_hermes` is enforced: an install by catalog name refuses
-   on a Hermes it rejects, and `hermes plugins update` keeps an installed plugin
-   at its current pin until Hermes is updated. Declare the same floor in
-   `plugin.yaml` as well, because older Hermes versions enforce only that one
-   (the loader skips the plugin when it does not match). A portable package
-   (`plugin.json`) has no `requires_hermes` field, so the catalog entry's
-   `requires_hermes` is its only floor: set one when the package needs a recent
-   Hermes (a server declaration key an older release ignores). `version` matches the
-   pinned code, and Python dependencies resolve under Hermes's core constraints
-   (`hermes plugins validate --install-deps` is what CI runs, on the PR's own Hermes;
-   for an entry whose `requires_hermes` excludes that Hermes, such as a cap below it,
-   only the capability probe that imports the plugin may fail there, and every other
-   check still has to pass).
+    (`">=0.21.5"`), never a CalVer date, and never newer than the current release.
+    The entry's `requires_hermes` is enforced: an install by catalog name refuses
+    on a Hermes it rejects, and `hermes plugins update` keeps an installed plugin
+    at its current pin until Hermes is updated. Declare the same floor in
+    `plugin.yaml` as well, because older Hermes versions enforce only that one
+    (the loader skips the plugin when it does not match). A portable package
+    (`plugin.json`) has no `requires_hermes` field, so the catalog entry's
+    `requires_hermes` is its only floor: set one when the package needs a recent
+    Hermes (a server declaration key an older release ignores). `version` matches the
+    pinned code, and Python dependencies resolve under Hermes's core constraints
+    (`hermes plugins validate --install-deps` is what CI runs, on the PR's own Hermes;
+    for an entry whose `requires_hermes` excludes that Hermes, such as a cap below it,
+    only the capability probe that imports the plugin may fail there, and every other
+    check still has to pass).
 15. **No skins or forks of bundled plugins.** A change to a bundled plugin is a
-   PR against `hermes-agent`, not a competing listing, and vendor-lookalike skins
-   are not listed under Nous branding.
+    PR against `hermes-agent`, not a competing listing, and vendor-lookalike skins
+    are not listed under Nous branding.
 16. **One listing per plugin lineage.** A fork of a listed community plugin is
-   listed only when it is materially different from the original: a different
-   transport or architecture, or capability the original lacks and its author
-   declined or has not answered a PR for 30 days. Improvements to a listed plugin
-   go upstream as a PR to its author. A fork that renames, rebrands or adds small
-   changes is declined in favour of the original. A listed fork names its origin
-   in its disclosure line (`Derived from <entry>`).
+    listed only when it is materially different from the original: a different
+    transport or architecture, or capability the original lacks and its author
+    declined or has not answered a PR for 30 days. Improvements to a listed plugin
+    go upstream as a PR to its author. A fork that renames, rebrands or adds small
+    changes is declined in favour of the original. A listed fork names its origin
+    in its disclosure line (`Derived from <entry>`).
 17. **No unscannable executable payloads.** Everything a reviewer and the
-   install scanner read at the pinned commit must be source they can read. A
-   plugin must not ship a compiled binary (a native executable or library of
-   any OS — detected by file header, not extension: ELF, Mach-O, PE/`MZ`,
-   WebAssembly), committed Python bytecode (`.pyc`/`.pyo`, including sourceless
-   or hash-forged caches that run instead of the `.py` beside them), or an
-   archive whose members are not themselves reviewable source. A plain-text
-   source bundle (a `.tar.gz` of `.py`/`.ts`/`.md` the plugin unpacks) is read
-   like any other source; a bundle hiding a binary is not. The scanner cannot
-   read machine code, and a checksum committed in the same commit only proves
-   the file was not changed after that commit, not where it came from. If a
-   plugin genuinely needs a native component, the binary must be built by the
-   plugin repository's own public GitHub Actions from source in that repository
-   and carry a GitHub build attestation (`actions/attest-build-provenance`) tying
-   it to that workflow and commit; the gate verifies the attestation against the
-   pinned commit (`gh attestation verify --repo <owner/repo> --source-digest
-   <pinned sha>`). A binary a user's own machine fetches at setup time is allowed
-   only from the upstream tool's official source, pinned by checksum, and
-   disclosed (rule 13) — never bundled and never from an unofficial mirror.
+    install scanner read at the pinned commit must be source they can read. A
+    plugin must not ship a compiled binary (a native executable or library of
+    any OS — detected by file header, not extension: ELF, Mach-O, PE/`MZ`,
+    WebAssembly), committed Python bytecode (`.pyc`/`.pyo`, including sourceless
+    or hash-forged caches that run instead of the `.py` beside them), or an
+    archive whose members are not themselves reviewable source. A plain-text
+    source bundle (a `.tar.gz` of `.py`/`.ts`/`.md` the plugin unpacks) is read
+    like any other source; a bundle hiding a binary is not. The scanner cannot
+    read machine code, and a checksum committed in the same commit only proves
+    the file was not changed after that commit, not where it came from. If a
+    plugin genuinely needs a native component, the binary must be built by the
+    plugin repository's own public GitHub Actions from source in that repository
+    and carry a GitHub build attestation (`actions/attest-build-provenance`) tying
+    it to that workflow and commit; the gate verifies the attestation against the
+    pinned commit (`gh attestation verify --repo <owner/repo> --source-digest
+       <pinned sha>`). A binary a user's own machine fetches at setup time is allowed
+    only from the upstream tool's official source, pinned by checksum, and
+    disclosed (rule 13) — never bundled and never from an unofficial mirror.
 18. **Password managers come from their vendor.** A plugin that registers a
-   `browser_vault` login backend (`ctx.register_login_backend`) is listed only at
-   `tier: verified`, submitted from the password-manager vendor's own repository
-   by that vendor, or at `tier: official` when Nous maintains it. Community-tier,
-   fork and third-party listings of a login backend are declined. Hermes enforces
-   the same rule when the plugin loads: a login backend is accepted only from a
-   plugin bundled with Hermes or installed from this catalog at `verified` or
-   `official` tier and at the reviewed pin, as recorded in Hermes's own install
-   record (never a file inside the plugin). Local-directory, Git URL, `--ref`,
-   `--allow-removed`, project and pip installs are refused, and no setting
-   relaxes it.
+    `browser_vault` login backend (`ctx.register_login_backend`) is listed only at
+    `tier: verified`, submitted from the password-manager vendor's own repository
+    by that vendor, or at `tier: official` when Nous maintains it. Community-tier,
+    fork and third-party listings of a login backend are declined. Hermes enforces
+    the same rule when the plugin loads: a login backend is accepted only from a
+    plugin bundled with Hermes or installed from this catalog at `verified` or
+    `official` tier and at the reviewed pin, as recorded in Hermes's own install
+    record (never a file inside the plugin). Local-directory, Git URL, `--ref`,
+    `--allow-removed`, project and pip installs are refused, and no setting
+    relaxes it.
 19. **No plugins built to reach infringing content.** A plugin whose main
-   purpose is to find, stream or download copyrighted films, shows, music, books,
-   games or software from sources that are not licensed to distribute them
-   (piracy aggregators, unofficial mirrors, cracked-release indexes) is declined,
-   however clean its code. A general-purpose tool such as a browser, downloader
-   or media player is fine; one that ships with those sources built in, or whose
-   description points users at them, is not.
+    purpose is to find, stream or download copyrighted films, shows, music, books,
+    games or software from sources that are not licensed to distribute them
+    (piracy aggregators, unofficial mirrors, cracked-release indexes) is declined,
+    however clean its code. A general-purpose tool such as a browser, downloader
+    or media player is fine; one that ships with those sources built in, or whose
+    description points users at them, is not.
 20. **No coin or token promotion.** A plugin built around one coin, token or
-   NFT collection that is not a broadly adopted asset (its price, trading,
-   launch, airdrop, holder rewards or promotion), and a plugin used to promote
-   its maker's own token, is declined. Memecoin boards, coin launchpads and
-   airdrop or free-mint farming tools fall under this rule. Fine: stablecoins
-   such as USDC, payments (x402 and similar), multi-coin wallets, exchanges and
-   markets, price tickers, safety and scam checks, and broadly adopted assets
-   such as Bitcoin, Ethereum and Solana.
+    NFT collection that is not a broadly adopted asset (its price, trading,
+    launch, airdrop, holder rewards or promotion), and a plugin used to promote
+    its maker's own token, is declined. Memecoin boards, coin launchpads and
+    airdrop or free-mint farming tools fall under this rule. Fine: stablecoins
+    such as USDC, payments (x402 and similar), multi-coin wallets, exchanges and
+    markets, price tickers, safety and scam checks, and broadly adopted assets
+    such as Bitcoin, Ethereum and Solana.
+
 <!-- admission-rules:end -->
 
 ## Updating your entry

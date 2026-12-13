@@ -78,10 +78,12 @@ Home Assistant 将作为已连接平台出现，与其他消息平台（Telegram
 列出 Home Assistant 实体，可按域（domain）或区域（area）过滤。
 
 **参数：**
-- `domain` *（可选）* — 按实体域过滤：`light`、`switch`、`climate`、`sensor`、`binary_sensor`、`cover`、`fan`、`media_player` 等。
-- `area` *（可选）* — 按区域/房间名称过滤（与友好名称匹配）：`living room`、`kitchen`、`bedroom` 等。
+
+- `domain` _（可选）_ — 按实体域过滤：`light`、`switch`、`climate`、`sensor`、`binary_sensor`、`cover`、`fan`、`media_player` 等。
+- `area` _（可选）_ — 按区域/房间名称过滤（与友好名称匹配）：`living room`、`kitchen`、`bedroom` 等。
 
 **示例：**
+
 ```
 List all lights in the living room
 ```
@@ -93,9 +95,11 @@ List all lights in the living room
 获取单个实体的详细状态，包括所有属性（亮度、颜色、温度设定值、传感器读数等）。
 
 **参数：**
-- `entity_id` *（必填）* — 要查询的实体，例如 `light.living_room`、`climate.thermostat`、`sensor.temperature`
+
+- `entity_id` _（必填）_ — 要查询的实体，例如 `light.living_room`、`climate.thermostat`、`sensor.temperature`
 
 **示例：**
+
 ```
 What's the current state of climate.thermostat?
 ```
@@ -107,9 +111,11 @@ What's the current state of climate.thermostat?
 列出可用于设备控制的服务（操作）。显示每种设备类型可执行的操作及其接受的参数。
 
 **参数：**
-- `domain` *（可选）* — 按域过滤，例如 `light`、`climate`、`switch`
+
+- `domain` _（可选）_ — 按域过滤，例如 `light`、`climate`、`switch`
 
 **示例：**
+
 ```
 What services are available for climate devices?
 ```
@@ -119,10 +125,11 @@ What services are available for climate devices?
 调用 Home Assistant 服务以控制设备。
 
 **参数：**
-- `domain` *（必填）* — 服务域：`light`、`switch`、`climate`、`cover`、`media_player`、`fan`、`scene`、`script`
-- `service` *（必填）* — 服务名称：`turn_on`、`turn_off`、`toggle`、`set_temperature`、`set_hvac_mode`、`open_cover`、`close_cover`、`set_volume_level`
-- `entity_id` *（可选）* — 目标实体，例如 `light.living_room`
-- `data` *（可选）* — 以 JSON 对象形式传入的附加参数
+
+- `domain` _（必填）_ — 服务域：`light`、`switch`、`climate`、`cover`、`media_player`、`fan`、`scene`、`script`
+- `service` _（必填）_ — 服务名称：`turn_on`、`turn_off`、`toggle`、`set_temperature`、`set_hvac_mode`、`open_cover`、`close_cover`、`set_volume_level`
+- `entity_id` _（可选）_ — 目标实体，例如 `light.living_room`
+- `data` _（可选）_ — 以 JSON 对象形式传入的附加参数
 
 **示例：**
 
@@ -160,7 +167,7 @@ platforms:
   homeassistant:
     enabled: true
     extra:
-      url: http://192.168.1.100:8123   # optional; same as HASS_URL
+      url: http://192.168.1.100:8123 # optional; same as HASS_URL
       watch_domains:
         - climate
         - binary_sensor
@@ -175,14 +182,14 @@ platforms:
       cooldown_seconds: 30
 ```
 
-| 设置 | 默认值 | 说明 |
-|---------|---------|-------------|
-| `url` | `HASS_URL`，否则为 `http://homeassistant.local:8123` | Home Assistant 基础 URL |
-| `watch_domains` | *（无）* | 仅监听这些实体域（例如 `climate`、`light`、`binary_sensor`） |
-| `watch_entities` | *（无）* | 仅监听这些特定实体 ID |
-| `watch_all` | `false` | 设为 `true` 以接收**所有**状态变更（不推荐用于大多数场景） |
-| `ignore_entities` | *（无）* | 始终忽略这些实体（在域/实体过滤器之前应用） |
-| `cooldown_seconds` | `30` | 同一实体两次事件之间的最小间隔秒数 |
+| 设置               | 默认值                                               | 说明                                                         |
+| ------------------ | ---------------------------------------------------- | ------------------------------------------------------------ |
+| `url`              | `HASS_URL`，否则为 `http://homeassistant.local:8123` | Home Assistant 基础 URL                                      |
+| `watch_domains`    | _（无）_                                             | 仅监听这些实体域（例如 `climate`、`light`、`binary_sensor`） |
+| `watch_entities`   | _（无）_                                             | 仅监听这些特定实体 ID                                        |
+| `watch_all`        | `false`                                              | 设为 `true` 以接收**所有**状态变更（不推荐用于大多数场景）   |
+| `ignore_entities`  | _（无）_                                             | 始终忽略这些实体（在域/实体过滤器之前应用）                  |
+| `cooldown_seconds` | `30`                                                 | 同一实体两次事件之间的最小间隔秒数                           |
 
 :::tip
 从一组精简的域开始 — `climate`、`binary_sensor` 和 `alarm_control_panel` 已覆盖最常用的自动化场景。按需添加更多域。使用 `ignore_entities` 屏蔽 CPU 温度或运行时间计数器等噪声传感器。
@@ -192,14 +199,14 @@ platforms:
 
 状态变更将根据域格式化为人类可读的消息：
 
-| 域 | 格式 |
-|--------|--------|
-| `climate` | "HVAC mode changed from 'off' to 'heat' (current: 21, target: 23)" |
-| `sensor` | "changed from 21°C to 22°C" |
-| `binary_sensor` | "triggered" / "cleared" |
-| `light`、`switch`、`fan` | "turned on" / "turned off" |
-| `alarm_control_panel` | "alarm state changed from 'armed_away' to 'triggered'" |
-| *（其他）* | "changed from 'old' to 'new'" |
+| 域                       | 格式                                                               |
+| ------------------------ | ------------------------------------------------------------------ |
+| `climate`                | "HVAC mode changed from 'off' to 'heat' (current: 21, target: 23)" |
+| `sensor`                 | "changed from 21°C to 22°C"                                        |
+| `binary_sensor`          | "triggered" / "cleared"                                            |
+| `light`、`switch`、`fan` | "turned on" / "turned off"                                         |
+| `alarm_control_panel`    | "alarm state changed from 'armed_away' to 'triggered'"             |
+| _（其他）_               | "changed from 'old' to 'new'"                                      |
 
 ### Agent 响应
 
@@ -212,8 +219,8 @@ Agent 发出的消息将以 **Home Assistant 持久通知**的形式推送（通
 定时任务和 webhook 路由可以投递到 Home Assistant：
 
 ```yaml
-deliver: homeassistant:mobile_app_my_phone   # explicit notify target
-deliver: homeassistant                       # uses HASS_HOME_CHANNEL
+deliver: homeassistant:mobile_app_my_phone # explicit notify target
+deliver: homeassistant # uses HASS_HOME_CHANNEL
 ```
 
 裸名 `homeassistant` 需要将 `HASS_HOME_CHANNEL` 设置为默认通知目标。参见[定时任务](../features/cron.md)和 [Webhooks](webhooks.mdx)。

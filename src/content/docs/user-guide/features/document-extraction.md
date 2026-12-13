@@ -10,16 +10,16 @@ description: "How read_file converts PDFs, Office documents, and notebooks to te
 
 ## 支持的格式
 
-| 格式 | 扩展名 | 转换器 | 可用性 |
-|--------|-----------|-----------|--------------|
-| Jupyter notebooks | `.ipynb` | 内置（stdlib） | 始终 |
-| Word documents | `.docx` | 内置（stdlib） | 始终 |
-| Excel workbooks | `.xlsx` | 内置（stdlib） | 始终 |
-| SQLite databases | `.db`、`.sqlite`、`.sqlite3` | 内置（stdlib） | 始终 |
-| PDF | `.pdf` | 可选 `anydoc` 转换器 | 首次使用时自动安装* |
-| Legacy Office | `.doc`、`.ppt`、`.xls`、`.pptx` 及变体 | 可选 `anydoc` 转换器 | 首次使用时自动安装* |
-| OpenDocument | `.odt`、`.ods`、`.odp` | 可选 `anydoc` 转换器 | 首次使用时自动安装* |
-| Rich text / eBooks | `.rtf`、`.epub` | 可选 `anydoc` 转换器 | 首次使用时自动安装* |
+| 格式               | 扩展名                                 | 转换器               | 可用性              |
+| ------------------ | -------------------------------------- | -------------------- | ------------------- |
+| Jupyter notebooks  | `.ipynb`                               | 内置（stdlib）       | 始终                |
+| Word documents     | `.docx`                                | 内置（stdlib）       | 始终                |
+| Excel workbooks    | `.xlsx`                                | 内置（stdlib）       | 始终                |
+| SQLite databases   | `.db`、`.sqlite`、`.sqlite3`           | 内置（stdlib）       | 始终                |
+| PDF                | `.pdf`                                 | 可选 `anydoc` 转换器 | 首次使用时自动安装* |
+| Legacy Office      | `.doc`、`.ppt`、`.xls`、`.pptx` 及变体 | 可选 `anydoc` 转换器 | 首次使用时自动安装* |
+| OpenDocument       | `.odt`、`.ods`、`.odp`                 | 可选 `anydoc` 转换器 | 首次使用时自动安装* |
+| Rich text / eBooks | `.rtf`、`.epub`                        | 可选 `anydoc` 转换器 | 首次使用时自动安装* |
 
 \\* 可选转换器是 `firecrawl-anydoc` 包，在允许安装的地方惰性安装（`config.yaml` 中的 `security.allow_lazy_installs`）。没有它，三个 stdlib 格式仍可用；其他格式回退到二进制文件 guard。
 

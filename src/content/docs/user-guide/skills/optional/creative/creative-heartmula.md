@@ -12,13 +12,13 @@ HeartMuLa：基于歌词与标签的类 Suno 歌曲生成。
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 可选 — 通过 `hermes skills install official/creative/heartmula` 安装 |
-| 路径 | `optional-skills/creative/heartmula` |
-| 版本 | `1.0.0` |
-| 平台 | linux, macos, windows |
-| 标签 | `music`, `audio`, `generation`, `ai`, `heartmula`, `heartcodec`, `lyrics`, `songs` |
+|            |                                                                                                     |
+| ---------- | --------------------------------------------------------------------------------------------------- |
+| 来源       | 可选 — 通过 `hermes skills install official/creative/heartmula` 安装                                |
+| 路径       | `optional-skills/creative/heartmula`                                                                |
+| 版本       | `1.0.0`                                                                                             |
+| 平台       | linux, macos, windows                                                                               |
+| 标签       | `music`, `audio`, `generation`, `ai`, `heartmula`, `heartcodec`, `lyrics`, `songs`                  |
 | 相关 skill | [`songwriting-and-ai-music`](/user-guide/skills/bundled/creative/creative-songwriting-and-ai-music) |
 
 ## 参考：完整 SKILL.md
@@ -30,19 +30,23 @@ HeartMuLa：基于歌词与标签的类 Suno 歌曲生成。
 # HeartMuLa - 开源音乐生成
 
 ## 概述
+
 HeartMuLa 是一系列开源音乐基础模型（Apache-2.0），可根据歌词和标签生成音乐，支持多语言。能从歌词与标签生成完整歌曲，是开源领域中可与 Suno 媲美的方案。包含：
+
 - **HeartMuLa** — 音乐语言模型（3B/7B），从歌词与标签生成音乐
 - **HeartCodec** — 12.5Hz 音乐编解码器，用于高保真音频重建
 - **HeartTranscriptor** — 基于 Whisper 的歌词转录工具
 - **HeartCLAP** — 音频-文本对齐模型
 
 ## 使用场景
+
 - 用户希望从文本描述生成音乐/歌曲
 - 用户需要开源的 Suno 替代方案
 - 用户需要本地/离线音乐生成
 - 用户询问 HeartMuLa、heartlib 或 AI 音乐生成相关内容
 
 ## 硬件要求
+
 - **最低配置**：8GB 显存，配合 `--lazy_load true`（按需加载/卸载模型）
 - **推荐配置**：16GB+ 显存，可在单 GPU 上流畅运行
 - **多 GPU**：使用 `--mula_device cuda:0 --codec_device cuda:1` 将模型分布到多张 GPU
@@ -51,6 +55,7 @@ HeartMuLa 是一系列开源音乐基础模型（Apache-2.0），可根据歌词
 ## 安装步骤
 
 ### 1. 克隆仓库
+
 ```bash
 cd ~/  # 或目标目录
 git clone https://github.com/HeartMuLa/heartlib.git
@@ -58,6 +63,7 @@ cd heartlib
 ```
 
 ### 2. 创建虚拟环境（需要 Python 3.10）
+
 ```bash
 uv venv --python 3.10 .venv
 . .venv/bin/activate
@@ -100,6 +106,7 @@ for module in self.modules():
 **原因**：VQ codebook 的 `initted` buffer 在 checkpoint 中形状为 `[1]`，而模型中为 `[]`。数据相同，仅为标量与 0 维张量的差异，可安全忽略。
 
 ### 5. 下载模型检查点
+
 ```bash
 cd heartlib  # 项目根目录
 hf download --local-dir './ckpt' 'HeartMuLa/HeartMuLaGen'
@@ -121,6 +128,7 @@ HeartMuLa 默认使用 CUDA（`--mula_device cuda --codec_device cuda`）。如�
 ## 使用方法
 
 ### 基本生成
+
 ```bash
 cd heartlib
 . .venv/bin/activate
@@ -136,15 +144,19 @@ python ./examples/run_music_generation.py \
 ### 输入格式
 
 **标签**（逗号分隔，无空格）：
+
 ```
 piano,happy,wedding,synthesizer,romantic
 ```
+
 或
+
 ```
 rock,energetic,guitar,drums,male-vocal
 ```
 
 **歌词**（使用方括号结构标签）：
+
 ```
 [Intro]
 
@@ -161,21 +173,24 @@ Bridge lyrics...
 ```
 
 ### 关键参数
-| 参数 | 默认值 | 说明 |
-|-----------|---------|-------------|
-| `--max_audio_length_ms` | 240000 | 最大时长（毫秒，240s = 4 分钟） |
-| `--topk` | 50 | Top-k 采样 |
-| `--temperature` | 1.0 | 采样温度（temperature） |
-| `--cfg_scale` | 1.5 | 无分类器引导（classifier-free guidance）缩放比例 |
-| `--lazy_load` | false | 按需加载/卸载模型（节省显存） |
-| `--mula_dtype` | bfloat16 | HeartMuLa 的数据类型（推荐 bf16） |
-| `--codec_dtype` | float32 | HeartCodec 的数据类型（推荐 fp32 以保证质量） |
+
+| 参数                    | 默认值   | 说明                                             |
+| ----------------------- | -------- | ------------------------------------------------ |
+| `--max_audio_length_ms` | 240000   | 最大时长（毫秒，240s = 4 分钟）                  |
+| `--topk`                | 50       | Top-k 采样                                       |
+| `--temperature`         | 1.0      | 采样温度（temperature）                          |
+| `--cfg_scale`           | 1.5      | 无分类器引导（classifier-free guidance）缩放比例 |
+| `--lazy_load`           | false    | 按需加载/卸载模型（节省显存）                    |
+| `--mula_dtype`          | bfloat16 | HeartMuLa 的数据类型（推荐 bf16）                |
+| `--codec_dtype`         | float32  | HeartCodec 的数据类型（推荐 fp32 以保证质量）    |
 
 ### 性能
+
 - RTF（实时率）≈ 1.0 — 生成一首 4 分钟的歌曲约需 4 分钟
 - 输出：MP3，48kHz 立体声，128kbps
 
 ## 注意事项
+
 1. **不要对 HeartCodec 使用 bf16** — 会降低音频质量。请使用 fp32（默认值）。
 2. **标签可能被忽略** — 已知问题（#90）。歌词往往占主导地位；建议尝试调整标签顺序。
 3. **macOS 上 Triton 不可用** — GPU 加速仅支持 Linux/CUDA。
@@ -183,6 +198,7 @@ Bridge lyrics...
 5. 依赖版本冲突需要按上述说明手动升级并打补丁。
 
 ## 相关链接
+
 - 仓库：https://github.com/HeartMuLa/heartlib
 - 模型：https://huggingface.co/HeartMuLa
 - 论文：https://arxiv.org/abs/2601.10547

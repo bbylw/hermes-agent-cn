@@ -12,15 +12,15 @@ description: "Deploy a Worker live, no account, via wrangler --temporary"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/web-development/cloudflare-temporary-deploy` 安装 |
-| 路径 | `optional-skills/web-development/cloudflare-temporary-deploy` |
-| 版本 | `1.0.0` |
-| 作者 | Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `cloudflare`、`workers`、`wrangler`、`deploy`、`temporary`、`agent`、`serverless`、`web-development` |
+|        |                                                                                                      |
+| ------ | ---------------------------------------------------------------------------------------------------- |
+| 来源   | 可选 —— 通过 `hermes skills install official/web-development/cloudflare-temporary-deploy` 安装       |
+| 路径   | `optional-skills/web-development/cloudflare-temporary-deploy`                                        |
+| 版本   | `1.0.0`                                                                                              |
+| 作者   | Hermes Agent                                                                                         |
+| 许可证 | MIT                                                                                                  |
+| 平台   | linux, macos, windows                                                                                |
+| 标签   | `cloudflare`、`workers`、`wrangler`、`deploy`、`temporary`、`agent`、`serverless`、`web-development` |
 
 ## 参考：完整 SKILL.md
 
@@ -64,15 +64,17 @@ description: "Deploy a Worker live, no account, via wrangler --temporary"
 1. **搭建最小 Worker**（项目已存在则跳过）。Worker 需要 `wrangler.toml`（或 `wrangler.jsonc`）与入口脚本。最小 TypeScript 示例——用 `write_file` 写入：
 
    `wrangler.jsonc`：
+
    ```jsonc
    {
      "name": "hello-agent",
      "main": "src/index.ts",
-     "compatibility_date": "2025-01-01"
+     "compatibility_date": "2025-01-01",
    }
    ```
 
    `src/index.ts`：
+
    ```typescript
    export default {
      async fetch(): Promise<Response> {
@@ -82,18 +84,23 @@ description: "Deploy a Worker live, no account, via wrangler --temporary"
    ```
 
 2. **用 `--temporary` 部署**，在项目目录：
+
    ```
    npx wrangler@latest deploy --temporary
    ```
+
    工作量证明检查会加入短暂的自动延迟。成功时 Wrangler 打印 `Account: <name> (created)`（或 `(reused)`）行、`Claim URL` 与实时 `https://<worker>.<account>.workers.dev` URL。
 
 3. **从该输出解析 URL**。用辅助工具可靠提取，而不是肉眼：
+
    ```
    npx wrangler@latest deploy --temporary 2>&1 | python scripts/parse_deploy_output.py
    ```
+
    （把 `scripts/parse_deploy_output.py` 解析为此技能的绝对路径。）它打印 JSON：`{"live_url", "claim_url", "account", "account_state", "expires_minutes", "deployed"}`。
 
 4. **验证部署确实实时**——不要只信部署日志。`curl` 实时 URL 并确认 body 与代码返回的一致：
+
    ```
    curl -sS <live_url>
    ```
@@ -104,26 +111,26 @@ description: "Deploy a Worker live, no account, via wrangler --temporary"
 
 ## 快速参考
 
-| 步骤 | 命令 |
-|---|---|
-| 检查版本（需要 4.102.0+） | `npx wrangler@latest --version` |
-| 部署（无账号） | `npx wrangler@latest deploy --temporary` |
-| 部署 + 解析 URL | `npx wrangler@latest deploy --temporary 2>&1 \| python scripts/parse_deploy_output.py` |
-| 验证实时 | `curl -sS <live_url>` |
-| 清除缓存的临时账号 | `npx wrangler@latest logout` |
+| 步骤                      | 命令                                                                                   |
+| ------------------------- | -------------------------------------------------------------------------------------- |
+| 检查版本（需要 4.102.0+） | `npx wrangler@latest --version`                                                        |
+| 部署（无账号）            | `npx wrangler@latest deploy --temporary`                                               |
+| 部署 + 解析 URL           | `npx wrangler@latest deploy --temporary 2>&1 \| python scripts/parse_deploy_output.py` |
+| 验证实时                  | `curl -sS <live_url>`                                                                  |
+| 清除缓存的临时账号        | `npx wrangler@latest logout`                                                           |
 
 ### 临时账号产品限制
 
-| 产品 | 临时账号上的限制 |
-|---|---|
-| Workers | 部署到 `workers.dev` |
-| Static Assets | 最多 1000 文件，每个 5 MiB |
-| KV | 允许 |
-| D1 | 1 个数据库，每库 100 MB / 总计 100 MB |
-| Durable Objects | 允许 |
-| Hyperdrive | 2 个配置，10 个连接 |
-| Queues | 最多 10 个 |
-| SSL/TLS 证书 | 允许 |
+| 产品            | 临时账号上的限制                      |
+| --------------- | ------------------------------------- |
+| Workers         | 部署到 `workers.dev`                  |
+| Static Assets   | 最多 1000 文件，每个 5 MiB            |
+| KV              | 允许                                  |
+| D1              | 1 个数据库，每库 100 MB / 总计 100 MB |
+| Durable Objects | 允许                                  |
+| Hyperdrive      | 2 个配置，10 个连接                   |
+| Queues          | 最多 10 个                            |
+| SSL/TLS 证书    | 允许                                  |
 
 ## 陷阱
 

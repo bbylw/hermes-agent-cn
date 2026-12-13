@@ -12,15 +12,15 @@ Validated interactive HTML diagrams, upstream-maintained.
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/creative/archify` 安装 |
-| 路径 | `optional-skills/creative/archify` |
-| 版本 | `2.17.0` |
-| 作者 | tt-a1i |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `diagram`、`architecture`、`workflow`、`sequence`、`dataflow`、`state-machine`、`mermaid`、`html`、`svg` |
+|          |                                                                                                                                                                                                                               |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 —— 通过 `hermes skills install official/creative/archify` 安装                                                                                                                                                           |
+| 路径     | `optional-skills/creative/archify`                                                                                                                                                                                            |
+| 版本     | `2.17.0`                                                                                                                                                                                                                      |
+| 作者     | tt-a1i                                                                                                                                                                                                                        |
+| 许可证   | MIT                                                                                                                                                                                                                           |
+| 平台     | linux, macos, windows                                                                                                                                                                                                         |
+| 标签     | `diagram`、`architecture`、`workflow`、`sequence`、`dataflow`、`state-machine`、`mermaid`、`html`、`svg`                                                                                                                      |
 | 相关技能 | [`architecture-diagram`](../../bundled/creative/creative-architecture-diagram.md)、[`excalidraw`](../../optional/creative/creative-excalidraw.md)、[`concept-diagrams`](../../optional/creative/creative-concept-diagrams.md) |
 
 ## 参考：完整 SKILL.md

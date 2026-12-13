@@ -12,15 +12,15 @@ description: "将代码变更绘制成动画架构/数据流 SVG"
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/software-development/pr-lens` |
-| Path | `optional-skills/software-development/pr-lens` |
-| Version | `1.0.0` |
-| Author | Coldtea AI (adapted by Nous Research) |
-| License | MIT |
-| Platforms | linux, macos |
-| Tags | `diagrams`, `pull-requests`, `code-review`, `svg` |
+|           |                                                                                       |
+| --------- | ------------------------------------------------------------------------------------- |
+| Source    | Optional — install with `hermes skills install official/software-development/pr-lens` |
+| Path      | `optional-skills/software-development/pr-lens`                                        |
+| Version   | `1.0.0`                                                                               |
+| Author    | Coldtea AI (adapted by Nous Research)                                                 |
+| License   | MIT                                                                                   |
+| Platforms | linux, macos                                                                          |
+| Tags      | `diagrams`, `pull-requests`, `code-review`, `svg`                                     |
 
 ## Reference: full SKILL.md
 
@@ -70,11 +70,11 @@ PR Lens 把代码画成视觉丰富的动画图：diff、架构、数据流。�
 
 4b. **画布推送——可选，opt-in。** 仅当用户明确要求可分享链接时。这会把 `.pr-lens/drawn.graph.json` 发布到第三方服务 prlens.dev：
 
-   ```bash
-   npx @coldtea/pr-lens-cli@latest canvas push
-   ```
+```bash
+npx @coldtea/pr-lens-cli@latest canvas push
+```
 
-   它打印三个链接。给用户**视图链接**（`https://prlens.dev/c/{id}`）：全屏图，所有视图一页展示，无需登录。**编辑链接**（以 `#w=…` 结尾）让持有者覆盖画布——它是一个秘密：除非被要求，不要把它放在回复里，永远不要粘贴到任何公开处。嵌入链接把顶层视图作为 SVG 提供给 README。再次推送同一文件会更新同一画布，所以"把那个节点改名"是：编辑、验证、渲染、推送——链接保持不变。如果推送失败，说明情况并告诉用户本地 SVG 在哪里以及哪个是顶层视图。
+它打印三个链接。给用户**视图链接**（`https://prlens.dev/c/{id}`）：全屏图，所有视图一页展示，无需登录。**编辑链接**（以 `#w=…` 结尾）让持有者覆盖画布——它是一个秘密：除非被要求，不要把它放在回复里，永远不要粘贴到任何公开处。嵌入链接把顶层视图作为 SVG 提供给 README。再次推送同一文件会更新同一画布，所以"把那个节点改名"是：编辑、验证、渲染、推送——链接保持不变。如果推送失败，说明情况并告诉用户本地 SVG 在哪里以及哪个是顶层视图。
 
 5. **附加到 PR，如果有。** 上游文档写 `gh pr create/edit/comment --attach <path>`，但 `--attach` 是 GitHub CLI 2.99 才有的——先检查 `gh --version`（例如 gh 2.97 没有它）。gh ≥ 2.99：用 Markdown 图片写正文 `![alt](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/software-development/pr-lens/.pr-lens/<view>.svg)`（HTML `<img>` 会被原样留下并把文件追加到底部；alt 文本是没有图片的读者得到的一行说明），然后每个引用的图重复 `--attach <path>`：
 
@@ -115,22 +115,22 @@ PR Lens 把代码画成视觉丰富的动画图：diff、架构、数据流。�
 
 ## Quick Reference
 
-| 命令 | 用途 |
-| --- | --- |
-| `npx @coldtea/pr-lens-cli@latest validate .pr-lens/graph.json` | 验证文档（也验证 `.github/pr-lens.yml`） |
-| `npx @coldtea/pr-lens-cli@latest render .pr-lens/graph.json --theme light` | 把 SVG + manifest 渲染到 `.pr-lens/` |
-| `npx @coldtea/pr-lens-cli@latest canvas push` | 可选：发布到 prlens.dev（仅 opt-in） |
-| `npx @coldtea/pr-lens-cli@latest comment --graph … --manifest … --asset-base-url …` | 把 PR 评论 markdown 组合到 stdout |
-| `npx @coldtea/pr-lens-cli@latest analyze --base <ref>` | 通过 LLM 提供商自动编写文档（需要 API 密钥） |
+| 命令                                                                                | 用途                                         |
+| ----------------------------------------------------------------------------------- | -------------------------------------------- |
+| `npx @coldtea/pr-lens-cli@latest validate .pr-lens/graph.json`                      | 验证文档（也验证 `.github/pr-lens.yml`）     |
+| `npx @coldtea/pr-lens-cli@latest render .pr-lens/graph.json --theme light`          | 把 SVG + manifest 渲染到 `.pr-lens/`         |
+| `npx @coldtea/pr-lens-cli@latest canvas push`                                       | 可选：发布到 prlens.dev（仅 opt-in）         |
+| `npx @coldtea/pr-lens-cli@latest comment --graph … --manifest … --asset-base-url …` | 把 PR 评论 markdown 组合到 stdout            |
+| `npx @coldtea/pr-lens-cli@latest analyze --base <ref>`                              | 通过 LLM 提供商自动编写文档（需要 API 密钥） |
 
 验证器失败代码：
 
-| 代码 | 你做了什么 |
-| --- | --- |
-| `BROKEN_REFERENCE` | 某条边、流程步骤、视图或漫游步骤引用了从未声明的 id |
-| `INVALID_DOCUMENT` | 发明了字段；schema 严格，未知键被拒绝 |
-| `DUPLICATE_ID` | 两个节点、边或视图共享同一 id |
-| `UNSUPPORTED_SCHEMA_VERSION` | `schemaVersion` 不是已安装的契约版本 |
+| 代码                         | 你做了什么                                          |
+| ---------------------------- | --------------------------------------------------- |
+| `BROKEN_REFERENCE`           | 某条边、流程步骤、视图或漫游步骤引用了从未声明的 id |
+| `INVALID_DOCUMENT`           | 发明了字段；schema 严格，未知键被拒绝               |
+| `DUPLICATE_ID`               | 两个节点、边或视图共享同一 id                       |
+| `UNSUPPORTED_SCHEMA_VERSION` | `schemaVersion` 不是已安装的契约版本                |
 
 ## Pitfalls
 

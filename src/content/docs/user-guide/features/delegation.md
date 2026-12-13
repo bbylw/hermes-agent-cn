@@ -146,8 +146,8 @@ delegate_task(
 ```yaml
 # In ~/.hermes/config.yaml
 delegation:
-  model: "google/gemini-flash-2.0"    # Cheaper model for subagents
-  provider: "openrouter"              # Optional: route subagents to a different provider
+  model: "google/gemini-flash-2.0" # Cheaper model for subagents
+  provider: "openrouter" # Optional: route subagents to a different provider
 ```
 
 如果省略，子智能体将使用与父智能体相同的模型。
@@ -159,10 +159,10 @@ delegation:
 ```yaml
 # ~/.hermes/config.yaml
 model:
-  default: "your-frontier-model"     # 父智能体（规划者）保持前沿模型
+  default: "your-frontier-model" # 父智能体（规划者）保持前沿模型
 delegation:
-  model: "your-inexpensive-model"    # 所有 delegate_task 子智能体运行此模型
-  provider: "openrouter"             # 可选：将子智能体路由到不同的提供商
+  model: "your-inexpensive-model" # 所有 delegate_task 子智能体运行此模型
+  provider: "openrouter" # 可选：将子智能体路由到不同的提供商
 ```
 
 解析顺序：`delegation.base_url`（直连端点）优先，其次是 `delegation.provider`（通过运行时提供商系统解析完整凭证包）；两者都未设置时，子智能体继承父智能体的提供商和凭证。`delegation.model` 在所有情况下生效，为空时子智能体继承父智能体的模型。
@@ -194,8 +194,8 @@ delegation:
 ```yaml
 auxiliary:
   review:
-    provider: openrouter               # 或 nous、anthropic、直连 base_url 等
-    model: anthropic/claude-opus-4.6   # 一个强力的评审模型
+    provider: openrouter # 或 nous、anthropic、直连 base_url 等
+    model: anthropic/claude-opus-4.6 # 一个强力的评审模型
 ```
 
 凭证解析方式与 `delegation.provider` 固定完全相同（完整运行时提供商凭证包：base_url、API 密钥、api_mode）。`provider: auto` 加空 `model` 表示"继承主智能体的模型"——这是默认值。
@@ -207,6 +207,7 @@ auxiliary:
 `delegate_task` 不接受面向模型的 `toolsets` 参数。每个子智能体都会继承父智能体已启用的工具集，因此模型无法授予子智能体父智能体本身没有的能力。如果委派任务需要其他能力，请在开始对话前配置父智能体的工具。
 
 即使父智能体拥有某些工具，以下工具仍会对子智能体屏蔽：
+
 - `delegation` — 对叶子子智能体屏蔽（默认）。`role="orchestrator"` 的子智能体可保留，受 `max_spawn_depth` 约束——参见下方[深度限制与嵌套编排](#depth-limit-and-nested-orchestration)。
 - `clarify` — 子智能体无法与用户交互
 - `memory` — 不可写入共享持久内存
@@ -222,7 +223,7 @@ auxiliary:
 ```yaml
 # In ~/.hermes/config.yaml
 delegation:
-  max_iterations: 60   # 可选上限，例如为大量简单任务控制成本
+  max_iterations: 60 # 可选上限，例如为大量简单任务控制成本
 ```
 
 ## 子智能体超时
@@ -235,7 +236,7 @@ delegation:
 
 ```yaml
 delegation:
-  child_timeout_seconds: 0     # 默认：0 = 无超时
+  child_timeout_seconds: 0 # 默认：0 = 无超时
   # child_timeout_seconds: 1800  # 选择启用的「无进展」上限（下限 30 秒）
 ```
 
@@ -315,15 +316,15 @@ delegate_task(
 
 ## delegate_task 与 execute_code 对比
 
-| 因素 | delegate_task | execute_code |
-|--------|--------------|-------------|
-| **推理** | 完整 LLM 推理循环 | 仅 Python 代码执行 |
-| **上下文** | 全新隔离对话 | 无对话，仅脚本 |
-| **工具访问** | 所有非屏蔽工具，具备推理能力 | 通过 RPC 访问 7 个工具，无推理 |
-| **并行性** | 默认 3 个并发子智能体（可配置） | 单脚本 |
-| **最适合** | 需要判断力的复杂任务 | 机械式多步骤流水线 |
-| **Token 费用** | 较高（完整 LLM 循环） | 较低（仅返回 stdout） |
-| **用户交互** | 无（子智能体无法澄清） | 无 |
+| 因素           | delegate_task                   | execute_code                   |
+| -------------- | ------------------------------- | ------------------------------ |
+| **推理**       | 完整 LLM 推理循环               | 仅 Python 代码执行             |
+| **上下文**     | 全新隔离对话                    | 无对话，仅脚本                 |
+| **工具访问**   | 所有非屏蔽工具，具备推理能力    | 通过 RPC 访问 7 个工具，无推理 |
+| **并行性**     | 默认 3 个并发子智能体（可配置） | 单脚本                         |
+| **最适合**     | 需要判断力的复杂任务            | 机械式多步骤流水线             |
+| **Token 费用** | 较高（完整 LLM 循环）           | 较低（仅返回 stdout）          |
+| **用户交互**   | 无（子智能体无法澄清）          | 无                             |
 
 **经验法则：** 当子任务需要推理、判断或多步骤问题解决时，使用 `delegate_task`。当需要机械式数据处理或脚本化工作流时，使用 `execute_code`。
 
@@ -336,9 +337,9 @@ delegation:
   # max_concurrent_children: 3              # Parallel children per batch (default: 3)
   # max_spawn_depth: 1                      # Tree depth (1-3, default 1 = flat). Raise to 2 to allow orchestrator children to spawn leaves; 3 for three levels.
   # orchestrator_enabled: true              # Disable to force all children to leaf role.
-  model: "google/gemini-3-flash-preview"             # Optional provider/model override
-  provider: "openrouter"                             # Optional built-in provider
-  api_mode: anthropic_messages                       # optional; auto-detected from base_url for anthropic_messages endpoints
+  model: "google/gemini-3-flash-preview" # Optional provider/model override
+  provider: "openrouter" # Optional built-in provider
+  api_mode: anthropic_messages # optional; auto-detected from base_url for anthropic_messages endpoints
 
 # Or use a direct custom endpoint instead of provider:
 delegation:

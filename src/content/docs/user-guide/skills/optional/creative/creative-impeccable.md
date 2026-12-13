@@ -12,15 +12,15 @@ Frontend design guidance, upstream-maintained (impeccable).
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/creative/impeccable` 安装 |
-| 路径 | `optional-skills/creative/impeccable` |
-| 版本 | `4.1.2` |
-| 作者 | Paul Bakaus (pbakaus) |
-| 许可证 | Apache-2.0 |
-| 平台 | linux, macos, windows |
-| 标签 | `design`、`frontend`、`ui`、`ux`、`web-design`、`anti-slop` |
+|          |                                                                                                                                                      |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 —— 通过 `hermes skills install official/creative/impeccable` 安装                                                                               |
+| 路径     | `optional-skills/creative/impeccable`                                                                                                                |
+| 版本     | `4.1.2`                                                                                                                                              |
+| 作者     | Paul Bakaus (pbakaus)                                                                                                                                |
+| 许可证   | Apache-2.0                                                                                                                                           |
+| 平台     | linux, macos, windows                                                                                                                                |
+| 标签     | `design`、`frontend`、`ui`、`ux`、`web-design`、`anti-slop`                                                                                          |
 | 相关技能 | [`claude-design`](../../bundled/creative/creative-claude-design.md)、[`popular-web-designs`](../../bundled/creative/creative-popular-web-designs.md) |
 
 ## 参考：完整 SKILL.md

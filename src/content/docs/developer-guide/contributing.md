@@ -127,6 +127,7 @@ Hermes 支持 Linux、macOS、WSL2 和原生 Windows。Windows shell 由 PM 解�
 - **使用 `pathlib.Path` / `os.path.join`，不得手动用 `/` 拼接路径。** 这对我们构造后传给子进程的字符串尤为重要，而非 OS 返回给我们的字符串。
 
 关键模式：
+
 ### 1. 文件编码
 
 某些环境可能以非 UTF-8 编码保存 `.env` 文件：
@@ -158,15 +159,15 @@ Hermes 拥有终端访问权限，安全至关重要。
 
 ### 现有保护措施
 
-| 层级 | 实现方式 |
-|-------|---------------|
-| **sudo 密码管道** | 使用 `shlex.quote()` 防止 shell 注入 |
-| **危险命令检测** | `approval/gate.py` 中的正则表达式模式，配合用户审批流程 |
-| **Cron prompt 注入** | 扫描器阻断指令覆盖模式 |
-| **写入拒绝列表** | 受保护路径通过 `os.path.realpath()` 解析，防止符号链接绕过 |
-| **Skill 守卫** | 对 hub 安装的 skill 进行安全扫描 |
-| **代码执行沙箱** | 子进程运行时剥离 API 密钥 |
-| **容器加固** | Docker：删除所有 capability，禁止权限提升，限制 PID 数量 |
+| 层级                 | 实现方式                                                   |
+| -------------------- | ---------------------------------------------------------- |
+| **sudo 密码管道**    | 使用 `shlex.quote()` 防止 shell 注入                       |
+| **危险命令检测**     | `approval/gate.py` 中的正则表达式模式，配合用户审批流程    |
+| **Cron prompt 注入** | 扫描器阻断指令覆盖模式                                     |
+| **写入拒绝列表**     | 受保护路径通过 `os.path.realpath()` 解析，防止符号链接绕过 |
+| **Skill 守卫**       | 对 hub 安装的 skill 进行安全扫描                           |
+| **代码执行沙箱**     | 子进程运行时剥离 API 密钥                                  |
+| **容器加固**         | Docker：删除所有 capability，禁止权限提升，限制 PID 数量   |
 
 ### 贡献安全敏感代码
 
@@ -198,6 +199,7 @@ refactor/description   # 代码重构
 ### PR 描述
 
 请包含：
+
 - **变更内容**及**变更原因**
 - **测试方法**
 - **测试平台**
@@ -211,18 +213,19 @@ refactor/description   # 代码重构
 <type>(<scope>): <description>
 ```
 
-| 类型 | 适用场景 |
-|------|---------|
-| `fix` | Bug 修复 |
-| `feat` | 新功能 |
-| `docs` | 文档 |
-| `test` | 测试 |
-| `refactor` | 代码重构 |
-| `chore` | 构建、CI、依赖更新 |
+| 类型       | 适用场景           |
+| ---------- | ------------------ |
+| `fix`      | Bug 修复           |
+| `feat`     | 新功能             |
+| `docs`     | 文档               |
+| `test`     | 测试               |
+| `refactor` | 代码重构           |
+| `chore`    | 构建、CI、依赖更新 |
 
 Scope 范围：`cli`、`gateway`、`tools`、`skills`、`agent`、`install`、`whatsapp`、`security`
 
 示例：
+
 ```
 fix(cli): prevent crash in save_config_value when model is a string
 feat(gateway): add WhatsApp multi-user session isolation

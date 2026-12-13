@@ -22,7 +22,7 @@ hermes memory off        # 禁用外部提供者
 
 ```yaml
 memory:
-  provider: openviking   # 或 honcho, mem0, hindsight, holographic, supermemory, byterover, retaindb
+  provider: openviking # 或 honcho, mem0, hindsight, holographic, supermemory, byterover, retaindb
 ```
 
 ## 工作原理
@@ -48,12 +48,12 @@ Honcho 由 [Plastic Labs](https://github.com/plastic-labs/honcho/tree/main/herme
 
 AI 原生的跨会话用户建模，具备辩证推理、会话范围上下文注入、语义搜索和持久化结论。基础上下文现在包含会话摘要以及用户表示和 peer card，使 Agent 能感知已讨论的内容。
 
-| | |
-|---|---|
-| **适合场景** | 具有跨会话上下文的多 Agent 系统、用户-Agent 对齐 |
-| **依赖** | `hermes plugins install honcho`（同时安装 `honcho-ai` SDK）；[API key](https://app.honcho.dev) 或自托管实例 |
-| **数据存储** | Honcho Cloud 或自托管 |
-| **费用** | Honcho 定价（云端）/ 免费（自托管） |
+|              |                                                                                                             |
+| ------------ | ----------------------------------------------------------------------------------------------------------- |
+| **适合场景** | 具有跨会话上下文的多 Agent 系统、用户-Agent 对齐                                                            |
+| **依赖**     | `hermes plugins install honcho`（同时安装 `honcho-ai` SDK）；[API key](https://app.honcho.dev) 或自托管实例 |
+| **数据存储** | Honcho Cloud 或自托管                                                                                       |
+| **费用**     | Honcho 定价（云端）/ 免费（自托管）                                                                         |
 
 **工具（5 个）：** `honcho_profile`（读取/更新 peer card）、`honcho_search`（语义搜索）、`honcho_context`（会话上下文——摘要、表示、card、消息）、`honcho_reasoning`（LLM 合成）、`honcho_conclude`（创建/删除结论）
 
@@ -66,6 +66,7 @@ AI 原生的跨会话用户建模，具备辩证推理、会话范围上下文�
 - `dialecticDepth` — 每次辩证调用的 `.chat()` 轮数（1–3，推理深度）
 
 **安装向导：**
+
 ```bash
 hermes memory setup        # 选择 "honcho" — 运行 Honcho 专属的安装后配置
 ```
@@ -77,28 +78,28 @@ hermes memory setup        # 选择 "honcho" — 运行 Honcho 专属的安装�
 <details>
 <summary>完整配置参考</summary>
 
-| 键 | 默认值 | 描述 |
-|-----|---------|-------------|
-| `apiKey` | -- | 来自 [app.honcho.dev](https://app.honcho.dev) 的 API key |
-| `baseUrl` | -- | 自托管 Honcho 的 Base URL |
-| `peerName` | -- | 用户 peer 身份 |
-| `aiPeer` | host key | AI peer 身份（每个智能体一个） |
-| `workspace` | host key | 共享 workspace ID |
-| `contextTokens` | `null`（无上限） | 每轮自动注入上下文的 token 预算。按词边界截断 |
-| `contextCadence` | `1` | `context()` API 调用之间的最小轮数（基础层刷新） |
-| `dialecticCadence` | `2` | `peer.chat()` LLM 调用之间的最小轮数。建议 1–5。仅适用于 `hybrid`/`context` 模式 |
-| `dialecticDepth` | `1` | 每次辩证调用的 `.chat()` 轮数。限制在 1–3。第 0 轮：冷/热 prompt，第 1 轮：自我审计，第 2 轮：调和 |
-| `dialecticDepthLevels` | `null` | 可选的每轮推理级别数组，例如 `["minimal", "low", "medium"]`。覆盖比例默认值 |
-| `dialecticReasoningLevel` | `'low'` | 基础推理级别：`minimal`、`low`、`medium`、`high`、`max` |
-| `dialecticDynamic` | `true` | 为 `true` 时，模型可通过工具参数在每次调用时覆盖推理级别 |
-| `dialecticMaxChars` | `600` | 注入系统 prompt 的辩证结果最大字符数 |
-| `recallMode` | `'hybrid'` | `hybrid`（自动注入 + 工具）、`context`（仅注入）、`tools`（仅工具） |
-| `writeFrequency` | `'async'` | 消息刷新时机：`async`（后台线程）、`turn`（同步）、`session`（会话结束时批量）或整数 N |
-| `saveMessages` | `true` | 是否将消息持久化到 Honcho API |
-| `observationMode` | `'directional'` | `directional`（全部开启）或 `unified`（共享池）。通过 `observation` 对象覆盖 |
-| `messageMaxChars` | `25000` | 每条消息的最大字符数（超出时分块） |
-| `dialecticMaxInputChars` | `10000` | 传入 `peer.chat()` 的辩证查询输入最大字符数 |
-| `sessionStrategy` | `'per-directory'` | `per-directory`、`per-repo`、`per-session`、`global` |
+| 键                        | 默认值            | 描述                                                                                               |
+| ------------------------- | ----------------- | -------------------------------------------------------------------------------------------------- |
+| `apiKey`                  | --                | 来自 [app.honcho.dev](https://app.honcho.dev) 的 API key                                           |
+| `baseUrl`                 | --                | 自托管 Honcho 的 Base URL                                                                          |
+| `peerName`                | --                | 用户 peer 身份                                                                                     |
+| `aiPeer`                  | host key          | AI peer 身份（每个智能体一个）                                                                     |
+| `workspace`               | host key          | 共享 workspace ID                                                                                  |
+| `contextTokens`           | `null`（无上限）  | 每轮自动注入上下文的 token 预算。按词边界截断                                                      |
+| `contextCadence`          | `1`               | `context()` API 调用之间的最小轮数（基础层刷新）                                                   |
+| `dialecticCadence`        | `2`               | `peer.chat()` LLM 调用之间的最小轮数。建议 1–5。仅适用于 `hybrid`/`context` 模式                   |
+| `dialecticDepth`          | `1`               | 每次辩证调用的 `.chat()` 轮数。限制在 1–3。第 0 轮：冷/热 prompt，第 1 轮：自我审计，第 2 轮：调和 |
+| `dialecticDepthLevels`    | `null`            | 可选的每轮推理级别数组，例如 `["minimal", "low", "medium"]`。覆盖比例默认值                        |
+| `dialecticReasoningLevel` | `'low'`           | 基础推理级别：`minimal`、`low`、`medium`、`high`、`max`                                            |
+| `dialecticDynamic`        | `true`            | 为 `true` 时，模型可通过工具参数在每次调用时覆盖推理级别                                           |
+| `dialecticMaxChars`       | `600`             | 注入系统 prompt 的辩证结果最大字符数                                                               |
+| `recallMode`              | `'hybrid'`        | `hybrid`（自动注入 + 工具）、`context`（仅注入）、`tools`（仅工具）                                |
+| `writeFrequency`          | `'async'`         | 消息刷新时机：`async`（后台线程）、`turn`（同步）、`session`（会话结束时批量）或整数 N             |
+| `saveMessages`            | `true`            | 是否将消息持久化到 Honcho API                                                                      |
+| `observationMode`         | `'directional'`   | `directional`（全部开启）或 `unified`（共享池）。通过 `observation` 对象覆盖                       |
+| `messageMaxChars`         | `25000`           | 每条消息的最大字符数（超出时分块）                                                                 |
+| `dialecticMaxInputChars`  | `10000`           | 传入 `peer.chat()` 的辩证查询输入最大字符数                                                        |
+| `sessionStrategy`         | `'per-directory'` | `per-directory`、`per-repo`、`per-session`、`global`                                               |
 
 </details>
 
@@ -150,12 +151,12 @@ Honcho 将对话建模为 peer 之间的消息交换——每个 Hermes 智能�
 
 映射关系：
 
-| 概念 | 含义 |
-|---------|-----------|
-| **Workspace** | 共享环境。同一 workspace 下的所有 Hermes 智能体共享同一用户身份。 |
-| **用户 peer**（`peerName`） | 人类用户。在 workspace 内跨智能体共享。 |
-| **AI peer**（`aiPeer`） | 每个 Hermes 智能体一个。host key `hermes` → 默认；其他智能体使用 `hermes.<profile>`。 |
-| **Observation** | 每个 peer 的开关，控制 Honcho 从哪些消息中建模。`directional`（默认，全部开启）或 `unified`（单一观察者池）。 |
+| 概念                        | 含义                                                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Workspace**               | 共享环境。同一 workspace 下的所有 Hermes 智能体共享同一用户身份。                                             |
+| **用户 peer**（`peerName`） | 人类用户。在 workspace 内跨智能体共享。                                                                       |
+| **AI peer**（`aiPeer`）     | 每个 Hermes 智能体一个。host key `hermes` → 默认；其他智能体使用 `hermes.<profile>`。                         |
+| **Observation**             | 每个 peer 的开关，控制 Honcho 从哪些消息中建模。`directional`（默认，全部开启）或 `unified`（单一观察者池）。 |
 
 ### 新建智能体，创建新 Honcho peer [#新建-profile创建新-honcho-peer]
 
@@ -189,9 +190,9 @@ hermes honcho sync
 
 **Observation 开关（每个 peer 一组）：**
 
-| 开关 | 效果 |
-|--------|--------|
-| `observeMe` | Honcho 根据该 peer 自身的消息构建其表示 |
+| 开关            | 效果                                             |
+| --------------- | ------------------------------------------------ |
+| `observeMe`     | Honcho 根据该 peer 自身的消息构建其表示          |
 | `observeOthers` | 该 peer 观察另一 peer 的消息（用于跨 peer 推理） |
 
 通过 `observationMode` 使用预设：
@@ -265,23 +266,23 @@ hermes honcho sync
 
 早期 Hermes 版本内置了 Honcho。如果某个智能体仍配置 `memory.provider: honcho`，Hermes 会在下次启动或运行 `hermes update` 时自动安装插件目录中的插件——你的 `~/.honcho/config.json`（或 `$HERMES_HOME/honcho.json`）、host 块、peer 和会话映射都按原样读取，记忆不会丢失。如需手动安装，或启动时机器无法联网，请运行 `hermes plugins install honcho`。
 
-
 ---
 
 ### OpenViking
 
 由 Volcengine（ByteDance）提供的上下文数据库，具备文件系统式知识层级、分层检索，以及自动将记忆提取为 6 个类别的功能。
 
-| | |
-|---|---|
-| **适合场景** | 具有结构化浏览功能的自托管知识管理 |
-| **依赖** | 独立部署的 OpenViking 服务器；通过 `hermes memory setup` 准备 Hermes 端依赖 |
-| **数据存储** | 自托管（本地或云端） |
-| **费用** | 免费（开源，AGPL-3.0） |
+|              |                                                                             |
+| ------------ | --------------------------------------------------------------------------- |
+| **适合场景** | 具有结构化浏览功能的自托管知识管理                                          |
+| **依赖**     | 独立部署的 OpenViking 服务器；通过 `hermes memory setup` 准备 Hermes 端依赖 |
+| **数据存储** | 自托管（本地或云端）                                                        |
+| **费用**     | 免费（开源，AGPL-3.0）                                                      |
 
 **工具：** `viking_search`（语义搜索）、`viking_read`（分层：摘要/概览/全文）、`viking_browse`（文件系统导航）、`viking_remember`（存储事实）、`viking_add_resource`（导入 URL/文档）
 
 **安装：**
+
 ```bash
 # 使用独立部署的 OpenViking 服务器，不要安装到 Hermes 的依赖环境
 openviking-server init
@@ -298,6 +299,7 @@ echo "OPENVIKING_ENDPOINT=http://localhost:1933" >> ~/.hermes/.env
 当端点为本地地址且没有进程在监听时，Hermes 会在后台启动 `openviking-server`。该服务器会获得你的模型提供商密钥（供其嵌入和 VLM 模型使用）、你的 `HOME` 与 `OPENVIKING_CONFIG_FILE`，但绝不会获得机器人、网关或中继令牌，也不会获得 Hermes 的 `PYTHONPATH`。服务器需要的其他设置请写入 `ov.conf`。
 
 **主要特性：**
+
 - 分层上下文加载：L0（约 100 tokens）→ L1（约 2k）→ L2（完整）
 - 会话提交时自动提取记忆（profile、偏好、实体、事件、案例、模式）
 - `viking://` URI 方案用于层级知识浏览
@@ -308,16 +310,17 @@ echo "OPENVIKING_ENDPOINT=http://localhost:1933" >> ~/.hermes/.env
 
 服务端 LLM 事实提取，具备语义搜索、重排序和自动去重功能。
 
-| | |
-|---|---|
-| **适合场景** | 免维护的记忆管理——Mem0 自动处理提取 |
-| **依赖** | `hermes memory setup` 通过 PM 准备 Mem0 SDK；API key 或自托管/OSS 服务配置 |
-| **数据存储** | Mem0 Cloud |
-| **费用** | Mem0 定价 |
+|              |                                                                            |
+| ------------ | -------------------------------------------------------------------------- |
+| **适合场景** | 免维护的记忆管理——Mem0 自动处理提取                                        |
+| **依赖**     | `hermes memory setup` 通过 PM 准备 Mem0 SDK；API key 或自托管/OSS 服务配置 |
+| **数据存储** | Mem0 Cloud                                                                 |
+| **费用**     | Mem0 定价                                                                  |
 
 **工具：** `mem0_profile`（所有已存储记忆）、`mem0_search`（语义搜索 + 重排序）、`mem0_conclude`（逐字存储事实）
 
 **安装：**
+
 ```bash
 hermes memory setup    # 选择 "mem0"
 # 或手动配置：
@@ -327,10 +330,10 @@ echo "MEM0_API_KEY=your-key" >> ~/.hermes/.env
 
 **配置：** `$HERMES_HOME/mem0.json`
 
-| 键 | 默认值 | 描述 |
-|-----|---------|-------------|
-| `user_id` | `hermes-user` | 用户标识符 |
-| `agent_id` | `hermes` | Agent 标识符 |
+| 键         | 默认值        | 描述         |
+| ---------- | ------------- | ------------ |
+| `user_id`  | `hermes-user` | 用户标识符   |
+| `agent_id` | `hermes`      | Agent 标识符 |
 
 ---
 
@@ -338,16 +341,17 @@ echo "MEM0_API_KEY=your-key" >> ~/.hermes/.env
 
 具备知识图谱、实体解析和多策略检索的长期记忆。`hindsight_reflect` 工具提供其他提供者均不具备的跨记忆合成能力。自动保留完整对话轮次（包括工具调用），并进行会话级文档追踪。
 
-| | |
-|---|---|
-| **适合场景** | 基于知识图谱的实体关系召回 |
-| **依赖** | 云端：来自 [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io) 的 API key。本地：LLM API key（OpenAI、Groq、OpenRouter 等） |
-| **数据存储** | Hindsight Cloud 或本地嵌入式 PostgreSQL |
-| **费用** | Hindsight 定价（云端）或免费（本地） |
+|              |                                                                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **适合场景** | 基于知识图谱的实体关系召回                                                                                                             |
+| **依赖**     | 云端：来自 [ui.hindsight.vectorize.io](https://ui.hindsight.vectorize.io) 的 API key。本地：LLM API key（OpenAI、Groq、OpenRouter 等） |
+| **数据存储** | Hindsight Cloud 或本地嵌入式 PostgreSQL                                                                                                |
+| **费用**     | Hindsight 定价（云端）或免费（本地）                                                                                                   |
 
 **工具：** `hindsight_retain`（带实体提取的存储）、`hindsight_recall`（多策略搜索）、`hindsight_reflect`（跨记忆合成）
 
 **安装：**
+
 ```bash
 hermes memory setup    # 选择 "hindsight"
 # 或手动配置：
@@ -361,21 +365,21 @@ echo "HINDSIGHT_API_KEY=your-key" >> ~/.hermes/.env
 
 **配置：** `$HERMES_HOME/hindsight/config.json`
 
-| 键 | 默认值 | 描述 |
-|-----|---------|-------------|
-| `mode` | `cloud` | `cloud`、`local_embedded` 或 `local_external` |
-| `bank_id` | `hermes` | 记忆库标识符 |
-| `recall_budget` | `mid` | 召回彻底程度：`low` / `mid` / `high` |
-| `memory_mode` | `hybrid` | `hybrid`（上下文 + 工具）、`context`（仅自动注入）、`tools`（仅工具） |
-| `auto_retain` | `true` | 自动保留对话轮次 |
-| `auto_recall` | `true` | 每轮对话前自动召回记忆 |
-| `retain_async` | `true` | 在服务器上异步处理保留操作 |
-| `retain_context` | `conversation between Hermes Agent and the User` | 保留记忆的上下文标签 |
-| `retain_tags` | — | 应用于保留记忆的默认标签；与每次工具调用的标签合并 |
-| `retain_source` | — | 附加到保留记忆的可选 `metadata.source` |
-| `retain_user_prefix` | `User` | 自动保留的对话记录中用户轮次前的标签 |
-| `retain_assistant_prefix` | `Assistant` | 自动保留的对话记录中助手轮次前的标签 |
-| `recall_tags` | — | 召回时用于过滤的标签 |
+| 键                        | 默认值                                           | 描述                                                                  |
+| ------------------------- | ------------------------------------------------ | --------------------------------------------------------------------- |
+| `mode`                    | `cloud`                                          | `cloud`、`local_embedded` 或 `local_external`                         |
+| `bank_id`                 | `hermes`                                         | 记忆库标识符                                                          |
+| `recall_budget`           | `mid`                                            | 召回彻底程度：`low` / `mid` / `high`                                  |
+| `memory_mode`             | `hybrid`                                         | `hybrid`（上下文 + 工具）、`context`（仅自动注入）、`tools`（仅工具） |
+| `auto_retain`             | `true`                                           | 自动保留对话轮次                                                      |
+| `auto_recall`             | `true`                                           | 每轮对话前自动召回记忆                                                |
+| `retain_async`            | `true`                                           | 在服务器上异步处理保留操作                                            |
+| `retain_context`          | `conversation between Hermes Agent and the User` | 保留记忆的上下文标签                                                  |
+| `retain_tags`             | —                                                | 应用于保留记忆的默认标签；与每次工具调用的标签合并                    |
+| `retain_source`           | —                                                | 附加到保留记忆的可选 `metadata.source`                                |
+| `retain_user_prefix`      | `User`                                           | 自动保留的对话记录中用户轮次前的标签                                  |
+| `retain_assistant_prefix` | `Assistant`                                      | 自动保留的对话记录中助手轮次前的标签                                  |
+| `recall_tags`             | —                                                | 召回时用于过滤的标签                                                  |
 
 完整配置参考参见[插件 README](https://github.com/NousResearch/hermes-agent/blob/main/plugins/memory/hindsight/README.md)。
 
@@ -385,16 +389,17 @@ echo "HINDSIGHT_API_KEY=your-key" >> ~/.hermes/.env
 
 本地 SQLite 事实存储，具备 FTS5 全文搜索、信任评分和 HRR（Holographic Reduced Representations，全息降维表示）用于组合代数查询。
 
-| | |
-|---|---|
-| **适合场景** | 无外部依赖的纯本地高级检索记忆 |
-| **依赖** | 无（SQLite 始终可用）。NumPy 可选，用于 HRR 代数。 |
-| **数据存储** | 本地 SQLite |
-| **费用** | 免费 |
+|              |                                                    |
+| ------------ | -------------------------------------------------- |
+| **适合场景** | 无外部依赖的纯本地高级检索记忆                     |
+| **依赖**     | 无（SQLite 始终可用）。NumPy 可选，用于 HRR 代数。 |
+| **数据存储** | 本地 SQLite                                        |
+| **费用**     | 免费                                               |
 
 **工具：** `fact_store`（9 个动作：add、search、probe、related、reason、contradict、update、remove、list）、`fact_feedback`（有用/无用评分，用于训练信任评分）
 
 **安装：**
+
 ```bash
 hermes memory setup    # 选择 "holographic"
 # 或手动配置：
@@ -403,13 +408,14 @@ hermes config set memory.provider holographic
 
 **配置：** `plugins.hermes-memory-store` 下的 `config.yaml`
 
-| 键 | 默认值 | 描述 |
-|-----|---------|-------------|
-| `db_path` | `$HERMES_HOME/memory_store.db` | SQLite 数据库路径 |
-| `auto_extract` | `false` | 会话结束时自动提取事实 |
-| `default_trust` | `0.5` | 默认信任评分（0.0–1.0） |
+| 键              | 默认值                         | 描述                    |
+| --------------- | ------------------------------ | ----------------------- |
+| `db_path`       | `$HERMES_HOME/memory_store.db` | SQLite 数据库路径       |
+| `auto_extract`  | `false`                        | 会话结束时自动提取事实  |
+| `default_trust` | `0.5`                          | 默认信任评分（0.0–1.0） |
 
 **独特能力：**
+
 - `probe` — 针对特定实体的代数召回（某人/某物的所有事实）
 - `reason` — 跨多个实体的组合 AND 查询
 - `contradict` — 自动检测冲突事实
@@ -445,16 +451,17 @@ echo "RETAINDB_API_KEY=your-key" >> ~/.hermes/.env
 
 语义长期记忆，具备 profile 召回、语义搜索、显式记忆工具，以及逐轮对话捕获（每个会话每 4 小时一个文档）。
 
-| | |
-|---|---|
-| **适合场景** | 带用户 profile 和会话级图谱构建的语义召回 |
-| **依赖** | `hermes memory setup` 通过 PM 准备 Supermemory SDK；[云端 API key](http://app.supermemory.ai/integrations?connect=hermes)，或[自托管服务器](https://supermemory.ai/docs/self-hosting/overview) |
-| **数据存储** | Supermemory 云端或自托管 |
-| **费用** | 云端按 Supermemory 定价 / 自托管免费 |
+|              |                                                                                                                                                                                                |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **适合场景** | 带用户 profile 和会话级图谱构建的语义召回                                                                                                                                                      |
+| **依赖**     | `hermes memory setup` 通过 PM 准备 Supermemory SDK；[云端 API key](http://app.supermemory.ai/integrations?connect=hermes)，或[自托管服务器](https://supermemory.ai/docs/self-hosting/overview) |
+| **数据存储** | Supermemory 云端或自托管                                                                                                                                                                       |
+| **费用**     | 云端按 Supermemory 定价 / 自托管免费                                                                                                                                                           |
 
 **工具：** `supermemory_store`（保存显式记忆）、`supermemory_search`（语义相似度搜索）、`supermemory_forget`（按 ID 或最佳匹配查询遗忘）、`supermemory_profile`（持久化 profile + 近期上下文）
 
 **安装：**
+
 ```bash
 hermes memory setup    # 选择 "supermemory"
 # 或手动配置：
@@ -481,23 +488,24 @@ npx supermemory local
 
 **配置：** `$HERMES_HOME/supermemory.json`
 
-| 键 | 默认值 | 描述 |
-|-----|---------|-------------|
-| `base_url` | `https://api.supermemory.ai` | 托管或自托管 Supermemory 的 API 端点。优先级高于 `SUPERMEMORY_BASE_URL`。 |
-| `container_tag` | `hermes` | 用于搜索和写入的容器标签。支持 `{identity}` 模板用于智能体范围隔离。 |
-| `auto_recall` | `true` | 在每轮对话前注入相关记忆上下文 |
-| `auto_capture` | `true` | 每次响应后存储清理过的用户-助手轮次 |
-| `max_recall_results` | `10` | 格式化为上下文的最大召回条目数 |
-| `profile_frequency` | `50` | 在第一轮及每 N 轮包含 profile 事实 |
-| `capture_mode` | `all` | 默认跳过过短或无意义的轮次 |
-| `search_mode` | `hybrid` | 搜索模式：`hybrid`、`memories` 或 `documents` |
-| `api_timeout` | `5.0` | SDK 请求的超时时间 |
+| 键                   | 默认值                       | 描述                                                                      |
+| -------------------- | ---------------------------- | ------------------------------------------------------------------------- |
+| `base_url`           | `https://api.supermemory.ai` | 托管或自托管 Supermemory 的 API 端点。优先级高于 `SUPERMEMORY_BASE_URL`。 |
+| `container_tag`      | `hermes`                     | 用于搜索和写入的容器标签。支持 `{identity}` 模板用于智能体范围隔离。      |
+| `auto_recall`        | `true`                       | 在每轮对话前注入相关记忆上下文                                            |
+| `auto_capture`       | `true`                       | 每次响应后存储清理过的用户-助手轮次                                       |
+| `max_recall_results` | `10`                         | 格式化为上下文的最大召回条目数                                            |
+| `profile_frequency`  | `50`                         | 在第一轮及每 N 轮包含 profile 事实                                        |
+| `capture_mode`       | `all`                        | 默认跳过过短或无意义的轮次                                                |
+| `search_mode`        | `hybrid`                     | 搜索模式：`hybrid`、`memories` 或 `documents`                             |
+| `api_timeout`        | `5.0`                        | SDK 请求的超时时间                                                        |
 
 **环境变量：** `SUPERMEMORY_API_KEY`（必填）、`SUPERMEMORY_BASE_URL`（未配置 `base_url` 时的兼容回退）、`SUPERMEMORY_CONTAINER_TAG`（覆盖配置）。
 
 Base URL 优先级为 `supermemory.json` → `SUPERMEMORY_BASE_URL` → `https://api.supermemory.ai`。SDK 操作和安装/状态探测都会使用解析后的同一端点。
 
 **主要特性：**
+
 - 自动上下文隔离——从捕获的轮次中剥离已召回的记忆，防止递归记忆污染
 - 逐轮捕获——每轮完成后立即写入，每个会话每 4 小时一个文档
 - 失败的轮次写入会重试（至少一次语义）：下一轮、会话结束、`/reset` 或关闭时
@@ -526,16 +534,16 @@ Base URL 优先级为 `supermemory.json` → `SUPERMEMORY_BASE_URL` → `https:/
 
 ## 提供者对比
 
-| 提供者 | 存储 | 费用 | 工具数 | 依赖 | 独特特性 |
-|----------|---------|------|-------|-------------|----------------|
-| **Honcho** | 云端 | 付费 | 5 | `honcho-ai` | 辩证用户建模 + 会话范围上下文 |
-| **OpenViking** | 自托管 | 免费 | 5 | `openviking` + 服务器 | 文件系统层级 + 分层加载 |
-| **Mem0** | 云端 | 付费 | 3 | `mem0ai` | 服务端 LLM 提取 |
-| **Hindsight** | 云端/本地 | 免费/付费 | 3 | `hindsight-client` | 知识图谱 + reflect 合成 |
-| **Holographic** | 本地 | 免费 | 2 | 无 | HRR 代数 + 信任评分 |
-| **Supermemory** | 云端/自托管 | 免费/付费 | 4 | `supermemory` | 上下文隔离 + 会话图谱导入 + 多容器 |
-| **ByteRover**（Hermes Labs，不提供支持） | 本地/云端 | 免费/付费 | 3 | `hermes plugins install byterover` + `brv` CLI | 预压缩提取 |
-| **RetainDB**（Hermes Labs，不提供支持） | 云端 | 付费 | 10 | `hermes plugins install retaindb` | 增量压缩 |
+| 提供者                                   | 存储        | 费用      | 工具数 | 依赖                                           | 独特特性                           |
+| ---------------------------------------- | ----------- | --------- | ------ | ---------------------------------------------- | ---------------------------------- |
+| **Honcho**                               | 云端        | 付费      | 5      | `honcho-ai`                                    | 辩证用户建模 + 会话范围上下文      |
+| **OpenViking**                           | 自托管      | 免费      | 5      | `openviking` + 服务器                          | 文件系统层级 + 分层加载            |
+| **Mem0**                                 | 云端        | 付费      | 3      | `mem0ai`                                       | 服务端 LLM 提取                    |
+| **Hindsight**                            | 云端/本地   | 免费/付费 | 3      | `hindsight-client`                             | 知识图谱 + reflect 合成            |
+| **Holographic**                          | 本地        | 免费      | 2      | 无                                             | HRR 代数 + 信任评分                |
+| **Supermemory**                          | 云端/自托管 | 免费/付费 | 4      | `supermemory`                                  | 上下文隔离 + 会话图谱导入 + 多容器 |
+| **ByteRover**（Hermes Labs，不提供支持） | 本地/云端   | 免费/付费 | 3      | `hermes plugins install byterover` + `brv` CLI | 预压缩提取                         |
+| **RetainDB**（Hermes Labs，不提供支持）  | 云端        | 付费      | 10     | `hermes plugins install retaindb`              | 增量压缩                           |
 
 ## 智能体隔离 [#profile-隔离]
 

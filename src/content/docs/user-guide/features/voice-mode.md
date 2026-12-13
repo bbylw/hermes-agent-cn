@@ -28,11 +28,11 @@ Hermes Agent 支持在 CLI 和消息平台上进行完整的语音交互。通�
 
 ## 概览
 
-| 功能 | 平台 | 说明 |
-|---------|----------|-------------|
-| **交互式语音** | CLI | 按 Ctrl+B 开始录音，Agent 自动检测静音并回复 |
-| **自动语音回复** | Telegram、Discord | Agent 在文字回复的同时发送语音音频 |
-| **语音频道** | Discord | Bot 加入语音频道，监听用户发言并语音回复 |
+| 功能             | 平台              | 说明                                         |
+| ---------------- | ----------------- | -------------------------------------------- |
+| **交互式语音**   | CLI               | 按 Ctrl+B 开始录音，Agent 自动检测静音并回复 |
+| **自动语音回复** | Telegram、Discord | Agent 在文字回复的同时发送语音音频           |
+| **语音频道**     | Discord           | Bot 加入语音频道，监听用户发言并语音回复     |
 
 ## 环境要求
 
@@ -43,12 +43,12 @@ Hermes Agent 支持在 CLI 和消息平台上进行完整的语音交互。通�
 桌面包预装其支持的引擎；Docker 使用较小集合并关闭按需安装。
 不要修改签名载荷或系统 Python。手动开发环境参见[开发配置](../../developer-guide/contributing.md)。
 
-| Extra | 包 | 用途 |
-|---|---|---|
-| `voice` | `sounddevice`、`numpy`，以及支持平台上的 Faster-Whisper | CLI 音频和本地 STT |
-| `audio-io` | `sounddevice`、`numpy` | 不包含本地 STT 的麦克风和播放支持 |
-| `messaging` | `discord.py[voice]`、`python-telegram-bot`、`aiohttp` | Discord 和 Telegram |
-| `tts-premium` | `elevenlabs` | ElevenLabs TTS |
+| Extra         | 包                                                      | 用途                              |
+| ------------- | ------------------------------------------------------- | --------------------------------- |
+| `voice`       | `sounddevice`、`numpy`，以及支持平台上的 Faster-Whisper | CLI 音频和本地 STT                |
+| `audio-io`    | `sounddevice`、`numpy`                                  | 不包含本地 STT 的麦克风和播放支持 |
+| `messaging`   | `discord.py[voice]`、`python-telegram-bot`、`aiohttp`   | Discord 和 Telegram               |
+| `tts-premium` | `elevenlabs`                                            | ElevenLabs TTS                    |
 
 原生 Windows ARM64 和 Intel macOS 不包含 Faster-Whisper，请使用云端或命令式 STT。
 `all` 不代表所有语音或唤醒引擎。NeuTTS 是单独的可选运行时，首次使用会下载模型。
@@ -69,12 +69,12 @@ sudo apt install portaudio19-dev ffmpeg libopus0
 sudo apt install espeak-ng   # for NeuTTS
 ```
 
-| 依赖项 | 用途 | 适用场景 |
-|-----------|---------|-------------|
-| **PortAudio** | 麦克风输入和音频播放 | CLI 语音模式 |
-| **ffmpeg** | 音频格式转换（MP3 → Opus、PCM → WAV） | 所有平台 |
-| **Opus** | Discord 语音编解码器 | Discord 语音频道 |
-| **espeak-ng** | Phonemizer 后端 | 本地 NeuTTS 提供商 |
+| 依赖项        | 用途                                  | 适用场景           |
+| ------------- | ------------------------------------- | ------------------ |
+| **PortAudio** | 麦克风输入和音频播放                  | CLI 语音模式       |
+| **ffmpeg**    | 音频格式转换（MP3 → Opus、PCM → WAV） | 所有平台           |
+| **Opus**      | Discord 语音编解码器                  | Discord 语音频道   |
+| **espeak-ng** | Phonemizer 后端                       | 本地 NeuTTS 提供商 |
 
 ### API 密钥
 
@@ -193,6 +193,7 @@ Whisper 有时会从静音或背景噪音中生成幻觉文字（如"Thank you f
 ## Gateway 语音回复（Telegram 和 Discord）
 
 如果尚未设置消息机器人，请参阅对应平台的指南：
+
 - [Telegram 设置指南](../messaging/telegram.md)
 - [Discord 设置指南](../messaging/discord.md)
 
@@ -207,10 +208,10 @@ hermes gateway setup  # 首次配置的交互式设置向导
 
 Bot 在 Discord 上支持两种交互模式：
 
-| 模式 | 交互方式 | 是否需要 @提及 | 设置 |
-|------|------------|-----------------|-------|
-| **私信（DM）** | 打开 Bot 的个人资料 → "发消息" | 否 | 立即可用 |
-| **服务器频道** | 在 Bot 所在的文字频道中发言 | 是（`@botname`） | Bot 必须被邀请到服务器 |
+| 模式           | 交互方式                       | 是否需要 @提及   | 设置                   |
+| -------------- | ------------------------------ | ---------------- | ---------------------- |
+| **私信（DM）** | 打开 Bot 的个人资料 → "发消息" | 否               | 立即可用               |
+| **服务器频道** | 在 Bot 所在的文字频道中发言    | 是（`@botname`） | Bot 必须被邀请到服务器 |
 
 **私信（个人使用推荐）：** 直接与 Bot 开启私信并发送消息 — 无需 @提及。语音回复和所有命令与在频道中使用完全相同。
 
@@ -218,10 +219,13 @@ Bot 在 Discord 上支持两种交互模式：
 
 :::tip
 如需在服务器频道中禁用提及要求，在 `~/.hermes/.env` 中添加：
+
 ```bash
 DISCORD_REQUIRE_MENTION=false
 ```
+
 或将特定频道设置为自由响应模式（无需提及）：
+
 ```bash
 DISCORD_FREE_RESPONSE_CHANNELS=123456789,987654321
 ```
@@ -241,20 +245,20 @@ DISCORD_FREE_RESPONSE_CHANNELS=123456789,987654321
 
 ### 模式
 
-| 模式 | 命令 | 行为 |
-|------|---------|----------|
-| `off` | `/voice off` | 仅文字（默认） |
-| `voice_only` | `/voice on` | 仅当您发送语音消息时才语音回复 |
-| `all` | `/voice tts` | 对每条消息均语音回复 |
+| 模式         | 命令         | 行为                           |
+| ------------ | ------------ | ------------------------------ |
+| `off`        | `/voice off` | 仅文字（默认）                 |
+| `voice_only` | `/voice on`  | 仅当您发送语音消息时才语音回复 |
+| `all`        | `/voice tts` | 对每条消息均语音回复           |
 
 语音模式设置在 gateway 重启后保持不变。
 
 ### 平台投递
 
-| 平台 | 格式 | 说明 |
-|----------|--------|-------|
-| **Telegram** | 语音气泡（Opus/OGG） | 在聊天中内联播放。如需要，ffmpeg 将 MP3 转换为 Opus |
-| **Discord** | 原生语音气泡（Opus/OGG） | 像用户语音消息一样内联播放。如语音气泡 API 失败则回退为文件附件 |
+| 平台         | 格式                     | 说明                                                            |
+| ------------ | ------------------------ | --------------------------------------------------------------- |
+| **Telegram** | 语音气泡（Opus/OGG）     | 在聊天中内联播放。如需要，ffmpeg 将 MP3 转换为 Opus             |
+| **Discord**  | 原生语音气泡（Opus/OGG） | 像用户语音消息一样内联播放。如语音气泡 API 失败则回退为文件附件 |
 
 ---
 
@@ -272,18 +276,18 @@ DISCORD_FREE_RESPONSE_CHANNELS=123456789,987654321
 
 **在现有文字权限基础上添加以下权限：**
 
-| 权限 | 用途 | 是否必需 |
-|-----------|---------|----------|
-| **Connect** | 加入语音频道 | 是 |
-| **Speak** | 在语音频道中播放 TTS 音频 | 是 |
-| **Use Voice Activity** | 检测用户是否正在说话 | 推荐 |
+| 权限                   | 用途                      | 是否必需 |
+| ---------------------- | ------------------------- | -------- |
+| **Connect**            | 加入语音频道              | 是       |
+| **Speak**              | 在语音频道中播放 TTS 音频 | 是       |
+| **Use Voice Activity** | 检测用户是否正在说话      | 推荐     |
 
 **更新后的权限整数：**
 
-| 级别 | 整数 | 包含内容 |
-|-------|---------|----------------|
-| 仅文字 | `309237763136` | 查看频道、发送消息、读取历史、嵌入内容、附件、帖子、反应、创建公开帖子 |
-| 文字 + 语音 | `309240908864` | 以上所有 + Connect、Speak |
+| 级别        | 整数           | 包含内容                                                               |
+| ----------- | -------------- | ---------------------------------------------------------------------- |
+| 仅文字      | `309237763136` | 查看频道、发送消息、读取历史、嵌入内容、附件、帖子、反应、创建公开帖子 |
+| 文字 + 语音 | `309240908864` | 以上所有 + Connect、Speak                                              |
 
 **使用更新后的权限 URL 重新邀请 Bot：**
 
@@ -301,11 +305,11 @@ https://discord.com/oauth2/authorize?client_id=YOUR_APP_ID&scope=bot+application
 
 在 [开发者门户](https://discord.com/developers/applications) → 您的应用 → **Bot** → **Privileged Gateway Intents** 中，启用以下三项：
 
-| Intent | 用途 |
-|--------|---------|
-| **Presence Intent** | 检测用户在线/离线状态 |
-| **Server Members Intent** | 将 `DISCORD_ALLOWED_USERS` 中的用户名解析为数字 ID（条件性） |
-| **Message Content Intent** | 读取频道中的文字消息内容 |
+| Intent                     | 用途                                                         |
+| -------------------------- | ------------------------------------------------------------ |
+| **Presence Intent**        | 检测用户在线/离线状态                                        |
+| **Server Members Intent**  | 将 `DISCORD_ALLOWED_USERS` 中的用户名解析为数字 ID（条件性） |
+| **Message Content Intent** | 读取频道中的文字消息内容                                     |
 
 **Message Content Intent** 为必需项。**Server Members Intent** 仅在 `DISCORD_ALLOWED_USERS` 列表使用用户名时才需要 — 如果使用数字用户 ID，可以关闭。语音频道中 SSRC → user_id 的映射来自 Discord 语音 WebSocket 上的 SPEAKING opcode，**不**需要 Server Members Intent。
 
@@ -322,6 +326,7 @@ sudo apt install libopus0
 ```
 
 Bot 会从以下路径自动加载编解码器：
+
 - **macOS：** `/opt/homebrew/lib/libopus.dylib`
 - **Linux：** `libopus.so.0`
 
@@ -406,42 +411,42 @@ DISCORD_ALLOWED_USERS=284102345871466496
 ```yaml
 # 语音录制（CLI）
 voice:
-  record_key: "ctrl+b"            # 开始/停止录音的按键
-  max_recording_seconds: 120       # 最大录音时长
-  auto_tts: false                  # 启用语音模式时自动开启 TTS
-  concise_responses: true          # 回复会被朗读时保持简短、适合口语（CLI、TUI、Desktop、消息平台）
-  instructions: ""                 # 你自己为每次语音对话写的指令（语音轮次 + GPT-Live）
-  beep_enabled: true               # 播放录音开始/结束提示音
-  silence_threshold: 200           # 静音判定的 RMS 电平（0-32767）
-  silence_duration: 3.0            # 自动停止前的静音秒数
+  record_key: "ctrl+b" # 开始/停止录音的按键
+  max_recording_seconds: 120 # 最大录音时长
+  auto_tts: false # 启用语音模式时自动开启 TTS
+  concise_responses: true # 回复会被朗读时保持简短、适合口语（CLI、TUI、Desktop、消息平台）
+  instructions: "" # 你自己为每次语音对话写的指令（语音轮次 + GPT-Live）
+  beep_enabled: true # 播放录音开始/结束提示音
+  silence_threshold: 200 # 静音判定的 RMS 电平（0-32767）
+  silence_duration: 3.0 # 自动停止前的静音秒数
 
 # 语音转文字（STT）
 stt:
-  enabled: true                     # 设为 false 可跳过自动转录 —
-                                    # gateway 仍会缓存音频文件并将其路径
-                                    # 作为入站消息的一部分传递给 Agent，
-                                    # 适用于自定义流水线
-                                    # （说话人分离、对齐、归档等）
-  provider: "local"                  # "local"（免费）| "groq" | "openai" | "mistral" | "xai"
+  enabled: true # 设为 false 可跳过自动转录 —
+    # gateway 仍会缓存音频文件并将其路径
+    # 作为入站消息的一部分传递给 Agent，
+    # 适用于自定义流水线
+    # （说话人分离、对齐、归档等）
+  provider: "local" # "local"（免费）| "groq" | "openai" | "mistral" | "xai"
   local:
-    model: "base"                    # tiny, base, small, medium, large-v3, turbo
+    model: "base" # tiny, base, small, medium, large-v3, turbo
   # model: "whisper-1"              # 旧版：在未设置 provider 时使用
 
 # 文字转语音（TTS）
 tts:
-  provider: "edge"                 # "edge"（免费）| "elevenlabs" | "openai" | "neutts" | "minimax" | "mistral" | "gemini" | "xai" | "kittentts" | "piper"
+  provider: "edge" # "edge"（免费）| "elevenlabs" | "openai" | "neutts" | "minimax" | "mistral" | "gemini" | "xai" | "kittentts" | "piper"
   edge:
-    voice: "en-US-AriaNeural"      # 322 种声音，74 种语言
+    voice: "en-US-AriaNeural" # 322 种声音，74 种语言
   elevenlabs:
-    voice_id: "pNInz6obpgDQGcFmaJgB"    # Adam
+    voice_id: "pNInz6obpgDQGcFmaJgB" # Adam
     model_id: "eleven_multilingual_v2"
   openai:
     model: "gpt-4o-mini-tts"
-    voice: "alloy"                 # alloy, echo, fable, onyx, nova, shimmer
-    base_url: "https://api.openai.com/v1"  # 可选：覆盖为自托管或兼容 OpenAI 的端点
+    voice: "alloy" # alloy, echo, fable, onyx, nova, shimmer
+    base_url: "https://api.openai.com/v1" # 可选：覆盖为自托管或兼容 OpenAI 的端点
   neutts:
-    ref_audio: ''
-    ref_text: ''
+    ref_audio: ""
+    ref_text: ""
     model: neuphonic/neutts-air-q4-gguf
     device: cpu
 ```
@@ -471,27 +476,27 @@ DISCORD_ALLOWED_USERS=...
 
 ### STT 提供商对比
 
-| 提供商 | 模型 | 速度 | 质量 | 费用 | 需要 API 密钥 |
-|----------|-------|-------|---------|------|---------|
-| **本地** | `base` | 快（取决于 CPU/GPU） | 良好 | 免费 | 否 |
-| **本地** | `small` | 中等 | 较好 | 免费 | 否 |
-| **本地** | `large-v3` | 慢 | 最佳 | 免费 | 否 |
-| **Groq** | `whisper-large-v3-turbo` | 非常快（约 0.5 秒） | 良好 | 免费额度 | 是 |
-| **Groq** | `whisper-large-v3` | 快（约 1 秒） | 较好 | 免费额度 | 是 |
-| **OpenAI** | `whisper-1` | 快（约 1 秒） | 良好 | 付费 | 是 |
-| **OpenAI** | `gpt-4o-transcribe` | 中等（约 2 秒） | 最佳 | 付费 | 是 |
-| **OpenAI** | `gpt-transcribe` | 快 | 最佳 | 付费（$0.0045/分钟） | 是 |
+| 提供商     | 模型                     | 速度                 | 质量 | 费用                 | 需要 API 密钥 |
+| ---------- | ------------------------ | -------------------- | ---- | -------------------- | ------------- |
+| **本地**   | `base`                   | 快（取决于 CPU/GPU） | 良好 | 免费                 | 否            |
+| **本地**   | `small`                  | 中等                 | 较好 | 免费                 | 否            |
+| **本地**   | `large-v3`               | 慢                   | 最佳 | 免费                 | 否            |
+| **Groq**   | `whisper-large-v3-turbo` | 非常快（约 0.5 秒）  | 良好 | 免费额度             | 是            |
+| **Groq**   | `whisper-large-v3`       | 快（约 1 秒）        | 较好 | 免费额度             | 是            |
+| **OpenAI** | `whisper-1`              | 快（约 1 秒）        | 良好 | 付费                 | 是            |
+| **OpenAI** | `gpt-4o-transcribe`      | 中等（约 2 秒）      | 最佳 | 付费                 | 是            |
+| **OpenAI** | `gpt-transcribe`         | 快                   | 最佳 | 付费（$0.0045/分钟） | 是            |
 
 提供商优先级（自动回退）：**本地** > **groq** > **openai**
 
 ### TTS 提供商对比
 
-| 提供商 | 质量 | 费用 | 延迟 | 需要密钥 |
-|----------|---------|------|---------|-------------|
-| **Edge TTS** | 良好 | 免费 | 约 1 秒 | 否 |
-| **ElevenLabs** | 优秀 | 付费 | 约 2 秒 | 是 |
-| **OpenAI TTS** | 良好 | 付费 | 约 1.5 秒 | 是 |
-| **NeuTTS** | 良好 | 免费 | 取决于 CPU/GPU | 否 |
+| 提供商         | 质量 | 费用 | 延迟           | 需要密钥 |
+| -------------- | ---- | ---- | -------------- | -------- |
+| **Edge TTS**   | 良好 | 免费 | 约 1 秒        | 否       |
+| **ElevenLabs** | 优秀 | 付费 | 约 2 秒        | 是       |
+| **OpenAI TTS** | 良好 | 付费 | 约 1.5 秒      | 是       |
+| **NeuTTS**     | 良好 | 免费 | 取决于 CPU/GPU | 否       |
 
 NeuTTS 使用上方的 `tts.neutts` 配置块。
 

@@ -44,12 +44,12 @@ Hook callbacks 是 fail-open。Hermes catches callback exceptions，logs a warni
 
 Most observer hook return values ignored。Exceptions 是 older behavior-affecting hooks：
 
-| Hook | Return behavior |
-| --- | --- |
-| `pre_llm_call` | May return string 或 `{"context": "..."}` to inject ephemeral context into current user message，或 `{"action": "block", "message": "..."}` to end turn before any inference request（message becomes reply and prompt stored as withheld placeholder; see [Event Hooks](../user-guide/features/hooks.md)）。A callback that raises or times out is skipped，so it never blocks。 |
-| `pre_tool_call` | May return `{"action": "block", "message": "..."}` to block tool before execution，或 `{"action": "modify", "args": {...}}` to transform tool's input arguments。 |
-| `transform_tool_result` | May return replacement tool result string after `post_tool_call`。 |
-| `transform_llm_output` | May return replacement final assistant text string。 |
+| Hook                    | Return behavior                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pre_llm_call`          | May return string 或 `{"context": "..."}` to inject ephemeral context into current user message，或 `{"action": "block", "message": "..."}` to end turn before any inference request（message becomes reply and prompt stored as withheld placeholder; see [Event Hooks](../user-guide/features/hooks.md)）。A callback that raises or times out is skipped，so it never blocks。 |
+| `pre_tool_call`         | May return `{"action": "block", "message": "..."}` to block tool before execution，或 `{"action": "modify", "args": {...}}` to transform tool's input arguments。                                                                                                                                                                                                                 |
+| `transform_tool_result` | May return replacement tool result string after `post_tool_call`。                                                                                                                                                                                                                                                                                                                |
+| `transform_llm_output`  | May return replacement final assistant text string。                                                                                                                                                                                                                                                                                                                              |
 
 Telemetry plugins 应该 treat 这些 behavior-affecting returns as optional compatibility features，not observability requirements。
 
@@ -57,17 +57,17 @@ Telemetry plugins 应该 treat 这些 behavior-affecting returns as optional com
 
 Observer payloads 使用 stable IDs，这样 plugins 可以 join events，而不只依赖 callback order。
 
-| Field | Meaning |
-| --- | --- |
-| `session_id` | Conversation/session identity。 |
-| `task_id` | Task identity，especially useful for subagents and isolated execution。 |
-| `turn_id` | User-turn identity shared by API attempts and tool calls in a turn。 |
-| `api_request_id` | Opaque provider-attempt identity。Do not parse its string format。 |
-| `api_call_count` | Numeric API attempt count within agent loop。 |
-| `tool_call_id` | Provider-supplied tool call ID when available。 |
-| `parent_session_id` / `child_session_id` | Session link for delegated subagents。 |
-| `parent_subagent_id` / `child_subagent_id` | Subagent link when available。 |
-| `parent_turn_id` | Parent turn that spawned delegated work。 |
+| Field                                      | Meaning                                                                 |
+| ------------------------------------------ | ----------------------------------------------------------------------- |
+| `session_id`                               | Conversation/session identity。                                         |
+| `task_id`                                  | Task identity，especially useful for subagents and isolated execution。 |
+| `turn_id`                                  | User-turn identity shared by API attempts and tool calls in a turn。    |
+| `api_request_id`                           | Opaque provider-attempt identity。Do not parse its string format。      |
+| `api_call_count`                           | Numeric API attempt count within agent loop。                           |
+| `tool_call_id`                             | Provider-supplied tool call ID when available。                         |
+| `parent_session_id` / `child_session_id`   | Session link for delegated subagents。                                  |
+| `parent_subagent_id` / `child_subagent_id` | Subagent link when available。                                          |
+| `parent_turn_id`                           | Parent turn that spawned delegated work。                               |
 
 Consumers 应该 prefer explicit fields over parsing compound IDs。In particular，`api_request_id` 是 opaque correlation value。
 
@@ -77,13 +77,13 @@ Consumers 应该 prefer explicit fields over parsing compound IDs。In particula
 
 Session hooks describe conversation boundaries and resets：
 
-| Hook | When it fires |
-| --- | --- |
-| `on_session_start` | A brand-new session starts after system prompt is built。 |
-| `on_session_end` | A `run_conversation` call ends，including interrupted or incomplete turns。 |
-| `on_session_finalize` | CLI 或 gateway tears down an active session identity。 |
-| `on_session_reset` | CLI 或 gateway moves from old session identity to new one。 |
-| `on_session_delete` | A session delete 或 deliberate archive committed (`reason` says which)。 |
+| Hook                  | When it fires                                                               |
+| --------------------- | --------------------------------------------------------------------------- |
+| `on_session_start`    | A brand-new session starts after system prompt is built。                   |
+| `on_session_end`      | A `run_conversation` call ends，including interrupted or incomplete turns。 |
+| `on_session_finalize` | CLI 或 gateway tears down an active session identity。                      |
+| `on_session_reset`    | CLI 或 gateway moves from old session identity to new one。                 |
+| `on_session_delete`   | A session delete 或 deliberate archive committed (`reason` says which)。    |
 
 Common fields include `session_id`、`completed`、`interrupted`、`reason`、`old_session_id` 和 `new_session_id` where available。
 
@@ -93,9 +93,9 @@ Common fields include `session_id`、`completed`、`interrupted`、`reason`、`o
 
 这些 hooks frame user turn，not individual provider API attempts：
 
-| Hook | When it fires |
-| --- | --- |
-| `pre_llm_call` | Before tool loop begins for a user turn。 |
+| Hook            | When it fires                                      |
+| --------------- | -------------------------------------------------- |
+| `pre_llm_call`  | Before tool loop begins for a user turn。          |
 | `post_llm_call` | After turn completes with final assistant output。 |
 
 Common `pre_llm_call` fields include `session_id`、`turn_id`、`user_message`、`conversation_history`、`is_first_turn`、`model`、`platform` 和 `sender_id`。
@@ -108,13 +108,13 @@ Use request-scoped API hooks for LLM span telemetry。Use `pre_llm_call` and `po
 
 API hooks describe provider attempts inside agent loop：
 
-| Hook | When it fires |
-| --- | --- |
-| `pre_api_request` | Immediately before provider API request。 |
-| `post_api_request` | After successful provider response。 |
-| `api_request_error` | After failed provider request 或 retryable error path。 |
-| `pre_auxiliary_call` | Before each provider attempt of auxiliary LLM call (titling、compression、MoA、vision、...)。Carries `aux_task`; the `*_api_request` hooks stay main-loop only。 |
-| `post_auxiliary_call` | After that attempt returns 或 raises (`error` set on failure)。 |
+| Hook                  | When it fires                                                                                                                                                    |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pre_api_request`     | Immediately before provider API request。                                                                                                                        |
+| `post_api_request`    | After successful provider response。                                                                                                                             |
+| `api_request_error`   | After failed provider request 或 retryable error path。                                                                                                          |
+| `pre_auxiliary_call`  | Before each provider attempt of auxiliary LLM call (titling、compression、MoA、vision、...)。Carries `aux_task`; the `*_api_request` hooks stay main-loop only。 |
+| `post_auxiliary_call` | After that attempt returns 或 raises (`error` set on failure)。                                                                                                  |
 
 `pre_api_request` includes:
 
@@ -146,10 +146,10 @@ sanitized `request`、`response` 和 `error` fields are canonical observer input
 
 Tool hooks describe individual tool calls：
 
-| Hook | When it fires |
-| --- | --- |
-| `pre_tool_call` | Before guardrail-approved tool dispatch。 |
-| `post_tool_call` | After tool dispatch、cancellation、block 或 error completion。 |
+| Hook                    | When it fires                                                     |
+| ----------------------- | ----------------------------------------------------------------- |
+| `pre_tool_call`         | Before guardrail-approved tool dispatch。                         |
+| `post_tool_call`        | After tool dispatch、cancellation、block 或 error completion。    |
 | `transform_tool_result` | After `post_tool_call`，before result appended to model context。 |
 
 `pre_tool_call` includes `tool_name`、`args`、`task_id`、`session_id`、`tool_call_id`、`turn_id` 和 `api_request_id`。
@@ -158,12 +158,12 @@ Tool hooks describe individual tool calls：
 
 `status` 是 observer-grade lifecycle outcome。Common values include：
 
-| Status | Meaning |
-| --- | --- |
-| `ok` | Tool completed normally。 |
-| `error` | Tool ran and returned or raised error outcome。 |
-| `blocked` | A `pre_tool_call` hook blocked execution。 |
-| `cancelled` | Execution cancelled before normal completion。 |
+| Status      | Meaning                                         |
+| ----------- | ----------------------------------------------- |
+| `ok`        | Tool completed normally。                       |
+| `error`     | Tool ran and returned or raised error outcome。 |
+| `blocked`   | A `pre_tool_call` hook blocked execution。      |
+| `cancelled` | Execution cancelled before normal completion。  |
 
 `post_tool_call` emitted for blocked and cancelled paths so telemetry plugins can close spans cleanly。
 
@@ -175,10 +175,10 @@ Tool hooks describe individual tool calls：
 
 `on_session_prompt` / `on_session_prompt_settled` fire in gateway when session owner opens a prompt that a person answers for session's viewers (CLI、Ink TUI、Desktop 或 phone app attached to that session)，and again when it stops being open。Unlike `on_human_input_request`，each call carries id that answers prompt：
 
-| `kind` | Opened when the owner | `prompt_id` answers it through |
-| --- | --- | --- |
-| `approval` | publishes an `approval.request` event | `approval.respond` |
-| `clarify` | publishes a `clarify.request` event | `clarify.respond` |
+| `kind`                                                                               | Opened when the owner                                                      | `prompt_id` answers it through                          |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `approval`                                                                           | publishes an `approval.request` event                                      | `approval.respond`                                      |
+| `clarify`                                                                            | publishes a `clarify.request` event                                        | `clarify.respond`                                       |
 | `sudo`, `secret`, `clarify`, `vault.unlock_prompt`, `vault.code`, `vault.save_login` | writes that server-to-client request frame (`clarify` here is batch panel) | a response frame with that `srq-` id，or `clarify.lock` |
 
 Window requests a client app answers on its own (`theme.*`、`tour`、`preview.*`、`window.read`、`terminal.read`、`setup_beat`) and requests never replayed to reconnecting viewer do not fire，and neither does a prompt nobody could be asked (no viewer attached)。
@@ -193,9 +193,9 @@ Use these hooks when you need to answer or track a specific prompt of a gateway 
 
 Approval hooks describe dangerous-command approval prompts：
 
-| Hook | When it fires |
-| --- | --- |
-| `pre_approval_request` | Before approval request shown or sent。 |
+| Hook                     | When it fires                              |
+| ------------------------ | ------------------------------------------ |
+| `pre_approval_request`   | Before approval request shown or sent。    |
 | `post_approval_response` | After user responds or request times out。 |
 
 Common fields include `command`、`description`、`pattern_key`、`pattern_keys`、`session_key` 和 `surface`。
@@ -208,10 +208,10 @@ Approval hooks observer-only。Plugins cannot pre-answer or veto approvals from 
 
 Subagent hooks describe delegated child-agent work：
 
-| Hook | When it fires |
-| --- | --- |
-| `subagent_start` | A delegated child agent is created。 |
-| `subagent_stop` | A delegated child agent returns or fails。 |
+| Hook             | When it fires                              |
+| ---------------- | ------------------------------------------ |
+| `subagent_start` | A delegated child agent is created。       |
+| `subagent_stop`  | A delegated child agent returns or fails。 |
 
 `subagent_start` fields include `parent_session_id`、`parent_turn_id`、`parent_subagent_id`、`child_session_id`、`child_subagent_id`、`child_role` 和 `child_goal`。
 

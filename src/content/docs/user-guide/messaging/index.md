@@ -12,30 +12,30 @@ description: "通过 Telegram、Discord、Slack、WhatsApp、Signal、SMS、Emai
 
 ## 平台对比
 
-| 平台 | 语音 | 图片 | 文件 | 线程 | 表情反应 | 输入提示 | 流式输出 |
-|----------|:-----:|:------:|:-----:|:-------:|:---------:|:------:|:---------:|
-| Telegram | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ |
-| Discord | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Slack | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Google Chat | — | ✅ | ✅ | ✅ | — | ✅ | — |
-| WhatsApp | — | ✅ | ✅ | — | — | ✅ | ✅ |
-| Signal | — | ✅ | ✅ | — | — | ✅ | ✅ |
-| SMS | — | — | — | — | — | — | — |
-| Email | — | ✅ | ✅ | ✅ | — | — | — |
-| Home Assistant（插件） | — | — | — | — | — | — | — |
-| Mattermost | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ |
-| Matrix | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| DingTalk（Labs 插件） | — | ✅ | ✅ | — | ✅ | — | ✅ |
-| Feishu/Lark（插件） | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| WeCom（官方插件） | ✅ | ✅ | ✅ | — | — | — | — |
-| WeCom Callback（官方插件） | — | — | — | — | — | — | — |
-| Weixin（插件） | ✅ | ✅ | ✅ | — | — | ✅ | ✅ |
-| BlueBubbles | — | ✅ | ✅ | — | ✅ | ✅ | — |
-| QQ（插件） | ✅ | ✅ | ✅ | — | — | ✅ | — |
-| Yuanbao（Labs 插件） | ✅ | ✅ | ✅ | — | — | ✅ | ✅ |
-| Microsoft Teams | — | ✅ | — | ✅ | — | ✅ | — |
-| LINE | — | ✅ | ✅ | — | — | ✅ | — |
-| ntfy | — | — | — | — | — | — | — |
+| 平台                       | 语音 | 图片 | 文件 | 线程 | 表情反应 | 输入提示 | 流式输出 |
+| -------------------------- | :--: | :--: | :--: | :--: | :------: | :------: | :------: |
+| Telegram                   |  ✅  |  ✅  |  ✅  |  ✅  |    —     |    ✅    |    ✅    |
+| Discord                    |  ✅  |  ✅  |  ✅  |  ✅  |    ✅    |    ✅    |    ✅    |
+| Slack                      |  ✅  |  ✅  |  ✅  |  ✅  |    ✅    |    ✅    |    ✅    |
+| Google Chat                |  —   |  ✅  |  ✅  |  ✅  |    —     |    ✅    |    —     |
+| WhatsApp                   |  —   |  ✅  |  ✅  |  —   |    —     |    ✅    |    ✅    |
+| Signal                     |  —   |  ✅  |  ✅  |  —   |    —     |    ✅    |    ✅    |
+| SMS                        |  —   |  —   |  —   |  —   |    —     |    —     |    —     |
+| Email                      |  —   |  ✅  |  ✅  |  ✅  |    —     |    —     |    —     |
+| Home Assistant（插件）     |  —   |  —   |  —   |  —   |    —     |    —     |    —     |
+| Mattermost                 |  ✅  |  ✅  |  ✅  |  ✅  |    —     |    ✅    |    ✅    |
+| Matrix                     |  ✅  |  ✅  |  ✅  |  ✅  |    ✅    |    ✅    |    ✅    |
+| DingTalk（Labs 插件）      |  —   |  ✅  |  ✅  |  —   |    ✅    |    —     |    ✅    |
+| Feishu/Lark（插件）        |  ✅  |  ✅  |  ✅  |  ✅  |    ✅    |    ✅    |    ✅    |
+| WeCom（官方插件）          |  ✅  |  ✅  |  ✅  |  —   |    —     |    —     |    —     |
+| WeCom Callback（官方插件） |  —   |  —   |  —   |  —   |    —     |    —     |    —     |
+| Weixin（插件）             |  ✅  |  ✅  |  ✅  |  —   |    —     |    ✅    |    ✅    |
+| BlueBubbles                |  —   |  ✅  |  ✅  |  —   |    ✅    |    ✅    |    —     |
+| QQ（插件）                 |  ✅  |  ✅  |  ✅  |  —   |    —     |    ✅    |    —     |
+| Yuanbao（Labs 插件）       |  ✅  |  ✅  |  ✅  |  —   |    —     |    ✅    |    ✅    |
+| Microsoft Teams            |  —   |  ✅  |  —   |  ✅  |    —     |    ✅    |    —     |
+| LINE                       |  —   |  ✅  |  ✅  |  —   |    —     |    ✅    |    —     |
+| ntfy                       |  —   |  —   |  —   |  —   |    —     |    —     |    —     |
 
 **语音** = TTS 音频回复和/或语音消息转录。**图片** = 发送/接收图片。**文件** = 发送/接收文件附件。**线程** = 线程式对话。**表情反应** = 对消息添加 emoji 反应。**输入提示** = 处理时显示正在输入状态。**流式输出** = 通过编辑消息实现渐进式更新。
 
@@ -143,33 +143,33 @@ hermes gateway status --system         # 仅 Linux：显式检查系统服务
 
 ## 聊天命令（在消息平台内使用）
 
-| 命令 | 说明 |
-|---------|-------------|
-| `/new` 或 `/reset` | 开始新对话 |
-| `/model [provider:model]` | 显示或切换模型（支持 `provider:model` 语法） |
-| `/personality [name]` | 设置人格 |
-| `/retry` | 重试上一条消息 |
-| `/undo` | 删除上一轮对话 |
-| `/status` | 显示会话信息 |
-| `/whoami` | 显示你在当前范围内的斜杠命令权限（管理员 / 普通用户 / 无限制） |
-| `/stop` | 停止正在运行的 agent |
-| `/approve` | 批准待执行的危险命令 |
-| `/deny` | 拒绝待执行的危险命令 |
-| `/sethome` | 将此聊天设为主频道 |
-| `/compress` | 手动压缩对话上下文 |
-| `/title [name]` | 设置或显示会话标题 |
-| `/resume [name]` | 恢复之前命名的会话 |
-| `/usage` | 显示本会话的 token 用量 |
-| `/insights [days]` | 显示用量洞察与分析 |
-| `/reasoning [level\|show\|hide]` | 更改推理强度或切换推理显示 |
-| `/voice [on\|off\|tts\|join\|leave\|status]` | 控制消息语音回复和 Discord 语音频道行为 |
-| `/rollback [number]` | 列出或恢复文件系统检查点 |
-| `/bg <prompt>` | 在独立后台会话中运行 prompt（提示词） |
-| `/btw <question>` | 在不打断当前对话的情况下，就当前对话提出顺带问题 |
-| `/reload mcp` | 从配置重新加载 MCP 服务器 |
-| `/update` | 将 Hermes Agent 更新至最新版本 |
-| `/help` | 显示可用命令 |
-| `/<skill-name>` | 调用任意已安装的技能 |
+| 命令                                         | 说明                                                           |
+| -------------------------------------------- | -------------------------------------------------------------- |
+| `/new` 或 `/reset`                           | 开始新对话                                                     |
+| `/model [provider:model]`                    | 显示或切换模型（支持 `provider:model` 语法）                   |
+| `/personality [name]`                        | 设置人格                                                       |
+| `/retry`                                     | 重试上一条消息                                                 |
+| `/undo`                                      | 删除上一轮对话                                                 |
+| `/status`                                    | 显示会话信息                                                   |
+| `/whoami`                                    | 显示你在当前范围内的斜杠命令权限（管理员 / 普通用户 / 无限制） |
+| `/stop`                                      | 停止正在运行的 agent                                           |
+| `/approve`                                   | 批准待执行的危险命令                                           |
+| `/deny`                                      | 拒绝待执行的危险命令                                           |
+| `/sethome`                                   | 将此聊天设为主频道                                             |
+| `/compress`                                  | 手动压缩对话上下文                                             |
+| `/title [name]`                              | 设置或显示会话标题                                             |
+| `/resume [name]`                             | 恢复之前命名的会话                                             |
+| `/usage`                                     | 显示本会话的 token 用量                                        |
+| `/insights [days]`                           | 显示用量洞察与分析                                             |
+| `/reasoning [level\|show\|hide]`             | 更改推理强度或切换推理显示                                     |
+| `/voice [on\|off\|tts\|join\|leave\|status]` | 控制消息语音回复和 Discord 语音频道行为                        |
+| `/rollback [number]`                         | 列出或恢复文件系统检查点                                       |
+| `/bg <prompt>`                               | 在独立后台会话中运行 prompt（提示词）                          |
+| `/btw <question>`                            | 在不打断当前对话的情况下，就当前对话提出顺带问题               |
+| `/reload mcp`                                | 从配置重新加载 MCP 服务器                                      |
+| `/update`                                    | 将 Hermes Agent 更新至最新版本                                 |
+| `/help`                                      | 显示可用命令                                                   |
+| `/<skill-name>`                              | 调用任意已安装的技能                                           |
 
 ## 会话管理
 
@@ -183,7 +183,6 @@ Gateway 不会因空闲时间或每日时间边界而重置对话。需要新对
 或 `/reset`；上下文压缩仍会自动运行。旧的 `session_reset` 配置、重置策略覆盖和
 重置计时环境变量均被忽略。缓存中的 agent 可以释放资源，但不会替换持久化对话。
 重启恢复的新鲜度限制仅约束自动继续执行，不会清除用户发送消息时加载的历史。
-
 
 ## 安全
 
@@ -250,8 +249,8 @@ gateway:
     discord:
       extra:
         allow_from: ["111", "222", "333"]
-        allow_admin_from: ["111"]                    # 管理员 → 所有斜杠命令
-        user_allowed_commands: [status, model]       # 非管理员可运行的命令
+        allow_admin_from: ["111"] # 管理员 → 所有斜杠命令
+        user_allowed_commands: [status, model] # 非管理员可运行的命令
         # 可选：单独配置群组/频道范围
         group_allow_admin_from: ["111"]
         group_user_allowed_commands: [status]
@@ -281,8 +280,8 @@ gateway:
 
 ```yaml
 display:
-  busy_input_mode: steer   # 或 queue，或 interrupt（默认）
-  busy_ack_enabled: true   # 设为 false 可完全抑制 ⚡/⏳/⏩ 聊天回复
+  busy_input_mode: steer # 或 queue，或 interrupt（默认）
+  busy_ack_enabled: true # 设为 false 可完全抑制 ⚡/⏳/⏩ 聊天回复
 ```
 
 第一次在任意平台向繁忙的 agent 发送消息时，Hermes 会在繁忙确认中附加一行提示，说明该配置项（`"💡 First-time tip — …"`）。该提示每次安装只触发一次——由 `onboarding.seen.busy_input_prompt` 下的标志锁定。删除该键可再次看到提示。
@@ -295,8 +294,8 @@ display:
 
 ```yaml
 display:
-  tool_progress: all    # off | new | all | verbose
-  tool_progress_command: false  # 设为 true 可在消息平台中启用 /verbose
+  tool_progress: all # off | new | all | verbose
+  tool_progress_command: false # 设为 true 可在消息平台中启用 /verbose
 ```
 
 启用后，机器人在工作时发送状态消息：
@@ -338,16 +337,16 @@ Hermes 立即确认：
 
 ```yaml
 display:
-  background_process_notifications: concise    # concise | all | result | error | off
+  background_process_notifications: concise # concise | all | result | error | off
 ```
 
-| 模式 | 你收到的内容 |
-|------|-----------------|
+| 模式      | 你收到的内容                                           |
+| --------- | ------------------------------------------------------ |
 | `concise` | 完成时的单行状态消息；失败时附加简短的输出尾部（默认） |
-| `all` | 运行输出更新**以及**最终原始输出消息 |
-| `result` | 仅最终原始输出完成消息（无论退出码） |
-| `error` | 仅在退出码非零时的最终原始输出消息 |
-| `off` | 不接收任何进程监控消息 |
+| `all`     | 运行输出更新**以及**最终原始输出消息                   |
+| `result`  | 仅最终原始输出完成消息（无论退出码）                   |
+| `error`   | 仅在退出码非零时的最终原始输出消息                     |
+| `off`     | 不接收任何进程监控消息                                 |
 
 也可通过环境变量设置：
 
@@ -423,31 +422,31 @@ launchd plist 是静态的——如果你在配置网关后安装了新工具（
 
 每个平台有自己的工具集：
 
-| 平台 | 工具集 | 功能 |
-|----------|---------|--------------|
-| CLI | `hermes-cli` | 完全访问 |
-| Telegram | `hermes-telegram` | 完整工具，包括终端 |
-| Discord | `hermes-discord` | 完整工具，包括终端 |
-| WhatsApp | `hermes-whatsapp` | 完整工具，包括终端 |
-| Slack | `hermes-slack` | 完整工具，包括终端 |
-| Google Chat | `hermes-google_chat` | 完整工具，包括终端 |
-| Signal | `hermes-signal` | 完整工具，包括终端 |
-| SMS | `hermes-sms` | 完整工具，包括终端 |
-| Email | `hermes-email` | 完整工具，包括终端 |
-| Home Assistant（插件） | `hermes-homeassistant` | 完整工具 + HA 设备控制（ha_list_entities、ha_get_state、ha_call_service、ha_list_services），由插件目录中的 `homeassistant` 插件提供 |
-| Mattermost | `hermes-mattermost` | 完整工具，包括终端 |
-| Matrix | `hermes-matrix` | 完整工具，包括终端 |
-| DingTalk（Labs 插件） | `hermes-dingtalk` | 完整工具，包括终端，由 `dingtalk` Hermes Labs 插件提供 |
-| Feishu/Lark（插件） | `hermes-feishu` | 完整工具 + 官方 `feishu` 插件提供的 `feishu_doc` / `feishu_drive` 文档评论工具 |
-| WeCom（官方插件） | `hermes-wecom` | 完整工具，包括终端，由 `wecom` 插件提供 |
-| WeCom Callback（官方插件） | `hermes-wecom-callback` | 完整工具，包括终端，由 `wecom` 插件提供 |
-| Weixin（插件） | `hermes-weixin` | 完整工具，包括终端，由官方 `weixin` 插件提供（默认安装） |
-| BlueBubbles | `hermes-bluebubbles` | 完整工具，包括终端 |
-| QQBot（插件） | `hermes-qqbot` | 完整工具，包括终端，由默认安装的官方 `qqbot` 插件提供 |
-| Yuanbao（Labs 插件） | `hermes-yuanbao` | 完整工具，外加 `yuanbao` Hermes Labs 插件提供的 `yb_*` 群组/私聊/贴纸工具 |
-| Microsoft Teams | `hermes-teams` | 完整工具，包括终端 |
-| API Server | `hermes-api-server` | 完整工具（去除 `clarify`、`send_message`、`text_to_speech`——程序化访问没有交互用户） |
-| Webhooks | `hermes-webhook` | 完整工具，包括终端 |
+| 平台                       | 工具集                  | 功能                                                                                                                                 |
+| -------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| CLI                        | `hermes-cli`            | 完全访问                                                                                                                             |
+| Telegram                   | `hermes-telegram`       | 完整工具，包括终端                                                                                                                   |
+| Discord                    | `hermes-discord`        | 完整工具，包括终端                                                                                                                   |
+| WhatsApp                   | `hermes-whatsapp`       | 完整工具，包括终端                                                                                                                   |
+| Slack                      | `hermes-slack`          | 完整工具，包括终端                                                                                                                   |
+| Google Chat                | `hermes-google_chat`    | 完整工具，包括终端                                                                                                                   |
+| Signal                     | `hermes-signal`         | 完整工具，包括终端                                                                                                                   |
+| SMS                        | `hermes-sms`            | 完整工具，包括终端                                                                                                                   |
+| Email                      | `hermes-email`          | 完整工具，包括终端                                                                                                                   |
+| Home Assistant（插件）     | `hermes-homeassistant`  | 完整工具 + HA 设备控制（ha_list_entities、ha_get_state、ha_call_service、ha_list_services），由插件目录中的 `homeassistant` 插件提供 |
+| Mattermost                 | `hermes-mattermost`     | 完整工具，包括终端                                                                                                                   |
+| Matrix                     | `hermes-matrix`         | 完整工具，包括终端                                                                                                                   |
+| DingTalk（Labs 插件）      | `hermes-dingtalk`       | 完整工具，包括终端，由 `dingtalk` Hermes Labs 插件提供                                                                               |
+| Feishu/Lark（插件）        | `hermes-feishu`         | 完整工具 + 官方 `feishu` 插件提供的 `feishu_doc` / `feishu_drive` 文档评论工具                                                       |
+| WeCom（官方插件）          | `hermes-wecom`          | 完整工具，包括终端，由 `wecom` 插件提供                                                                                              |
+| WeCom Callback（官方插件） | `hermes-wecom-callback` | 完整工具，包括终端，由 `wecom` 插件提供                                                                                              |
+| Weixin（插件）             | `hermes-weixin`         | 完整工具，包括终端，由官方 `weixin` 插件提供（默认安装）                                                                             |
+| BlueBubbles                | `hermes-bluebubbles`    | 完整工具，包括终端                                                                                                                   |
+| QQBot（插件）              | `hermes-qqbot`          | 完整工具，包括终端，由默认安装的官方 `qqbot` 插件提供                                                                                |
+| Yuanbao（Labs 插件）       | `hermes-yuanbao`        | 完整工具，外加 `yuanbao` Hermes Labs 插件提供的 `yb_*` 群组/私聊/贴纸工具                                                            |
+| Microsoft Teams            | `hermes-teams`          | 完整工具，包括终端                                                                                                                   |
+| API Server                 | `hermes-api-server`     | 完整工具（去除 `clarify`、`send_message`、`text_to_speech`——程序化访问没有交互用户）                                                 |
+| Webhooks                   | `hermes-webhook`        | 完整工具，包括终端                                                                                                                   |
 
 ## 运营多平台网关
 
@@ -496,7 +495,7 @@ gateway:
       home_channel:
         platform: telegram
         chat_id: "123456789"
-      gateway_restart_notification: false   # 为此平台关闭
+      gateway_restart_notification: false # 为此平台关闭
     discord:
       home_channel:
         platform: discord
@@ -514,7 +513,7 @@ gateway:
 gateway:
   platforms:
     slack:
-      typing_indicator: false   # 在 Slack 上不显示"is thinking…"
+      typing_indicator: false # 在 Slack 上不显示"is thinking…"
     telegram:
       # typing_indicator 未设置 → 默认为 true
 ```

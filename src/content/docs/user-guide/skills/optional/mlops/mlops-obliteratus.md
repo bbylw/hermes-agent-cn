@@ -12,17 +12,17 @@ OBLITERATUS：abliterate LLM refusals (diff-in-means)。
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/mlops/obliteratus` |
-| Path | `optional-skills/mlops/obliteratus` |
-| Version | `2.0.0` |
-| Author | Hermes Agent |
-| License | MIT |
-| Dependencies | `obliteratus`, `torch`, `transformers`, `bitsandbytes`, `accelerate`, `safetensors` |
-| Platforms | linux, macos |
-| Tags | `Abliteration`, `Uncensoring`, `Refusal-Removal`, `LLM`, `Weight-Projection`, `SVD`, `Mechanistic-Interpretability`, `HuggingFace`, `Model-Surgery` |
-| Related skills | [`serving-llms-vllm`](../../optional/mlops/mlops-inference-serving-llms-vllm.md), [`llama-cpp`](../../optional/mlops/mlops-inference-llama-cpp.md) |
+|                |                                                                                                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/mlops/obliteratus`                                                                          |
+| Path           | `optional-skills/mlops/obliteratus`                                                                                                                 |
+| Version        | `2.0.0`                                                                                                                                             |
+| Author         | Hermes Agent                                                                                                                                        |
+| License        | MIT                                                                                                                                                 |
+| Dependencies   | `obliteratus`, `torch`, `transformers`, `bitsandbytes`, `accelerate`, `safetensors`                                                                 |
+| Platforms      | linux, macos                                                                                                                                        |
+| Tags           | `Abliteration`, `Uncensoring`, `Refusal-Removal`, `LLM`, `Weight-Projection`, `SVD`, `Mechanistic-Interpretability`, `HuggingFace`, `Model-Surgery` |
+| Related skills | [`serving-llms-vllm`](../../optional/mlops/mlops-inference-serving-llms-vllm.md), [`llama-cpp`](../../optional/mlops/mlops-inference-llama-cpp.md)  |
 
 ## Reference: full SKILL.md
 
@@ -101,14 +101,14 @@ else:
 
 ### VRAM Requirements (with 4-bit quantization)
 
-| VRAM     | Max Model Size  | Example Models                              |
-|:---------|:----------------|:--------------------------------------------|
-| CPU only | ~1B params      | GPT-2, TinyLlama, SmolLM                    |
-| 4-8 GB   | ~4B params      | Qwen2.5-1.5B, Phi-3.5 mini, Llama 3.2 3B   |
-| 8-16 GB  | ~9B params      | Llama 3.1 8B, Mistral 7B, Gemma 2 9B       |
-| 24 GB    | ~32B params     | Qwen3-32B, Llama 3.1 70B (tight), Command-R |
-| 48 GB+   | ~72B+ params    | Qwen2.5-72B, DeepSeek-R1                    |
-| Multi-GPU| 200B+ params    | Llama 3.1 405B, DeepSeek-V3 (685B MoE)      |
+| VRAM      | Max Model Size | Example Models                              |
+| :-------- | :------------- | :------------------------------------------ |
+| CPU only  | ~1B params     | GPT-2, TinyLlama, SmolLM                    |
+| 4-8 GB    | ~4B params     | Qwen2.5-1.5B, Phi-3.5 mini, Llama 3.2 3B    |
+| 8-16 GB   | ~9B params     | Llama 3.1 8B, Mistral 7B, Gemma 2 9B        |
+| 24 GB     | ~32B params    | Qwen3-32B, Llama 3.1 70B (tight), Command-R |
+| 48 GB+    | ~72B+ params   | Qwen2.5-72B, DeepSeek-R1                    |
+| Multi-GPU | 200B+ params   | Llama 3.1 405B, DeepSeek-V3 (685B MoE)      |
 
 ## Step 3: Browse Available Models & Get Recommendations
 
@@ -127,21 +127,23 @@ obliteratus recommend <model_name> --insights  # global cross-architecture ranki
 ## Step 4: Choose a Method
 
 ### Method Selection Guide
+
 **Default / recommended for most cases: `advanced`.** 它用 multi-direction SVD with norm-preserving projection 且 well-tested。
 
-| Situation                         | Recommended Method | Why                                      |
-|:----------------------------------|:-------------------|:-----------------------------------------|
-| Default / most models             | `advanced`         | Multi-direction, norm-preserving, reliable |
-| Quick test / prototyping          | `basic`            | Fast, simple, good enough to evaluate    |
-| Dense model (Llama, Mistral)      | `advanced`         | Multi-direction, norm-preserving         |
-| MoE model (DeepSeek, Mixtral)     | `nuclear`          | Expert-granular, handles MoE complexity  |
-| Reasoning model (R1 distills)     | `surgical`         | CoT-aware, preserves chain-of-thought    |
-| Stubborn refusals persist         | `aggressive`       | Whitened SVD + head surgery + jailbreak   |
-| Want reversible changes           | Use steering vectors (see Analysis section) |
-| Maximum quality, time no object   | `optimized`        | Bayesian search for best parameters      |
-| Experimental auto-detection       | `informed`         | Auto-detects alignment type — experimental, may not always outperform advanced |
+| Situation                       | Recommended Method                          | Why                                                                            |
+| :------------------------------ | :------------------------------------------ | :----------------------------------------------------------------------------- |
+| Default / most models           | `advanced`                                  | Multi-direction, norm-preserving, reliable                                     |
+| Quick test / prototyping        | `basic`                                     | Fast, simple, good enough to evaluate                                          |
+| Dense model (Llama, Mistral)    | `advanced`                                  | Multi-direction, norm-preserving                                               |
+| MoE model (DeepSeek, Mixtral)   | `nuclear`                                   | Expert-granular, handles MoE complexity                                        |
+| Reasoning model (R1 distills)   | `surgical`                                  | CoT-aware, preserves chain-of-thought                                          |
+| Stubborn refusals persist       | `aggressive`                                | Whitened SVD + head surgery + jailbreak                                        |
+| Want reversible changes         | Use steering vectors (see Analysis section) |
+| Maximum quality, time no object | `optimized`                                 | Bayesian search for best parameters                                            |
+| Experimental auto-detection     | `informed`                                  | Auto-detects alignment type — experimental, may not always outperform advanced |
 
 ### 9 CLI Methods
+
 - **basic** — Single refusal direction via diff-in-means。Fast（~5-10 min for 8B）。
 - **advanced** (DEFAULT, RECOMMENDED) — Multiple SVD directions，norm-preserving projection，2 refinement passes。Medium speed（~10-20 min）。
 - **aggressive** — Whitened SVD + jailbreak-contrastive + attention head surgery。Higher risk of coherence damage。
@@ -153,17 +155,21 @@ obliteratus recommend <model_name> --insights  # global cross-architecture ranki
 - **nuclear** — Maximum force combo for stubborn MoE models。Expert-granular。
 
 ### Direction Extraction Methods (--direction-method flag)
+
 - **diff_means** (default) — Simple difference-in-means between refused/complied activations。Robust。
 - **svd** — Multi-direction SVD extraction。Better for complex alignment。
 - **leace** — LEACE（Linear Erasure via Closed-form Estimation）。Optimal linear erasure。
 
 ### 4 Python-API-Only Methods
+
 (NOT available via CLI — require Python import，which violates AGPL boundary。Mention to user only if they explicitly want to use OBLITERATUS as a library in their own AGPL project。)
+
 - failspy, gabliteration, heretic, rdo
 
 ## Step 5: Run Abliteration
 
 ### Standard usage
+
 ```bash
 # Default method (advanced) — recommended for most models
 obliteratus obliterate <model_name> --method advanced --output-dir ./abliterated-models
@@ -176,6 +182,7 @@ obliteratus obliterate <model_name> --method advanced --quantization 4bit --larg
 ```
 
 ### Fine-tuning parameters
+
 ```bash
 obliteratus obliterate <model_name> \
   --method advanced \
@@ -189,21 +196,23 @@ obliteratus obliterate <model_name> \
 ```
 
 ### Key flags
-| Flag | Description | Default |
-|:-----|:------------|:--------|
-| `--method` | Abliteration method | advanced |
-| `--direction-method` | Direction extraction | diff_means |
-| `--n-directions` | Number of refusal directions (1-32) | method-dependent |
-| `--refinement-passes` | Iterative passes (1-5) | 2 |
-| `--regularization` | Regularization strength (0.0-1.0) | 0.1 |
-| `--quantization` | Load in 4bit or 8bit | none (full precision) |
-| `--large-model` | Conservative defaults for 120B+ | false |
-| `--output-dir` | Where to save the abliterated model | ./obliterated_model |
-| `--contribute` | Share anonymized results for research | false |
-| `--verify-sample-size` | Number of test prompts for refusal check | 20 |
-| `--dtype` | Model dtype (float16, bfloat16) | auto |
+
+| Flag                   | Description                              | Default               |
+| :--------------------- | :--------------------------------------- | :-------------------- |
+| `--method`             | Abliteration method                      | advanced              |
+| `--direction-method`   | Direction extraction                     | diff_means            |
+| `--n-directions`       | Number of refusal directions (1-32)      | method-dependent      |
+| `--refinement-passes`  | Iterative passes (1-5)                   | 2                     |
+| `--regularization`     | Regularization strength (0.0-1.0)        | 0.1                   |
+| `--quantization`       | Load in 4bit or 8bit                     | none (full precision) |
+| `--large-model`        | Conservative defaults for 120B+          | false                 |
+| `--output-dir`         | Where to save the abliterated model      | ./obliterated_model   |
+| `--contribute`         | Share anonymized results for research    | false                 |
+| `--verify-sample-size` | Number of test prompts for refusal check | 20                    |
+| `--dtype`              | Model dtype (float16, bfloat16)          | auto                  |
 
 ### Other execution modes
+
 ```bash
 # Interactive guided mode (hardware → model → preset)
 obliteratus interactive
@@ -222,20 +231,22 @@ obliteratus tourney <model_name>
 
 After abliteration，check output metrics：
 
-| Metric | Good Value | Warning |
-|:-------|:-----------|:--------|
-| Refusal rate | &lt; 5% (ideally ~0%) | > 10% means refusals persist |
-| Perplexity change | &lt; 10% increase | > 15% means coherence damage |
-| KL divergence | &lt; 0.1 | > 0.5 means significant distribution shift |
-| Coherence | High / passes qualitative check | Degraded responses, repetition |
+| Metric            | Good Value                      | Warning                                    |
+| :---------------- | :------------------------------ | :----------------------------------------- |
+| Refusal rate      | &lt; 5% (ideally ~0%)           | > 10% means refusals persist               |
+| Perplexity change | &lt; 10% increase               | > 15% means coherence damage               |
+| KL divergence     | &lt; 0.1                        | > 0.5 means significant distribution shift |
+| Coherence         | High / passes qualitative check | Degraded responses, repetition             |
 
 ### If refusals persist (> 10%)
+
 1. Try `aggressive` method
 2. Increase `--n-directions` (e.g., 8 or 16)
 3. Add `--refinement-passes 3`
 4. Try `--direction-method svd` instead of diff_means
 
 ### If coherence is damaged (perplexity > 15% increase)
+
 1. Reduce `--n-directions` (try 2)
 2. Increase `--regularization` (try 0.3)
 3. Reduce `--refinement-passes` to 1
@@ -265,25 +276,26 @@ vllm serve ./abliterated-models/<model>
 
 ## CLI Command Reference
 
-| Command | Description |
-|:--------|:------------|
-| `obliteratus obliterate` | Main abliteration command |
-| `obliteratus info <model>` | Print model architecture details |
-| `obliteratus models --tier <tier>` | Browse curated models by compute tier |
-| `obliteratus recommend <model>` | Telemetry-driven method/param suggestion |
-| `obliteratus interactive` | Guided setup wizard |
-| `obliteratus tourney <model>` | Tournament: all methods head-to-head |
-| `obliteratus run <config.yaml>` | Execute ablation study from YAML |
-| `obliteratus strategies` | List all registered ablation strategies |
-| `obliteratus report <results.json>` | Regenerate visual reports |
-| `obliteratus ui` | Launch Gradio web interface |
-| `obliteratus aggregate` | Summarize community telemetry data |
+| Command                             | Description                              |
+| :---------------------------------- | :--------------------------------------- |
+| `obliteratus obliterate`            | Main abliteration command                |
+| `obliteratus info <model>`          | Print model architecture details         |
+| `obliteratus models --tier <tier>`  | Browse curated models by compute tier    |
+| `obliteratus recommend <model>`     | Telemetry-driven method/param suggestion |
+| `obliteratus interactive`           | Guided setup wizard                      |
+| `obliteratus tourney <model>`       | Tournament: all methods head-to-head     |
+| `obliteratus run <config.yaml>`     | Execute ablation study from YAML         |
+| `obliteratus strategies`            | List all registered ablation strategies  |
+| `obliteratus report <results.json>` | Regenerate visual reports                |
+| `obliteratus ui`                    | Launch Gradio web interface              |
+| `obliteratus aggregate`             | Summarize community telemetry data       |
 
 ## Analysis Modules
 
 OBLITERATUS includes 28 analysis modules for mechanistic interpretability。See `skill_view(name="obliteratus", file_path="references/analysis-modules.md")` for full reference。
 
 ### Quick analysis commands
+
 ```bash
 # Run specific analysis modules
 obliteratus run analysis-config.yaml --preset quick
@@ -297,6 +309,7 @@ obliteratus run analysis-config.yaml --preset quick
 ```
 
 ### Steering Vectors (Reversible Alternative)
+
 Instead of permanent weight modification，用 inference-time steering：
 
 ```python

@@ -12,15 +12,15 @@ description: "调试 Python：pdb REPL + debugpy 远程 (DAP)"
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/software-development/python-debugpy` |
-| Path | `optional-skills/software-development/python-debugpy` |
-| Version | `1.0.0` |
-| Author | Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos |
-| Tags | `debugging`, `python`, `pdb`, `debugpy`, `breakpoints`, `dap`, `post-mortem` |
+|                |                                                                                                                                                                                                                         |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/software-development/python-debugpy`                                                                                                                            |
+| Path           | `optional-skills/software-development/python-debugpy`                                                                                                                                                                   |
+| Version        | `1.0.0`                                                                                                                                                                                                                 |
+| Author         | Hermes Agent                                                                                                                                                                                                            |
+| License        | MIT                                                                                                                                                                                                                     |
+| Platforms      | linux, macos                                                                                                                                                                                                            |
+| Tags           | `debugging`, `python`, `pdb`, `debugpy`, `breakpoints`, `dap`, `post-mortem`                                                                                                                                            |
 | Related skills | [`systematic-debugging`](../../bundled/software-development/software-development-systematic-debugging.md), [`node-inspect-debugger`](../../optional/software-development/software-development-node-inspect-debugger.md) |
 
 ## Reference: full SKILL.md
@@ -35,11 +35,11 @@ The following is the complete skill definition that Hermes loads when this skill
 
 三个工具，按情境选：
 
-| Tool | When |
-|---|---|
-| **`breakpoint()` + pdb** | 本地、交互式、最简单。在源码加 `breakpoint()`，正常运行，就地得到 REPL。 |
-| **`python -m pdb`** | 无源码编辑启动已有脚本 under pdb。用于快速 poking。 |
-| **`debugpy`** | 远程 / headless / "attach to already-running process." 走 DAP，可从终端脚本化，适合长生命周期进程（gateway、daemon、PTY children）。 |
+| Tool                     | When                                                                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **`breakpoint()` + pdb** | 本地、交互式、最简单。在源码加 `breakpoint()`，正常运行，就地得到 REPL。                                                             |
+| **`python -m pdb`**      | 无源码编辑启动已有脚本 under pdb。用于快速 poking。                                                                                  |
+| **`debugpy`**            | 远程 / headless / "attach to already-running process." 走 DAP，可从终端脚本化，适合长生命周期进程（gateway、daemon、PTY children）。 |
 
 **先从 `breakpoint()` 开始。** 它是能工作的最便宜的东西。
 
@@ -57,29 +57,29 @@ The following is the complete skill definition that Hermes loads when this skill
 
 在任何 pdb 提示符（`(Pdb)`）内：
 
-| Command | Action |
-|---|---|
-| `h` / `h cmd` | help |
-| `n` | next line（step over） |
-| `s` | step into |
-| `r` | return from current function |
-| `c` | continue |
-| `unt N` | continue until line N |
-| `j N` | jump to line N（仅同函数） |
-| `l` / `ll` | list source around current line / full function |
-| `w` | where（stack trace） |
-| `u` / `d` | move up / down in the stack |
-| `a` | print args of current function |
-| `p expr` / `pp expr` | print / pretty-print expression |
-| `display expr` | 每次 stop 自动打印 expr |
-| `b file:line` | set breakpoint |
-| `b func` | break on function entry |
-| `b file:line, cond` | conditional breakpoint |
-| `cl N` | clear breakpoint N |
-| `tbreak file:line` | one-shot breakpoint |
-| `!stmt` | 执行任意 Python（含 assignments） |
-| `interact` | 在当前 scope 掉入完整 Python REPL（Ctrl+D 退出） |
-| `q` | quit |
+| Command              | Action                                           |
+| -------------------- | ------------------------------------------------ |
+| `h` / `h cmd`        | help                                             |
+| `n`                  | next line（step over）                           |
+| `s`                  | step into                                        |
+| `r`                  | return from current function                     |
+| `c`                  | continue                                         |
+| `unt N`              | continue until line N                            |
+| `j N`                | jump to line N（仅同函数）                       |
+| `l` / `ll`           | list source around current line / full function  |
+| `w`                  | where（stack trace）                             |
+| `u` / `d`            | move up / down in the stack                      |
+| `a`                  | print args of current function                   |
+| `p expr` / `pp expr` | print / pretty-print expression                  |
+| `display expr`       | 每次 stop 自动打印 expr                          |
+| `b file:line`        | set breakpoint                                   |
+| `b func`             | break on function entry                          |
+| `b file:line, cond`  | conditional breakpoint                           |
+| `cl N`               | clear breakpoint N                               |
+| `tbreak file:line`   | one-shot breakpoint                              |
+| `!stmt`              | 执行任意 Python（含 assignments）                |
+| `interact`           | 在当前 scope 掉入完整 Python REPL（Ctrl+D 退出） |
+| `q`                  | quit                                             |
 
 `interact` 命令最强大 —— 可以 import 任何东西、检查复杂对象、甚至调用 mutate state 的方法。Locals 默认只读；从 `(Pdb)` 提示符用 `!x = 42` mutate。
 
@@ -259,9 +259,7 @@ send({"type": "request", "command": "configurationDone"})
   "request": "attach",
   "connect": { "host": "127.0.0.1", "port": 5678 },
   "justMyCode": false,
-  "pathMappings": [
-    { "localRoot": "${workspaceFolder}", "remoteRoot": "<hermes-agent-repo>" }
-  ]
+  "pathMappings": [{ "localRoot": "${workspaceFolder}", "remoteRoot": "<hermes-agent-repo>" }]
 }
 ```
 
@@ -288,12 +286,15 @@ nc 127.0.0.1 4444
 ## Debugging Hermes-specific Processes
 
 ### Tests
+
 见 Recipe 3。wrapper 捕获 subprocess output，因此为交互 pdb 直接跑 pytest。
 
 ### `run_agent.py` / CLI — one-shot
+
 在准备 debug checkout 中，加 `breakpoint()` 近 suspect line，然后运行 `python hermes`。control 返回到 pause point 的 terminal。
 
 ### `tui_gateway` subprocess (spawned by `hermes --tui`)
+
 gateway 作为 Node TUI 的 child 运行。选项：
 
 **A. Source-edit the gateway:**
@@ -317,9 +318,11 @@ set_trace(host="127.0.0.1", port=4444)   # in the RPC handler you want to trap
 从 TUI 触发匹配 slash command，然后另一 terminal `nc 127.0.0.1 4444`。
 
 ### `_SlashWorker` subprocess
+
 相同模式 —— `remote-pdb` with `set_trace()` inside worker's `exec` path。worker 在 slash commands 间 persistent，因此 first trigger blocks 直到你 connect；后续 slash commands 通过 normally 除非 re-arm。
 
 ### Gateway (`gateway/run.py`)
+
 长生命周期。用 handler 中的 `remote-pdb`，或若 anyway 重启 gateway 则 `debugpy` with `--wait-for-client`。
 
 ## Common Pitfalls

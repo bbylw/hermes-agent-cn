@@ -12,15 +12,15 @@ description: "Generate one- or two-ink editorial print poster images"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/creative/mono-color` 安装 |
-| 路径 | `optional-skills/creative/mono-color` |
-| 版本 | `1.0.0` |
-| 作者 | Yan Liu (adapted by Nous Research) |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `design`、`poster`、`print`、`duotone`、`risograph`、`editorial`、`image-generation` |
+|          |                                                                                                                                                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 —— 通过 `hermes skills install official/creative/mono-color` 安装                                                                                                                                              |
+| 路径     | `optional-skills/creative/mono-color`                                                                                                                                                                               |
+| 版本     | `1.0.0`                                                                                                                                                                                                             |
+| 作者     | Yan Liu (adapted by Nous Research)                                                                                                                                                                                  |
+| 许可证   | MIT                                                                                                                                                                                                                 |
+| 平台     | linux, macos, windows                                                                                                                                                                                               |
+| 标签     | `design`、`poster`、`print`、`duotone`、`risograph`、`editorial`、`image-generation`                                                                                                                                |
 | 相关技能 | [`baoyu-infographic`](../../bundled/creative/creative-baoyu-infographic.md)、[`meme-generation`](../../optional/creative/creative-meme-generation.md)、[`pixel-art`](../../optional/creative/creative-pixel-art.md) |
 
 ## 参考：完整 SKILL.md
@@ -48,23 +48,23 @@ description: "Generate one- or two-ink editorial print poster images"
 
 印刷模式：
 
-| 模式 | 何时 |
-|---|---|
-| 纯单墨 | 用户显式请求一墨、单色或一个具名墨而无第二色 |
-| 彩色墨 + 黑 | 安静、观察、自然、建筑、长篇主题；彩色板承载图像，碳/炭黑承载文本 |
-| 互补双色调 | 通用默认；主板 70–85%，强调 15–30% 带特定角色；回退配对 Cobalt + Terracotta `#2148B8` + `#C65F38` |
-| 叠印双色调 | 两板故意重叠；更深的混合区不是第三墨 |
+| 模式        | 何时                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------- |
+| 纯单墨      | 用户显式请求一墨、单色或一个具名墨而无第二色                                                      |
+| 彩色墨 + 黑 | 安静、观察、自然、建筑、长篇主题；彩色板承载图像，碳/炭黑承载文本                                 |
+| 互补双色调  | 通用默认；主板 70–85%，强调 15–30% 带特定角色；回退配对 Cobalt + Terracotta `#2148B8` + `#C65F38` |
+| 叠印双色调  | 两板故意重叠；更深的混合区不是第三墨                                                              |
 
 Catalogs（真相源——**确切值冲突时，catalog 胜过任何 prose**；只读与当前决策相关的 catalog）：
 
-| 文件 | 提供 |
-|---|---|
-| `design-system/colors.json` | 基底 ID + 精确 hex、单墨调色板、批准的双墨配对 |
-| `design-system/compositions.json` | 布局家族 ID 与几何 |
-| `design-system/typography.json` | 排版层级 role ID |
-| `design-system/rhythm.json` | 视觉张力 profile、focal events、unresolved edges |
-| `design-system/imperfections.json` | 受控印刷瑕疵 effect ID 与范围 |
-| `design-system/carriers.json` | 载体信号（海报、期刊页、封面等） |
+| 文件                               | 提供                                             |
+| ---------------------------------- | ------------------------------------------------ |
+| `design-system/colors.json`        | 基底 ID + 精确 hex、单墨调色板、批准的双墨配对   |
+| `design-system/compositions.json`  | 布局家族 ID 与几何                               |
+| `design-system/typography.json`    | 排版层级 role ID                                 |
+| `design-system/rhythm.json`        | 视觉张力 profile、focal events、unresolved edges |
+| `design-system/imperfections.json` | 受控印刷瑕疵 effect ID 与范围                    |
+| `design-system/carriers.json`      | 载体信号（海报、期刊页、封面等）                 |
 
 参考：
 
@@ -85,7 +85,7 @@ Catalogs（真相源——**确切值冲突时，catalog 胜过任何 prose**；
 
 2. **解析 recipe manifest。** 填满每个字段；不要跳过任何，除非用户要求流程细节否则不暴露 manifest。在 `design-system/` 查找 ID 与精确值。
 
-   ````yaml
+   ```yaml
    subject: <one recognizable subject>
    intent: <one intent from Input Reading>
    exact_text: <user text, generated 2-8 word phrase, or none>
@@ -109,7 +109,7 @@ Catalogs（真相源——**确切值冲突时，catalog 胜过任何 prose**；
    disruption: <one deliberate disruption>
    imperfection_seed: <stable hash derived from the resolved recipe>
    imperfections: <0-2 restrained effect IDs for contemporary work, or 2-3 for tactile/vintage work>
-   ````
+   ```
 
    用户未选时的默认：ratio `3:4`；substrate Neutral White `#FAFAF7`（建筑/技术/克制用 Cool Gray `#E9E9E5`；Pale Beige `#F5F1E8` 仅用于 tactile/archival/nostalgic 主题——不要仅因作品使用 halftone 或 risograph 语言就假设 beige）；mode complementary duotone with Cobalt + Terracotta；empty paper `35%`；tension 反思/休闲/未指定文化主题用 `relaxed`，编辑信息用 `balanced`，仅强制声明用 `assertive`；disruption = 一个 off-center image crop，或无图像时一个 oversized word。显式用户选择覆盖默认，除非违反 two-ink 限制或原创性防火墙。相同输入必须解析到相同 manifest——从不为新奇变化 palette、layout、百分比或 process。
 

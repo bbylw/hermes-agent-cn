@@ -171,10 +171,10 @@ research-bot/
 
 当安装者更新到新版本时，某些内容会被替换（作者的领域），某些内容保持不变（安装者的领域）。默认规则：
 
-| 类别 | 路径 | 更新时 |
-|---|---|---|
-| **分发所有** | `SOUL.md`、`config.yaml`、`mcp.json`、`skills/`、`cron/`、`distribution.yaml` | 从新克隆中替换 |
-| **配置覆盖** | `config.yaml` | 默认实际保留——安装者可能已调整模型或 provider。更新时传入 `--force-config` 可重置。 |
+| 类别         | 路径                                                                                                                                                                                                                                                                                                                           | 更新时                                                                                                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **分发所有** | `SOUL.md`、`config.yaml`、`mcp.json`、`skills/`、`cron/`、`distribution.yaml`                                                                                                                                                                                                                                                  | 从新克隆中替换                                                                                                                                                                |
+| **配置覆盖** | `config.yaml`                                                                                                                                                                                                                                                                                                                  | 默认实际保留——安装者可能已调整模型或 provider。更新时传入 `--force-config` 可重置。                                                                                           |
 | **用户所有** | `memories/`、`sessions/`、`state.db*`、`auth.json`、`.env` 及其他凭据存储（包括位于分发所有目录之下的存储，例如 `platforms/pairing/` 和 `platforms/whatsapp/session/`）及 Hermes 为它们保留的恢复副本（`state-snapshots/`、`auth.json.corrupt`、`.env.bak-*`）、`logs/`、`workspace/`、`plans/`、`home/`、`*_cache/`、`local/` | 永不触碰，且 `distribution_owned` 不能声明凭据存储。如果更新在你的智能体中存放凭据存储的目录位置上发送了一个文件（例如名为 `platforms` 的文件），则会在写入任何内容之前被拒绝 |
 
 你可以在 manifest 中覆盖分发所有列表：
@@ -182,7 +182,7 @@ research-bot/
 ```yaml
 distribution_owned:
   - SOUL.md
-  - skills/research/            # only my research skills; other installed skills stay
+  - skills/research/ # only my research skills; other installed skills stay
   - cron/digest.json
 ```
 

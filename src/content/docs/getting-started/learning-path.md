@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
-title: '学习路径'
-description: '根据您的经验水平和目标，选择适合您的 Hermes Agent 文档学习路径。'
+title: "学习路径"
+description: "根据您的经验水平和目标，选择适合您的 Hermes Agent 文档学习路径。"
 ---
 
 # 学习路径
@@ -20,11 +20,11 @@ Hermes Agent 功能丰富——CLI 助手、Telegram/Discord 机器人、任务�
 
 ## 按经验水平
 
-| 水平 | 目标 | 推荐阅读 | 预计时间 |
-|---|---|---|---|
-| **初级** | 快速上手，进行基本对话，使用内置工具 | [安装](./installation.md) → [快速入门](./quickstart.mdx) → [CLI 用法](../user-guide/cli.mdx) → [配置](../user-guide/configuration.mdx) | 约 1 小时 |
-| **中级** | 搭建消息机器人，使用记忆、cron 任务、技能等高级功能 | [会话](../user-guide/sessions.mdx) → [消息](../user-guide/messaging/index.md) → [工具](../user-guide/features/tools.md) → [技能](../user-guide/features/skills.md) → [记忆](../user-guide/features/memory.md) → [Cron](../user-guide/features/cron.md) | 约 2–3 小时 |
-| **高级** | 构建自定义工具、创建技能、使用强化学习训练模型、参与项目贡献 | [架构](../developer-guide/architecture.md) → [添加工具](../developer-guide/adding-tools.md) → [创建技能](../developer-guide/creating-skills.md) → [贡献指南](../developer-guide/contributing.md) | 约 4–6 小时 |
+| 水平     | 目标                                                         | 推荐阅读                                                                                                                                                                                                                                               | 预计时间    |
+| -------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
+| **初级** | 快速上手，进行基本对话，使用内置工具                         | [安装](./installation.md) → [快速入门](./quickstart.mdx) → [CLI 用法](../user-guide/cli.mdx) → [配置](../user-guide/configuration.mdx)                                                                                                                 | 约 1 小时   |
+| **中级** | 搭建消息机器人，使用记忆、cron 任务、技能等高级功能          | [会话](../user-guide/sessions.mdx) → [消息](../user-guide/messaging/index.md) → [工具](../user-guide/features/tools.md) → [技能](../user-guide/features/skills.md) → [记忆](../user-guide/features/memory.md) → [Cron](../user-guide/features/cron.md) | 约 2–3 小时 |
+| **高级** | 构建自定义工具、创建技能、使用强化学习训练模型、参与项目贡献 | [架构](../developer-guide/architecture.md) → [添加工具](../developer-guide/adding-tools.md) → [创建技能](../developer-guide/creating-skills.md) → [贡献指南](../developer-guide/contributing.md)                                                       | 约 4–6 小时 |
 
 ## 按使用场景
 
@@ -59,6 +59,7 @@ Hermes Agent 功能丰富——CLI 助手、Telegram/Discord 机器人、任务�
 8. [安全](../user-guide/security.md)
 
 完整项目示例请参阅：
+
 - [每日简报机器人](../guides/daily-briefing-bot.md)
 - [团队 Telegram 助手](../guides/team-telegram-assistant.md)
 
@@ -122,21 +123,21 @@ Cron 任务让 Hermes Agent 按计划执行任务——每日摘要、定期检�
 
 不确定有哪些功能？以下是主要功能的快速目录：
 
-| 功能 | 说明 | 链接 |
-|---|---|---|
-| **工具** | Agent 可调用的内置工具（文件 I/O、搜索、Shell 等） | [工具](../user-guide/features/tools.md) |
-| **技能** | 可安装的插件包，用于添加新能力 | [技能](../user-guide/features/skills.md) |
-| **记忆** | 跨会话的持久化记忆 | [记忆](../user-guide/features/memory.md) |
-| **上下文文件** | 将文件和目录传入对话 | [上下文文件](../user-guide/features/context-files.md) |
-| **MCP** | 通过模型上下文协议连接外部工具服务器 | [MCP](../user-guide/features/mcp.md) |
-| **Cron** | 调度周期性 agent 任务 | [Cron](../user-guide/features/cron.md) |
-| **委派** | 生成子 agent 以并行处理工作 | [委派](../user-guide/features/delegation.md) |
-| **代码执行** | 运行以编程方式调用 Hermes 工具的 Python 脚本 | [代码执行](../user-guide/features/code-execution.md) |
-| **浏览器** | 网页浏览与抓取 | [浏览器](../user-guide/features/browser.md) |
-| **Hooks** | 事件驱动的回调与中间件 | [Hooks](../user-guide/features/hooks.md) |
-| **批处理** | 批量处理多个输入 | [批处理](../user-guide/features/batch-processing.md) |
-| **强化学习训练** | 使用强化学习微调模型 | [Atropos](https://github.com/NousResearch/atropos)（外部） |
-| **Provider 路由** | 在多个 LLM provider 之间路由请求 | [Provider 路由](../user-guide/features/provider-routing.md) |
+| 功能              | 说明                                               | 链接                                                        |
+| ----------------- | -------------------------------------------------- | ----------------------------------------------------------- |
+| **工具**          | Agent 可调用的内置工具（文件 I/O、搜索、Shell 等） | [工具](../user-guide/features/tools.md)                     |
+| **技能**          | 可安装的插件包，用于添加新能力                     | [技能](../user-guide/features/skills.md)                    |
+| **记忆**          | 跨会话的持久化记忆                                 | [记忆](../user-guide/features/memory.md)                    |
+| **上下文文件**    | 将文件和目录传入对话                               | [上下文文件](../user-guide/features/context-files.md)       |
+| **MCP**           | 通过模型上下文协议连接外部工具服务器               | [MCP](../user-guide/features/mcp.md)                        |
+| **Cron**          | 调度周期性 agent 任务                              | [Cron](../user-guide/features/cron.md)                      |
+| **委派**          | 生成子 agent 以并行处理工作                        | [委派](../user-guide/features/delegation.md)                |
+| **代码执行**      | 运行以编程方式调用 Hermes 工具的 Python 脚本       | [代码执行](../user-guide/features/code-execution.md)        |
+| **浏览器**        | 网页浏览与抓取                                     | [浏览器](../user-guide/features/browser.md)                 |
+| **Hooks**         | 事件驱动的回调与中间件                             | [Hooks](../user-guide/features/hooks.md)                    |
+| **批处理**        | 批量处理多个输入                                   | [批处理](../user-guide/features/batch-processing.md)        |
+| **强化学习训练**  | 使用强化学习微调模型                               | [Atropos](https://github.com/NousResearch/atropos)（外部）  |
+| **Provider 路由** | 在多个 LLM provider 之间路由请求                   | [Provider 路由](../user-guide/features/provider-routing.md) |
 
 ## 下一步阅读
 

@@ -12,15 +12,15 @@ description: "在构建前验证想法的一次性实验"
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
-| 路径 | `skills/software-development/spike` |
-| 版本 | `1.0.0` |
-| 作者 | Hermes Agent（改编自 gsd-build/get-shit-done） |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `spike`, `prototype`, `experiment`, `feasibility`, `throwaway`, `exploration`, `research`, `planning`, `mvp`, `proof-of-concept` |
+|            |                                                                                                                                                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源       | 内置（默认安装）                                                                                                                                                                                                                      |
+| 路径       | `skills/software-development/spike`                                                                                                                                                                                                   |
+| 版本       | `1.0.0`                                                                                                                                                                                                                               |
+| 作者       | Hermes Agent（改编自 gsd-build/get-shit-done）                                                                                                                                                                                        |
+| 许可证     | MIT                                                                                                                                                                                                                                   |
+| 平台       | linux, macos, windows                                                                                                                                                                                                                 |
+| 标签       | `spike`, `prototype`, `experiment`, `feasibility`, `throwaway`, `exploration`, `research`, `planning`, `mvp`, `proof-of-concept`                                                                                                      |
 | 相关 skill | [`sketch`](/user-guide/skills/optional/creative/creative-sketch)、[`subagent-driven-development`](/user-guide/skills/optional/software-development/software-development-subagent-driven-development)、`plan`（现为内置 `/plan` 命令） |
 
 ## 参考：完整 SKILL.md
@@ -59,13 +59,14 @@ decompose  →  research  →  build  →  verdict
 
 将用户的想法拆解为 **2-5 个独立的可行性问题**。每个问题对应一个 spike。以表格形式呈现，采用 Given/When/Then 框架：
 
-| # | Spike | 验证内容（Given/When/Then） | 风险 |
-|---|-------|----------------------------|------|
-| 001 | websocket-streaming | Given 一个 WS 连接，when LLM 流式输出 token，then 客户端接收到的数据块延迟 &lt; 100ms | 高 |
-| 002a | pdf-parse-pdfjs | Given 一个多页 PDF，when 用 pdfjs 解析，then 可提取结构化文本 | 中 |
-| 002b | pdf-parse-camelot | Given 一个多页 PDF，when 用 camelot 解析，then 可提取结构化文本 | 中 |
+| #    | Spike               | 验证内容（Given/When/Then）                                                           | 风险 |
+| ---- | ------------------- | ------------------------------------------------------------------------------------- | ---- |
+| 001  | websocket-streaming | Given 一个 WS 连接，when LLM 流式输出 token，then 客户端接收到的数据块延迟 &lt; 100ms | 高   |
+| 002a | pdf-parse-pdfjs     | Given 一个多页 PDF，when 用 pdfjs 解析，then 可提取结构化文本                         | 中   |
+| 002b | pdf-parse-camelot   | Given 一个多页 PDF，when 用 camelot 解析，then 可提取结构化文本                       | 中   |
 
 **Spike 类型：**
+
 - **standard（标准型）** — 一种方案回答一个问题
 - **comparison（对比型）** — 同一问题，不同方案（共享编号，字母后缀 `a`/`b`/`c`）
 
@@ -87,9 +88,9 @@ Spike 并非不需要调研——你需要调研到足以选定正确方案，�
 1. **简述。** 2-3 句话：这个 spike 是什么、为何重要、关键风险。
 2. **列出竞争方案**（如果存在真实选择）：
 
-   | 方案 | 工具/库 | 优点 | 缺点 | 状态 |
-   |------|---------|------|------|------|
-   | ... | ... | ... | ... | 维护中 / 已废弃 / beta |
+   | 方案 | 工具/库 | 优点 | 缺点 | 状态                   |
+   | ---- | ------- | ---- | ---- | ---------------------- |
+   | ...  | ...     | ...  | ...  | 维护中 / 已废弃 / beta |
 
 3. **选定一个。** 说明原因。如果有 2 个以上可信方案，在 spike 内构建快速变体。
 4. **跳过调研**的情形：纯逻辑，无外部依赖。
@@ -107,6 +108,7 @@ Spike 并非不需要调研——你需要调研到足以选定正确方案，�
 每个 spike 一个目录，保持独立。
 
 <!-- ascii-guard-ignore -->
+
 ```
 spikes/
 ├── 001-websocket-streaming/
@@ -119,6 +121,7 @@ spikes/
     ├── README.md
     └── parse.py
 ```
+
 <!-- ascii-guard-ignore-end -->
 
 **偏向构建用户可以交互的东西。** Spike 失败的常见原因是唯一输出只是一行写着"it works"的日志。用户想要*感受*到 spike 在运行。默认选择，按优先级排序：
@@ -161,15 +164,19 @@ delegate_task(tasks=[
 ## Verdict: VALIDATED | PARTIAL | INVALIDATED
 
 ### What worked
+
 - ...
 
 ### What didn't
+
 - ...
 
 ### Surprises
+
 - ...
 
 ### Recommendation for the real build
+
 - ...
 ```
 
@@ -184,12 +191,12 @@ delegate_task(tasks=[
 ```markdown
 ## Head-to-head: pdfjs vs camelot
 
-| 维度 | pdfjs (002a) | camelot (002b) |
-|------|--------------|----------------|
-| 提取质量 | 9/10 结构化 | 7/10 仅表格 |
-| 配置复杂度 | npm install，1 行代码 | pip + ghostscript |
-| 100 页 PDF 性能 | 3s | 18s |
-| 处理旋转文本 | 否 | 是 |
+| 维度            | pdfjs (002a)          | camelot (002b)    |
+| --------------- | --------------------- | ----------------- |
+| 提取质量        | 9/10 结构化           | 7/10 仅表格       |
+| 配置复杂度      | npm install，1 行代码 | pip + ghostscript |
+| 100 页 PDF 性能 | 3s                    | 18s               |
+| 处理旋转文本    | 否                    | 是                |
 
 **胜者：** pdfjs 适合我们的用例。如果后续需要以表格为主的提取，再考虑 camelot。
 ```

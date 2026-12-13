@@ -12,11 +12,11 @@ YouTube 视频转文字摘要、推文、博客。
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
+|      |                                |
+| ---- | ------------------------------ |
+| 来源 | 内置（默认安装）               |
 | 路径 | `skills/media/youtube-content` |
-| 平台 | linux, macos, windows |
+| 平台 | linux, macos, windows          |
 
 ## 参考：完整 SKILL.md
 

@@ -12,12 +12,12 @@ description: "网页应用探索性 QA：发现缺陷、收集证据、生成报
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
-| 路径 | `skills/software-development/dogfood` |
-| 版本 | `1.0.0` |
-| 平台 | linux, macos, windows |
+|      |                                              |
+| ---- | -------------------------------------------- |
+| 来源 | 内置（默认安装）                             |
+| 路径 | `skills/software-development/dogfood`        |
+| 版本 | `1.0.0`                                      |
+| 平台 | linux, macos, windows                        |
 | 标签 | `qa`, `testing`, `browser`, `web`, `dogfood` |
 
 ## 参考：完整 SKILL.md
@@ -40,6 +40,7 @@ description: "网页应用探索性 QA：发现缺陷、收集证据、生成报
 ## 输入
 
 用户提供：
+
 1. **目标 URL** — 测试入口点
 2. **范围** — 需要重点测试的区域/功能（或填写"全站"进行全面测试）
 3. **输出目录**（可选）— 截图和报告的保存位置（默认：`./dogfood-output`）
@@ -51,13 +52,17 @@ description: "网页应用探索性 QA：发现缺陷、收集证据、生成报
 ### 阶段 1：规划
 
 1. 创建输出目录结构：
+
 <!-- ascii-guard-ignore -->
-   ```
-   {output_dir}/
-   ├── screenshots/       # 证据截图
-   └── report.md          # 最终报告（在阶段 5 生成）
-   ```
+
+```
+{output_dir}/
+├── screenshots/       # 证据截图
+└── report.md          # 最终报告（在阶段 5 生成）
+```
+
 <!-- ascii-guard-ignore-end -->
+
 2. 根据用户输入确定测试范围。
 3. 通过规划待测页面和功能，构建粗略站点地图：
    - 落地页/首页
@@ -71,6 +76,7 @@ description: "网页应用探索性 QA：发现缺陷、收集证据、生成报
 将每一步的操作合并到一次 `browser_exec` 调用中。针对计划中的每个页面或功能：
 
 1. **安装控制台钩子后再导航。** 在导航前先在标签页上注册钩子，这样页面加载期间抛出的错误也能被捕获：
+
    ```python
    # Open page with console-error capture
    HOOK = """window.__qa_errors = [];
@@ -85,9 +91,11 @@ description: "网页应用探索性 QA：发现缺陷、收集证据、生成报
    print(page_info())
    print(js('window.__qa_errors || []'))
    ```
+
    之后任何会导航的调用，都要在开头重新注册钩子。静默 JS 错误是高价值发现。
 
 2. **读取页面结构** — 列出可见的交互元素及其视口中心坐标（需要角色/名称时，使用 `cdp('Accessibility.getFullAXTree')` 并在 Python 中过滤）：
+
    ```python
    # List interactive elements
    print(js("""(() => [...document.querySelectorAll('a,button,input,select,textarea,[role=button]')]
@@ -143,6 +151,7 @@ description: "网页应用探索性 QA：发现缺陷、收集证据、生成报
 使用 `templates/dogfood-report-template.md` 中的模板生成最终报告。
 
 报告必须包含：
+
 1. **执行摘要**，含问题总数、按严重程度的分布情况及测试范围
 2. **每个问题的章节**，包含：
    - 问题编号和标题
@@ -162,18 +171,18 @@ description: "网页应用探索性 QA：发现缺陷、收集证据、生成报
 
 以上所有浏览器操作都是 `browser_exec` 调用；下表列出上文用到的辅助函数和惯用写法。
 
-| 操作 | `browser_exec` 惯用写法 |
-|------|---------|
-| 跳转至指定 URL | 先调用一次 `new_tab(url)`（或在注册钩子前调用 `new_tab('about:blank')`），之后用 `goto_url(url)`；随后调用 `wait_for_load()` |
-| 页面状态 | `page_info()` |
-| DOM / 无障碍树 | 用 `js(...)` 提取，或 `cdp('Accessibility.getFullAXTree')` 并在 Python 中过滤 |
-| 点击 | `js("document.querySelector(sel).click()")` 或 `click_at_xy(x, y)` |
-| 在输入框中输入文字 | `fill_input(selector, text)` |
-| 滚动 | `js('window.scrollBy(0, 800)')` |
-| 后退 | `js('history.back()')` |
-| 按下按键 | `cdp('Input.dispatchKeyEvent', type='keyDown', key=..., code=..., windowsVirtualKeyCode=...)` + `keyUp` |
-| 截图 | `capture_screenshot()`（图片附在结果中；纯文本模型对该路径使用 `vision_analyze`） |
-| JS 控制台错误 | 通过 `cdp('Page.addScriptToEvaluateOnNewDocument', source=HOOK)` 挂钩，用 `js('window.__qa_errors || []')` 读取 |
+| 操作               | `browser_exec` 惯用写法                                                                                                      |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| 跳转至指定 URL     | 先调用一次 `new_tab(url)`（或在注册钩子前调用 `new_tab('about:blank')`），之后用 `goto_url(url)`；随后调用 `wait_for_load()` |
+| 页面状态           | `page_info()`                                                                                                                |
+| DOM / 无障碍树     | 用 `js(...)` 提取，或 `cdp('Accessibility.getFullAXTree')` 并在 Python 中过滤                                                |
+| 点击               | `js("document.querySelector(sel).click()")` 或 `click_at_xy(x, y)`                                                           |
+| 在输入框中输入文字 | `fill_input(selector, text)`                                                                                                 |
+| 滚动               | `js('window.scrollBy(0, 800)')`                                                                                              |
+| 后退               | `js('history.back()')`                                                                                                       |
+| 按下按键           | `cdp('Input.dispatchKeyEvent', type='keyDown', key=..., code=..., windowsVirtualKeyCode=...)` + `keyUp`                      |
+| 截图               | `capture_screenshot()`（图片附在结果中；纯文本模型对该路径使用 `vision_analyze`）                                            |
+| JS 控制台错误      | 通过 `cdp('Page.addScriptToEvaluateOnNewDocument', source=HOOK)` 挂钩，用 `js('window.__qa_errors                            |     | []')` 读取 |
 
 ## 使用技巧
 

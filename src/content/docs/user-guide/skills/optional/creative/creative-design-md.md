@@ -12,15 +12,15 @@ Author/validate/export Google's DESIGN.md token spec files.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/creative/design-md` |
-| Path | `optional-skills/creative/design-md` |
-| Version | `1.1.0` |
-| Author | Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `design`, `design-system`, `tokens`, `ui`, `accessibility`, `wcag`, `tailwind`, `dtcg`, `google` |
+|                |                                                                                                                                                                                                                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/creative/design-md`                                                                                                                                                                                                                             |
+| Path           | `optional-skills/creative/design-md`                                                                                                                                                                                                                                                                    |
+| Version        | `1.1.0`                                                                                                                                                                                                                                                                                                 |
+| Author         | Hermes Agent                                                                                                                                                                                                                                                                                            |
+| License        | MIT                                                                                                                                                                                                                                                                                                     |
+| Platforms      | linux, macos, windows                                                                                                                                                                                                                                                                                   |
+| Tags           | `design`, `design-system`, `tokens`, `ui`, `accessibility`, `wcag`, `tailwind`, `dtcg`, `google`                                                                                                                                                                                                        |
 | Related skills | [`popular-web-designs`](../../bundled/creative/creative-popular-web-designs.md), [`claude-design`](../../bundled/creative/creative-claude-design.md), [`excalidraw`](../../optional/creative/creative-excalidraw.md), [`architecture-diagram`](../../bundled/creative/creative-architecture-diagram.md) |
 
 ## Reference: full SKILL.md
@@ -36,7 +36,7 @@ DESIGN.md is Google's open spec (Apache-2.0, `google-labs-code/design.md`) for d
 - **YAML front matter** — machine-readable design tokens (normative values)
 - **Markdown body** — human-readable rationale, organized into canonical sections
 
-Tokens give exact values. Prose tells agents *why* those values exist and how to apply them. The CLI (`npx @google/design.md`) lints structure + WCAG contrast, diffs versions for regressions, and exports to Tailwind or W3C DTCG JSON.
+Tokens give exact values. Prose tells agents _why_ those values exist and how to apply them. The CLI (`npx @google/design.md`) lints structure + WCAG contrast, diffs versions for regressions, and exports to Tailwind or W3C DTCG JSON.
 
 ## When to use this skill
 
@@ -46,7 +46,7 @@ Tokens give exact values. Prose tells agents *why* those values exist and how to
 - User asks to port a style guide into a format agents can consume
 - User wants contrast / WCAG accessibility validation on their color palette
 
-For purely visual inspiration or layout examples, use `popular-web-designs` instead. For *process and taste* when designing a one-off HTML artifact from scratch (prototype, deck, landing page, component lab), use `claude-design`. This skill is for the *formal spec file* itself.
+For purely visual inspiration or layout examples, use `popular-web-designs` instead. For _process and taste_ when designing a one-off HTML artifact from scratch (prototype, deck, landing page, component lab), use `claude-design`. This skill is for the _formal spec file_ itself.
 
 ## File anatomy
 
@@ -108,12 +108,12 @@ Public Sans for everything except small all-caps labels...
 
 ## Token types
 
-| Type | Format | Example |
-|------|--------|---------|
-| Color | any CSS color (hex, `rgb()`, `oklch()`, named) | `"#1A1C1E"`, `"oklch(62% 0.18 250)"` |
-| Dimension | number + unit (`px`, `em`, `rem`) | `48px`, `-0.02em` |
-| Token reference | `{path.to.token}` | `{colors.primary}` |
-| Typography | object with `fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`, `fontFeature`, `fontVariation` | see above |
+| Type            | Format                                                                                                            | Example                              |
+| --------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Color           | any CSS color (hex, `rgb()`, `oklch()`, named)                                                                    | `"#1A1C1E"`, `"oklch(62% 0.18 250)"` |
+| Dimension       | number + unit (`px`, `em`, `rem`)                                                                                 | `48px`, `-0.02em`                    |
+| Token reference | `{path.to.token}`                                                                                                 | `{colors.primary}`                   |
+| Typography      | object with `fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`, `fontFeature`, `fontVariation` | see above                            |
 
 Component property whitelist: `backgroundColor`, `textColor`, `typography`, `rounded`, `padding`, `size`, `height`, `width`. Variants (hover, active, pressed) are **separate component entries** with related key names (`button-primary-hover`), not nested.
 

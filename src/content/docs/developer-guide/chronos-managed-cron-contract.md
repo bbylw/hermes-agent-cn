@@ -34,11 +34,11 @@ agent verifies NAS JWT → store CAS claim → run_one_job → re-arm next one-s
 
 ## Trust model (read this first)
 
-| Hop | Who calls whom | Auth mechanism | Verified by |
-|---|---|---|---|
-| 1 | agent → NAS (`provision`/`cancel`/`list`) | agent's existing **Nous Portal access token** (Bearer) — for hosted agent this is **bootstrap-session token** NAS planted in `auth.json` (client `hermes-cli-vps`), NOT an `agent:*` client token | NAS (its normal agent-token path) |
-| 2 | scheduler → NAS (`relay`) | scheduler's request **signature** | NAS (signature path it already has) |
-| 3 | NAS → agent (`/api/cron/fire`) | **short-lived NAS-minted JWT** (`aud=agent:{instance_id}`, `purpose=cron_fire`) | agent (PyJWT against NAS JWKS) |
+| Hop | Who calls whom                            | Auth mechanism                                                                                                                                                                                    | Verified by                         |
+| --- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| 1   | agent → NAS (`provision`/`cancel`/`list`) | agent's existing **Nous Portal access token** (Bearer) — for hosted agent this is **bootstrap-session token** NAS planted in `auth.json` (client `hermes-cli-vps`), NOT an `agent:*` client token | NAS (its normal agent-token path)   |
+| 2   | scheduler → NAS (`relay`)                 | scheduler's request **signature**                                                                                                                                                                 | NAS (signature path it already has) |
+| 3   | NAS → agent (`/api/cron/fire`)            | **short-lived NAS-minted JWT** (`aud=agent:{instance_id}`, `purpose=cron_fire`)                                                                                                                   | agent (PyJWT against NAS JWKS)      |
 
 > **Which token, exactly (hop 1).** A hosted agent never holds an `agent:{instance_id}` OAuth client credential — that shape minted only by interactive dashboard auth-code grant (browser user)。For all of its own outbound portal calls agent uses **bootstrap-session access token** (`resolve_nous_access_token`)，minted under bootstrap-only client `hermes-cli-vps` and seeded into container on first boot。NAS therefore must resolve calling agent's instance id from EITHER an `agent:{id}` client (self-hosted/dashboard callers) OR — for bootstrap token — from `AgentInstance.bootstrapSessionId` matching token's session id (`sid`), org-scoped。Fire JWT minted at hop 3 still carries `aud=agent:{instance_id}` regardless。(Gating hop 1 on `agent:*` client alone 403s every real hosted-agent provision — see `src/server/agent-cron/instance-auth.ts`。)
 
@@ -123,6 +123,7 @@ Gateway unreachable from hop 1 (scale-to-zero wake still booting, restart window
 ## Reconcile (self-healing)
 
 Agent reconciles desired (`jobs.json`) vs armed on:
+
 - `start()` (gateway boot / wake),
 - every successful job mutation (`on_jobs_changed`),
 - piggybacked after each fire (re-arm)。
@@ -133,19 +134,19 @@ Reconcile arms missing/changed-time jobs and cancels orphans。Missed provision 
 
 All non-secret (`cron.chronos.*` in `config.yaml`); agent holds no scheduler credentials。For hosted agents NAS sets these at provision time:
 
-| key | meaning |
-|---|---|
-| `cron.provider` | `"chronos"` to activate (empty = built-in ticker) |
-| `cron.chronos.portal_url` | NAS base URL (also expected JWT `iss`) |
-| `cron.chronos.callback_url` | agent's own public base URL for NAS→agent fires |
-| `cron.chronos.expected_audience` | this agent's JWT `aud` (`agent:{instance_id}`) |
-| `cron.chronos.nas_jwks_url` | NAS JWKS for verifying fire JWT |
+| key                              | meaning                                           |
+| -------------------------------- | ------------------------------------------------- |
+| `cron.provider`                  | `"chronos"` to activate (empty = built-in ticker) |
+| `cron.chronos.portal_url`        | NAS base URL (also expected JWT `iss`)            |
+| `cron.chronos.callback_url`      | agent's own public base URL for NAS→agent fires   |
+| `cron.chronos.expected_audience` | this agent's JWT `aud` (`agent:{instance_id}`)    |
+| `cron.chronos.nas_jwks_url`      | NAS JWKS for verifying fire JWT                   |
 
 NAS writes these into **root** Hermes home's `config.yaml` only (`HERMES_HOME=/opt/data` on hosted agents) and checks them there。They describe machine, not agent, so arming and both fire verifiers read every `cron.chronos.*` key from root config for every agent, whether request runs in multiplexed `/p/<profile>/` scope or process launched as agent (`plugins/cron_providers/chronos/settings.py`)。Named agent's own copy, taken when cloned or imported (possibly from another agent, or before host move), ignored。`cron.provider` still read from active agent。
 
 If `callback_url` / `portal_url` blank or agent has no Nous login, `is_available()` returns False and resolver falls back to built-in in-process ticker — cron never loses trigger。
 
-**Identity rejection at runtime (`403 invalid_client`).** `is_available()` config-only, so cannot tell whether stored Nous token is identity NAS maps to provisioned instance (hop 1 above)。When `provision` answers 403 `invalid_client` — token in `auth.json` is plain `hermes-cli` user login rather than `hermes-cli-vps` bootstrap session or `agent:*` client — rejection deterministic for life of credential: every arm, re-arm and `list` would fail same way, and `hermes auth` re-login makes it permanent (it *replaces* bootstrap session; only NAS can re-mint one)。Provider therefore logs ONE warning naming remedy, stops calling NAS, starts built-in ticker for rest of process so jobs keep firing on time instead of only through late misfire sweep (`cron.misfire_grace_minutes`)。Transient failures (5xx, transport) do not degrade; next reconcile retries them。
+**Identity rejection at runtime (`403 invalid_client`).** `is_available()` config-only, so cannot tell whether stored Nous token is identity NAS maps to provisioned instance (hop 1 above)。When `provision` answers 403 `invalid_client` — token in `auth.json` is plain `hermes-cli` user login rather than `hermes-cli-vps` bootstrap session or `agent:*` client — rejection deterministic for life of credential: every arm, re-arm and `list` would fail same way, and `hermes auth` re-login makes it permanent (it _replaces_ bootstrap session; only NAS can re-mint one)。Provider therefore logs ONE warning naming remedy, stops calling NAS, starts built-in ticker for rest of process so jobs keep firing on time instead of only through late misfire sweep (`cron.misfire_grace_minutes`)。Transient failures (5xx, transport) do not degrade; next reconcile retries them。
 
 **More than one profile.** NAS registry keyed by instance, not profile, so Chronos serves single-profile hosts only。Elsewhere gateway runs built-in ticker, and every arming path asks same `effective_cron_scheduler()`, so nothing armed in NAS。Gateway that fell back cancels one-shots armed for each profile's jobs at start (best-effort)。
 

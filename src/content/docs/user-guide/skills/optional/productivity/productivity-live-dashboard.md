@@ -12,15 +12,15 @@ Build self-updating dashboards from live sources.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/productivity/live-dashboard` |
-| Path | `optional-skills/productivity/live-dashboard` |
-| Version | `0.2.0` |
-| Author | Teknium (teknium1), Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `dashboards`, `monitoring`, `status`, `automation`, `reporting` |
+|                |                                                                                                                                                                                                                                                                                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/productivity/live-dashboard`                                                                                                                                                                                                                                                              |
+| Path           | `optional-skills/productivity/live-dashboard`                                                                                                                                                                                                                                                                                                     |
+| Version        | `0.2.0`                                                                                                                                                                                                                                                                                                                                           |
+| Author         | Teknium (teknium1), Hermes Agent                                                                                                                                                                                                                                                                                                                  |
+| License        | MIT                                                                                                                                                                                                                                                                                                                                               |
+| Platforms      | linux, macos, windows                                                                                                                                                                                                                                                                                                                             |
+| Tags           | `dashboards`, `monitoring`, `status`, `automation`, `reporting`                                                                                                                                                                                                                                                                                   |
 | Related skills | [`product-price-monitor`](../../bundled/productivity/productivity-product-price-monitor.md), [`competitor-news-monitor`](../../bundled/research/research-competitor-news-monitor.md), [`email-inbox-triage`](../../bundled/email/email-email-inbox-triage.md), [`google-workspace`](../../optional/productivity/productivity-google-workspace.md) |
 
 ## Reference: full SKILL.md

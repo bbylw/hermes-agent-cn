@@ -19,7 +19,7 @@ The sandbox gets `HTTPS_PROXY=http://host.docker.internal:9090`, `HTTP_PROXY=htt
 
 - It is **not** the inbound `hermes proxy` command, which is an OAuth aggregator reverse proxy. Different command (`hermes egress`), different direction.
 - It does **not** sit between your local terminal and providers — only between the sandbox and providers.
-- It does **not** rewrite credentials for in-process LLM calls the host process makes. Those continue to use your `.env` keys directly. The threat model is the *sandbox*, not the host.
+- It does **not** rewrite credentials for in-process LLM calls the host process makes. Those continue to use your `.env` keys directly. The threat model is the _sandbox_, not the host.
 
 ## Quick start
 
@@ -120,15 +120,15 @@ If your agent needs an upstream that isn't on the list — a self-hosted inferen
 
 Applied regardless of allowlist. These ranges are refused by iron-proxy at the network boundary, so a DNS rebinding attack via an allowlisted hostname can't reach IMDS or your internal network:
 
-| CIDR | Purpose |
-|---|---|
-| `127.0.0.0/8`, `::1/128` | Loopback (v4 + v6) |
-| `169.254.0.0/16`, `fe80::/10` | Link-local — **incl. AWS / GCP / Azure IMDS at `169.254.169.254`** |
-| `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` | RFC1918 |
-| `fc00::/7` | IPv6 ULA |
-| `::ffff:0:0/96` | IPv4-mapped IPv6 — closes the dual-stack IMDS bypass |
-| `100.64.0.0/10` | RFC6598 CGNAT (used by AWS VPC, K8s pod networks) |
-| `198.18.0.0/15` | RFC2544 benchmark range |
+| CIDR                                            | Purpose                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------ |
+| `127.0.0.0/8`, `::1/128`                        | Loopback (v4 + v6)                                                 |
+| `169.254.0.0/16`, `fe80::/10`                   | Link-local — **incl. AWS / GCP / Azure IMDS at `169.254.169.254`** |
+| `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16` | RFC1918                                                            |
+| `fc00::/7`                                      | IPv6 ULA                                                           |
+| `::ffff:0:0/96`                                 | IPv4-mapped IPv6 — closes the dual-stack IMDS bypass               |
+| `100.64.0.0/10`                                 | RFC6598 CGNAT (used by AWS VPC, K8s pod networks)                  |
+| `198.18.0.0/15`                                 | RFC2544 benchmark range                                            |
 
 To override: set `proxy.upstream_deny_cidrs` to your own list. To opt out entirely (e.g. for a hermetic test that needs to reach a loopback upstream): set it to an empty list `[]`.
 
@@ -149,12 +149,12 @@ If a hostile `ip` shim earlier on PATH had been able to inject a non-private IPv
 
 The `secrets` transform swaps the proxy token wherever it appears in a matched location — and it matches more than `Authorization: Bearer`:
 
-| Provider | Env var | Swapped in |
-|---|---|---|
-| OpenRouter, OpenAI, Groq, Together, DeepSeek, Mistral, xAI, Nous | `*_API_KEY` | `Authorization` header |
-| Anthropic native | `ANTHROPIC_API_KEY` | `x-api-key` + `Authorization` |
-| Azure OpenAI | `AZURE_OPENAI_API_KEY` | `api-key` + `Authorization` (`*.openai.azure.com`, `*.cognitiveservices.azure.com`, `*.services.ai.azure.com`) |
-| Google AI Studio (Gemini) | `GEMINI_API_KEY` / `GOOGLE_API_KEY` | `x-goog-api-key` header or `?key=` query param |
+| Provider                                                         | Env var                             | Swapped in                                                                                                     |
+| ---------------------------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| OpenRouter, OpenAI, Groq, Together, DeepSeek, Mistral, xAI, Nous | `*_API_KEY`                         | `Authorization` header                                                                                         |
+| Anthropic native                                                 | `ANTHROPIC_API_KEY`                 | `x-api-key` + `Authorization`                                                                                  |
+| Azure OpenAI                                                     | `AZURE_OPENAI_API_KEY`              | `api-key` + `Authorization` (`*.openai.azure.com`, `*.cognitiveservices.azure.com`, `*.services.ai.azure.com`) |
+| Google AI Studio (Gemini)                                        | `GEMINI_API_KEY` / `GOOGLE_API_KEY` | `x-goog-api-key` header or `?key=` query param                                                                 |
 
 `GEMINI_API_KEY` and `GOOGLE_API_KEY` are treated as one credential: a single proxy token is minted and injected into the sandbox under **both** names, and either name in your host env satisfies discovery.
 
@@ -162,10 +162,10 @@ The `secrets` transform swaps the proxy token wherever it appears in a matched l
 
 Auth schemes that involve request signing or SDK-minted OAuth cannot be swapped by a static header replacement — if their env vars are present, the sandbox holds **real credentials** for those providers and the egress isolation guarantee is incomplete for them:
 
-| Env var | Provider | Reason |
-|---|---|---|
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | AWS Bedrock / SageMaker | SigV4-signed requests |
-| `GOOGLE_APPLICATION_CREDENTIALS` | GCP Vertex AI | OAuth minted from a service-account file |
+| Env var                                      | Provider                | Reason                                   |
+| -------------------------------------------- | ----------------------- | ---------------------------------------- |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | AWS Bedrock / SageMaker | SigV4-signed requests                    |
+| `GOOGLE_APPLICATION_CREDENTIALS`             | GCP Vertex AI           | OAuth minted from a service-account file |
 
 These env vars are present on most developer laptops for unrelated tooling (terraform, gcloud, aws CLI, ECR push). They surface as warnings in the wizard and `hermes egress status` but never block the proxy from starting. If you don't use those providers from sandboxes, `unset` the vars to clear the warning.
 
@@ -203,10 +203,10 @@ The `proxy.allow_env_fallback: true` config flag opts back in to the legacy "sil
 
 ### Switching credential source
 
-| From | To | Command |
-|---|---|---|
-| env | bitwarden | `hermes egress setup --from-bitwarden` |
-| bitwarden | env | `hermes egress setup --no-bitwarden` |
+| From      | To        | Command                                |
+| --------- | --------- | -------------------------------------- |
+| env       | bitwarden | `hermes egress setup --from-bitwarden` |
+| bitwarden | env       | `hermes egress setup --no-bitwarden`   |
 
 **Re-running `hermes egress setup` WITHOUT either flag preserves the existing `credential_source`** — the wizard refuses to silently downgrade you back to env. This matters because once you've configured bitwarden mode, the rotation guarantee is what you signed up for; you have to explicitly say "I want env again" to change it.
 
@@ -286,18 +286,18 @@ entries without forcing a new download of valid files. See
 Daemon configuration, credentials, and logs remain agent-scoped under
 `$HERMES_HOME/proxy/` (`~/.hermes/proxy/` by default):
 
-| Path | Mode | Purpose |
-|---|---|---|
-| `~/.hermes/proxy/` (dir) | `0o700` | Owned + traversable by you only |
-| `ca.crt` | `0o644` | Public CA cert distributed into sandboxes |
-| `ca.key` | `0o600` | CA signing key — never leaves the host |
-| `proxy.yaml` | `0o600` | iron-proxy config; rewritten every `setup` |
-| `mappings.json` | `0o600` | Sandbox proxy token → upstream env var |
-| `mappings.json.rotated-*` | `0o600` | Backups created by `--rotate-tokens` |
-| `iron-proxy.pid` | `0o600` | PID of the running daemon |
-| `iron-proxy.nonce` | `0o600` | Per-start nonce for PID-recycle defense |
-| `iron-proxy.log` | `0o600` | Daemon stdout/stderr — **includes per-request records on v0.39** |
-| `audit.log` | `0o600` | Reserved for the dedicated per-request audit stream on future binary versions; pre-created so the privacy contract holds when upstream wires it in |
+| Path                      | Mode    | Purpose                                                                                                                                            |
+| ------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `~/.hermes/proxy/` (dir)  | `0o700` | Owned + traversable by you only                                                                                                                    |
+| `ca.crt`                  | `0o644` | Public CA cert distributed into sandboxes                                                                                                          |
+| `ca.key`                  | `0o600` | CA signing key — never leaves the host                                                                                                             |
+| `proxy.yaml`              | `0o600` | iron-proxy config; rewritten every `setup`                                                                                                         |
+| `mappings.json`           | `0o600` | Sandbox proxy token → upstream env var                                                                                                             |
+| `mappings.json.rotated-*` | `0o600` | Backups created by `--rotate-tokens`                                                                                                               |
+| `iron-proxy.pid`          | `0o600` | PID of the running daemon                                                                                                                          |
+| `iron-proxy.nonce`        | `0o600` | Per-start nonce for PID-recycle defense                                                                                                            |
+| `iron-proxy.log`          | `0o600` | Daemon stdout/stderr — **includes per-request records on v0.39**                                                                                   |
+| `audit.log`               | `0o600` | Reserved for the dedicated per-request audit stream on future binary versions; pre-created so the privacy contract holds when upstream wires it in |
 
 The CA private key is the most sensitive file. It's created with `0o600` from the first byte (no umask-window TOCTOU) and `O_NOFOLLOW` so a same-uid attacker can't redirect it via a planted symlink. The pidfile, nonce file, daemon log, and audit log get the same treatment.
 
@@ -350,21 +350,21 @@ A request to a non-allowlisted host (e.g. `https://attacker.example.com/leak?key
 
 When the Docker backend starts a container with `proxy.enabled: true` and the daemon is listening, it adds these arguments to `docker run`:
 
-| Arg | Purpose |
-|---|---|
-| `-v ~/.hermes/proxy/ca.crt:/etc/ssl/certs/hermes-egress-ca.crt:ro` | Read-only mount of the CA |
-| `-e HTTPS_PROXY=http://host.docker.internal:9090` | Python httpx / curl / go default transport / Node fetch |
-| `-e HTTP_PROXY=http://host.docker.internal:9091` | curl + wget for plain HTTP — the plain-HTTP forward listener lives on `tunnel_port + 1` |
-| `-e NO_PROXY=127.0.0.1,localhost,::1` | Loopback dev servers inside the sandbox bypass the proxy |
-| `-e REQUESTS_CA_BUNDLE=…ca.crt` | Python `requests` |
-| `-e SSL_CERT_FILE=…ca.crt` | Python `ssl` module / OpenSSL — **replaces** the system store |
-| `-e CURL_CA_BUNDLE=…ca.crt` | curl — **replaces** the system store |
-| `-e NODE_EXTRA_CA_CERTS=…ca.crt` | Node.js — **adds** to the system store |
-| `-e NODE_OPTIONS="<your value> --use-openssl-ca"` | Node.js — route through OpenSSL store (appended; your `--max-old-space-size` etc. are preserved) |
-| `-e HERMES_EGRESS_PROXY=1` | Sentinel the agent can read to know it's proxy-aware |
-| `-e OPENROUTER_API_KEY=<proxy-token>` | Standard provider env names receive proxy tokens so existing SDKs keep working |
-| `-e HERMES_PROXY_TOKEN_<NAME>=…` | Diagnostic alias for each mapping; same value as the standard provider env var |
-| `--add-host=host.docker.internal:host-gateway` | Linux-only; Docker Desktop maps it automatically |
+| Arg                                                                | Purpose                                                                                          |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `-v ~/.hermes/proxy/ca.crt:/etc/ssl/certs/hermes-egress-ca.crt:ro` | Read-only mount of the CA                                                                        |
+| `-e HTTPS_PROXY=http://host.docker.internal:9090`                  | Python httpx / curl / go default transport / Node fetch                                          |
+| `-e HTTP_PROXY=http://host.docker.internal:9091`                   | curl + wget for plain HTTP — the plain-HTTP forward listener lives on `tunnel_port + 1`          |
+| `-e NO_PROXY=127.0.0.1,localhost,::1`                              | Loopback dev servers inside the sandbox bypass the proxy                                         |
+| `-e REQUESTS_CA_BUNDLE=…ca.crt`                                    | Python `requests`                                                                                |
+| `-e SSL_CERT_FILE=…ca.crt`                                         | Python `ssl` module / OpenSSL — **replaces** the system store                                    |
+| `-e CURL_CA_BUNDLE=…ca.crt`                                        | curl — **replaces** the system store                                                             |
+| `-e NODE_EXTRA_CA_CERTS=…ca.crt`                                   | Node.js — **adds** to the system store                                                           |
+| `-e NODE_OPTIONS="<your value> --use-openssl-ca"`                  | Node.js — route through OpenSSL store (appended; your `--max-old-space-size` etc. are preserved) |
+| `-e HERMES_EGRESS_PROXY=1`                                         | Sentinel the agent can read to know it's proxy-aware                                             |
+| `-e OPENROUTER_API_KEY=<proxy-token>`                              | Standard provider env names receive proxy tokens so existing SDKs keep working                   |
+| `-e HERMES_PROXY_TOKEN_<NAME>=…`                                   | Diagnostic alias for each mapping; same value as the standard provider env var                   |
+| `--add-host=host.docker.internal:host-gateway`                     | Linux-only; Docker Desktop maps it automatically                                                 |
 
 #### Node.js asymmetric CA caveat
 
@@ -404,7 +404,7 @@ Beyond that, every `start_proxy` plants a fresh random nonce in two places:
 - `HERMES_IRON_PROXY_NONCE=<nonce>` in the daemon's env
 - `~/.hermes/proxy/iron-proxy.nonce` (0o600 sibling of the pidfile)
 
-When `hermes egress stop` (or any other `_pid_alive` check) wants to confirm a PID still refers to *our* daemon — not an unrelated process that was assigned the same PID after iron-proxy crashed — it reads `/proc/<pid>/environ` and looks for the nonce. The on-disk copy is what makes this work across CLI invocations (the in-memory `_proxy_nonce` is per-process and resets on every `hermes` invocation).
+When `hermes egress stop` (or any other `_pid_alive` check) wants to confirm a PID still refers to _our_ daemon — not an unrelated process that was assigned the same PID after iron-proxy crashed — it reads `/proc/<pid>/environ` and looks for the nonce. The on-disk copy is what makes this work across CLI invocations (the in-memory `_proxy_nonce` is per-process and resets on every `hermes` invocation).
 
 If the nonce check fails, the code falls back to matching `argv[0]` basename against `iron-proxy`. `stop_proxy` additionally captures `/proc/<pid>/stat` starttime before SIGTERM and re-verifies after the 5s grace window — if starttime drifted, the PID was recycled mid-wait and SIGKILL is suppressed with a warning.
 
@@ -421,8 +421,8 @@ If the nonce check fails, the code falls back to matching `argv[0]` basename aga
 
 **What it does NOT protect against:**
 
-- A compromised host process. If the agent process itself is compromised, real keys in the host's `~/.hermes/.env` are exposed regardless. This is a defense-in-depth feature for *sandbox* compromise, not host compromise.
-- **Loss of the trusted-proxy boundary itself.** The token-swap guarantee assumes the sandbox trusts the mounted CA cert (`/etc/ssl/certs/hermes-egress-ca.crt`) and that traffic actually reaches *our* iron-proxy. If the CA private key is stolen, or sandbox egress is redirected to attacker-controlled proxy infrastructure, an adversary-in-the-middle can present a valid leaf cert and the proxy tokens are no longer a meaningful boundary (cf. [MITRE ATT&CK T1588.004](https://attack.mitre.org/techniques/T1588/004/) — obtained TLS certificate material enabling AiTM). Protect the CA key (it's `0600`, host-only) and the proxy endpoint accordingly.
+- A compromised host process. If the agent process itself is compromised, real keys in the host's `~/.hermes/.env` are exposed regardless. This is a defense-in-depth feature for _sandbox_ compromise, not host compromise.
+- **Loss of the trusted-proxy boundary itself.** The token-swap guarantee assumes the sandbox trusts the mounted CA cert (`/etc/ssl/certs/hermes-egress-ca.crt`) and that traffic actually reaches _our_ iron-proxy. If the CA private key is stolen, or sandbox egress is redirected to attacker-controlled proxy infrastructure, an adversary-in-the-middle can present a valid leaf cert and the proxy tokens are no longer a meaningful boundary (cf. [MITRE ATT&CK T1588.004](https://attack.mitre.org/techniques/T1588/004/) — obtained TLS certificate material enabling AiTM). Protect the CA key (it's `0600`, host-only) and the proxy endpoint accordingly.
 - Sandbox processes that bypass `HTTPS_PROXY` by using a raw socket. The proxy can't intercept what doesn't route to it. Node.js is partially mitigated via `NODE_OPTIONS=--use-openssl-ca` (see caveat above).
 - Credential files explicitly mounted into Docker (`terminal.credential_files` or skill-registered mounts). Egress protects provider env vars; it does not inspect arbitrary mounted files. Do not mount real provider credentials into an enforced egress sandbox.
 - Allowlisted-host data exfiltration. If `api.openai.com` is allowed, an agent could embed exfil data in a request body to that host. The daemon log captures the request happened but doesn't prevent it.

@@ -43,12 +43,12 @@ tools available in every process type —— CLI、TUI、gateway 和 cron ——
 
 With `a2a` toolset enabled，agent gets：
 
-| Tool | What it does |
-|---|---|
-| `a2a_discover(url)` | Fetch and summarize peer's Agent Card |
-| `a2a_call(agent, message, context_id?)` | Send task，get reply；multi-turn via `context_id` |
-| `a2a_list()` | Configured peers、saved conversations、metrics |
-| `a2a_history(context_id)` | Recall persisted A2A conversation |
+| Tool                                          | What it does                                                                    |
+| --------------------------------------------- | ------------------------------------------------------------------------------- |
+| `a2a_discover(url)`                           | Fetch and summarize peer's Agent Card                                           |
+| `a2a_call(agent, message, context_id?)`       | Send task，get reply；multi-turn via `context_id`                               |
+| `a2a_list()`                                  | Configured peers、saved conversations、metrics                                  |
+| `a2a_history(context_id)`                     | Recall persisted A2A conversation                                               |
 | `a2a_orchestrate(capability, message, mode?)` | Fan task out to every peer advertising a capability（`all` / `first` / `best`） |
 
 Configure known peers in `config.yaml`:
@@ -62,7 +62,7 @@ a2a_agents:
     capabilities: [web_search, research]
 ```
 
-Then just ask: *“Ask the researcher agent to summarize today's arXiv postings.”* Direct URLs work too —— `a2a_call` accepts any A2A endpoint。
+Then just ask: _“Ask the researcher agent to summarize today's arXiv postings.”_ Direct URLs work too —— `a2a_call` accepts any A2A endpoint。
 
 ## Inbound: being callable
 
@@ -102,23 +102,23 @@ Secure by default；every widening step explicit：
 
 ## Configuration reference
 
-| Env var | Default | Meaning |
-|---|---|---|
-| `A2A_PEER_TOKENS` | _(unset)_ | Per-peer credentials `name:token,…`（preferred） |
-| `A2A_BEARER_TOKEN` | _(unset)_ | Shared token；identity falls back to caller IP |
-| `A2A_HOST` | `127.0.0.1` | Bind host —— only widens when token set。IPv6 literals such as `::1` or `::` work too，bare or bracketed (`[::1]`) |
-| `A2A_PORT` | `9900` | Inbound port |
-| `A2A_AGENT_NAME` | hostname-derived | Name on Agent Card |
-| `A2A_PUBLIC_URL` | _(unset)_ | Routable URL advertised on card（reverse proxies / k8s） |
-| `A2A_TRUSTED_PEERS` | _(unset)_ | Allow-list of authenticated identities |
-| `A2A_ALLOW_ALL_USERS` | `false` | Allow any authenticated peer（dev only） |
-| `A2A_RATE_LIMIT` | `60` | Requests/minute per identity |
-| `A2A_MAX_PINGPONG_TURNS` | `5` | Anti-loop turn cap per context（max 20） |
-| `A2A_REPLY_TIMEOUT` | `300` | Seconds to wait for agent's reply。Orphan-task sweep never fails task before this window elapses（floor 300s），and never while request still waiting on it |
-| `A2A_TRUSTED_SIGNERS` | _(unset)_ | JWKS（inline JSON or file path）of public keys that may sign peer's Agent Card。When set，card whose signature does not verify against one refused |
-| `A2A_REQUIRE_CARD_SIGNATURE` | `false` | Also refuse peer whose card unsigned or cannot be fetched（calls never fall back to configured URL） |
-| `A2A_PUSH_SECRET` | bearer token | HMAC secret for push-notification signing |
-| `A2A_ADVERTISED_TOOLSETS` | all registered | Restrict which skills appear on Agent Card |
+| Env var                      | Default          | Meaning                                                                                                                                                     |
+| ---------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `A2A_PEER_TOKENS`            | _(unset)_        | Per-peer credentials `name:token,…`（preferred）                                                                                                            |
+| `A2A_BEARER_TOKEN`           | _(unset)_        | Shared token；identity falls back to caller IP                                                                                                              |
+| `A2A_HOST`                   | `127.0.0.1`      | Bind host —— only widens when token set。IPv6 literals such as `::1` or `::` work too，bare or bracketed (`[::1]`)                                          |
+| `A2A_PORT`                   | `9900`           | Inbound port                                                                                                                                                |
+| `A2A_AGENT_NAME`             | hostname-derived | Name on Agent Card                                                                                                                                          |
+| `A2A_PUBLIC_URL`             | _(unset)_        | Routable URL advertised on card（reverse proxies / k8s）                                                                                                    |
+| `A2A_TRUSTED_PEERS`          | _(unset)_        | Allow-list of authenticated identities                                                                                                                      |
+| `A2A_ALLOW_ALL_USERS`        | `false`          | Allow any authenticated peer（dev only）                                                                                                                    |
+| `A2A_RATE_LIMIT`             | `60`             | Requests/minute per identity                                                                                                                                |
+| `A2A_MAX_PINGPONG_TURNS`     | `5`              | Anti-loop turn cap per context（max 20）                                                                                                                    |
+| `A2A_REPLY_TIMEOUT`          | `300`            | Seconds to wait for agent's reply。Orphan-task sweep never fails task before this window elapses（floor 300s），and never while request still waiting on it |
+| `A2A_TRUSTED_SIGNERS`        | _(unset)_        | JWKS（inline JSON or file path）of public keys that may sign peer's Agent Card。When set，card whose signature does not verify against one refused          |
+| `A2A_REQUIRE_CARD_SIGNATURE` | `false`          | Also refuse peer whose card unsigned or cannot be fetched（calls never fall back to configured URL）                                                        |
+| `A2A_PUSH_SECRET`            | bearer token     | HMAC secret for push-notification signing                                                                                                                   |
+| `A2A_ADVERTISED_TOOLSETS`    | all registered   | Restrict which skills appear on Agent Card                                                                                                                  |
 
 Behind reverse proxy or Kubernetes Service，set `A2A_PUBLIC_URL`（or rely on `X-Forwarded-Host`/`X-Forwarded-Proto`）so Agent Card advertises URL peers can actually call back。
 

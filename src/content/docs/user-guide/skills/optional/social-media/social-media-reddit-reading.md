@@ -12,15 +12,15 @@ description: "Read Reddit: subreddits, search, threads, users"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/social-media/reddit-reading` 安装 |
-| 路径 | `optional-skills/social-media/reddit-reading` |
-| 版本 | `1.0.0` |
-| 作者 | Teknium (teknium1), Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `Reddit`、`Social Media`、`Research`、`Discussions`、`Community` |
+|          |                                                                                                                                                                                                                                                                                   |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 —— 通过 `hermes skills install official/social-media/reddit-reading` 安装                                                                                                                                                                                                    |
+| 路径     | `optional-skills/social-media/reddit-reading`                                                                                                                                                                                                                                     |
+| 版本     | `1.0.0`                                                                                                                                                                                                                                                                           |
+| 作者     | Teknium (teknium1), Hermes Agent                                                                                                                                                                                                                                                  |
+| 许可证   | MIT                                                                                                                                                                                                                                                                               |
+| 平台     | linux, macos, windows                                                                                                                                                                                                                                                             |
+| 标签     | `Reddit`、`Social Media`、`Research`、`Discussions`、`Community`                                                                                                                                                                                                                  |
 | 相关技能 | [`rss-feeds`](../../optional/research/research-rss-feeds.md)、[`grounded-citations`](../../bundled/research/research-grounded-citations.md)、[`blocked-page-recovery`](../../bundled/web/web-blocked-page-recovery.md)、[`xurl`](../../bundled/social-media/social-media-xurl.md) |
 
 ## 参考：完整 SKILL.md
@@ -52,12 +52,12 @@ REDDIT_CLIENT_SECRET=...
 
 This is an application registration，not a login：script uses app-only `client_credentials` grant，never username、password 或 browser cookie，never acts as user。With both values set it switches to OAuth API automatically（~100 requests per minute、scores、nested comments、`num_comments`）；if missing 或 rejected it falls back to anonymous feeds 并 says so on stderr。
 
-| | Anonymous feeds (default) | OAuth app credentials |
-|---|---|---|
-| Setup | nothing | 1-minute app registration，two `.env` values |
-| Rate limit | ~1 request / minute / IP | ~100 requests / minute |
-| Thread data | post + top-level comments，no scores | nested comments、scores、comment counts |
-| Acts as a user | no | no |
+|                | Anonymous feeds (default)            | OAuth app credentials                        |
+| -------------- | ------------------------------------ | -------------------------------------------- |
+| Setup          | nothing                              | 1-minute app registration，two `.env` values |
+| Rate limit     | ~1 request / minute / IP             | ~100 requests / minute                       |
+| Thread data    | post + top-level comments，no scores | nested comments、scores、comment counts      |
+| Acts as a user | no                                   | no                                           |
 
 ## How to Run
 
@@ -76,14 +76,14 @@ python3 scripts/reddit.py --json search "topic"                  # machine-reada
 
 Every command works on both backends；script chooses backend，you never pass flag。
 
-| Need | Command | Anonymous | OAuth |
-|---|---|---|---|
-| Subreddit front page | `sub NAME --sort hot\|new\|top\|rising [--time week]` | ✔ | ✔ |
-| Search all of Reddit | `search "q" --sort relevance\|new\|top\|comments` | ✔ | ✔ |
-| Search one subreddit | `search "q" --sub NAME` | ✔ | ✔ |
-| Thread + comments | `thread URL --limit N` | ✔ top-level only, no scores | ✔ nested, scores |
-| User posts/comments | `user NAME` | ✔ | ✔ |
-| Backend + rate limit | `doctor` | ✔ | ✔ |
+| Need                 | Command                                               | Anonymous                   | OAuth            |
+| -------------------- | ----------------------------------------------------- | --------------------------- | ---------------- |
+| Subreddit front page | `sub NAME --sort hot\|new\|top\|rising [--time week]` | ✔                           | ✔                |
+| Search all of Reddit | `search "q" --sort relevance\|new\|top\|comments`     | ✔                           | ✔                |
+| Search one subreddit | `search "q" --sub NAME`                               | ✔                           | ✔                |
+| Thread + comments    | `thread URL --limit N`                                | ✔ top-level only, no scores | ✔ nested, scores |
+| User posts/comments  | `user NAME`                                           | ✔                           | ✔                |
+| Backend + rate limit | `doctor`                                              | ✔                           | ✔                |
 
 ## Procedure
 

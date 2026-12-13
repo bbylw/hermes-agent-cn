@@ -197,21 +197,22 @@ requires_env:
 
 完整契约位于 `agent/image_gen_provider.py`。通常需要覆盖的方法：
 
-| 成员 | 必须 | 默认值 | 用途 |
-|---|---|---|---|
-| `name` | ✅ | — | 在 `image_gen.provider` 配置中使用的稳定 id |
-| `display_name` | — | `name.title()` | 在 `hermes tools` 中显示的标签 |
-| `is_available()` | — | `True` | 缺少凭据/依赖时的拦截门控 |
-| `list_models()` | — | `[]` | `hermes tools` 模型选择器的目录 |
-| `default_model()` | — | `list_models()` 的第一项 | 未配置模型时的回退 |
-| `get_setup_schema()` | — | 最小值 | 选择器元数据 + 环境变量提示 |
-| `generate(prompt, aspect_ratio, **kwargs)` | ✅ | — | 实际调用 |
+| 成员                                       | 必须 | 默认值                   | 用途                                        |
+| ------------------------------------------ | ---- | ------------------------ | ------------------------------------------- |
+| `name`                                     | ✅   | —                        | 在 `image_gen.provider` 配置中使用的稳定 id |
+| `display_name`                             | —    | `name.title()`           | 在 `hermes tools` 中显示的标签              |
+| `is_available()`                           | —    | `True`                   | 缺少凭据/依赖时的拦截门控                   |
+| `list_models()`                            | —    | `[]`                     | `hermes tools` 模型选择器的目录             |
+| `default_model()`                          | —    | `list_models()` 的第一项 | 未配置模型时的回退                          |
+| `get_setup_schema()`                       | —    | 最小值                   | 选择器元数据 + 环境变量提示                 |
+| `generate(prompt, aspect_ratio, **kwargs)` | ✅   | —                        | 实际调用                                    |
 
 ## 响应格式
 
 `generate()` 必须返回通过 `success_response()` 或 `error_response()` 构建的字典。两者均位于 `agent/image_gen_provider.py`。
 
 **成功：**
+
 ```python
 success_response(
     image=<url-or-absolute-path>,
@@ -224,6 +225,7 @@ success_response(
 ```
 
 **错误：**
+
 ```python
 error_response(
     error="human-readable message",

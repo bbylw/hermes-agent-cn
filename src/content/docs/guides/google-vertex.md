@@ -63,8 +63,8 @@ model:
   provider: vertex
 
 vertex:
-  project_id: my-gcp-project   # 留空 → 使用凭证中嵌入的项目
-  region: global               # Gemini 3.x 预览需要 "global"
+  project_id: my-gcp-project # 留空 → 使用凭证中嵌入的项目
+  region: global # Gemini 3.x 预览需要 "global"
 ```
 
 :::tip[环境变量优先于 config.yaml]
@@ -86,18 +86,18 @@ vertex:
 
 Vertex 要求模型 ID 带 `google/` 厂商前缀。`hermes model` 选择器提供：
 
-| 模型 | ID |
-|-------|----|
-| Gemini 3.8 Flash | `google/gemini-3.8-flash` |
-| Gemini 4 Neon | `google/gemini-4-neon` |
-| Gemini 4 Hydrogen | `google/gemini-4-hydrogen` |
-| Gemini 4 Carbon | `google/gemini-4-carbon` |
-| Gemini 4 Argon | `google/gemini-4-argon` |
-| Gemini 3.7 Flash | `google/gemini-3.7-flash` |
-| Gemini 3.1 Pro Preview | `google/gemini-3.1-pro-preview` |
-| Gemini 3 Pro Preview | `google/gemini-3-pro-preview` |
-| Gemini 3 Flash Preview | `google/gemini-3-flash-preview` |
-| Gemini 3.5 Flash-Lite | `google/gemini-3.5-flash-lite` |
+| 模型                          | ID                                     |
+| ----------------------------- | -------------------------------------- |
+| Gemini 3.8 Flash              | `google/gemini-3.8-flash`              |
+| Gemini 4 Neon                 | `google/gemini-4-neon`                 |
+| Gemini 4 Hydrogen             | `google/gemini-4-hydrogen`             |
+| Gemini 4 Carbon               | `google/gemini-4-carbon`               |
+| Gemini 4 Argon                | `google/gemini-4-argon`                |
+| Gemini 3.7 Flash              | `google/gemini-3.7-flash`              |
+| Gemini 3.1 Pro Preview        | `google/gemini-3.1-pro-preview`        |
+| Gemini 3 Pro Preview          | `google/gemini-3-pro-preview`          |
+| Gemini 3 Flash Preview        | `google/gemini-3-flash-preview`        |
+| Gemini 3.5 Flash-Lite         | `google/gemini-3.5-flash-lite`         |
 | Gemini 3.1 Flash Lite Preview | `google/gemini-3.1-flash-lite-preview` |
 
 :::warning[Gemini 2.5 弃用（12 月 1 日）]

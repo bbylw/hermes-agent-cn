@@ -8,11 +8,11 @@ description: "使用 Nix 安装和部署 Hermes Agent——从快速 `nix run` �
 
 Hermes Agent 提供了一个 Nix flake，支持三个层级的集成：
 
-| 层级 | 适用对象 | 提供内容 |
-|-------|-------------|--------------|
-| **`nix run` / `nix profile install`** | 任意 Nix 用户（macOS、Linux） | 包含所有依赖的预构建二进制文件——然后使用标准 CLI 工作流 |
-| **NixOS 模块（原生）** | NixOS 服务器部署 | 声明式配置、加固的 systemd 服务、托管密钥 |
-| **NixOS 模块（容器）** | 需要自我修改能力的 Agent | 以上所有功能，加上一个持久化 Ubuntu 容器，Agent 可在其中执行 `apt`/`pip`/`npm install` |
+| 层级                                  | 适用对象                      | 提供内容                                                                               |
+| ------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------- |
+| **`nix run` / `nix profile install`** | 任意 Nix 用户（macOS、Linux） | 包含所有依赖的预构建二进制文件——然后使用标准 CLI 工作流                                |
+| **NixOS 模块（原生）**                | NixOS 服务器部署              | 声明式配置、加固的 systemd 服务、托管密钥                                              |
+| **NixOS 模块（容器）**                | 需要自我修改能力的 Agent      | 以上所有功能，加上一个持久化 Ubuntu 容器，Agent 可在其中执行 `apt`/`pip`/`npm install` |
 
 :::info[与标准安装的区别]
 `curl | bash` 安装程序自行管理 Python、Node 及依赖项。Nix flake 替代了所有这些——每个 Python 依赖都是由 [uv2nix](https://github.com/pyproject-nix/uv2nix) 构建的 Nix derivation，运行时工具（Node.js、git、ripgrep、ffmpeg）已封装进二进制文件的 PATH 中。不需要运行时 pip，不需要激活 venv，不需要 `npm install`。
@@ -190,13 +190,13 @@ hermes config       # 显示生成的配置
 
 模块支持两种模式，由 `container.enable` 控制：
 
-| | **原生**（默认） | **容器** |
-|---|---|---|
-| 运行方式 | 主机上加固的 systemd 服务 | 持久化 Ubuntu 容器，`/nix/store` 以只读方式绑定挂载 |
-| 安全性 | `NoNewPrivileges`、`ProtectSystem=strict`、`PrivateTmp` | 容器隔离，内部以非特权用户运行 |
-| Agent 可自行安装包 | 否——仅限 Nix 提供的 PATH 上的工具 | 是——`apt`、`pip`、`npm` 安装的包在重启后持久保留 |
-| 配置界面 | 相同 | 相同 |
-| 适用场景 | 标准部署、最高安全性、可重现性 | Agent 需要运行时安装包、可变环境、实验性工具 |
+|                    | **原生**（默认）                                        | **容器**                                            |
+| ------------------ | ------------------------------------------------------- | --------------------------------------------------- |
+| 运行方式           | 主机上加固的 systemd 服务                               | 持久化 Ubuntu 容器，`/nix/store` 以只读方式绑定挂载 |
+| 安全性             | `NoNewPrivileges`、`ProtectSystem=strict`、`PrivateTmp` | 容器隔离，内部以非特权用户运行                      |
+| Agent 可自行安装包 | 否——仅限 Nix 提供的 PATH 上的工具                       | 是——`apt`、`pip`、`npm` 安装的包在重启后持久保留    |
+| 配置界面           | 相同                                                    | 相同                                                |
+| 适用场景           | 标准部署、最高安全性、可重现性                          | Agent 需要运行时安装包、可变环境、实验性工具        |
 
 启用容器模式只需添加一行：
 
@@ -323,22 +323,22 @@ services.hermes-agent.configFile = /etc/hermes/config.yaml;
 
 Nix 用户最常见自定义需求的快速参考：
 
-| 我想要... | 选项 | 示例 |
-|---|---|---|
-| 更改 LLM 模型 | `settings.model.default` | `"anthropic/claude-sonnet-4"` |
-| 使用不同的提供商端点 | `settings.model.base_url` | `"https://openrouter.ai/api/v1"` |
-| 添加 API 密钥 | `environmentFiles` | `[ config.sops.secrets."hermes-env".path ]` |
-| 给 Agent 设置个性 | `${services.hermes-agent.stateDir}/.hermes/SOUL.md` | 直接管理该文件 |
-| 添加 MCP 工具服务器 | `mcpServers.<name>` | 参见 [MCP 服务器](#mcp-服务器) |
-| 将主机目录挂载到容器 | `container.extraVolumes` | `[ "/data:/data:rw" ]` |
-| 为容器传入 GPU 访问 | `container.extraOptions` | `[ "--gpus" "all" ]` |
-| 使用 Podman 替代 Docker | `container.backend` | `"podman"` |
-| 在主机 CLI 和容器间共享状态 | `container.hostUsers` | `[ "sidbin" ]` |
-| 为 Agent 提供额外工具 | `extraPackages` | `[ pkgs.pandoc pkgs.imagemagick ]` |
-| 使用自定义基础镜像 | `container.image` | `"ubuntu:24.04"` |
-| 覆盖 hermes 包 | `package` | `inputs.hermes-agent.packages.${system}.default.override { ... }` |
-| 更改状态目录 | `stateDir` | `"/opt/hermes"` |
-| 设置 Agent 的工作目录 | `workingDirectory` | `"/home/user/projects"` |
+| 我想要...                   | 选项                                                | 示例                                                              |
+| --------------------------- | --------------------------------------------------- | ----------------------------------------------------------------- |
+| 更改 LLM 模型               | `settings.model.default`                            | `"anthropic/claude-sonnet-4"`                                     |
+| 使用不同的提供商端点        | `settings.model.base_url`                           | `"https://openrouter.ai/api/v1"`                                  |
+| 添加 API 密钥               | `environmentFiles`                                  | `[ config.sops.secrets."hermes-env".path ]`                       |
+| 给 Agent 设置个性           | `${services.hermes-agent.stateDir}/.hermes/SOUL.md` | 直接管理该文件                                                    |
+| 添加 MCP 工具服务器         | `mcpServers.<name>`                                 | 参见 [MCP 服务器](#mcp-服务器)                                    |
+| 将主机目录挂载到容器        | `container.extraVolumes`                            | `[ "/data:/data:rw" ]`                                            |
+| 为容器传入 GPU 访问         | `container.extraOptions`                            | `[ "--gpus" "all" ]`                                              |
+| 使用 Podman 替代 Docker     | `container.backend`                                 | `"podman"`                                                        |
+| 在主机 CLI 和容器间共享状态 | `container.hostUsers`                               | `[ "sidbin" ]`                                                    |
+| 为 Agent 提供额外工具       | `extraPackages`                                     | `[ pkgs.pandoc pkgs.imagemagick ]`                                |
+| 使用自定义基础镜像          | `container.image`                                   | `"ubuntu:24.04"`                                                  |
+| 覆盖 hermes 包              | `package`                                           | `inputs.hermes-agent.packages.${system}.default.override { ... }` |
+| 更改状态目录                | `stateDir`                                          | `"/opt/hermes"`                                                   |
+| 设置 Agent 的工作目录       | `workingDirectory`                                  | `"/home/user/projects"`                                           |
 
 ---
 
@@ -371,9 +371,9 @@ Nix 表达式中的值会进入 `/nix/store`，该目录是全局可读的。请
 ```yaml
 # secrets/hermes.yaml（使用 sops 加密）
 hermes-env: |
-    OPENROUTER_API_KEY=sk-or-...
-    TELEGRAM_BOT_TOKEN=123456:ABC...
-    ANTHROPIC_API_KEY=sk-ant-...
+  OPENROUTER_API_KEY=sk-or-...
+  TELEGRAM_BOT_TOKEN=123456:ABC...
+  ANTHROPIC_API_KEY=sk-ant-...
 ```
 
 ### agenix
@@ -544,13 +544,13 @@ scp "${state_files[@]}" server:/var/lib/hermes/.hermes/mcp-tokens/
 
 当 hermes 通过 NixOS 模块运行时，以下 CLI 命令会被**屏蔽**，并显示指向 `configuration.nix` 的描述性错误：
 
-| 被屏蔽的命令 | 原因 |
-|---|---|
-| `hermes setup` | 配置是声明式的——请在 Nix 配置中编辑 `settings` |
-| `hermes config edit` | 配置由 `settings` 生成 |
-| `hermes config set <key> <value>` | 配置由 `settings` 生成 |
-| `hermes gateway install` | systemd 服务由 NixOS 管理 |
-| `hermes gateway uninstall` | systemd 服务由 NixOS 管理 |
+| 被屏蔽的命令                      | 原因                                           |
+| --------------------------------- | ---------------------------------------------- |
+| `hermes setup`                    | 配置是声明式的——请在 Nix 配置中编辑 `settings` |
+| `hermes config edit`              | 配置由 `settings` 生成                         |
+| `hermes config set <key> <value>` | 配置由 `settings` 生成                         |
+| `hermes gateway install`          | systemd 服务由 NixOS 管理                      |
+| `hermes gateway uninstall`        | systemd 服务由 NixOS 管理                      |
 
 这可以防止 Nix 声明的内容与磁盘上实际内容之间产生漂移。检测使用两个信号：
 
@@ -597,15 +597,15 @@ Nix 构建的二进制文件能在 Ubuntu 容器内运行，是因为 `/nix/stor
 
 ### 各事件的持久性
 
-| 事件 | 容器重建？ | `/data`（状态） | `/home/hermes` | 可写层（`apt`/`pip`/`npm`） |
-|---|---|---|---|---|
-| `systemctl restart hermes-agent` | 否 | 保留 | 保留 | 保留 |
-| `nixos-rebuild switch`（代码变更） | 否（更新符号链接） | 保留 | 保留 | 保留 |
-| 主机重启 | 否 | 保留 | 保留 | 保留 |
-| `nix-collect-garbage` | 否（GC root） | 保留 | 保留 | 保留 |
-| 镜像变更（`container.image`） | **是** | 保留 | 保留 | **丢失** |
-| 卷/选项变更 | **是** | 保留 | 保留 | **丢失** |
-| `environment`/`environmentFiles` 变更 | 否 | 保留 | 保留 | 保留 |
+| 事件                                  | 容器重建？         | `/data`（状态） | `/home/hermes` | 可写层（`apt`/`pip`/`npm`） |
+| ------------------------------------- | ------------------ | --------------- | -------------- | --------------------------- |
+| `systemctl restart hermes-agent`      | 否                 | 保留            | 保留           | 保留                        |
+| `nixos-rebuild switch`（代码变更）    | 否（更新符号链接） | 保留            | 保留           | 保留                        |
+| 主机重启                              | 否                 | 保留            | 保留           | 保留                        |
+| `nix-collect-garbage`                 | 否（GC root）      | 保留            | 保留           | 保留                        |
+| 镜像变更（`container.image`）         | **是**             | 保留            | 保留           | **丢失**                    |
+| 卷/选项变更                           | **是**             | 保留            | 保留           | **丢失**                    |
+| `environment`/`environmentFiles` 变更 | 否                 | 保留            | 保留           | 保留                        |
 
 仅当容器的**身份哈希**发生变化时才会重建容器。哈希涵盖：schema 版本、镜像、`extraVolumes`、`extraOptions` 和入口点脚本。环境变量、settings、文档或 hermes 包本身的变更**不会**触发重建。
 
@@ -680,12 +680,12 @@ services.hermes-agent.extraDependencyGroups = [ "mistral" ];
 
 **何时使用哪个：**
 
-| 需求 | 选项 |
-|------|--------|
-| 启用 pyproject.toml 可选 extra | `extraDependencyGroups` |
-| 添加不在 pyproject.toml 中的外部 Python 插件 | `extraPythonPackages` |
-| 添加系统二进制文件（pandoc、jq 等） | `extraPackages` |
-| 添加基于目录的插件源码树 | `extraPlugins` |
+| 需求                                         | 选项                    |
+| -------------------------------------------- | ----------------------- |
+| 启用 pyproject.toml 可选 extra               | `extraDependencyGroups` |
+| 添加不在 pyproject.toml 中的外部 Python 插件 | `extraPythonPackages`   |
+| 添加系统二进制文件（pandoc、jq 等）          | `extraPackages`         |
+| 添加基于目录的插件源码树                     | `extraPlugins`          |
 
 ### 组合使用
 
@@ -795,14 +795,14 @@ nix build .#checks.x86_64-linux.config-roundtrip    # 合并脚本保留用户�
 <details>
 <summary><strong>每项检查的验证内容</strong></summary>
 
-| 检查 | 测试内容 |
-|---|---|
-| `package-contents` | `hermes` 和 `hermes-agent` 二进制文件存在且 `hermes --version` 可运行 |
-| `entry-points-sync` | `pyproject.toml` 中 `[project.scripts]` 的每个条目在 Nix 包中都有对应的封装二进制文件 |
-| `cli-commands` | `hermes --help` 暴露 `gateway` 和 `config` 子命令 |
-| `managed-guard` | `HERMES_MANAGED=true hermes config set ...` 打印 NixOS 错误 |
-| `bundled-skills` | skills 目录存在，包含 SKILL.md 文件，wrapper 中设置了 `HERMES_BUNDLED_SKILLS` |
-| `config-roundtrip` | 7 种合并场景：全新安装、Nix 覆盖、用户键保留、混合合并、MCP 累加合并、嵌套深度合并、幂等性 |
+| 检查                | 测试内容                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------ |
+| `package-contents`  | `hermes` 和 `hermes-agent` 二进制文件存在且 `hermes --version` 可运行                      |
+| `entry-points-sync` | `pyproject.toml` 中 `[project.scripts]` 的每个条目在 Nix 包中都有对应的封装二进制文件      |
+| `cli-commands`      | `hermes --help` 暴露 `gateway` 和 `config` 子命令                                          |
+| `managed-guard`     | `HERMES_MANAGED=true hermes config set ...` 打印 NixOS 错误                                |
+| `bundled-skills`    | skills 目录存在，包含 SKILL.md 文件，wrapper 中设置了 `HERMES_BUNDLED_SKILLS`              |
+| `config-roundtrip`  | 7 种合并场景：全新安装、Nix 覆盖、用户键保留、混合合并、MCP 累加合并、嵌套深度合并、幂等性 |
 
 </details>
 
@@ -812,78 +812,78 @@ nix build .#checks.x86_64-linux.config-roundtrip    # 合并脚本保留用户�
 
 ### 核心
 
-| 选项 | 类型 | 默认值 | 描述 |
-|---|---|---|---|
-| `enable` | `bool` | `false` | 启用 hermes-agent 服务 |
-| `package` | `package` | `hermes-agent` | 使用的 hermes-agent 包 |
-| `user` | `str` | `"hermes"` | 系统用户 |
-| `group` | `str` | `"hermes"` | 系统组 |
-| `createUser` | `bool` | `true` | 自动创建用户/组 |
-| `stateDir` | `str` | `"/var/lib/hermes"` | 状态目录（`HERMES_HOME` 的父目录） |
-| `workingDirectory` | `str` | `"${stateDir}/workspace"` | Agent 工作目录（`MESSAGING_CWD`） |
-| `addToSystemPackages` | `bool` | `false` | 将 `hermes` CLI 添加到系统 PATH 并在系统范围内设置 `HERMES_HOME` |
+| 选项                  | 类型      | 默认值                    | 描述                                                             |
+| --------------------- | --------- | ------------------------- | ---------------------------------------------------------------- |
+| `enable`              | `bool`    | `false`                   | 启用 hermes-agent 服务                                           |
+| `package`             | `package` | `hermes-agent`            | 使用的 hermes-agent 包                                           |
+| `user`                | `str`     | `"hermes"`                | 系统用户                                                         |
+| `group`               | `str`     | `"hermes"`                | 系统组                                                           |
+| `createUser`          | `bool`    | `true`                    | 自动创建用户/组                                                  |
+| `stateDir`            | `str`     | `"/var/lib/hermes"`       | 状态目录（`HERMES_HOME` 的父目录）                               |
+| `workingDirectory`    | `str`     | `"${stateDir}/workspace"` | Agent 工作目录（`MESSAGING_CWD`）                                |
+| `addToSystemPackages` | `bool`    | `false`                   | 将 `hermes` CLI 添加到系统 PATH 并在系统范围内设置 `HERMES_HOME` |
 
 ### 配置
 
-| 选项 | 类型 | 默认值 | 描述 |
-|---|---|---|---|
-| `settings` | `attrs`（深度合并） | `{}` | 声明式配置，渲染为 `config.yaml`。支持任意嵌套；多个定义通过 `lib.recursiveUpdate` 合并 |
-| `configFile` | `null` 或 `path` | `null` | 现有 `config.yaml` 的路径。设置后完全覆盖 `settings` |
+| 选项         | 类型                | 默认值 | 描述                                                                                    |
+| ------------ | ------------------- | ------ | --------------------------------------------------------------------------------------- |
+| `settings`   | `attrs`（深度合并） | `{}`   | 声明式配置，渲染为 `config.yaml`。支持任意嵌套；多个定义通过 `lib.recursiveUpdate` 合并 |
+| `configFile` | `null` 或 `path`    | `null` | 现有 `config.yaml` 的路径。设置后完全覆盖 `settings`                                    |
 
 ### 密钥与环境
 
-| 选项 | 类型 | 默认值 | 描述 |
-|---|---|---|---|
-| `environmentFiles` | `listOf str` | `[]` | 包含密钥的 env 文件路径。激活时合并到 `$HERMES_HOME/.env` |
-| `environment` | `attrsOf str` | `{}` | 非密钥环境变量。**在 Nix store 中可见**——请勿在此放置密钥 |
-| `authFile` | `null` 或 `path` | `null` | OAuth 凭据预置文件。仅在首次部署时复制 |
-| `authFileForceOverwrite` | `bool` | `false` | 每次激活时始终从 `authFile` 覆盖 `auth.json` |
+| 选项                     | 类型             | 默认值  | 描述                                                      |
+| ------------------------ | ---------------- | ------- | --------------------------------------------------------- |
+| `environmentFiles`       | `listOf str`     | `[]`    | 包含密钥的 env 文件路径。激活时合并到 `$HERMES_HOME/.env` |
+| `environment`            | `attrsOf str`    | `{}`    | 非密钥环境变量。**在 Nix store 中可见**——请勿在此放置密钥 |
+| `authFile`               | `null` 或 `path` | `null`  | OAuth 凭据预置文件。仅在首次部署时复制                    |
+| `authFileForceOverwrite` | `bool`           | `false` | 每次激活时始终从 `authFile` 覆盖 `auth.json`              |
 
 ### 文档
 
-| 选项 | 类型 | 默认值 | 描述 |
-|---|---|---|---|
-| `documents` | `attrsOf (either str path)` | `{}` | 工作区文件。键为文件名，值为内联字符串或路径。激活时安装到 `workingDirectory` |
+| 选项        | 类型                        | 默认值 | 描述                                                                          |
+| ----------- | --------------------------- | ------ | ----------------------------------------------------------------------------- |
+| `documents` | `attrsOf (either str path)` | `{}`   | 工作区文件。键为文件名，值为内联字符串或路径。激活时安装到 `workingDirectory` |
 
 ### MCP 服务器
 
-| 选项 | 类型 | 默认值 | 描述 |
-|---|---|---|---|
-| `mcpServers` | `attrsOf submodule` | `{}` | MCP 服务器定义，合并到 `settings.mcp_servers` |
-| `mcpServers.<name>.command` | `null` 或 `str` | `null` | 服务器命令（stdio 传输） |
-| `mcpServers.<name>.args` | `listOf str` | `[]` | 命令参数 |
-| `mcpServers.<name>.env` | `attrsOf str` | `{}` | 服务器进程的环境变量 |
-| `mcpServers.<name>.url` | `null` 或 `str` | `null` | 服务器端点 URL（HTTP/StreamableHTTP 传输） |
-| `mcpServers.<name>.headers` | `attrsOf str` | `{}` | HTTP 头，例如 `Authorization` |
-| `mcpServers.<name>.auth` | `null` 或 `"oauth"` | `null` | 认证方式。`"oauth"` 启用 OAuth 2.1 PKCE |
-| `mcpServers.<name>.enabled` | `bool` | `true` | 启用或禁用此服务器 |
-| `mcpServers.<name>.timeout` | `null` 或 `int` | `null` | 工具调用超时（秒，默认：120） |
-| `mcpServers.<name>.connect_timeout` | `null` 或 `int` | `null` | 连接超时（秒，默认：60） |
-| `mcpServers.<name>.tools` | `null` 或 `submodule` | `null` | 工具过滤（`include`/`exclude` 列表） |
-| `mcpServers.<name>.sampling` | `null` 或 `submodule` | `null` | 服务器发起 LLM 请求的 sampling 配置 |
+| 选项                                | 类型                  | 默认值 | 描述                                          |
+| ----------------------------------- | --------------------- | ------ | --------------------------------------------- |
+| `mcpServers`                        | `attrsOf submodule`   | `{}`   | MCP 服务器定义，合并到 `settings.mcp_servers` |
+| `mcpServers.<name>.command`         | `null` 或 `str`       | `null` | 服务器命令（stdio 传输）                      |
+| `mcpServers.<name>.args`            | `listOf str`          | `[]`   | 命令参数                                      |
+| `mcpServers.<name>.env`             | `attrsOf str`         | `{}`   | 服务器进程的环境变量                          |
+| `mcpServers.<name>.url`             | `null` 或 `str`       | `null` | 服务器端点 URL（HTTP/StreamableHTTP 传输）    |
+| `mcpServers.<name>.headers`         | `attrsOf str`         | `{}`   | HTTP 头，例如 `Authorization`                 |
+| `mcpServers.<name>.auth`            | `null` 或 `"oauth"`   | `null` | 认证方式。`"oauth"` 启用 OAuth 2.1 PKCE       |
+| `mcpServers.<name>.enabled`         | `bool`                | `true` | 启用或禁用此服务器                            |
+| `mcpServers.<name>.timeout`         | `null` 或 `int`       | `null` | 工具调用超时（秒，默认：120）                 |
+| `mcpServers.<name>.connect_timeout` | `null` 或 `int`       | `null` | 连接超时（秒，默认：60）                      |
+| `mcpServers.<name>.tools`           | `null` 或 `submodule` | `null` | 工具过滤（`include`/`exclude` 列表）          |
+| `mcpServers.<name>.sampling`        | `null` 或 `submodule` | `null` | 服务器发起 LLM 请求的 sampling 配置           |
 
 ### 服务行为
 
-| 选项 | 类型 | 默认值 | 描述 |
-|---|---|---|---|
-| `extraArgs` | `listOf str` | `[]` | `hermes gateway` 的额外参数 |
-| `extraPackages` | `listOf package` | `[]` | Agent 可用的额外包。添加到 hermes 用户的每用户 profile，终端命令、skills 和 cron 任务均可见 |
-| `extraPlugins` | `listOf package` | `[]` | 以符号链接方式安装到 `$HERMES_HOME/plugins/` 的目录插件包。每个包必须包含 `plugin.yaml` |
-| `extraPythonPackages` | `listOf package` | `[]` | 添加到 PYTHONPATH 用于入口点插件发现的 Python 包。使用所选包的 `python.pkgs` 构建 |
-| `extraDependencyGroups` | `listOf str` | `[]` | 在 `package` 已附带的组之上追加的 pyproject.toml 可选 extras（例如 `["mistral"]`）。由 uv 解析——无冲突 |
-| `restart` | `str` | `"always"` | systemd `Restart=` 策略 |
-| `restartSec` | `int` | `5` | systemd `RestartSec=` 值 |
+| 选项                    | 类型             | 默认值     | 描述                                                                                                   |
+| ----------------------- | ---------------- | ---------- | ------------------------------------------------------------------------------------------------------ |
+| `extraArgs`             | `listOf str`     | `[]`       | `hermes gateway` 的额外参数                                                                            |
+| `extraPackages`         | `listOf package` | `[]`       | Agent 可用的额外包。添加到 hermes 用户的每用户 profile，终端命令、skills 和 cron 任务均可见            |
+| `extraPlugins`          | `listOf package` | `[]`       | 以符号链接方式安装到 `$HERMES_HOME/plugins/` 的目录插件包。每个包必须包含 `plugin.yaml`                |
+| `extraPythonPackages`   | `listOf package` | `[]`       | 添加到 PYTHONPATH 用于入口点插件发现的 Python 包。使用所选包的 `python.pkgs` 构建                      |
+| `extraDependencyGroups` | `listOf str`     | `[]`       | 在 `package` 已附带的组之上追加的 pyproject.toml 可选 extras（例如 `["mistral"]`）。由 uv 解析——无冲突 |
+| `restart`               | `str`            | `"always"` | systemd `Restart=` 策略                                                                                |
+| `restartSec`            | `int`            | `5`        | systemd `RestartSec=` 值                                                                               |
 
 ### 容器
 
-| 选项 | 类型 | 默认值 | 描述 |
-|---|---|---|---|
-| `container.enable` | `bool` | `false` | 启用 OCI 容器模式 |
-| `container.backend` | `enum ["docker" "podman"]` | `"docker"` | 容器运行时 |
-| `container.image` | `str` | `"ubuntu:24.04"` | 基础镜像（运行时拉取） |
-| `container.extraVolumes` | `listOf str` | `[]` | 额外卷挂载（`host:container:mode`） |
-| `container.extraOptions` | `listOf str` | `[]` | 传递给 `docker create` 的额外参数 |
-| `container.hostUsers` | `listOf str` | `[]` | 获得 `~/.hermes` 符号链接（指向服务 stateDir）的交互式用户，自动加入 `hermes` 组 |
+| 选项                     | 类型                       | 默认值           | 描述                                                                             |
+| ------------------------ | -------------------------- | ---------------- | -------------------------------------------------------------------------------- |
+| `container.enable`       | `bool`                     | `false`          | 启用 OCI 容器模式                                                                |
+| `container.backend`      | `enum ["docker" "podman"]` | `"docker"`       | 容器运行时                                                                       |
+| `container.image`        | `str`                      | `"ubuntu:24.04"` | 基础镜像（运行时拉取）                                                           |
+| `container.extraVolumes` | `listOf str`               | `[]`             | 额外卷挂载（`host:container:mode`）                                              |
+| `container.extraOptions` | `listOf str`               | `[]`             | 传递给 `docker create` 的额外参数                                                |
+| `container.hostUsers`    | `listOf str`               | `[]`             | 获得 `~/.hermes` 符号链接（指向服务 stateDir）的交互式用户，自动加入 `hermes` 组 |
 
 ---
 
@@ -916,12 +916,12 @@ nix build .#checks.x86_64-linux.config-roundtrip    # 合并脚本保留用户�
 
 相同的布局，挂载到容器中：
 
-| 容器路径 | 主机路径 | 模式 | 说明 |
-|---|---|---|---|
-| `/nix/store` | `/nix/store` | `ro` | Hermes 二进制文件 + 所有 Nix 依赖 |
-| `/data` | `/var/lib/hermes` | `rw` | 所有状态、配置、工作区 |
-| `/home/hermes` | `${stateDir}/home` | `rw` | 持久化 Agent home——`pip install --user`、工具缓存 |
-| `/usr`、`/usr/local`、`/tmp` | （可写层） | `rw` | `apt`/`pip`/`npm` 安装——重启后持久，重建后丢失 |
+| 容器路径                     | 主机路径           | 模式 | 说明                                              |
+| ---------------------------- | ------------------ | ---- | ------------------------------------------------- |
+| `/nix/store`                 | `/nix/store`       | `ro` | Hermes 二进制文件 + 所有 Nix 依赖                 |
+| `/data`                      | `/var/lib/hermes`  | `rw` | 所有状态、配置、工作区                            |
+| `/home/hermes`               | `${stateDir}/home` | `rw` | 持久化 Agent home——`pip install --user`、工具缓存 |
+| `/usr`、`/usr/local`、`/tmp` | （可写层）         | `rw` | `apt`/`pip`/`npm` 安装——重启后持久，重建后丢失    |
 
 ---
 
@@ -997,13 +997,13 @@ nix-store --query --roots $(docker exec hermes-agent readlink /data/current-pack
 
 ### 常见问题
 
-| 现象 | 原因 | 解决方法 |
-|---|---|---|
-| `Cannot save configuration: managed by NixOS` | CLI 守卫已激活 | 编辑 `configuration.nix` 并执行 `nixos-rebuild switch` |
-| 容器意外重建 | `extraVolumes`、`extraOptions` 或 `image` 发生变更 | 预期行为——可写层重置。重新安装包或使用自定义镜像 |
-| `hermes --version` 显示旧版本 | 容器未重启 | `systemctl restart hermes-agent` |
-| `/var/lib/hermes` 权限拒绝 | 状态目录为 `0750 hermes:hermes` | 使用 `docker exec` 或 `sudo -u hermes` |
-| `nix-collect-garbage` 删除了 hermes | GC root 缺失 | 重启服务（preStart 会重新创建 GC root） |
-| `no container with name or ID "hermes-agent"`（Podman） | Podman rootful 容器对普通用户不可见 | 为 podman 添加免密 sudo（参见[容器模式](#容器架构)章节） |
-| `unable to find user hermes` | 容器仍在启动中（入口点尚未创建用户） | 等待几秒后重试——CLI 会自动重试 |
-| 通过 `extraPackages` 添加的工具在终端中找不到 | 需要 `nixos-rebuild switch` 更新每用户 profile | 重建并重启：`nixos-rebuild switch && systemctl restart hermes-agent` |
+| 现象                                                    | 原因                                               | 解决方法                                                             |
+| ------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------- |
+| `Cannot save configuration: managed by NixOS`           | CLI 守卫已激活                                     | 编辑 `configuration.nix` 并执行 `nixos-rebuild switch`               |
+| 容器意外重建                                            | `extraVolumes`、`extraOptions` 或 `image` 发生变更 | 预期行为——可写层重置。重新安装包或使用自定义镜像                     |
+| `hermes --version` 显示旧版本                           | 容器未重启                                         | `systemctl restart hermes-agent`                                     |
+| `/var/lib/hermes` 权限拒绝                              | 状态目录为 `0750 hermes:hermes`                    | 使用 `docker exec` 或 `sudo -u hermes`                               |
+| `nix-collect-garbage` 删除了 hermes                     | GC root 缺失                                       | 重启服务（preStart 会重新创建 GC root）                              |
+| `no container with name or ID "hermes-agent"`（Podman） | Podman rootful 容器对普通用户不可见                | 为 podman 添加免密 sudo（参见[容器模式](#容器架构)章节）             |
+| `unable to find user hermes`                            | 容器仍在启动中（入口点尚未创建用户）               | 等待几秒后重试——CLI 会自动重试                                       |
+| 通过 `extraPackages` 添加的工具在终端中找不到           | 需要 `nixos-rebuild switch` 更新每用户 profile     | 重建并重启：`nixos-rebuild switch && systemctl restart hermes-agent` |

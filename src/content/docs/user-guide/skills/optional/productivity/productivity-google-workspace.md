@@ -12,16 +12,16 @@ description: "通过 gws CLI 或 Python 使用 Gmail、Calendar、Drive、Docs�
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/productivity/google-workspace` |
-| Path | `optional-skills/productivity/google-workspace` |
-| Version | `1.2.0` |
-| Author | Nous Research |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `Google`, `Gmail`, `Calendar`, `Drive`, `Sheets`, `Docs`, `Contacts`, `Email`, `OAuth` |
-| Related skills | [`himalaya`](../../bundled/email/email-himalaya.md) |
+|                |                                                                                        |
+| -------------- | -------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/productivity/google-workspace` |
+| Path           | `optional-skills/productivity/google-workspace`                                        |
+| Version        | `1.2.0`                                                                                |
+| Author         | Nous Research                                                                          |
+| License        | MIT                                                                                    |
+| Platforms      | linux, macos, windows                                                                  |
+| Tags           | `Google`, `Gmail`, `Calendar`, `Drive`, `Sheets`, `Docs`, `Contacts`, `Email`, `OAuth` |
+| Related skills | [`himalaya`](../../bundled/email/email-himalaya.md)                                    |
 
 ## Reference: full SKILL.md
 
@@ -129,6 +129,7 @@ $GSETUP --auth-url --services all --format json
 这返回带有 `auth_url` 字段的 JSON，同时把确切 URL 保存到 `~/.hermes/google_oauth_last_url.txt`。
 
 此步骤的 agent 规则：
+
 - 提取 `auth_url` 字段，把该确切 URL 作为单行发送给用户。
 - 告诉用户浏览器在批准后大概率会在 `http://localhost:1` 失败，这是预期的。
 - 告诉他们从浏览器地址栏复制整个重定向 URL。
@@ -314,15 +315,15 @@ $GAPI docs append DOC_ID --tab TAB_ID --text "..."   # Doc 有多个标签页时
 
 ## Troubleshooting
 
-| 问题 | 修复 |
-|---------|-----|
-| `NOT_AUTHENTICATED` | 运行上面的设置 Steps 2-5 |
-| `REFRESH_FAILED` | 令牌被撤销或过期 — 重做 Steps 3-5 |
-| `HttpError 403: Insufficient Permission` | 缺少 API 范围 — `$GSETUP --revoke` 然后重做 Steps 3-5 |
+| 问题                                                | 修复                                                                                                                    |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `NOT_AUTHENTICATED`                                 | 运行上面的设置 Steps 2-5                                                                                                |
+| `REFRESH_FAILED`                                    | 令牌被撤销或过期 — 重做 Steps 3-5                                                                                       |
+| `HttpError 403: Insufficient Permission`            | 缺少 API 范围 — `$GSETUP --revoke` 然后重做 Steps 3-5                                                                   |
 | `AUTHENTICATED (partial)` 或 "Token missing scopes" | 新的写入能力（Drive 写入/删除、Docs 创建/编辑）需要重新授权。`$GSETUP --revoke` 然后重做 Steps 3-5 以授予升级后的范围。 |
-| `HttpError 403: Access Not Configured` | API 未启用 — 用户需要在 Google Cloud Console 中启用它 |
-| `ModuleNotFoundError` | 运行 `$GSETUP --install-deps` |
-| Advanced Protection 阻止认证 | Workspace 管理员必须把 OAuth 客户端 ID 加入允许列表 |
+| `HttpError 403: Access Not Configured`              | API 未启用 — 用户需要在 Google Cloud Console 中启用它                                                                   |
+| `ModuleNotFoundError`                               | 运行 `$GSETUP --install-deps`                                                                                           |
+| Advanced Protection 阻止认证                        | Workspace 管理员必须把 OAuth 客户端 ID 加入允许列表                                                                     |
 
 ## Revoking Access
 

@@ -11,7 +11,7 @@ description: "Administrator-pinned, user-immutable config and secrets via a syst
 When a managed scope is present, the values it specifies win over the user's `~/.hermes/config.yaml`, `~/.hermes/.env`, and even the shell environment — for exactly the keys it pins. Everything else stays fully user-controlled.
 
 :::note[Different from a package-manager–locked install]
-A package-manager–managed install (declarative-distro / formula) blocks *all* config mutation and tells you to use your package manager. Managed scope is a separate mechanism: it injects *specific immutable values* on a per-key basis rather than locking the whole config. The two are independent and can coexist.
+A package-manager–managed install (declarative-distro / formula) blocks _all_ config mutation and tells you to use your package manager. Managed scope is a separate mechanism: it injects _specific immutable values_ on a per-key basis rather than locking the whole config. The two are independent and can coexist.
 :::
 
 ## Where it lives
@@ -40,18 +40,18 @@ export HERMES_MANAGED_DIR=/opt/org/hermes-policy
 On native Windows, Hermes does not probe a default directory. There `/etc/hermes` is rooted but has no drive, so it would resolve to `\etc\hermes` on the current drive (for example `C:\etc\hermes`), a folder that a standard account can ordinarily create under the usual root-folder permissions. Set `HERMES_MANAGED_DIR` to an absolute path in the environment of the administrator-controlled launcher or service that starts Hermes, pointing at a folder where only administrators can create, change or replace the folder, its files and its parent folders. Check that folder's permissions instead of relying on inherited defaults: on a typical install, folders created under `C:\ProgramData` inherit an entry that lets standard users add files. A deployment that relied on `C:\etc\hermes` being read implicitly should move its files to such a folder, or restrict the existing folder's permissions first, and then set the variable; an explicit `HERMES_MANAGED_DIR` is read as before, whichever folder it names. A machine-wide environment variable alone does not pin the value for interactive sessions, because a per-user variable of the same name takes precedence when Windows builds that user's environment.
 
 :::warning
-A user who can set `HERMES_MANAGED_DIR` can repoint managed scope at a directory they control, defeating it. In a real deployment this variable should be fixed by the administrator (e.g. baked into the service unit / container image), not left user-settable. `hermes doctor` reports the *resolved* managed directory so a redirect is visible.
+A user who can set `HERMES_MANAGED_DIR` can repoint managed scope at a directory they control, defeating it. In a real deployment this variable should be fixed by the administrator (e.g. baked into the service unit / container image), not left user-settable. `hermes doctor` reports the _resolved_ managed directory so a redirect is visible.
 :::
 
 ## Precedence
 
 For the keys a managed layer specifies, the order is (highest wins):
 
-| Tier | config.yaml | .env |
-|---|---|---|
-| 1 | `<managed directory>/config.yaml` (managed) | `<managed directory>/.env` (managed) |
-| 2 | `~/.hermes/config.yaml` (user) | `~/.hermes/.env` (user) |
-| 3 | built-in defaults | pre-existing shell environment |
+| Tier | config.yaml                                 | .env                                 |
+| ---- | ------------------------------------------- | ------------------------------------ |
+| 1    | `<managed directory>/config.yaml` (managed) | `<managed directory>/.env` (managed) |
+| 2    | `~/.hermes/config.yaml` (user)              | `~/.hermes/.env` (user)              |
+| 3    | built-in defaults                           | pre-existing shell environment       |
 
 Merging is **leaf-level**: pinning `model.default` does not freeze the rest of `model.*`. A managed `config.yaml` of:
 
@@ -113,7 +113,7 @@ Changes take effect on the next Hermes start (a malformed managed file is logged
 
 - **Enforcement is filesystem permissions only.** If a user has write access to the managed directory (or runs Hermes as `root`), managed scope is advisory.
 - **The managed `.env` is world-readable** (`0644`), so any local user can read secrets pushed through it. Use it for shared, non-sensitive values (an org API base URL, feature defaults) rather than high-sensitivity secrets.
-- **The agent's own tools are not hard-blocked from a managed *env* value.** A managed environment variable is applied at startup, but nothing stops the agent from setting a different value inside its own subprocess shell. v1 is a management-convenience boundary against a normal user, not an un-escapable sandbox.
+- **The agent's own tools are not hard-blocked from a managed _env_ value.** A managed environment variable is applied at startup, but nothing stops the agent from setting a different value inside its own subprocess shell. v1 is a management-convenience boundary against a normal user, not an un-escapable sandbox.
 
 The following are intentionally **out of scope for v1** and may come later:
 

@@ -12,15 +12,15 @@ Throwaway HTML mockups: 2-3 design variants to compare.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/creative/sketch` |
-| Path | `optional-skills/creative/sketch` |
-| Version | `1.0.1` |
-| Author | Hermes Agent (adapted from gsd-build/get-shit-done) |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `sketch`, `mockup`, `design`, `ui`, `prototype`, `html`, `variants`, `exploration`, `wireframe`, `comparison` |
+|                |                                                                                                                                                                                                                                                                                                   |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/creative/sketch`                                                                                                                                                                                                                          |
+| Path           | `optional-skills/creative/sketch`                                                                                                                                                                                                                                                                 |
+| Version        | `1.0.1`                                                                                                                                                                                                                                                                                           |
+| Author         | Hermes Agent (adapted from gsd-build/get-shit-done)                                                                                                                                                                                                                                               |
+| License        | MIT                                                                                                                                                                                                                                                                                               |
+| Platforms      | linux, macos, windows                                                                                                                                                                                                                                                                             |
+| Tags           | `sketch`, `mockup`, `design`, `ui`, `prototype`, `html`, `variants`, `exploration`, `wireframe`, `comparison`                                                                                                                                                                                     |
 | Related skills | [`spike`](../../bundled/software-development/software-development-spike.md), [`claude-design`](../../bundled/creative/creative-claude-design.md), [`popular-web-designs`](../../bundled/creative/creative-popular-web-designs.md), [`excalidraw`](../../optional/creative/creative-excalidraw.md) |
 
 ## Reference: full SKILL.md
@@ -58,7 +58,7 @@ intake  →  variants  →  head-to-head  →  pick winner (or iterate)
 
 Before generating variants, get three things — one question at a time, not all at once:
 
-1. **Feel.** "What should this feel like? Adjectives, emotions, a vibe." — *"calm, editorial, like Linear"* tells you more than *"minimal"*.
+1. **Feel.** "What should this feel like? Adjectives, emotions, a vibe." — _"calm, editorial, like Linear"_ tells you more than _"minimal"_.
 2. **References.** "What apps, sites, or products capture the feel you're imagining?" — actual references beat abstract descriptions.
 3. **Core action.** "What's the single most important thing a user does on this screen?" — the variants should all serve this well; if they don't, they're just decoration.
 
@@ -81,6 +81,7 @@ Pick one axis and pull apart from it. Two variants that differ only in accent co
 **Variant naming:** describe the stance, not the number.
 
 <!-- ascii-guard-ignore -->
+
 ```
 sketches/
 ├── 001-calm-editorial/
@@ -93,6 +94,7 @@ sketches/
     ├── index.html
     └── README.md
 ```
+
 <!-- ascii-guard-ignore-end -->
 
 ### 3. Make them real HTML
@@ -124,10 +126,14 @@ Look at the attached screenshot and ask: does this layout look clean and readabl
 
 ```html
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-                 "Helvetica Neue", Arial, sans-serif;
+    font-family:
+      -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     color: #1a1a1a;
     background: #fafafa;
@@ -144,19 +150,23 @@ Each variant's `README.md` answers:
 ## Variant: {stance name}
 
 ### Design stance
+
 One sentence on the principle driving this variant.
 
 ### Key choices
+
 - Layout: ...
 - Typography: ...
 - Color: ...
 - Interaction: ...
 
 ### Trade-offs
+
 - Strong at: ...
 - Weak at: ...
 
 ### Best for
+
 - The kind of user or use case this variant actually serves
 ```
 
@@ -167,12 +177,12 @@ After all variants are built, present them as a comparison. Don't just list — 
 ```markdown
 ## Three takes on the home screen
 
-| Dimension | Calm editorial | Utilitarian dense | Playful split |
-|-----------|----------------|-------------------|---------------|
-| Density   | Low            | High              | Medium        |
-| Primary action visibility | Low | High | Medium |
-| Scan-ability | High | Medium | Low |
-| Feel | Calm, trusted | Sharp, tool-like | Inviting, energetic |
+| Dimension                 | Calm editorial | Utilitarian dense | Playful split       |
+| ------------------------- | -------------- | ----------------- | ------------------- |
+| Density                   | Low            | High              | Medium              |
+| Primary action visibility | Low            | High              | Medium              |
+| Scan-ability              | High           | Medium            | Low                 |
+| Feel                      | Calm, trusted  | Sharp, tool-like  | Inviting, energetic |
 
 **My take:** Utilitarian dense for power users, calm editorial for content-forward audiences. Playful split is weakest — tries to do both and commits to neither.
 ```

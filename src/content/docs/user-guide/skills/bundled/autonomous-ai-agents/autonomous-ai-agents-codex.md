@@ -12,15 +12,15 @@ description: "将编码任务委托给 OpenAI Codex CLI（功能开发、PR）"
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
-| 路径 | `skills/autonomous-ai-agents/codex` |
-| 版本 | `1.0.0` |
-| 作者 | Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `Coding-Agent`, `Codex`, `OpenAI`, `Code-Review`, `Refactoring` |
+|            |                                                                                                                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 来源       | 内置（默认安装）                                                                                                                                                                                       |
+| 路径       | `skills/autonomous-ai-agents/codex`                                                                                                                                                                    |
+| 版本       | `1.0.0`                                                                                                                                                                                                |
+| 作者       | Hermes Agent                                                                                                                                                                                           |
+| 许可证     | MIT                                                                                                                                                                                                    |
+| 平台       | linux, macos, windows                                                                                                                                                                                  |
+| 标签       | `Coding-Agent`, `Codex`, `OpenAI`, `Code-Review`, `Refactoring`                                                                                                                                        |
 | 相关 skill | [`claude-code`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code), [`hermes-agent`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent) |
 
 ## 参考：完整 SKILL.md
@@ -58,6 +58,7 @@ terminal(command="codex exec 'Add dark mode toggle to settings'", workdir="~/pro
 ```
 
 用于临时工作（Codex 需要 git 仓库）：
+
 ```
 terminal(command="cd $(mktemp -d) && git init && codex exec 'Build a snake game in Python'", pty=true)
 ```
@@ -82,11 +83,11 @@ process(action="kill", session_id="<id>")
 
 ## 关键标志
 
-| 标志 | 效果 |
-|------|--------|
-| `exec "prompt"` | 单次执行，完成后退出 |
-| `--full-auto` | 沙箱模式，自动批准工作区内的文件变更 |
-| `--yolo` | 无沙箱，无需审批（最快，风险最高） |
+| 标志            | 效果                                 |
+| --------------- | ------------------------------------ |
+| `exec "prompt"` | 单次执行，完成后退出                 |
+| `--full-auto`   | 沙箱模式，自动批准工作区内的文件变更 |
+| `--yolo`        | 无沙箱，无需审批（最快，风险最高）   |
 
 ## PR 审查
 

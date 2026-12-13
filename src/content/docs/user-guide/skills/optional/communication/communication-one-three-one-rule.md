@@ -12,15 +12,15 @@ description: "技术提案与权衡分析的结构化决策框架"
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 可选 — 通过 `hermes skills install official/communication/one-three-one-rule` 安装 |
-| 路径 | `optional-skills/communication/one-three-one-rule` |
-| 版本 | `1.0.0` |
-| 作者 | Willard Moore |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `communication`, `decision-making`, `proposals`, `trade-offs` |
+|        |                                                                                    |
+| ------ | ---------------------------------------------------------------------------------- |
+| 来源   | 可选 — 通过 `hermes skills install official/communication/one-three-one-rule` 安装 |
+| 路径   | `optional-skills/communication/one-three-one-rule`                                 |
+| 版本   | `1.0.0`                                                                            |
+| 作者   | Willard Moore                                                                      |
+| 许可证 | MIT                                                                                |
+| 平台   | linux, macos, windows                                                              |
+| 标签   | `communication`, `decision-making`, `proposals`, `trade-offs`                      |
 
 ## 参考：完整 SKILL.md
 
@@ -100,6 +100,7 @@ Agent：
 **建议：** 选项 A。调用量不足以支撑队列基础设施，共享工具函数配合指数退避加抖动可以干净地覆盖故障场景，且无需引入新依赖。
 
 **完成定义：**
+
 - `api_retry()` 工具函数能处理瞬态 HTTP 错误（429、502、503、504）。
 - 最多重试 3 次，采用指数退避加抖动策略。
 - 所有外部 API 调用均通过重试工具函数路由。
@@ -107,6 +108,7 @@ Agent：
 - 测试覆盖重试耗尽、立即成功和瞬态失败后成功等场景。
 
 **实施计划：**
+
 1. 创建 `utils/api_retry.py`，支持配置最大重试次数、基础延迟和可重试状态码。
 2. 使用 `random.uniform(0, base_delay)` 添加抖动，防止惊群效应。
 3. 用重试工具函数包装 `api_client.py` 中现有的 API 调用。

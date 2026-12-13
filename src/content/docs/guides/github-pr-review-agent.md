@@ -88,6 +88,7 @@ Run: gh pr diff 3888 --repo NousResearch/hermes-agent
 ```
 
 Hermes 将会：
+
 1. 执行 `gh pr diff` 获取代码变更
 2. 通读整个 diff
 3. 生成包含具体发现的结构化审查报告
@@ -117,6 +118,7 @@ description: Review pull requests for bugs, security issues, and code quality
 When reviewing a pull request:
 
 ## What to Check
+
 1. **Bugs** — Logic errors, off-by-one, null/undefined handling
 2. **Security** — Injection, auth bypass, secrets in code, SSRF
 3. **Performance** — N+1 queries, unbounded loops, memory leaks
@@ -124,13 +126,16 @@ When reviewing a pull request:
 5. **Tests** — Are changes tested? Do tests cover edge cases?
 
 ## Output Format
+
 For each finding:
+
 - **File:Line** — exact location
 - **Severity** — Critical / Warning / Suggestion
 - **What's wrong** — one sentence
 - **Fix** — how to fix it
 
 ## Rules
+
 - Be specific. Quote the problematic code.
 - Don't flag style nitpicks unless they affect readability.
 - If the PR looks good, say so. Don't invent problems.
@@ -201,12 +206,12 @@ hermes cron list
 
 ### 其他常用调度计划
 
-| 计划 | 触发时机 |
-|------|----------|
-| `0 */2 * * *` | 每 2 小时 |
-| `0 9,13,17 * * 1-5` | 工作日每天三次 |
-| `0 9 * * 1` | 每周一早上汇总 |
-| `30m` | 每 30 分钟（高流量仓库） |
+| 计划                | 触发时机                 |
+| ------------------- | ------------------------ |
+| `0 */2 * * *`       | 每 2 小时                |
+| `0 9,13,17 * * 1-5` | 工作日每天三次           |
+| `0 9 * * 1`         | 每周一早上汇总           |
+| `30m`               | 每 30 分钟（高流量仓库） |
 
 ---
 
@@ -276,20 +281,24 @@ Format as a clean summary." \
 ## 故障排查
 
 ### "gh: command not found"
+
 Gateway 在精简环境中运行。请确保 `gh` 在系统 PATH 中，然后重启 gateway。
 
 ### 审查结果过于泛泛
+
 1. 添加 `code-review` skill（第三步）
 2. 通过 memory（记忆）向 Hermes 传授你的团队规范（第四步）
 3. 它对你的技术栈了解越多，审查质量越好
 
 ### Cron 任务未运行
+
 ```bash
 hermes gateway status    # Is the gateway running?
 hermes cron list         # Is the job enabled?
 ```
 
 ### 速率限制
+
 GitHub 对已认证用户每小时允许 5,000 次 API 请求。每次 PR 审查约消耗 3-5 次请求（列表 + diff + 可选评论）。即使每天审查 100 个 PR，也远低于限制。
 
 ---

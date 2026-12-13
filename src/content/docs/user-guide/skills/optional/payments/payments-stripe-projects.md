@@ -12,16 +12,16 @@ description: "Provision SaaS services + sync creds via Stripe Projects"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/payments/stripe-projects` 安装 |
-| 路径 | `optional-skills/payments/stripe-projects` |
-| 版本 | `0.1.0` |
-| 作者 | Teknium (teknium1), Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos |
-| 标签 | `Payments`、`Stripe`、`Projects`、`Provisioning`、`Infrastructure` |
-| 相关技能 | [`stripe-link-cli`](../../optional/payments/payments-stripe-link-cli.md) |
+|          |                                                                             |
+| -------- | --------------------------------------------------------------------------- |
+| 来源     | 可选 —— 通过 `hermes skills install official/payments/stripe-projects` 安装 |
+| 路径     | `optional-skills/payments/stripe-projects`                                  |
+| 版本     | `0.1.0`                                                                     |
+| 作者     | Teknium (teknium1), Hermes Agent                                            |
+| 许可证   | MIT                                                                         |
+| 平台     | linux, macos                                                                |
+| 标签     | `Payments`、`Stripe`、`Projects`、`Provisioning`、`Infrastructure`          |
+| 相关技能 | [`stripe-link-cli`](../../optional/payments/payments-stripe-link-cli.md)    |
 
 ## 参考：完整 SKILL.md
 

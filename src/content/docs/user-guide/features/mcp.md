@@ -71,6 +71,7 @@ mcp_servers:
 ```
 
 适合使用 stdio 服务器的场景：
+
 - 服务器已在本地安装
 - 需要低延迟访问本地资源
 - 你参考的 MCP 服务器文档中使用了 `command`、`args` 和 `env`
@@ -88,6 +89,7 @@ mcp_servers:
 ```
 
 适合使用 HTTP 服务器的场景：
+
 - MCP 服务器托管在其他地方
 - 你的组织暴露了内部 MCP 端点
 - 你不希望 Hermes 为该集成在本地启动子进程
@@ -98,18 +100,18 @@ Hermes 从 `~/.hermes/config.yaml` 的 `mcp_servers` 下读取 MCP 配置。
 
 ### 常用字段
 
-| 字段 | 类型 | 含义 |
-|---|---|---|
-| `command` | string | stdio MCP 服务器的可执行文件 |
-| `args` | list | stdio 服务器的参数 |
-| `env` | mapping | 传递给 stdio 服务器的环境变量 |
-| `url` | string | HTTP MCP 端点 |
-| `headers` | mapping | 远程服务器的 HTTP 头 |
-| `timeout` | number | 工具调用超时时间 |
-| `connect_timeout` | number | 初始连接超时时间 |
-| `enabled` | bool | 若为 `false`，Hermes 完全跳过该服务器 |
-| `supports_parallel_tool_calls` | bool | 若为 `true`，该服务器的工具可并发运行 |
-| `tools` | mapping | 按服务器过滤工具及实用工具策略 |
+| 字段                           | 类型    | 含义                                  |
+| ------------------------------ | ------- | ------------------------------------- |
+| `command`                      | string  | stdio MCP 服务器的可执行文件          |
+| `args`                         | list    | stdio 服务器的参数                    |
+| `env`                          | mapping | 传递给 stdio 服务器的环境变量         |
+| `url`                          | string  | HTTP MCP 端点                         |
+| `headers`                      | mapping | 远程服务器的 HTTP 头                  |
+| `timeout`                      | number  | 工具调用超时时间                      |
+| `connect_timeout`              | number  | 初始连接超时时间                      |
+| `enabled`                      | bool    | 若为 `false`，Hermes 完全跳过该服务器 |
+| `supports_parallel_tool_calls` | bool    | 若为 `true`，该服务器的工具可并发运行 |
+| `tools`                        | mapping | 按服务器过滤工具及实用工具策略        |
 
 ### 最简 stdio 示例
 
@@ -134,8 +136,8 @@ mcp_servers:
 
 对于知名 MCP 服务器，`hermes mcp add` 接受 `--preset` 标志，自动填写传输层细节，无需手动查找命令和参数。预设只提供默认值——你在同一命令行传入的其他内容（环境变量、头信息、过滤规则）仍然优先生效。
 
-| 预设 | 配置内容 |
-|---|---|
+| 预设    | 配置内容                                                                                      |
+| ------- | --------------------------------------------------------------------------------------------- |
 | `codex` | Codex CLI 的 MCP 服务器（通过 stdio 运行 `codex mcp-server`）。需要 PATH 中存在 `codex` CLI。 |
 
 ```bash
@@ -164,11 +166,11 @@ mcp_<server_name>_<tool_name>
 
 示例：
 
-| 服务器 | MCP 工具 | 注册名称 |
-|---|---|---|
-| `filesystem` | `read_file` | `mcp_filesystem_read_file` |
-| `github` | `create-issue` | `mcp_github_create_issue` |
-| `my-api` | `query.data` | `mcp_my_api_query_data` |
+| 服务器       | MCP 工具       | 注册名称                   |
+| ------------ | -------------- | -------------------------- |
+| `filesystem` | `read_file`    | `mcp_filesystem_read_file` |
+| `github`     | `create-issue` | `mcp_github_create_issue`  |
+| `my-api`     | `query.data`   | `mcp_my_api_query_data`    |
 
 实际使用中，你通常不需要手动调用带前缀的名称——Hermes 在正常推理过程中会自动识别并选择该工具。
 
@@ -189,6 +191,7 @@ mcp_<server_name>_<tool_name>
 ### 重要说明
 
 这些实用工具现在具备能力感知：
+
 - 只有当 MCP 会话实际支持资源操作时，Hermes 才注册资源实用工具
 - 只有当 MCP 会话实际支持 prompt 操作时，Hermes 才注册 prompt 实用工具
 
@@ -262,6 +265,7 @@ mcp_servers:
 ```
 
 含义：
+
 - `tools.resources: false` 禁用 `list_resources` 和 `read_resource`
 - `tools.prompts: false` 禁用 `list_prompts` 和 `get_prompt`
 
@@ -361,6 +365,7 @@ Hermes 在启动时恢复缓存的元数据。如果已有 token 但缺少元数
 ### 配置层面的暴露控制
 
 新的过滤支持同时也是一种安全控制：
+
 - 禁用你不希望模型看到的危险工具
 - 对敏感服务器只暴露最小白名单
 - 在不需要暴露该接口时，禁用资源/prompt 封装
@@ -440,6 +445,7 @@ npx --version
 ### 工具未出现
 
 可能原因：
+
 - 服务器连接失败
 - 发现过程失败
 - 你的过滤配置排除了这些工具
@@ -451,6 +457,7 @@ npx --version
 ### 为什么资源或 prompt 实用工具没有出现？
 
 因为 Hermes 现在只在以下两个条件同时满足时才注册这些封装：
+
 1. 你的配置允许它们
 2. 服务器会话实际支持该能力
 
@@ -484,14 +491,14 @@ mcp_servers:
   my_server:
     command: "my-mcp-server"
     sampling:
-      enabled: true            # 启用 sampling（默认：true）
-      model: "openai/gpt-4o"  # 覆盖 sampling 请求使用的模型（可选）
-      max_tokens_cap: 4096     # 每次 sampling 响应的最大 token 数（默认：4096）
-      timeout: 30              # 每次请求的超时时间，单位秒（默认：30）
-      max_rpm: 10              # 速率限制：每分钟最大请求数（默认：10）
-      max_tool_rounds: 5       # sampling 循环中的最大工具调用轮数（默认：5）
-      allowed_models: []       # 服务器可请求的模型名称白名单（空 = 不限）
-      log_level: "info"        # 审计日志级别：debug、info 或 warning（默认：info）
+      enabled: true # 启用 sampling（默认：true）
+      model: "openai/gpt-4o" # 覆盖 sampling 请求使用的模型（可选）
+      max_tokens_cap: 4096 # 每次 sampling 响应的最大 token 数（默认：4096）
+      timeout: 30 # 每次请求的超时时间，单位秒（默认：30）
+      max_rpm: 10 # 速率限制：每分钟最大请求数（默认：10）
+      max_tool_rounds: 5 # sampling 循环中的最大工具调用轮数（默认：5）
+      allowed_models: [] # 服务器可请求的模型名称白名单（空 = 不限）
+      log_level: "info" # 审计日志级别：debug、info 或 warning（默认：info）
 ```
 
 sampling 处理器包含滑动窗口速率限制器、按请求超时和工具循环深度限制，防止失控使用。每个服务器实例会跟踪指标（请求数、错误数、已用 token 数）。

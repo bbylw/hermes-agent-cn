@@ -29,14 +29,14 @@ gateway:
       enabled: true
       extra:
         relay_url: https://mycommunity.communities.buzz.xyz
-        attachment_hosts: []         # additional exact HTTPS host[:port] origins for inbound files
-        channels:                  # channel UUIDs to watch (empty = all joined)
+        attachment_hosts: [] # additional exact HTTPS host[:port] origins for inbound files
+        channels: # channel UUIDs to watch (empty = all joined)
           - ccc2bc1a-7a82-5a8f-8c4e-57a070cbe7cd
         home_channel: ccc2bc1a-7a82-5a8f-8c4e-57a070cbe7cd
-        poll_interval: 4           # seconds between inbound poll sweeps
-        cli_path: ""               # buzz binary (default: PATH, then ~/bin/buzz)
-        credentials_file: ""       # JSON file with the nsec (BUZZ_PRIVATE_KEY fallback)
-        allowed_users: []          # empty = allow all; hex pubkeys or npubs
+        poll_interval: 4 # seconds between inbound poll sweeps
+        cli_path: "" # buzz binary (default: PATH, then ~/bin/buzz)
+        credentials_file: "" # JSON file with the nsec (BUZZ_PRIVATE_KEY fallback)
+        allowed_users: [] # empty = allow all; hex pubkeys or npubs
 ```
 
 Plus, in `~/.hermes/.env`:
@@ -47,17 +47,17 @@ BUZZ_PRIVATE_KEY=nsec1...
 
 ### Option B — environment variables
 
-| Variable | Required | Description |
-|----------|:--------:|-------------|
-| `BUZZ_RELAY_URL` | ✅ | Base URL of the community relay |
-| `BUZZ_PRIVATE_KEY` | ✅ | Nostr private key (nsec or hex) — the only secret |
-| `BUZZ_CHANNELS` | — | Comma-separated channel UUIDs to watch (default: all joined channels) |
-| `BUZZ_HOME_CHANNEL` | — | Channel UUID for cron / notification delivery (defaults to the first watched channel) |
-| `BUZZ_ALLOWED_USERS` | — | Comma-separated npubs or hex pubkeys allowed to talk to the agent |
-| `BUZZ_ALLOW_ALL_USERS` | — | Allow any community member to talk to the agent |
-| `BUZZ_POLL_INTERVAL` | — | Seconds between inbound poll sweeps (default: 4) |
-| `BUZZ_CLI_PATH` | — | Path to the `buzz` binary (default: `buzz` on PATH, then `~/bin/buzz`) |
-| `BUZZ_CREDENTIALS_FILE` | — | JSON credentials file holding the nsec, used when `BUZZ_PRIVATE_KEY` is unset |
+| Variable                | Required | Description                                                                           |
+| ----------------------- | :------: | ------------------------------------------------------------------------------------- |
+| `BUZZ_RELAY_URL`        |    ✅    | Base URL of the community relay                                                       |
+| `BUZZ_PRIVATE_KEY`      |    ✅    | Nostr private key (nsec or hex) — the only secret                                     |
+| `BUZZ_CHANNELS`         |    —     | Comma-separated channel UUIDs to watch (default: all joined channels)                 |
+| `BUZZ_HOME_CHANNEL`     |    —     | Channel UUID for cron / notification delivery (defaults to the first watched channel) |
+| `BUZZ_ALLOWED_USERS`    |    —     | Comma-separated npubs or hex pubkeys allowed to talk to the agent                     |
+| `BUZZ_ALLOW_ALL_USERS`  |    —     | Allow any community member to talk to the agent                                       |
+| `BUZZ_POLL_INTERVAL`    |    —     | Seconds between inbound poll sweeps (default: 4)                                      |
+| `BUZZ_CLI_PATH`         |    —     | Path to the `buzz` binary (default: `buzz` on PATH, then `~/bin/buzz`)                |
+| `BUZZ_CREDENTIALS_FILE` |    —     | JSON credentials file holding the nsec, used when `BUZZ_PRIVATE_KEY` is unset         |
 
 ## Recommended default settings
 
@@ -67,24 +67,24 @@ When wiring up Buzz, set these defaults in `config.yaml` to keep the channel cle
 display:
   platforms:
     buzz:
-      interim_assistant_messages: false   # suppress intermediate tool results, reasoning comments, and progress updates — only the final response reaches the channel
-      tool_progress: off                  # suppress tool progress bubbles (e.g., "Running terminal command...", "Reading file...")
+      interim_assistant_messages: false # suppress intermediate tool results, reasoning comments, and progress updates — only the final response reaches the channel
+      tool_progress: off # suppress tool progress bubbles (e.g., "Running terminal command...", "Reading file...")
 gateway:
   platforms:
     buzz:
       enabled: true
       extra:
         relay_url: https://mycommunity.communities.buzz.xyz
-        attachment_hosts: []         # additional exact HTTPS host[:port] origins for inbound files
-        channels:                         # channel UUIDs to watch (empty = all joined)
+        attachment_hosts: [] # additional exact HTTPS host[:port] origins for inbound files
+        channels: # channel UUIDs to watch (empty = all joined)
           - ccc2bc1a-7a82-5a8f-8c4e-57a070cbe7cd
         home_channel: ccc2bc1a-7a82-5a8f-8c4e-57a070cbe7cd
-        poll_interval: 4                  # seconds between inbound poll sweeps (default 4 — balances latency vs. relay load)
-        cli_path: ""                      # buzz binary (default: PATH, then ~/bin/buzz)
-        credentials_file: ""              # JSON file with the nsec (BUZZ_PRIVATE_KEY fallback)
-        allowed_users: []                 # empty = allow all if allow_all_users is true; otherwise restrict to listed npubs/hex pubkeys
-        require_mention: true             # in channels: only respond when addressed (@name, npub, or hex pubkey); DMs always dispatch regardless
-        allow_all_users: false            # set true for community mode (everyone can chat, only owner is admin); false for private mode (only allowed_users)
+        poll_interval: 4 # seconds between inbound poll sweeps (default 4 — balances latency vs. relay load)
+        cli_path: "" # buzz binary (default: PATH, then ~/bin/buzz)
+        credentials_file: "" # JSON file with the nsec (BUZZ_PRIVATE_KEY fallback)
+        allowed_users: [] # empty = allow all if allow_all_users is true; otherwise restrict to listed npubs/hex pubkeys
+        require_mention: true # in channels: only respond when addressed (@name, npub, or hex pubkey); DMs always dispatch regardless
+        allow_all_users: false # set true for community mode (everyone can chat, only owner is admin); false for private mode (only allowed_users)
 ```
 
 **Why these defaults:**
@@ -107,7 +107,7 @@ gateway:
 
 ## Reply threading
 
-Replies are threaded by default: the agent's answer (and any enabled progress/status messages) is anchored to the message that triggered it. Anchoring is NIP-10 aware — when the triggering message was already **inside** a thread, the agent replies to that thread's *root*, so the answer joins the existing thread instead of nesting a new one-message sub-thread under every turn.
+Replies are threaded by default: the agent's answer (and any enabled progress/status messages) is anchored to the message that triggered it. Anchoring is NIP-10 aware — when the triggering message was already **inside** a thread, the agent replies to that thread's _root_, so the answer joins the existing thread instead of nesting a new one-message sub-thread under every turn.
 
 To post replies flat at the channel level instead, set either of these (they are equivalent; `reply_in_thread` matches the key Slack uses):
 
@@ -115,9 +115,9 @@ To post replies flat at the channel level instead, set either of these (they are
 gateway:
   platforms:
     buzz:
-      reply_to_mode: off          # PlatformConfig-level, like Discord/Telegram
+      reply_to_mode: off # PlatformConfig-level, like Discord/Telegram
       extra:
-        reply_in_thread: false    # Slack-style key; env: BUZZ_REPLY_IN_THREAD
+        reply_in_thread: false # Slack-style key; env: BUZZ_REPLY_IN_THREAD
 ```
 
 The opt-out applies to **all** send paths — final answers, streamed updates, interim commentary, tool-progress bubbles, and out-of-process cron delivery (`deliver=buzz`).

@@ -12,11 +12,11 @@ description: "使用 Python 标准库进行被动域名侦察"
 
 ## Skill 元数据
 
-| | |
-|---|---|
+|      |                                                                         |
+| ---- | ----------------------------------------------------------------------- |
 | 来源 | 可选 — 通过 `hermes skills install official/research/domain-intel` 安装 |
-| 路径 | `optional-skills/research/domain-intel` |
-| 平台 | linux, macos, windows |
+| 路径 | `optional-skills/research/domain-intel`                                 |
+| 平台 | linux, macos, windows                                                   |
 
 ## 参考：完整 SKILL.md
 
@@ -58,14 +58,14 @@ python3 SKILL_DIR/scripts/domain_intel.py bulk example.com github.com --checks s
 
 ## 可用命令
 
-| 命令 | 功能说明 | 数据来源 |
-|---------|-------------|-------------|
-| `subdomains` | 从证书日志中发现子域名 | crt.sh（HTTPS） |
-| `ssl` | 检查 TLS 证书详情 | 直接 TCP:443 连接目标 |
-| `whois` | 注册信息、注册商、日期 | WHOIS 服务器（TCP:43） |
-| `dns` | A、AAAA、MX、NS、TXT、CNAME 记录 | 系统 DNS + Google DoH |
-| `available` | 检查域名是否已注册 | DNS + WHOIS + SSL 信号 |
-| `bulk` | 对多个域名执行多项检查 | 以上所有来源 |
+| 命令         | 功能说明                         | 数据来源               |
+| ------------ | -------------------------------- | ---------------------- |
+| `subdomains` | 从证书日志中发现子域名           | crt.sh（HTTPS）        |
+| `ssl`        | 检查 TLS 证书详情                | 直接 TCP:443 连接目标  |
+| `whois`      | 注册信息、注册商、日期           | WHOIS 服务器（TCP:43） |
+| `dns`        | A、AAAA、MX、NS、TXT、CNAME 记录 | 系统 DNS + Google DoH  |
+| `available`  | 检查域名是否已注册               | DNS + WHOIS + SSL 信号 |
+| `bulk`       | 对多个域名执行多项检查           | 以上所有来源           |
 
 ## 何时使用此 skill 而非内置工具
 
@@ -74,16 +74,16 @@ python3 SKILL_DIR/scripts/domain_intel.py bulk example.com github.com --checks s
 - **使用 `web_extract`** 获取网页的实际内容
 - **使用 `terminal` 配合 `curl -I`** 进行简单的"URL 是否可达"检查
 
-| 任务 | 更合适的工具 | 原因 |
-|------|-------------|-----|
-| "example.com 是做什么的？" | `web_extract` | 获取页面内容，而非 DNS/WHOIS 数据 |
-| "查找某公司的信息" | `web_search` | 通用研究，非域名专项 |
-| "这个网站安全吗？" | `web_search` | 信誉检查需要 Web 上下文 |
-| "检查某 URL 是否可达" | `terminal` 配合 `curl -I` | 简单 HTTP 检查 |
-| "查找 X 的子域名" | **此 skill** | 唯一的被动来源 |
-| "SSL 证书何时到期？" | **此 skill** | 内置工具无法检查 TLS |
-| "谁注册了这个域名？" | **此 skill** | WHOIS 数据不在 Web 搜索结果中 |
-| "coolstartup.io 可以注册吗？" | **此 skill** | 通过 DNS+WHOIS+SSL 进行被动可用性检测 |
+| 任务                          | 更合适的工具              | 原因                                  |
+| ----------------------------- | ------------------------- | ------------------------------------- |
+| "example.com 是做什么的？"    | `web_extract`             | 获取页面内容，而非 DNS/WHOIS 数据     |
+| "查找某公司的信息"            | `web_search`              | 通用研究，非域名专项                  |
+| "这个网站安全吗？"            | `web_search`              | 信誉检查需要 Web 上下文               |
+| "检查某 URL 是否可达"         | `terminal` 配合 `curl -I` | 简单 HTTP 检查                        |
+| "查找 X 的子域名"             | **此 skill**              | 唯一的被动来源                        |
+| "SSL 证书何时到期？"          | **此 skill**              | 内置工具无法检查 TLS                  |
+| "谁注册了这个域名？"          | **此 skill**              | WHOIS 数据不在 Web 搜索结果中         |
+| "coolstartup.io 可以注册吗？" | **此 skill**              | 通过 DNS+WHOIS+SSL 进行被动可用性检测 |
 
 ## 平台兼容性
 
@@ -114,4 +114,4 @@ python3 SKILL_DIR/scripts/domain_intel.py bulk example.com github.com --checks s
 
 ---
 
-*由 [@FurkanL0](https://github.com/FurkanL0) 贡献*
+_由 [@FurkanL0](https://github.com/FurkanL0) 贡献_

@@ -66,10 +66,10 @@ if result.parsed["urgency"] > 0.8:
 
 ## 此模式的优势
 
-* **一次调用，四种形态。** `complete()` 用于对话，`complete_structured()` 用于有类型的 JSON，`acomplete()` 和 `acomplete_structured()` 用于 asyncio。参数相同，结果对象相同。
-* **宿主持有凭据。** OAuth token、刷新流程、凭据池、每任务辅助覆盖——Hermes 已有的所有凭据概念均适用。Plugin 永远看不到 token；宿主通过 `result.audit` 将调用归因回溯。
-* **有界。** 单次同步或异步调用。无流式输出，无工具循环，无需管理对话状态。给定输入，获取结果，返回。
-* **失败关闭信任。** 从未配置过的 plugin 无法自行选择 provider、模型、agent 或存储的凭据。默认行为是"使用用户正在使用的"。运营人员在 `config.yaml` 中按 plugin 逐一选择开启特定覆盖。
+- **一次调用，四种形态。** `complete()` 用于对话，`complete_structured()` 用于有类型的 JSON，`acomplete()` 和 `acomplete_structured()` 用于 asyncio。参数相同，结果对象相同。
+- **宿主持有凭据。** OAuth token、刷新流程、凭据池、每任务辅助覆盖——Hermes 已有的所有凭据概念均适用。Plugin 永远看不到 token；宿主通过 `result.audit` 将调用归因回溯。
+- **有界。** 单次同步或异步调用。无流式输出，无工具循环，无需管理对话状态。给定输入，获取结果，返回。
+- **失败关闭信任。** 从未配置过的 plugin 无法自行选择 provider、模型、agent 或存储的凭据。默认行为是"使用用户正在使用的"。运营人员在 `config.yaml` 中按 plugin 逐一选择开启特定覆盖。
 
 ## 快速开始
 
@@ -166,12 +166,12 @@ def _paste_to_tasks(ctx, raw_args: str) -> str:
 
 ## 何时使用哪种方式
 
-| 你需要…… | 使用 |
-|---|---|
-| 自由格式文本响应（翻译、摘要、改写、生成） | `complete()` |
-| 多轮 prompt（system + few-shot 示例 + user） | `complete()` |
-| 经 schema 验证的有类型 dict | `complete_structured()` |
-| 图像或文本输入并返回有类型 dict | `complete_structured()` |
+| 你需要……                                              | 使用                                     |
+| ----------------------------------------------------- | ---------------------------------------- |
+| 自由格式文本响应（翻译、摘要、改写、生成）            | `complete()`                             |
+| 多轮 prompt（system + few-shot 示例 + user）          | `complete()`                             |
+| 经 schema 验证的有类型 dict                           | `complete_structured()`                  |
+| 图像或文本输入并返回有类型 dict                       | `complete_structured()`                  |
 | 在异步代码中发起相同调用（gateway 适配器、异步 hook） | `acomplete()` / `acomplete_structured()` |
 
 其他所有内容——provider 选择、模型解析、认证、回退、超时、视觉路由——在四种形态中完全一致。
@@ -232,8 +232,8 @@ result = ctx.llm.complete_structured(
 
 输入为有类型的文本或图像块（原始字节会自动 base64 编码为 `data:` URL）。当提供 `json_schema` 或设置 `json_mode=True` 时，宿主通过 `response_format` 向 provider 请求 JSON 输出，在本地作为兜底进行解析，若安装了 `jsonschema` 则对你的 schema 进行验证。
 
-* `result.content_type == "json"` — `result.parsed` 是符合你 schema 的 Python 对象。
-* `result.content_type == "text"` — 解析或验证失败；检查 `result.text` 获取原始模型响应。
+- `result.content_type == "json"` — `result.parsed` 是符合你 schema 的 Python 对象。
+- `result.content_type == "text"` — 解析或验证失败；检查 `result.text` 获取原始模型响应。
 
 ### 异步
 
@@ -295,8 +295,8 @@ class PluginLlmStructuredResult(PluginLlmCompleteResult):
 
 默认行为是失败关闭。在没有 `plugins.entries` 配置块的情况下，plugin 可以：
 
-* 针对用户当前激活的 provider 和模型运行四种方法中的任意一种，
-* 设置请求塑形参数（`temperature`、`max_tokens`、`timeout`、`system_prompt`、`purpose`、`messages`、`instructions`、`input`、`json_schema`），
+- 针对用户当前激活的 provider 和模型运行四种方法中的任意一种，
+- 设置请求塑形参数（`temperature`、`max_tokens`、`timeout`、`system_prompt`、`purpose`、`messages`、`instructions`、`input`、`json_schema`），
 
 ……仅此而已。`provider=`、`model=`、`agent_id=` 和 `profile=` 参数在运营人员授权前均会抛出 `PluginLlmTrustError`。
 同样，`task=` 只能使用该 plugin 已注册的辅助任务，除非运营人员授予 `allow_task_override` 以使用内置任务。
@@ -340,42 +340,42 @@ Plugin id 对于扁平 plugin 是 manifest 中的 `name:` 字段，对于嵌套 
 
 ### 门控执行内容
 
-| 覆盖项          | 默认  | 配置键                           |
-| --------------- | ----- | -------------------------------- |
-| `provider=`     | 拒绝  | `allow_provider_override: true`  |
-| ↳ 允许列表      | —     | `allowed_providers: [...]`       |
-| `model=`        | 拒绝  | `allow_model_override: true`     |
-| ↳ 允许列表      | —     | `allowed_models: [...]`          |
-| `agent_id=`     | 拒绝  | `allow_agent_id_override: true`  |
-| `profile=`      | 拒绝  | `allow_profile_override: true`   |
-| 内置 `task=`    | 拒绝  | `allow_task_override: true`      |
+| 覆盖项       | 默认 | 配置键                          |
+| ------------ | ---- | ------------------------------- |
+| `provider=`  | 拒绝 | `allow_provider_override: true` |
+| ↳ 允许列表   | —    | `allowed_providers: [...]`      |
+| `model=`     | 拒绝 | `allow_model_override: true`    |
+| ↳ 允许列表   | —    | `allowed_models: [...]`         |
+| `agent_id=`  | 拒绝 | `allow_agent_id_override: true` |
+| `profile=`   | 拒绝 | `allow_profile_override: true`  |
+| 内置 `task=` | 拒绝 | `allow_task_override: true`     |
 
 每项覆盖独立门控。授予 `allow_model_override` **不会**同时授予 `allow_provider_override`——被信任可选择模型的 plugin，在未获得 provider 门控授权前仍固定在用户当前激活的 provider 上。
 
 ### 门控无需执行的内容
 
-* 请求塑形参数——`temperature`、`max_tokens`、`timeout`、`system_prompt`、`purpose`、`messages`、`instructions`、`input`、`json_schema`、`schema_name`、`json_mode`——始终允许；它们不涉及凭据或路由选择。
-* 默认拒绝策略意味着未配置的 plugin 仍可完成有用的工作——只是针对当前激活的 provider 和模型运行。运营人员只需在 plugin 明确需要更精细路由时才考虑 `plugins.entries`。
+- 请求塑形参数——`temperature`、`max_tokens`、`timeout`、`system_prompt`、`purpose`、`messages`、`instructions`、`input`、`json_schema`、`schema_name`、`json_mode`——始终允许；它们不涉及凭据或路由选择。
+- 默认拒绝策略意味着未配置的 plugin 仍可完成有用的工作——只是针对当前激活的 provider 和模型运行。运营人员只需在 plugin 明确需要更精细路由时才考虑 `plugins.entries`。
 
 ## 宿主负责的内容
 
 以下是 `ctx.llm` 为 plugin 代劳的完整列表，你无需自行处理：
 
-* **Provider 解析。** 从用户配置中读取 `model.provider` + `model.model`（或在受信任时读取显式覆盖值）。
-* **认证。** 从 `~/.hermes/auth.json` / 环境变量中提取 API 密钥、OAuth token 或刷新 token，包括配置了凭据池时的处理。Plugin 永远看不到这些内容。
-* **视觉路由。** 当提供图像输入而用户当前激活的文本模型仅支持文本时，宿主自动回退到已配置的视觉模型。
-* **回退链。** 若用户主 provider 返回 5xx 或 429，请求在向 plugin 返回错误前会经过 Hermes 常规的聚合器感知回退流程。
-* **超时。** 遵循你的 `timeout=` 参数，回退到 `auxiliary.<task>.timeout` 配置或全局辅助默认值。
-* **JSON 塑形。** 在你请求 JSON 时向 provider 发送 `response_format`，若 provider 返回了代码围栏格式的响应则在本地重新解析。
-* **Schema 验证。** 安装了 `jsonschema` 时对你的 `json_schema` 进行验证；否则记录一行 debug 日志并跳过严格验证。
-* **审计日志。** 每次调用向 `agent.log` 写入一条 INFO 日志，包含 plugin id、provider/模型、purpose 和 token 总量。
+- **Provider 解析。** 从用户配置中读取 `model.provider` + `model.model`（或在受信任时读取显式覆盖值）。
+- **认证。** 从 `~/.hermes/auth.json` / 环境变量中提取 API 密钥、OAuth token 或刷新 token，包括配置了凭据池时的处理。Plugin 永远看不到这些内容。
+- **视觉路由。** 当提供图像输入而用户当前激活的文本模型仅支持文本时，宿主自动回退到已配置的视觉模型。
+- **回退链。** 若用户主 provider 返回 5xx 或 429，请求在向 plugin 返回错误前会经过 Hermes 常规的聚合器感知回退流程。
+- **超时。** 遵循你的 `timeout=` 参数，回退到 `auxiliary.<task>.timeout` 配置或全局辅助默认值。
+- **JSON 塑形。** 在你请求 JSON 时向 provider 发送 `response_format`，若 provider 返回了代码围栏格式的响应则在本地重新解析。
+- **Schema 验证。** 安装了 `jsonschema` 时对你的 `json_schema` 进行验证；否则记录一行 debug 日志并跳过严格验证。
+- **审计日志。** 每次调用向 `agent.log` 写入一条 INFO 日志，包含 plugin id、provider/模型、purpose 和 token 总量。
 
 ## Plugin 负责的内容
 
-* **请求结构。** 对话用 `messages`，结构化用 `instructions` + `input`。Plugin 构建 prompt（提示词）；宿主执行它。
-* **Schema。** 你期望返回的任意结构。宿主不会为你推断。
-* **错误处理。** `complete_structured()` 在输入为空或 schema 验证失败时抛出 `ValueError`。信任门控拒绝覆盖时抛出 `PluginLlmTrustError`。其他情况（provider 5xx、未配置凭据、超时）抛出 `auxiliary_client.call_llm()` 本身抛出的异常。
-* **费用。** 每次调用都针对用户的付费 provider 运行。不要在不考虑 token 消耗的情况下对每条 gateway 消息循环调用 `complete()`。
+- **请求结构。** 对话用 `messages`，结构化用 `instructions` + `input`。Plugin 构建 prompt（提示词）；宿主执行它。
+- **Schema。** 你期望返回的任意结构。宿主不会为你推断。
+- **错误处理。** `complete_structured()` 在输入为空或 schema 验证失败时抛出 `ValueError`。信任门控拒绝覆盖时抛出 `PluginLlmTrustError`。其他情况（provider 5xx、未配置凭据、超时）抛出 `auxiliary_client.call_llm()` 本身抛出的异常。
+- **费用。** 每次调用都针对用户的付费 provider 运行。不要在不考虑 token 消耗的情况下对每条 gateway 消息循环调用 `complete()`。
 
 ## 在 plugin 接口中的定位
 
@@ -392,10 +392,10 @@ Plugin id 对于扁平 plugin 是 manifest 中的 `name:` 字段，对于嵌套 
 
 ## 参考资料
 
-* 实现：[`agent/plugin_llm.py`](https://github.com/NousResearch/hermes-agent/blob/main/agent/plugin_llm.py)
-* 测试：[`tests/agent/test_plugin_llm.py`](https://github.com/NousResearch/hermes-agent/blob/main/tests/agent/test_plugin_llm.py)
-* 参考 plugin（配套仓库）：
-  * [`plugin-llm-example`](https://github.com/NousResearch/hermes-example-plugins/tree/main/plugin-llm-example) — 带图像输入的同步结构化提取
-  * [`plugin-llm-async-example`](https://github.com/NousResearch/hermes-example-plugins/tree/main/plugin-llm-async-example) — 使用 `asyncio.gather()` 的异步示例
-* 辅助客户端（底层引擎）：参见
+- 实现：[`agent/plugin_llm.py`](https://github.com/NousResearch/hermes-agent/blob/main/agent/plugin_llm.py)
+- 测试：[`tests/agent/test_plugin_llm.py`](https://github.com/NousResearch/hermes-agent/blob/main/tests/agent/test_plugin_llm.py)
+- 参考 plugin（配套仓库）：
+  - [`plugin-llm-example`](https://github.com/NousResearch/hermes-example-plugins/tree/main/plugin-llm-example) — 带图像输入的同步结构化提取
+  - [`plugin-llm-async-example`](https://github.com/NousResearch/hermes-example-plugins/tree/main/plugin-llm-async-example) — 使用 `asyncio.gather()` 的异步示例
+- 辅助客户端（底层引擎）：参见
   [Provider 运行时](./provider-runtime.md)。

@@ -119,11 +119,13 @@ Cron 任务在**全新会话**中运行 — 不保留之前对话的任何记忆
 :::
 
 **糟糕的 prompt：**
+
 ```
 Do my usual morning briefing.
 ```
 
 **好的 prompt：**
+
 ```
 Search the web for the latest news about AI agents and open source LLMs.
 Find at least 5 recent articles from the past 24 hours. Summarize the
@@ -205,11 +207,13 @@ Search for the latest news on these topics. Summarize the top 3 stories with lin
 ### 列出所有已调度任务
 
 在聊天中：
+
 ```
 /cron list
 ```
 
 或在终端中：
+
 ```bash
 hermes cron list
 ```
@@ -226,11 +230,13 @@ e5f6g7h8    | Evening Recap     | 0 18 * * *  | 2026-03-08 18:00   | telegram
 ### 删除任务
 
 在聊天中：
+
 ```
 /cron remove a1b2c3d4
 ```
 
 或通过对话方式：
+
 ```
 Remove my morning briefing cron job.
 ```

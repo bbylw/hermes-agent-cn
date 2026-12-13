@@ -16,6 +16,7 @@ description: "在 CLI、Telegram、Discord 及 Discord 语音频道中设置和�
 ## 语音模式适合哪些场景
 
 语音模式在以下情况特别有用：
+
 - 需要免手持的 CLI 工作流
 - 希望在 Telegram 或 Discord 中获得语音回复
 - 希望 Hermes 加入 Discord 语音频道进行实时对话
@@ -25,13 +26,14 @@ description: "在 CLI、Telegram、Discord 及 Discord 语音频道中设置和�
 
 Hermes 中实际上有三种不同的语音体验。
 
-| 模式 | 最适合 | 平台 |
-|---|---|---|
-| 交互式麦克风循环 | 编码或研究时的个人免手持使用 | CLI |
-| 聊天中的语音回复 | 在正常消息旁附带语音回复 | Telegram、Discord |
-| 实时语音频道机器人 | 在语音频道中进行群组或个人实时对话 | Discord 语音频道 |
+| 模式               | 最适合                             | 平台              |
+| ------------------ | ---------------------------------- | ----------------- |
+| 交互式麦克风循环   | 编码或研究时的个人免手持使用       | CLI               |
+| 聊天中的语音回复   | 在正常消息旁附带语音回复           | Telegram、Discord |
+| 实时语音频道机器人 | 在语音频道中进行群组或个人实时对话 | Discord 语音频道  |
 
 推荐路径：
+
 1. 先让文本模式正常工作
 2. 再启用语音回复
 3. 最后如需完整体验，再切换到 Discord 语音频道
@@ -39,6 +41,7 @@ Hermes 中实际上有三种不同的语音体验。
 ## 第一步：确保普通 Hermes 先正常运行
 
 在接触语音模式之前，请确认：
+
 - Hermes 能正常启动
 - 已配置好 provider（提供商）
 - Agent 能正常回答文本 prompt（提示词）
@@ -106,6 +109,7 @@ sudo apt install espeak-ng
 ```
 
 各依赖的作用：
+
 - `portaudio` → CLI 语音模式的麦克风输入与播放
 - `ffmpeg` → TTS 和消息传递的音频转换
 - `opus` → Discord 语音编解码器支持
@@ -118,6 +122,7 @@ Hermes 同时支持本地和云端语音处理方案。
 ### 最简单 / 最低成本的方案
 
 使用本地 STT 和免费的 Edge TTS：
+
 - STT provider：`local`
 - TTS provider：`edge`
 
@@ -167,7 +172,7 @@ ELEVENLABS_API_KEY=***
 ```yaml
 voice:
   record_key: "ctrl+b"
-  submit_mode: "direct"  # TUI：direct | draft
+  submit_mode: "direct" # TUI：direct | draft
   max_recording_seconds: 120
   auto_tts: false
   concise_responses: true
@@ -206,8 +211,8 @@ voice:
 tts:
   provider: "neutts"
   neutts:
-    ref_audio: ''
-    ref_text: ''
+    ref_audio: ""
+    ref_text: ""
     model: neuphonic/neutts-air-q4-gguf
     device: cpu
 ```
@@ -231,9 +236,11 @@ hermes
 ### 录音流程
 
 默认按键：
+
 - `Ctrl+B`
 
 工作流程：
+
 1. 按下 `Ctrl+B`
 2. 说话
 3. 等待静音检测自动停止录音
@@ -262,6 +269,7 @@ I keep getting a docker permission error. Help me debug it.
 ```
 
 然后继续免手持操作：
+
 - "再读一遍最后的错误"
 - "用更简单的语言解释根本原因"
 - "现在给我精确的修复方案"
@@ -269,6 +277,7 @@ I keep getting a docker permission error. Help me debug it.
 #### 研究 / 头脑风暴
 
 非常适合：
+
 - 边走动边思考
 - 口述半成形的想法
 - 让 Hermes 实时整理你的思路
@@ -336,11 +345,11 @@ hermes gateway
 
 ### 模式说明
 
-| 模式 | 含义 |
-|---|---|
-| `off` | 仅文本 |
+| 模式         | 含义                     |
+| ------------ | ------------------------ |
+| `off`        | 仅文本                   |
 | `voice_only` | 仅当用户发送语音时才朗读 |
-| `all` | 朗读每条回复 |
+| `all`        | 朗读每条回复             |
 
 ### 何时使用哪种模式
 
@@ -352,6 +361,7 @@ hermes gateway
 #### 手机上的 Telegram 助手
 
 适用于：
+
 - 离开电脑时
 - 发送语音备忘并获取快速语音回复
 - 希望 Hermes 充当便携式研究或运维助手
@@ -369,11 +379,13 @@ Hermes 加入 Discord 语音频道（VC），监听用户语音，转录后运�
 ## 所需的 Discord 权限
 
 除了普通文本机器人设置外，请确保机器人拥有：
+
 - Connect（连接）
 - Speak（发言）
 - 最好还有 Use Voice Activity（使用语音活动）
 
 同时在开发者门户中启用特权 intent（意图）：
+
 - Presence Intent
 - Server Members Intent
 - Message Content Intent
@@ -428,6 +440,7 @@ Hermes 加入 Discord 语音频道（VC），监听用户语音，转录后运�
 ### "机器人加入但听不到声音"
 
 检查：
+
 - 你的 Discord 用户 ID 是否在 `DISCORD_ALLOWED_USERS` 中
 - 你是否处于静音状态
 - 特权 intent 是否已启用
@@ -436,6 +449,7 @@ Hermes 加入 Discord 语音频道（VC），监听用户语音，转录后运�
 ### "能转录但不说话"
 
 检查：
+
 - TTS provider 配置
 - ElevenLabs 或 OpenAI 的 API 密钥 / 配额
 - Edge 转换路径的 `ffmpeg` 安装情况
@@ -443,6 +457,7 @@ Hermes 加入 Discord 语音频道（VC），监听用户语音，转录后运�
 ### "Whisper 输出乱码"
 
 尝试：
+
 - 更安静的环境
 - 提高 `silence_threshold`
 - 更换 STT provider/模型

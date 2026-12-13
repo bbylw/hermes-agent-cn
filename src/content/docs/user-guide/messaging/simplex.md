@@ -47,13 +47,13 @@ SIMPLEX_ALLOWED_USERS=<contact-id-1>,<contact-id-2>
 SIMPLEX_HOME_CHANNEL=<contact-id>
 ```
 
-| 变量 | 是否必填 | 说明 |
-|---|---|---|
-| `SIMPLEX_WS_URL` | 是 | simplex-chat 守护进程的 WebSocket URL |
-| `SIMPLEX_ALLOWED_USERS` | 建议填写 | 允许使用 Agent 的联系人 ID，以逗号分隔 |
-| `SIMPLEX_ALLOW_ALL_USERS` | 可选 | 设为 `true` 以允许所有联系人（请谨慎使用） |
-| `SIMPLEX_HOME_CHANNEL` | 可选 | cron 任务投递的默认联系人 ID |
-| `SIMPLEX_HOME_CHANNEL_NAME` | 可选 | 主频道的可读标签 |
+| 变量                        | 是否必填 | 说明                                       |
+| --------------------------- | -------- | ------------------------------------------ |
+| `SIMPLEX_WS_URL`            | 是       | simplex-chat 守护进程的 WebSocket URL      |
+| `SIMPLEX_ALLOWED_USERS`     | 建议填写 | 允许使用 Agent 的联系人 ID，以逗号分隔     |
+| `SIMPLEX_ALLOW_ALL_USERS`   | 可选     | 设为 `true` 以允许所有联系人（请谨慎使用） |
+| `SIMPLEX_HOME_CHANNEL`      | 可选     | cron 任务投递的默认联系人 ID               |
+| `SIMPLEX_HOME_CHANNEL_NAME` | 可选     | 主频道的可读标签                           |
 
 ## 查找联系人 ID
 

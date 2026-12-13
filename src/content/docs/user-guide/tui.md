@@ -54,12 +54,12 @@ Classic CLI 仍作为默认方式保留。[CLI 界面](cli.mdx)中记录的所�
 
 TUI 启动 banner 将运行时信息分为四个可折叠区块，每个区块标题旁渲染 `▸` / `▾` 折叠箭头：
 
-| 区块 | 默认状态 |
-|------|---------|
-| Tools | 展开 |
-| Skills | 折叠 |
-| System Prompt | 折叠 |
-| MCP Servers | 折叠 |
+| 区块          | 默认状态 |
+| ------------- | -------- |
+| Tools         | 展开     |
+| Skills        | 折叠     |
+| System Prompt | 折叠     |
+| MCP Servers   | 折叠     |
 
 点击区块标题（或其折叠箭头）的任意位置即可切换展开/折叠状态。Tools 列表默认展开，因为它是会话开始时最常查看的区块；Skills、System Prompt 和 MCP Servers 默认折叠，即使安装了大量 skill 或接入了多个 MCP server，banner 也能保持紧凑。状态仅对当前 banner 实例有效，下次启动将重置为默认值。
 
@@ -98,16 +98,16 @@ hermes --tui
 
 所有斜杠命令均可正常使用。部分命令由 TUI 独有——它们会产生更丰富的输出或以浮层而非内联面板形式渲染：
 
-| 命令 | TUI 行为 |
-|------|---------|
-| `/help` | 带分类命令的浮层，可用方向键导航 |
-| `/resume` | 模态会话选择器——预览、标题、token 总量、内联恢复 |
-| `/model` | 按提供商分组的模态模型选择器，带费用提示 |
-| `/skin` | 实时预览——浏览时主题变更即时生效 |
-| `/verbose details` | 切换详细工具调用详情（全局或按区块） |
-| `/usage` | 丰富的 token / 费用 / 上下文面板 |
-| `/agents`（别名 `/tasks`） | 可观测性浮层——带终止/暂停控制的实时子 agent 树、按分支的费用/token/文件汇总、逐轮历史记录 |
-| `/reload` | 将 `~/.hermes/.env` 重新读入运行中的 TUI 进程，使新添加的 API 密钥无需重启即可生效 |
+| 命令                                            | TUI 行为                                                                                                                                                                                                                                                                    |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/help`                                         | 带分类命令的浮层，可用方向键导航                                                                                                                                                                                                                                            |
+| `/resume`                                       | 模态会话选择器——预览、标题、token 总量、内联恢复                                                                                                                                                                                                                            |
+| `/model`                                        | 按提供商分组的模态模型选择器，带费用提示                                                                                                                                                                                                                                    |
+| `/skin`                                         | 实时预览——浏览时主题变更即时生效                                                                                                                                                                                                                                            |
+| `/verbose details`                              | 切换详细工具调用详情（全局或按区块）                                                                                                                                                                                                                                        |
+| `/usage`                                        | 丰富的 token / 费用 / 上下文面板                                                                                                                                                                                                                                            |
+| `/agents`（别名 `/tasks`）                      | 可观测性浮层——带终止/暂停控制的实时子 agent 树、按分支的费用/token/文件汇总、逐轮历史记录                                                                                                                                                                                   |
+| `/reload`                                       | 将 `~/.hermes/.env` 重新读入运行中的 TUI 进程，使新添加的 API 密钥无需重启即可生效                                                                                                                                                                                          |
 | `/mouse [on\|off\|toggle\|wheel\|buttons\|all]` | 在运行时选择鼠标跟踪预设（同时持久化到 `config.yaml` 的 `display.mouse_tracking`）。`wheel`（1000+1006）保留滚轮滚动而不产生悬停事件，避免在 tmux 中向 prompt 行发送"No image in clipboard"垃圾信息；`buttons` 添加 1002 以支持终端侧拖拽选择；`all` 是带悬停 UI 的默认值。 |
 
 其他所有斜杠命令（包括已安装的 skill、快捷命令和 personality 切换）与 classic CLI 完全一致。请参阅[斜杠命令参考](../reference/slash-commands.md)。
@@ -138,7 +138,7 @@ export HERMES_TUI_THEME=light
 
 ```yaml
 display:
-  tui_status_indicator: kaomoji   # kaomoji | emoji | unicode | ascii
+  tui_status_indicator: kaomoji # kaomoji | emoji | unicode | ascii
 ```
 
 或在会话中：`/statusbar indicator emoji`（等）。各样式附带匹配的字形宽度，轮换时状态栏其余部分不会抖动。
@@ -159,13 +159,13 @@ export HERMES_TUI_RESUME=<session-id>   # 指定会话
 
 TUI 的状态栏实时跟踪 agent 状态：
 
-| 状态 | 含义 |
-|------|------|
-| `starting agent…` | 会话 ID 已激活；工具和 skill 仍在上线中。可以输入——消息将排队，就绪后发送。 |
-| `ready` | Agent 空闲，等待输入。 |
-| `thinking…` / `running…` | Agent 正在推理或运行工具。 |
-| `interrupted` | 当前轮次已取消；按 Enter 重新发送。 |
-| `forging session…` / `resuming…` | 初始连接或 `--resume` 握手中。 |
+| 状态                             | 含义                                                                        |
+| -------------------------------- | --------------------------------------------------------------------------- |
+| `starting agent…`                | 会话 ID 已激活；工具和 skill 仍在上线中。可以输入——消息将排队，就绪后发送。 |
+| `ready`                          | Agent 空闲，等待输入。                                                      |
+| `thinking…` / `running…`         | Agent 正在推理或运行工具。                                                  |
+| `interrupted`                    | 当前轮次已取消；按 Enter 重新发送。                                         |
+| `forging session…` / `resuming…` | 初始连接或 `--resume` 握手中。                                              |
 
 各 skin 的状态栏颜色和阈值与 classic CLI 共享——请参阅 [Skins](features/skins.md) 了解自定义方式。
 
@@ -185,20 +185,20 @@ TUI 遵循所有标准 Hermes 配置：`~/.hermes/config.yaml`、智能体、per
 
 ```yaml
 display:
-  skin: default              # 任意内置或自定义 skin
+  skin: default # 任意内置或自定义 skin
   personality: helpful
-  details_mode: collapsed    # hidden | collapsed | expanded — 全局折叠面板默认值
-  sections:                  # 可选：按区块覆盖（任意子集）
-    thinking: expanded       # 始终展开
-    tools: expanded          # 始终展开
-    activity: collapsed      # 重新启用 activity 面板（默认隐藏）
-  mouse_tracking: all        # off | wheel | buttons | all（或 true/false 以向后兼容）
-                             #   wheel   — 1000+1006（滚轮+点击；无拖拽，无悬停——
-                             #             在 tmux 内推荐使用，可消除悬停事件导致的
-                             #             prompt 行"No image in clipboard"垃圾信息）
-                             #   buttons — 添加 1002 以支持终端侧拖拽选择
-                             #   all     — 添加 1003 以支持悬停（滚动条悬停翻页、
-                             #             链接 mouseenter 等）
+  details_mode: collapsed # hidden | collapsed | expanded — 全局折叠面板默认值
+  sections: # 可选：按区块覆盖（任意子集）
+    thinking: expanded # 始终展开
+    tools: expanded # 始终展开
+    activity: collapsed # 重新启用 activity 面板（默认隐藏）
+  mouse_tracking: all # off | wheel | buttons | all（或 true/false 以向后兼容）
+    #   wheel   — 1000+1006（滚轮+点击；无拖拽，无悬停——
+    #             在 tmux 内推荐使用，可消除悬停事件导致的
+    #             prompt 行"No image in clipboard"垃圾信息）
+    #   buttons — 添加 1002 以支持终端侧拖拽选择
+    #   all     — 添加 1003 以支持悬停（滚动条悬停翻页、
+    #             链接 mouseenter 等）
 ```
 
 运行时切换：

@@ -12,16 +12,16 @@ description: "使用 NVIDIA TensorRT 优化 LLM 推理以实现最大吞吐量�
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 可选 — 通过 `hermes skills install official/mlops/tensorrt-llm` 安装 |
-| 路径 | `optional-skills/mlops/tensorrt-llm` |
-| 版本 | `1.0.0` |
-| 作者 | Orchestra Research |
-| 许可证 | MIT |
-| 依赖项 | `tensorrt-llm`, `torch` |
-| 平台 | linux, macos |
-| 标签 | `Inference Serving`, `TensorRT-LLM`, `NVIDIA`, `Inference Optimization`, `High Throughput`, `Low Latency`, `Production`, `FP8`, `INT4`, `In-Flight Batching`, `Multi-GPU` |
+|        |                                                                                                                                                                           |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源   | 可选 — 通过 `hermes skills install official/mlops/tensorrt-llm` 安装                                                                                                      |
+| 路径   | `optional-skills/mlops/tensorrt-llm`                                                                                                                                      |
+| 版本   | `1.0.0`                                                                                                                                                                   |
+| 作者   | Orchestra Research                                                                                                                                                        |
+| 许可证 | MIT                                                                                                                                                                       |
+| 依赖项 | `tensorrt-llm`, `torch`                                                                                                                                                   |
+| 平台   | linux, macos                                                                                                                                                              |
+| 标签   | `Inference Serving`, `TensorRT-LLM`, `NVIDIA`, `Inference Optimization`, `High Throughput`, `Low Latency`, `Production`, `FP8`, `INT4`, `In-Flight Batching`, `Multi-GPU` |
 
 ## 参考：完整 SKILL.md
 
@@ -36,6 +36,7 @@ NVIDIA 的开源库，用于在 NVIDIA GPU 上以最先进的性能优化 LLM �
 ## 何时使用 TensorRT-LLM
 
 **在以下情况下使用 TensorRT-LLM：**
+
 - 在 NVIDIA GPU（A100、H100、GB200）上部署
 - 需要最大吞吐量（Llama 3 上 24,000+ tokens/sec）
 - 实时应用需要低延迟
@@ -43,11 +44,13 @@ NVIDIA 的开源库，用于在 NVIDIA GPU 上以最先进的性能优化 LLM �
 - 跨多个 GPU 或节点扩展
 
 **在以下情况下改用 vLLM：**
+
 - 需要更简单的设置和 Python 优先的 API
 - 希望使用 PagedAttention 而无需 TensorRT 编译
 - 使用 AMD GPU 或非 NVIDIA 硬件
 
 **在以下情况下改用 llama.cpp：**
+
 - 在 CPU 或 Apple Silicon 上部署
 - 需要无 NVIDIA GPU 的边缘部署
 - 希望使用更简单的 GGUF 量化格式
@@ -112,6 +115,7 @@ curl -X POST http://localhost:8000/v1/chat/completions \
 ## 核心特性
 
 ### 性能优化
+
 - **In-flight batching**：生成过程中的动态批处理
 - **Paged KV cache**：高效内存管理
 - **Flash Attention**：优化的注意力计算核
@@ -119,12 +123,14 @@ curl -X POST http://localhost:8000/v1/chat/completions \
 - **CUDA graphs**：降低内核启动开销
 
 ### 并行化
+
 - **张量并行（TP）**：跨 GPU 拆分模型
 - **流水线并行（PP）**：按层分布
 - **专家并行**：用于混合专家（Mixture-of-Experts）模型
 - **多节点**：扩展至单机以外
 
 ### 高级特性
+
 - **推测解码（Speculative decoding）**：使用草稿模型加速生成
 - **LoRA serving**：高效多适配器部署
 - **分离式服务（Disaggregated serving）**：预填充与生成分离
@@ -175,11 +181,13 @@ outputs = llm.generate(
 ## 性能基准
 
 **Meta Llama 3-8B**（H100 GPU）：
+
 - 吞吐量：24,000 tokens/sec
 - 延迟：每 token 约 10ms
 - 对比 PyTorch：**快 100 倍**
 
 **Llama 3-70B**（8× A100 80GB）：
+
 - FP8 量化：比 FP16 快 2 倍
 - 内存：FP8 减少 50%
 

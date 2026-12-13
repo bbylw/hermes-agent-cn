@@ -12,15 +12,15 @@ Build stunning 3D scenes via a concept-art fidelity loop.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/creative/dream-loop` |
-| Path | `optional-skills/creative/dream-loop` |
-| Version | `1.0.0` |
-| Author | Anshu Chimala (adapted by Nous Research) |
-| License | MIT |
-| Platforms | linux, macos |
-| Tags | `3d`, `games`, `webgl`, `threejs`, `image-generation`, `visual-fidelity`, `creative` |
+|                |                                                                                                                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/creative/dream-loop`                                                                                                            |
+| Path           | `optional-skills/creative/dream-loop`                                                                                                                                                   |
+| Version        | `1.0.0`                                                                                                                                                                                 |
+| Author         | Anshu Chimala (adapted by Nous Research)                                                                                                                                                |
+| License        | MIT                                                                                                                                                                                     |
+| Platforms      | linux, macos                                                                                                                                                                            |
+| Tags           | `3d`, `games`, `webgl`, `threejs`, `image-generation`, `visual-fidelity`, `creative`                                                                                                    |
 | Related skills | [`p5js`](../../bundled/creative/creative-p5js.md), [`claude-design`](../../bundled/creative/creative-claude-design.md), [`manim-video`](../../bundled/creative/creative-manim-video.md) |
 
 ## Reference: full SKILL.md
@@ -65,16 +65,16 @@ early and stop.
 
 ## Quick Reference
 
-| Stage | What happens | Artifacts (`.dream-loop/`) |
-|---|---|---|
-| 1. Target | Get/confirm the user's description | notes |
-| 2. Concept | Generate "in-engine screenshot" concept art | `concept.png` |
-| 3. Budget | Record time budget & start time (if given) | notes |
-| 4. Build | Implement the concept as well as possible in one go | source, plans |
-| 5. Screenshot | Capture live build at concept resolution | `round-N.png` |
-| 6. Self-check | Rigorous side-by-side audit before judging | assessment log |
-| 7. Judge | Ladder-scored comparison, actionable directives | verdict log |
-| 8. Iterate/Exit | Address directives or exit per criteria | — |
+| Stage           | What happens                                        | Artifacts (`.dream-loop/`) |
+| --------------- | --------------------------------------------------- | -------------------------- |
+| 1. Target       | Get/confirm the user's description                  | notes                      |
+| 2. Concept      | Generate "in-engine screenshot" concept art         | `concept.png`              |
+| 3. Budget       | Record time budget & start time (if given)          | notes                      |
+| 4. Build        | Implement the concept as well as possible in one go | source, plans              |
+| 5. Screenshot   | Capture live build at concept resolution            | `round-N.png`              |
+| 6. Self-check   | Rigorous side-by-side audit before judging          | assessment log             |
+| 7. Judge        | Ladder-scored comparison, actionable directives     | verdict log                |
+| 8. Iterate/Exit | Address directives or exit per criteria             | —                          |
 
 ## Procedure
 
@@ -219,10 +219,11 @@ Judge prompt:
 > unless the result is clearly worse — and if you do, say so and why.
 >
 > Output format:
+>
 > 1. Score on the first line; "Tier N" (highest fully-passed gate) on the
 >    second.
-> 1b. If given a previous verdict: the LANDED / PARTIAL / NOT DONE list.
-> 2. "Blocking:" the specific failures of the *next* tier's gate. The builder
+>    1b. If given a previous verdict: the LANDED / PARTIAL / NOT DONE list.
+> 2. "Blocking:" the specific failures of the _next_ tier's gate. The builder
 >    must clear these before anything else counts. Name the element and the
 >    change, with magnitudes: "Rocks: replace the stacked ovoid boulders with
 >    one continuous fractured slab; cracks 2-5cm wide, dark interiors, add
@@ -243,7 +244,7 @@ Judge prompt:
   minimal-visual-impact ones. Re-judge afterwards to confirm no regression.
 - **Stall approaching** (best score hasn't improved a full point in 2 rounds,
   or the judge named the same gap 3 times): stop incremental tweaks. Step
-  back and ask what about the *approach* is capping the score. Make one big
+  back and ask what about the _approach_ is capping the score. Make one big
   structural change in a round: swap asset strategy (sculpt in Blender, pull
   real models/textures/HDRIs if allowed), rewrite the lighting model, rebuild
   the composition, change the camera. Self-check carefully — big changes
@@ -293,5 +294,6 @@ token cost.
   user with the final score and FPS measurement.
 
 ---
+
 Adapted from [dream-loop](https://github.com/achimala/dream-loop) by Anshu
 Chimala (MIT). Upstream license vendored as `LICENSE.txt`.

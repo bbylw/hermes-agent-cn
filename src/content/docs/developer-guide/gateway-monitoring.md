@@ -19,14 +19,14 @@ integration and explicitly configured Relay subscribers or exporters.
 
 ## What gets exported
 
-| Signal | OTLP route | Content |
-| --- | --- | --- |
-| Gateway gauges | `/v1/metrics` | `hermes.gateway.up/state/busy/drainable/active_agents/background_work/background_delegations/restart_requested`, `hermes.platform.up/degraded` with bounded `error_code` attributes |
-| Health/lifecycle events | `/v1/traces` | `gateway.lifecycle` state transitions (`starting -> running -> draining -> stopped`, `startup_failed`, exit), `gateway.health_snapshot`, platform state changes |
-| Diagnostics | `/v1/logs` | Warning/error gateway events with a constant body and bounded subsystem, severity, error class, and error code attributes; rendered log messages are never exported |
-| Gateway memory gauges | `/v1/metrics` | `hermes.gateway.previous_exit` = 1 with `hermes.previous_exit` in `none`, `unclean`, `suspected_oom`, `oom_kill_host`, `watchdog`, `watchdog_memory_starved`, `oom_kill_cgroup`, `unknown` (the strongest evidence recorded on how the previous gateway life ended; one series per boot); `hermes.gateway.memory_pressure` = 1 with `hermes.memory_pressure` in `ok`, `elevated`, `critical`, `unknown` (live host pressure from the 30 s heartbeat) |
-| Cron scheduler gauges | `/v1/metrics` | Ticker heartbeat and last-success age (omitted when unavailable), a monotonic catch-up-occurrence count from the scheduler's stale-window branch, enabled/running job counts, and overdue count derived from persisted `next_run_at` plus the scheduler's existing grace rule |
-| Cron execution lifecycle | `/v1/traces` | Durable `claimed/running/completed/failed/unknown` states, bounded source and error class, opaque hashed job key, elapsed duration when timestamps exist, and delivery outcome when the scheduler knows it; terminal states make a fail-open flush attempt that can delay completion by up to one second |
+| Signal                   | OTLP route    | Content                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------------ | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gateway gauges           | `/v1/metrics` | `hermes.gateway.up/state/busy/drainable/active_agents/background_work/background_delegations/restart_requested`, `hermes.platform.up/degraded` with bounded `error_code` attributes                                                                                                                                                                                                                                                                  |
+| Health/lifecycle events  | `/v1/traces`  | `gateway.lifecycle` state transitions (`starting -> running -> draining -> stopped`, `startup_failed`, exit), `gateway.health_snapshot`, platform state changes                                                                                                                                                                                                                                                                                      |
+| Diagnostics              | `/v1/logs`    | Warning/error gateway events with a constant body and bounded subsystem, severity, error class, and error code attributes; rendered log messages are never exported                                                                                                                                                                                                                                                                                  |
+| Gateway memory gauges    | `/v1/metrics` | `hermes.gateway.previous_exit` = 1 with `hermes.previous_exit` in `none`, `unclean`, `suspected_oom`, `oom_kill_host`, `watchdog`, `watchdog_memory_starved`, `oom_kill_cgroup`, `unknown` (the strongest evidence recorded on how the previous gateway life ended; one series per boot); `hermes.gateway.memory_pressure` = 1 with `hermes.memory_pressure` in `ok`, `elevated`, `critical`, `unknown` (live host pressure from the 30 s heartbeat) |
+| Cron scheduler gauges    | `/v1/metrics` | Ticker heartbeat and last-success age (omitted when unavailable), a monotonic catch-up-occurrence count from the scheduler's stale-window branch, enabled/running job counts, and overdue count derived from persisted `next_run_at` plus the scheduler's existing grace rule                                                                                                                                                                        |
+| Cron execution lifecycle | `/v1/traces`  | Durable `claimed/running/completed/failed/unknown` states, bounded source and error class, opaque hashed job key, elapsed duration when timestamps exist, and delivery outcome when the scheduler knows it; terminal states make a fail-open flush attempt that can delay completion by up to one second                                                                                                                                             |
 
 Signals carry `service.name`, version, supervision mode, and a stable one-way
 hash of the install id so an operator can distinguish instances without
@@ -88,8 +88,8 @@ monitoring:
   export:
     otlp:
       enabled: true
-      endpoint: http://collector-host:4318/v1/traces   # metrics/logs derive
-      headers_env: {}   # header name -> ENV VAR NAME (values never stored)
+      endpoint: http://collector-host:4318/v1/traces # metrics/logs derive
+      headers_env: {} # header name -> ENV VAR NAME (values never stored)
 ```
 
 Check the posture any time:
@@ -125,9 +125,9 @@ exporters:
       key: ${env:DD_API_KEY}
 service:
   pipelines:
-    metrics:   {receivers: [otlp], exporters: [datadog]}
-    traces:    {receivers: [otlp], exporters: [datadog]}
-    logs:      {receivers: [otlp], exporters: [datadog]}
+    metrics: { receivers: [otlp], exporters: [datadog] }
+    traces: { receivers: [otlp], exporters: [datadog] }
+    logs: { receivers: [otlp], exporters: [datadog] }
 ```
 
 Point `monitoring.export.otlp.endpoint` at the collector. Alerts belong on
@@ -392,17 +392,17 @@ next beat without waiting out the minute.
 
 What a report carries, and nothing else:
 
-| Field | Content |
-| --- | --- |
-| `v`, `kind`, `seq`, `boot_id` | Contract version `1`, `beat` or `goodbye`, a counter per process, a random id per gateway start |
-| `status.gateway_running` | `true`; `false` in the last beat of a gateway that is stopping |
-| `status.gateway_state` | Lifecycle state code |
-| `status.gateway_exit_reason` | Bounded code or `null`, never free text |
-| `status.gateway_platforms` | Per platform key: `state` and, when one is set, `error_code` |
-| `status.nous_session_valid` | `valid`, `terminal` or `unknown`; absent when the gateway could not read it |
-| `status.version` | The release version, as `/api/status` shows it; absent when it could not be read |
-| `status.memory` | `pressure` (`ok`, `elevated`, `critical` or `unknown`), `system_total_mb`, `system_available_mb`, `last_boot_suspected_oom` and `boot_id` (when this gateway life started); absent when it could not be read |
-| `status.disk` | `pressure` for the volume that holds the Hermes home, the same four levels; absent when it could not be read |
+| Field                         | Content                                                                                                                                                                                                      |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `v`, `kind`, `seq`, `boot_id` | Contract version `1`, `beat` or `goodbye`, a counter per process, a random id per gateway start                                                                                                              |
+| `status.gateway_running`      | `true`; `false` in the last beat of a gateway that is stopping                                                                                                                                               |
+| `status.gateway_state`        | Lifecycle state code                                                                                                                                                                                         |
+| `status.gateway_exit_reason`  | Bounded code or `null`, never free text                                                                                                                                                                      |
+| `status.gateway_platforms`    | Per platform key: `state` and, when one is set, `error_code`                                                                                                                                                 |
+| `status.nous_session_valid`   | `valid`, `terminal` or `unknown`; absent when the gateway could not read it                                                                                                                                  |
+| `status.version`              | The release version, as `/api/status` shows it; absent when it could not be read                                                                                                                             |
+| `status.memory`               | `pressure` (`ok`, `elevated`, `critical` or `unknown`), `system_total_mb`, `system_available_mb`, `last_boot_suspected_oom` and `boot_id` (when this gateway life started); absent when it could not be read |
+| `status.disk`                 | `pressure` for the volume that holds the Hermes home, the same four levels; absent when it could not be read                                                                                                 |
 
 `status` is the form the dashboard's public `/api/status` body already has, cut
 down to these fields. Platform keys are the ones that endpoint shows:

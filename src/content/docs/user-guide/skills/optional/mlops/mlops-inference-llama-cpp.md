@@ -12,16 +12,16 @@ llama.cpp 本地 GGUF 推理 + HF Hub 模型发现。
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/mlops/llama-cpp` 安装 |
-| 路径 | `optional-skills/mlops/inference/llama-cpp` |
-| 版本 | `2.1.2` |
-| 作者 | Orchestra Research |
-| 许可证 | MIT |
-| 依赖 | `llama-cpp-python>=0.2.0` |
-| 平台 | linux, macos, windows |
-| 标签 | `llama.cpp`、`GGUF`、`Quantization`、`Hugging Face Hub`、`CPU Inference`、`Apple Silicon`、`Edge Deployment`、`AMD GPUs`、`Intel GPUs`、`NVIDIA`、`URL-first` |
+|        |                                                                                                                                                               |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源   | 可选 —— 通过 `hermes skills install official/mlops/llama-cpp` 安装                                                                                            |
+| 路径   | `optional-skills/mlops/inference/llama-cpp`                                                                                                                   |
+| 版本   | `2.1.2`                                                                                                                                                       |
+| 作者   | Orchestra Research                                                                                                                                            |
+| 许可证 | MIT                                                                                                                                                           |
+| 依赖   | `llama-cpp-python>=0.2.0`                                                                                                                                     |
+| 平台   | linux, macos, windows                                                                                                                                         |
+| 标签   | `llama.cpp`、`GGUF`、`Quantization`、`Hugging Face Hub`、`CPU Inference`、`Apple Silicon`、`Edge Deployment`、`AMD GPUs`、`Intel GPUs`、`NVIDIA`、`URL-first` |
 
 ## 参考：完整 SKILL.md
 

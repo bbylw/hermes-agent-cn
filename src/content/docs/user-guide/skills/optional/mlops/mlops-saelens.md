@@ -12,16 +12,16 @@ description: "提供使用 SAELens 训练和分析稀疏自编码器（SAE）的
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 可选 — 通过 `hermes skills install official/mlops/saelens` 安装 |
-| 路径 | `optional-skills/mlops/saelens` |
-| 版本 | `1.0.0` |
-| 作者 | Orchestra Research |
-| 许可证 | MIT |
-| 依赖 | `sae-lens>=6.0.0`, `transformer-lens>=2.0.0`, `torch>=2.0.0` |
-| 平台 | linux, macos, windows |
-| 标签 | `Sparse Autoencoders`, `SAE`, `Mechanistic Interpretability`, `Feature Discovery`, `Superposition` |
+|        |                                                                                                    |
+| ------ | -------------------------------------------------------------------------------------------------- |
+| 来源   | 可选 — 通过 `hermes skills install official/mlops/saelens` 安装                                    |
+| 路径   | `optional-skills/mlops/saelens`                                                                    |
+| 版本   | `1.0.0`                                                                                            |
+| 作者   | Orchestra Research                                                                                 |
+| 许可证 | MIT                                                                                                |
+| 依赖   | `sae-lens>=6.0.0`, `transformer-lens>=2.0.0`, `torch>=2.0.0`                                       |
+| 平台   | linux, macos, windows                                                                              |
+| 标签   | `Sparse Autoencoders`, `SAE`, `Mechanistic Interpretability`, `Feature Discovery`, `Superposition` |
 
 ## 参考：完整 SKILL.md
 
@@ -44,6 +44,7 @@ SAELens 是训练和分析稀疏自编码器（SAE）的主要库。SAE 是一�
 ## 何时使用 SAELens
 
 **在以下情况下使用 SAELens：**
+
 - 发现模型激活中的可解释特征
 - 理解模型学到了哪些概念
 - 研究叠加现象和特征几何结构
@@ -51,6 +52,7 @@ SAELens 是训练和分析稀疏自编码器（SAE）的主要库。SAE 是一�
 - 分析安全相关特征（欺骗、偏见、有害内容）
 
 **在以下情况下考虑替代方案：**
+
 - 需要基础激活分析 → 直接使用 **TransformerLens**
 - 需要因果干预实验 → 使用 **pyvene** 或 **TransformerLens**
 - 需要生产环境引导 → 考虑直接激活工程
@@ -81,6 +83,7 @@ Input Activation → Encoder → Sparse Features → Decoder → Reconstructed A
 ### 关键验证（Anthropic 研究）
 
 在《Towards Monosemanticity》中，人工评估者发现 **70% 的 SAE 特征具有真正的可解释性**。发现的特征包括：
+
 - DNA 序列、法律语言、HTTP 请求
 - 希伯来文本、营养声明、代码语法
 - 情感、命名实体、语法结构
@@ -123,13 +126,14 @@ reconstruction_error = (activations - reconstructed).norm()
 
 ### 可用预训练 SAE
 
-| Release | 模型 | 层 |
-|---------|-------|--------|
-| `gpt2-small-res-jb` | GPT-2 Small | 多个残差流 |
-| `gemma-2b-res` | Gemma 2B | 残差流 |
-| HuggingFace 上的各类 SAE | 搜索标签 `saelens` | 各种 |
+| Release                  | 模型               | 层         |
+| ------------------------ | ------------------ | ---------- |
+| `gpt2-small-res-jb`      | GPT-2 Small        | 多个残差流 |
+| `gemma-2b-res`           | Gemma 2B           | 残差流     |
+| HuggingFace 上的各类 SAE | 搜索标签 `saelens` | 各种       |
 
 ### 检查清单
+
 - [ ] 使用 TransformerLens 加载模型
 - [ ] 为目标层加载匹配的 SAE
 - [ ] 将激活编码为稀疏特征
@@ -187,23 +191,24 @@ print(f"CE Loss Recovered: {trainer.metrics['ce_loss_score']}")
 
 ### 关键超参数
 
-| 参数 | 典型值 | 效果 |
-|-----------|---------------|--------|
-| `d_sae` | 4–16× d_model | 特征更多，容量更大 |
-| `l1_coefficient` | 5e-5 到 1e-4 | 越高 = 越稀疏，精度越低 |
-| `lr` | 1e-4 到 1e-3 | 标准优化器学习率 |
-| `l1_warm_up_steps` | 500–2000 | 防止特征早期死亡 |
+| 参数               | 典型值        | 效果                    |
+| ------------------ | ------------- | ----------------------- |
+| `d_sae`            | 4–16× d_model | 特征更多，容量更大      |
+| `l1_coefficient`   | 5e-5 到 1e-4  | 越高 = 越稀疏，精度越低 |
+| `lr`               | 1e-4 到 1e-3  | 标准优化器学习率        |
+| `l1_warm_up_steps` | 500–2000      | 防止特征早期死亡        |
 
 ### 评估指标
 
-| 指标 | 目标值 | 含义 |
-|--------|--------|---------|
-| **L0** | 50–200 | 每个 token 的平均激活特征数 |
-| **CE Loss Score** | 80–95% | 相对原始模型恢复的交叉熵 |
-| **Dead Features** | &lt;5% | 从不激活的特征比例 |
-| **Explained Variance** | >90% | 重建质量 |
+| 指标                   | 目标值 | 含义                        |
+| ---------------------- | ------ | --------------------------- |
+| **L0**                 | 50–200 | 每个 token 的平均激活特征数 |
+| **CE Loss Score**      | 80–95% | 相对原始模型恢复的交叉熵    |
+| **Dead Features**      | &lt;5% | 从不激活的特征比例          |
+| **Explained Variance** | >90%   | 重建质量                    |
 
 ### 检查清单
+
 - [ ] 选择目标层和 hook 点
 - [ ] 设置扩展因子（d_sae = 4–16× d_model）
 - [ ] 调整 L1 系数以获得期望的稀疏度
@@ -297,6 +302,7 @@ for idx, val in zip(top_features.indices, top_features.values):
 ## 常见问题与解决方案
 
 ### 问题：死亡特征比例过高
+
 ```python
 # 错误：无预热，特征早期死亡
 cfg = LanguageModelSAERunnerConfig(
@@ -313,6 +319,7 @@ cfg = LanguageModelSAERunnerConfig(
 ```
 
 ### 问题：重建效果差（CE 恢复率低）
+
 ```python
 # 降低稀疏性惩罚
 cfg = LanguageModelSAERunnerConfig(
@@ -322,6 +329,7 @@ cfg = LanguageModelSAERunnerConfig(
 ```
 
 ### 问题：特征不可解释
+
 ```python
 # 提高稀疏性（更高的 L1）
 cfg = LanguageModelSAERunnerConfig(
@@ -335,6 +343,7 @@ cfg = LanguageModelSAERunnerConfig(
 ```
 
 ### 问题：训练时内存错误
+
 ```python
 cfg = LanguageModelSAERunnerConfig(
     train_batch_size_tokens=2048,  # 减小批次大小
@@ -355,47 +364,50 @@ cfg = LanguageModelSAERunnerConfig(
 
 ## 关键类参考
 
-| 类 | 用途 |
-|-------|---------|
-| `SAE` | 稀疏自编码器模型 |
-| `LanguageModelSAERunnerConfig` | 训练配置 |
-| `SAETrainingRunner` | 训练循环管理器 |
-| `ActivationsStore` | 激活收集与批处理 |
-| `HookedSAETransformer` | TransformerLens + SAE 集成 |
+| 类                             | 用途                       |
+| ------------------------------ | -------------------------- |
+| `SAE`                          | 稀疏自编码器模型           |
+| `LanguageModelSAERunnerConfig` | 训练配置                   |
+| `SAETrainingRunner`            | 训练循环管理器             |
+| `ActivationsStore`             | 激活收集与批处理           |
+| `HookedSAETransformer`         | TransformerLens + SAE 集成 |
 
 ## 参考文档
 
 详细的 API 文档、教程和高级用法，请参阅 `references/` 文件夹：
 
-| 文件 | 内容 |
-|------|----------|
-| [references/README.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/saelens/references/README.md) | 概述与快速入门指南 |
-| [references/api.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/saelens/references/api.md) | SAE、TrainingSAE、配置的完整 API 参考 |
-| [references/tutorials.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/saelens/references/tutorials.md) | 训练、分析、引导的分步教程 |
+| 文件                                                                                                                                    | 内容                                  |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| [references/README.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/saelens/references/README.md)       | 概述与快速入门指南                    |
+| [references/api.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/saelens/references/api.md)             | SAE、TrainingSAE、配置的完整 API 参考 |
+| [references/tutorials.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/saelens/references/tutorials.md) | 训练、分析、引导的分步教程            |
 
 ## 外部资源
 
 ### 教程
+
 - [基础加载与分析](https://github.com/jbloomAus/SAELens/blob/main/tutorials/basic_loading_and_analysing.ipynb)
 - [训练稀疏自编码器](https://github.com/jbloomAus/SAELens/blob/main/tutorials/training_a_sparse_autoencoder.ipynb)
 - [ARENA SAE 课程](https://www.lesswrong.com/posts/LnHowHgmrMbWtpkxx/intro-to-superposition-and-sparse-autoencoders-colab)
 
 ### 论文
+
 - [Towards Monosemanticity](https://transformer-circuits.pub/2023/monosemantic-features) — Anthropic（2023）
 - [Scaling Monosemanticity](https://transformer-circuits.pub/2024/scaling-monosemanticity/) — Anthropic（2024）
 - [Sparse Autoencoders Find Highly Interpretable Features](https://arxiv.org/abs/2309.08600) — Cunningham et al.（ICLR 2024）
 
 ### 官方文档
+
 - [SAELens 文档](https://jbloomaus.github.io/SAELens/)
 - [Neuronpedia](https://neuronpedia.org) — 特征浏览器
 
 ## SAE 架构
 
-| 架构 | 描述 | 适用场景 |
-|--------------|-------------|----------|
-| **Standard** | ReLU + L1 惩罚 | 通用 |
-| **Gated** | 学习门控机制 | 更好的稀疏性控制 |
-| **TopK** | 恰好 K 个激活特征 | 一致的稀疏性 |
+| 架构         | 描述              | 适用场景         |
+| ------------ | ----------------- | ---------------- |
+| **Standard** | ReLU + L1 惩罚    | 通用             |
+| **Gated**    | 学习门控机制      | 更好的稀疏性控制 |
+| **TopK**     | 恰好 K 个激活特征 | 一致的稀疏性     |
 
 ```python
 # TopK SAE（恰好 50 个特征激活）

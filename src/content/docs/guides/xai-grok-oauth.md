@@ -16,17 +16,17 @@ Hermes Agent 通过基于浏览器的 OAuth 登录流程支持 xAI Grok，认证
 
 ## 概览
 
-| 项目 | 值 |
-|------|-------|
-| Provider ID | `xai-oauth` |
-| 显示名称 | xAI Grok OAuth (SuperGrok / X Premium+) |
-| 认证类型 | 浏览器 OAuth 2.0 设备代码 |
-| 传输层 | xAI Responses API（`codex_responses`） |
-| 默认模型 | `grok-4.6` |
-| 端点 | `https://api.x.ai/v1` |
-| 认证服务器 | `https://accounts.x.ai` |
-| 需要环境变量 | 否（此 provider 不使用 `XAI_API_KEY`） |
-| 订阅要求 | [SuperGrok](https://x.ai/grok) 或 [X Premium+](https://x.com/i/premium_sign_up)——见下方说明 |
+| 项目         | 值                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------- |
+| Provider ID  | `xai-oauth`                                                                                 |
+| 显示名称     | xAI Grok OAuth (SuperGrok / X Premium+)                                                     |
+| 认证类型     | 浏览器 OAuth 2.0 设备代码                                                                   |
+| 传输层       | xAI Responses API（`codex_responses`）                                                      |
+| 默认模型     | `grok-4.6`                                                                                  |
+| 端点         | `https://api.x.ai/v1`                                                                       |
+| 认证服务器   | `https://accounts.x.ai`                                                                     |
+| 需要环境变量 | 否（此 provider 不使用 `XAI_API_KEY`）                                                      |
+| 订阅要求     | [SuperGrok](https://x.ai/grok) 或 [X Premium+](https://x.com/i/premium_sign_up)——见下方说明 |
 
 ## 前提条件
 
@@ -152,27 +152,27 @@ hermes tools
 
 ### 模型
 
-| 工具 | 模型 | 说明 |
-|------|-------|-------|
-| 对话 | `grok-4.6` | 默认；固定在 OAuth 选择器顶部 |
-| 对话 | `grok-build-0.1` | 面向编程的 Grok Build 模型 |
-| 对话 | `grok-4.3` | 之前的默认 |
-| 对话 | `grok-4.20-0309-reasoning` | 推理变体 |
-| 对话 | `grok-4.20-0309-non-reasoning` | 非推理变体 |
-| 对话 | `grok-4.20-multi-agent-0309` | 多 agent 变体 |
-| 图像 | `grok-imagine-image` | 默认；约 5–10 秒 |
-| 图像 | `grok-imagine-image-2.0` | 版式/排版感知；最强画质；约 10–20 秒 |
-| 图像 | `grok-imagine-image-quality` | 更高保真度；约 10–20 秒 |
-| 视频 | `grok-imagine-video` | 文本转视频 |
+| 工具 | 模型                             | 说明                                                     |
+| ---- | -------------------------------- | -------------------------------------------------------- |
+| 对话 | `grok-4.6`                       | 默认；固定在 OAuth 选择器顶部                            |
+| 对话 | `grok-build-0.1`                 | 面向编程的 Grok Build 模型                               |
+| 对话 | `grok-4.3`                       | 之前的默认                                               |
+| 对话 | `grok-4.20-0309-reasoning`       | 推理变体                                                 |
+| 对话 | `grok-4.20-0309-non-reasoning`   | 非推理变体                                               |
+| 对话 | `grok-4.20-multi-agent-0309`     | 多 agent 变体                                            |
+| 图像 | `grok-imagine-image`             | 默认；约 5–10 秒                                         |
+| 图像 | `grok-imagine-image-2.0`         | 版式/排版感知；最强画质；约 10–20 秒                     |
+| 图像 | `grok-imagine-image-quality`     | 更高保真度；约 10–20 秒                                  |
+| 视频 | `grok-imagine-video`             | 文本转视频                                               |
 | 视频 | `grok-imagine-video-1.5-preview` | 图像转视频；日期别名 `grok-imagine-video-1.5-2026-05-30` |
-| TTS | （默认音色） | xAI `/v1/tts` 端点 |
+| TTS  | （默认音色）                     | xAI `/v1/tts` 端点                                       |
 
 对话模型目录从磁盘上的 `models.dev` 缓存实时获取；缓存刷新后，新的 xAI 模型会自动出现。`grok-4.6` 始终固定在列表顶部。
 
 ## 环境变量
 
-| 变量 | 作用 |
-|----------|--------|
+| 变量           | 作用                                                |
+| -------------- | --------------------------------------------------- |
 | `XAI_BASE_URL` | 覆盖默认的 `https://api.x.ai/v1` 端点（极少需要）。 |
 
 要将 xAI 设为活跃 provider，请在 `config.yaml` 中设置 `model.provider: xai-oauth`（使用 `hermes setup` 进行引导配置），或在单次调用时传入 `--provider xai-oauth`。
@@ -205,7 +205,7 @@ hermes auth add xai-oauth --no-browser
 
 ### 登录成功后 HTTP 403（套餐 / 权限问题）
 
-浏览器中 OAuth 完成，token 已保存，但推理或 token 刷新返回 `HTTP 403`，消息类似于 *"The caller does not have permission to execute the specified operation"*。
+浏览器中 OAuth 完成，token 已保存，但推理或 token 刷新返回 `HTTP 403`，消息类似于 _"The caller does not have permission to execute the specified operation"_。
 
 这**不是** token 过期问题——重新运行 `hermes model` 不会改变结果。xAI 的后端已被观察到将 OAuth API 访问限制在特定 SuperGrok 套餐，即使应用内订阅处于激活状态（issue [#26847](https://github.com/NousResearch/hermes-agent/issues/26847)）。
 

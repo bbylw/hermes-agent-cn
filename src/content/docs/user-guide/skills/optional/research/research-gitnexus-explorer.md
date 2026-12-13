@@ -12,15 +12,15 @@ description: "使用 GitNexus 为代码库建立索引，并通过 Web UI + Clou
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 可选 — 使用 `hermes skills install official/research/gitnexus-explorer` 安装 |
-| 路径 | `optional-skills/research/gitnexus-explorer` |
-| 版本 | `1.0.0` |
-| 作者 | Hermes Agent + Teknium |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `gitnexus`, `code-intelligence`, `knowledge-graph`, `visualization` |
+|            |                                                                                                                                                                                                                        |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源       | 可选 — 使用 `hermes skills install official/research/gitnexus-explorer` 安装                                                                                                                                           |
+| 路径       | `optional-skills/research/gitnexus-explorer`                                                                                                                                                                           |
+| 版本       | `1.0.0`                                                                                                                                                                                                                |
+| 作者       | Hermes Agent + Teknium                                                                                                                                                                                                 |
+| 许可证     | MIT                                                                                                                                                                                                                    |
+| 平台       | linux, macos, windows                                                                                                                                                                                                  |
+| 标签       | `gitnexus`, `code-intelligence`, `knowledge-graph`, `visualization`                                                                                                                                                    |
 | 相关 skill | [`hermes-agent`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent), [`codebase-inspection`](/user-guide/skills/bundled/software-development/software-development-codebase-inspection) |
 
 ## 参考：完整 SKILL.md
@@ -69,16 +69,23 @@ Web UI 默认使用 `localhost:4747` 进行 API 调用。将其修补为使用�
 
 **文件：`$GITNEXUS_DIR/gitnexus-web/src/config/ui-constants.ts`**
 将：
+
 ```typescript
-export const DEFAULT_BACKEND_URL = 'http://localhost:4747';
+export const DEFAULT_BACKEND_URL = "http://localhost:4747";
 ```
+
 改为：
+
 ```typescript
-export const DEFAULT_BACKEND_URL = typeof window !== 'undefined' && window.location.hostname !== 'localhost' ? window.location.origin : 'http://localhost:4747';
+export const DEFAULT_BACKEND_URL =
+  typeof window !== "undefined" && window.location.hostname !== "localhost"
+    ? window.location.origin
+    : "http://localhost:4747";
 ```
 
 **文件：`$GITNEXUS_DIR/gitnexus-web/vite.config.ts`**
 在 `server: { }` 块内添加 `allowedHosts: true`（仅在使用开发模式而非生产构建时需要）：
+
 ```typescript
 server: {
     allowedHosts: true,
@@ -87,6 +94,7 @@ server: {
 ```
 
 然后构建生产包：
+
 ```bash
 cd "$GITNEXUS_DIR/gitnexus-web" && npx vite build
 ```
@@ -108,50 +116,67 @@ rm -rf .claude/    # remove Claude Code-specific artifacts
 将以下内容写入文件（例如 `$GITNEXUS_DIR/proxy.mjs`）。它提供生产 Web UI 服务，并将 `/api/*` 代理至 GitNexus 后端——同源，无 CORS 问题，无需 sudo，无需 nginx。
 
 ```javascript
-import http from 'node:http';
-import fs from 'node:fs';
-import path from 'node:path';
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
 
-const API_PORT = parseInt(process.env.API_PORT || '4747');
-const DIST_DIR = process.argv[2] || './dist';
-const PORT = parseInt(process.argv[3] || '8888');
+const API_PORT = parseInt(process.env.API_PORT || "4747");
+const DIST_DIR = process.argv[2] || "./dist";
+const PORT = parseInt(process.argv[3] || "8888");
 
 const MIME = {
-  '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css',
-  '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.woff': 'font/woff',
-  '.wasm': 'application/wasm',
+  ".html": "text/html",
+  ".js": "application/javascript",
+  ".css": "text/css",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
+  ".woff": "font/woff",
+  ".wasm": "application/wasm",
 };
 
 function proxyToApi(req, res) {
   const opts = {
-    hostname: '127.0.0.1', port: API_PORT,
-    path: req.url, method: req.method, headers: req.headers,
+    hostname: "127.0.0.1",
+    port: API_PORT,
+    path: req.url,
+    method: req.method,
+    headers: req.headers,
   };
   const proxy = http.request(opts, (upstream) => {
     res.writeHead(upstream.statusCode, upstream.headers);
     upstream.pipe(res, { end: true });
   });
-  proxy.on('error', () => { res.writeHead(502); res.end('Backend unavailable'); });
+  proxy.on("error", () => {
+    res.writeHead(502);
+    res.end("Backend unavailable");
+  });
   req.pipe(proxy, { end: true });
 }
 
 function serveStatic(req, res) {
-  let filePath = path.join(DIST_DIR, req.url === '/' ? 'index.html' : req.url.split('?')[0]);
-  if (!fs.existsSync(filePath)) filePath = path.join(DIST_DIR, 'index.html');
+  let filePath = path.join(DIST_DIR, req.url === "/" ? "index.html" : req.url.split("?")[0]);
+  if (!fs.existsSync(filePath)) filePath = path.join(DIST_DIR, "index.html");
   const ext = path.extname(filePath);
-  const mime = MIME[ext] || 'application/octet-stream';
+  const mime = MIME[ext] || "application/octet-stream";
   try {
     const data = fs.readFileSync(filePath);
-    res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'public, max-age=3600' });
+    res.writeHead(200, { "Content-Type": mime, "Cache-Control": "public, max-age=3600" });
     res.end(data);
-  } catch { res.writeHead(404); res.end('Not found'); }
+  } catch {
+    res.writeHead(404);
+    res.end("Not found");
+  }
 }
 
-http.createServer((req, res) => {
-  if (req.url.startsWith('/api')) proxyToApi(req, res);
-  else serveStatic(req, res);
-}).listen(PORT, () => console.log(`GitNexus proxy on http://localhost:${PORT}`));
+http
+  .createServer((req, res) => {
+    if (req.url.startsWith("/api")) proxyToApi(req, res);
+    else serveStatic(req, res);
+  })
+  .listen(PORT, () => console.log(`GitNexus proxy on http://localhost:${PORT}`));
 ```
 
 ### 5. 启动服务

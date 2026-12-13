@@ -12,15 +12,15 @@ description: "Adversarial plan interview before implementation"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/software-development/grill-me` 安装 |
-| 路径 | `optional-skills/software-development/grill-me` |
-| 版本 | `2.0.0` |
-| 作者 | Rafael Zendron (rafaumeu) + Matt Pocock (mattpocock/skills, grilling) + Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `planning`、`adversarial`、`interview`、`decision-tree`、`pre-implementation`、`review`、`alignment` |
+|          |                                                                                                                                                                                                                                                                                                                                                          |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 —— 通过 `hermes skills install official/software-development/grill-me` 安装                                                                                                                                                                                                                                                                         |
+| 路径     | `optional-skills/software-development/grill-me`                                                                                                                                                                                                                                                                                                          |
+| 版本     | `2.0.0`                                                                                                                                                                                                                                                                                                                                                  |
+| 作者     | Rafael Zendron (rafaumeu) + Matt Pocock (mattpocock/skills, grilling) + Hermes Agent                                                                                                                                                                                                                                                                     |
+| 许可证   | MIT                                                                                                                                                                                                                                                                                                                                                      |
+| 平台     | linux, macos, windows                                                                                                                                                                                                                                                                                                                                    |
+| 标签     | `planning`、`adversarial`、`interview`、`decision-tree`、`pre-implementation`、`review`、`alignment`                                                                                                                                                                                                                                                     |
 | 相关技能 | [`requesting-code-review`](../../bundled/software-development/software-development-requesting-code-review.md)、[`subagent-driven-development`](../../optional/software-development/software-development-subagent-driven-development.md)、[`test-driven-development`](../../bundled/software-development/software-development-test-driven-development.md) |
 
 ## 参考：完整 SKILL.md
@@ -71,15 +71,18 @@ description: "Adversarial plan interview before implementation"
 ## Question Coverage（把这些 branches work 进 tree）
 
 **Understanding** — 真实目标与边界：
+
 - ACTUAL objective 是什么？scope 明确 IN 与 OUT？
 - constraints 是什么（time、tech、team、budget）？用户是谁？
 
 **Technical decisions** — 每个 architectural choice：
+
 - "为什么这个 approach 而非 X？" / "Y 失败会怎样？"
 - "worst case 是什么？" / "如何 rollback？"
 - cross-reference existing codebase；如果 project 已有 pattern for this，call it out。
 
 **Edge cases：**
+
 - "用户做 Z 会怎样？" / "dependency X down 会怎样？"
 - "volume 100x expected 会怎样？" / "security implications 是什么？"
 

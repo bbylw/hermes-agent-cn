@@ -12,15 +12,15 @@ Record a site's XHR into a HAR, derive an HTTP client.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/web-development/har-derived-api-client` |
-| Path | `optional-skills/web-development/har-derived-api-client` |
-| Version | `0.1.0` |
-| Author | Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `Browser`, `HAR`, `API`, `Reverse-Engineering`, `Playwright` |
+|           |                                                                                                 |
+| --------- | ----------------------------------------------------------------------------------------------- |
+| Source    | Optional — install with `hermes skills install official/web-development/har-derived-api-client` |
+| Path      | `optional-skills/web-development/har-derived-api-client`                                        |
+| Version   | `0.1.0`                                                                                         |
+| Author    | Hermes Agent                                                                                    |
+| License   | MIT                                                                                             |
+| Platforms | linux, macos, windows                                                                           |
+| Tags      | `Browser`, `HAR`, `API`, `Reverse-Engineering`, `Playwright`                                    |
 
 ## Reference: full SKILL.md
 
@@ -57,13 +57,13 @@ Covers **every Hermes browser pathway**: the default local Chromium that `browse
 
 Scripts under this skill's `scripts/`, invoked through the `terminal` tool. **Pick the capturer by pathway** — this is the part that trips people up:
 
-| Browser pathway | How Hermes reaches it | Capturer |
-|---|---|---|
-| Local Chromium (default `browser_exec` browser) | launched locally | `har_capture.py` |
-| Browserbase / Browser-Use / Firecrawl (cloud) | **CDP** (`cdpUrl`) | `har_capture_cdp.py` |
-| `/browser connect <url>` / `BROWSER_CDP_URL` | **CDP** | `har_capture_cdp.py` |
+| Browser pathway                                 | How Hermes reaches it | Capturer             |
+| ----------------------------------------------- | --------------------- | -------------------- |
+| Local Chromium (default `browser_exec` browser) | launched locally      | `har_capture.py`     |
+| Browserbase / Browser-Use / Firecrawl (cloud)   | **CDP** (`cdpUrl`)    | `har_capture_cdp.py` |
+| `/browser connect <url>` / `BROWSER_CDP_URL`    | **CDP**               | `har_capture_cdp.py` |
 
-Rule of thumb: **if Hermes *launched* the browser, use `har_capture.py`; if it *connected to* one over CDP, use `har_capture_cdp.py`.** `har_capture.py` uses Playwright's `record_har_path`, which only works on a locally-owned context. `har_capture_cdp.py` attaches with `connect_over_cdp()` and assembles the HAR from `page.on("request"/"response")` events, because `record_har_path` is unavailable on a connected browser.
+Rule of thumb: **if Hermes _launched_ the browser, use `har_capture.py`; if it _connected to_ one over CDP, use `har_capture_cdp.py`.** `har_capture.py` uses Playwright's `record_har_path`, which only works on a locally-owned context. `har_capture_cdp.py` attaches with `connect_over_cdp()` and assembles the HAR from `page.on("request"/"response")` events, because `record_har_path` is unavailable on a connected browser.
 
 Then, for either path:
 

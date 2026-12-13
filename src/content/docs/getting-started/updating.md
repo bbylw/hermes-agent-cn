@@ -245,6 +245,7 @@ rm -rf ~/.hermes            # 可选 — 如计划重新安装则保留
 
 :::info
 如果你将 gateway 安装为系统服务，请先停止并禁用它：
+
 ```bash
 hermes gateway stop
 # Linux: systemctl --user disable hermes-gateway

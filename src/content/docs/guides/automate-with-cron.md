@@ -237,15 +237,15 @@ Skill 按顺序加载——先加载 `arxiv`（教 agent 如何搜索论文）�
 
 `--deliver` 标志控制结果发送到哪里：
 
-| 目标 | 示例 | 使用场景 |
-|--------|---------|----------|
-| `origin` | `--deliver origin` | 创建该任务的对话（默认） |
-| `local` | `--deliver local` | 仅保存到本地文件 |
-| `telegram` | `--deliver telegram` | 你的 Telegram 主频道 |
-| `discord` | `--deliver discord` | 你的 Discord 主频道 |
-| `slack` | `--deliver slack` | 你的 Slack 主频道 |
-| 指定对话 | `--deliver telegram:-1001234567890` | 特定 Telegram 群组 |
-| 线程投递 | `--deliver telegram:-1001234567890:17585` | 特定 Telegram 话题线程 |
+| 目标       | 示例                                      | 使用场景                 |
+| ---------- | ----------------------------------------- | ------------------------ |
+| `origin`   | `--deliver origin`                        | 创建该任务的对话（默认） |
+| `local`    | `--deliver local`                         | 仅保存到本地文件         |
+| `telegram` | `--deliver telegram`                      | 你的 Telegram 主频道     |
+| `discord`  | `--deliver discord`                       | 你的 Discord 主频道      |
+| `slack`    | `--deliver slack`                         | 你的 Slack 主频道        |
+| 指定对话   | `--deliver telegram:-1001234567890`       | 特定 Telegram 群组       |
+| 线程投递   | `--deliver telegram:-1001234567890:17585` | 特定 Telegram 话题线程   |
 
 ---
 
@@ -263,4 +263,4 @@ Skill 按顺序加载——先加载 `arxiv`（教 agent 如何搜索论文）�
 
 ---
 
-*完整的 cron 参考——所有参数、边界情况和内部机制——请见 [定时任务（Cron）](../user-guide/features/cron.md)。*
+_完整的 cron 参考——所有参数、边界情况和内部机制——请见 [定时任务（Cron）](../user-guide/features/cron.md)。_

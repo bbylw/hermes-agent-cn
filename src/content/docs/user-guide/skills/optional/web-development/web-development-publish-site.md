@@ -12,15 +12,15 @@ Versioned site deploys to GitHub/Cloudflare/Netlify Pages.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/web-development/publish-site` |
-| Path | `optional-skills/web-development/publish-site` |
-| Version | `1.0.0` |
-| Author | Hermes Agent (Nous Research) |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `publish`, `deploy`, `hosting`, `github-pages`, `cloudflare-pages`, `netlify`, `static-site`, `versioning`, `rollback`, `web-development` |
+|           |                                                                                                                                           |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Source    | Optional — install with `hermes skills install official/web-development/publish-site`                                                     |
+| Path      | `optional-skills/web-development/publish-site`                                                                                            |
+| Version   | `1.0.0`                                                                                                                                   |
+| Author    | Hermes Agent (Nous Research)                                                                                                              |
+| License   | MIT                                                                                                                                       |
+| Platforms | linux, macos, windows                                                                                                                     |
+| Tags      | `publish`, `deploy`, `hosting`, `github-pages`, `cloudflare-pages`, `netlify`, `static-site`, `versioning`, `rollback`, `web-development` |
 
 ## Reference: full SKILL.md
 
@@ -65,17 +65,17 @@ All commands below run via the `terminal` tool from the site's project directory
 
 ## Quick Reference
 
-| Step | Command |
-|---|---|
-| Local preview | `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist` |
-| Shareable preview | `cloudflared tunnel --url http://127.0.0.1:8080` |
-| Version a deploy | `git add -A && git commit -m "deploy: <what>" && git tag deploy-YYYYMMDD-HHMM` |
-| GitHub Pages (branch mode) | `git subtree push --prefix dist origin gh-pages` |
-| Enable Pages on repo | `gh api repos/{owner}/{repo}/pages -X POST -f 'source[branch]=gh-pages' -f 'source[path]=/'` |
-| Cloudflare Pages | `npx wrangler@latest pages deploy dist --project-name <name>` |
-| Netlify | `netlify deploy --prod --dir dist` |
-| Rollback | `git checkout <previous-tag> -- . && redeploy` (or provider dashboard) |
-| Verify live | `curl -sS -o /dev/null -w '%{http_code}' <url>` → expect `200` |
+| Step                       | Command                                                                                      |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| Local preview              | `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist`                              |
+| Shareable preview          | `cloudflared tunnel --url http://127.0.0.1:8080`                                             |
+| Version a deploy           | `git add -A && git commit -m "deploy: <what>" && git tag deploy-YYYYMMDD-HHMM`               |
+| GitHub Pages (branch mode) | `git subtree push --prefix dist origin gh-pages`                                             |
+| Enable Pages on repo       | `gh api repos/{owner}/{repo}/pages -X POST -f 'source[branch]=gh-pages' -f 'source[path]=/'` |
+| Cloudflare Pages           | `npx wrangler@latest pages deploy dist --project-name <name>`                                |
+| Netlify                    | `netlify deploy --prod --dir dist`                                                           |
+| Rollback                   | `git checkout <previous-tag> -- . && redeploy` (or provider dashboard)                       |
+| Verify live                | `curl -sS -o /dev/null -w '%{http_code}' <url>` → expect `200`                               |
 
 ## Procedure
 

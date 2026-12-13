@@ -168,18 +168,18 @@ requires_env:
 
 该工具在所有后端中使用统一的参数模式。Provider 忽略其不支持的参数。
 
-| 参数 | 说明 |
-|---|---|
-| `prompt` | 文本指令（必填） |
-| `image_url` | 设置时 → 图生视频；省略时 → 文生视频 |
-| `reference_image_urls` | 风格/角色参考图（取决于 provider） |
-| `duration` | 秒数——provider 会进行截断 |
-| `aspect_ratio` | `"16:9"`、`"9:16"`、`"1:1"` 等——provider 会进行截断 |
-| `resolution` | `"480p"` / `"540p"` / `"720p"` / `"1080p"`——provider 会进行截断 |
-| `negative_prompt` | 需要避免的内容（仅 Pixverse/Kling 支持） |
-| `audio` | 原生音频（Veo3 / Pixverse 定价层级） |
-| `seed` | 可复现性 |
-| `model` | 覆盖当前活跃的模型/系列 |
+| 参数                   | 说明                                                            |
+| ---------------------- | --------------------------------------------------------------- |
+| `prompt`               | 文本指令（必填）                                                |
+| `image_url`            | 设置时 → 图生视频；省略时 → 文生视频                            |
+| `reference_image_urls` | 风格/角色参考图（取决于 provider）                              |
+| `duration`             | 秒数——provider 会进行截断                                       |
+| `aspect_ratio`         | `"16:9"`、`"9:16"`、`"1:1"` 等——provider 会进行截断             |
+| `resolution`           | `"480p"` / `"540p"` / `"720p"` / `"1080p"`——provider 会进行截断 |
+| `negative_prompt`      | 需要避免的内容（仅 Pixverse/Kling 支持）                        |
+| `audio`                | 原生音频（Veo3 / Pixverse 定价层级）                            |
+| `seed`                 | 可复现性                                                        |
+| `model`                | 覆盖当前活跃的模型/系列                                         |
 
 Provider 的 `capabilities()` 声明上述哪些参数会被实际处理。Agent 在工具描述中看到的是当前活跃后端的能力信息，当用户通过 `hermes tools` 切换后端时会动态重建。
 

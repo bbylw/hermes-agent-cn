@@ -15,11 +15,11 @@ GitHub 仓库的供应链调查、证据恢复与取证分析。
 
 ## Skill 元数据
 
-| | |
-|---|---|
+|      |                                                                          |
+| ---- | ------------------------------------------------------------------------ |
 | 来源 | 可选 — 通过 `hermes skills install official/security/oss-forensics` 安装 |
-| 路径 | `optional-skills/security/oss-forensics` |
-| 平台 | linux, macos, windows |
+| 路径 | `optional-skills/security/oss-forensics`                                 |
+| 平台 | linux, macos, windows                                                    |
 
 ## 参考：完整 SKILL.md
 
@@ -85,6 +85,7 @@ GitHub 仓库的供应链调查、证据恢复与取证分析。
 **目标**：从用户请求中提取所有结构化调查目标。
 
 **操作**：
+
 - 解析用户 prompt（提示词），提取：
   - 目标仓库（`owner/repo`）
   - 目标参与者（GitHub 用户名、电子邮件地址）
@@ -95,6 +96,7 @@ GitHub 仓库的供应链调查、证据恢复与取证分析。
 **工具**：仅推理，或对大段文本使用 `execute_code` 进行正则提取。
 
 **输出**：将提取的 IOC 填入 `iocs.md`。每个 IOC 必须包含：
+
 - 类型（从以下选择：COMMIT_SHA、FILE_PATH、API_KEY、SECRET、IP_ADDRESS、DOMAIN、PACKAGE_NAME、ACTOR_USERNAME、MALICIOUS_URL、OTHER）
 - 值
 - 来源（用户提供、推断得出）
@@ -116,6 +118,7 @@ GitHub 仓库的供应链调查、证据恢复与取证分析。
 **职责边界**：仅查询**本地 Git 仓库**，不调用任何外部 API。
 
 **操作**：
+
 ```bash
 # 克隆仓库
 git clone https://github.com/OWNER/REPO.git target_repo && cd target_repo
@@ -140,6 +143,7 @@ git log --show-signature --format="%H %ai %aN" > ../signature_check.txt 2>&1
 ```
 
 **需收集的证据**（通过 `python3 SKILL_DIR/scripts/evidence-store.py add` 添加）：
+
 - 每个悬空提交 SHA → 类型：`git`
 - 强制推送证据（reflog 显示历史重写）→ 类型：`git`
 - 已验证贡献者的未签名提交 → 类型：`git`
@@ -154,6 +158,7 @@ git log --show-signature --format="%H %ai %aN" > ../signature_check.txt 2>&1
 **职责边界**：仅查询 **GitHub REST API**，不在本地运行 git 命令。
 
 **操作**：
+
 ```bash
 # 提交（分页）
 curl -s "https://api.github.com/repos/OWNER/REPO/commits?per_page=100" > api_commits.json
@@ -181,6 +186,7 @@ curl -s "https://api.github.com/repos/OWNER/REPO/commits/SHA" | jq .sha
 ```
 
 **交叉比对目标**（将差异标记为证据）：
+
 - PR 存在于归档中但 API 中缺失 → 删除证据
 - 贡献者出现在归档事件中但不在贡献者列表中 → 权限撤销证据
 - 提交出现在归档 PushEvent 中但不在 API 提交列表中 → 强制推送/删除证据
@@ -196,6 +202,7 @@ curl -s "https://api.github.com/repos/OWNER/REPO/commits/SHA" | jq .sha
 **目标**：恢复已删除的 GitHub 页面（README、issues、PR、releases、wiki 页面）。
 
 **操作**：
+
 ```bash
 # 搜索仓库主页的归档快照
 curl -s "https://web.archive.org/cdx/search/cdx?url=github.com/OWNER/REPO&output=json&limit=100&from=YYYYMMDD&to=YYYYMMDD" > wayback_main.json
@@ -218,6 +225,7 @@ curl -s "https://web.archive.org/cdx/search/cdx?url=github.com/OWNER/REPO/wiki/*
 ```
 
 **需收集的证据**：
+
 - 已删除 issue/PR 的归档快照及其内容
 - 显示变更的历史 README 版本
 - 存在于归档中但在当前 GitHub 状态中缺失的内容证据
@@ -233,6 +241,7 @@ curl -s "https://web.archive.org/cdx/search/cdx?url=github.com/OWNER/REPO/wiki/*
 > **前提条件**：需要具有 BigQuery 访问权限的 Google Cloud 凭据（`gcloud auth application-default login`）。如不可用，跳过此调查员并在报告中注明。
 
 **成本优化规则**（强制执行）：
+
 1. 每次查询前必须先运行 `--dry_run` 以估算成本。
 2. 使用 `_TABLE_SUFFIX` 按日期范围过滤，最小化扫描数据量。
 3. 只 SELECT 所需列。
@@ -266,6 +275,7 @@ LIMIT 200
 ```
 
 **需收集的证据**：
+
 - 强制推送事件（payload.size > 0，payload.distinct_size = 0）
 - 分支/标签的 DeleteEvent
 - 可疑 CI/CD 自动化的 WorkflowRunEvent
@@ -280,6 +290,7 @@ LIMIT 200
 **职责边界**：仅使用**被动公开来源**对阶段 1 中的**现有 IOC** 进行富化。不执行目标仓库中的任何代码。
 
 **操作**：
+
 - 对每个提交 SHA：尝试通过直接 GitHub URL（`github.com/OWNER/REPO/commit/SHA.patch`）恢复
 - 对每个域名/IP：检查被动 DNS、WHOIS 记录（通过 `web_extract` 访问公开 WHOIS 服务）
 - 对每个包名：检查 npm/PyPI 中是否有匹配的恶意包报告
@@ -306,12 +317,14 @@ LIMIT 200
 ## 阶段 4：假设形成
 
 一个假设必须：
+
 - 陈述具体声明（例如："参与者 X 于某日期对 BRANCH 进行强制推送以擦除提交 SHA"）
 - 引用至少 2 个支持它的证据 ID（`EV-XXXX`、`EV-YYYY`）
 - 指明哪些证据可以推翻它
 - 在验证之前标注 `[HYPOTHESIS]`
 
 **常见假设模板**（见 [investigation-templates.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/security/oss-forensics/references/investigation-templates.md)）：
+
 - 维护者账户被攻陷：合法账户在被接管后用于注入恶意代码
 - 依赖混淆：包名抢注以拦截安装
 - CI/CD 注入：恶意 workflow 变更以在构建期间运行代码
@@ -333,6 +346,7 @@ LIMIT 200
 5. 检查替代解释：相同的证据模式是否可能源于良性原因？
 
 **输出**：
+
 - `VALIDATED`：所有证据已引用、已验证、逻辑一致，且不存在合理的替代解释。
 - `INCONCLUSIVE`：证据支持假设，但存在替代解释或证据不足。
 - `REJECTED`：证据 ID 缺失、将未验证证据作为事实引用、检测到逻辑不一致。
@@ -346,6 +360,7 @@ LIMIT 200
 使用 [forensic-report.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/security/oss-forensics/templates/forensic-report.md) 中的模板填写 `investigation-report.md`。
 
 **必填章节**：
+
 - 执行摘要：一段式结论（已被攻陷 / 干净 / 不确定），含置信度等级
 - 时间线：所有重要事件的时间顺序重建，含证据引用
 - 已验证假设：每条假设含状态及支持证据 ID
@@ -355,6 +370,7 @@ LIMIT 200
 - 建议：如检测到攻陷，提供即时缓解措施；以及监控建议
 
 **报告规则**：
+
 - 每项事实声明必须至少有一个 `[EV-XXXX]` 引用
 - 执行摘要必须说明置信度等级（高 / 中 / 低）
 - 所有密钥/凭据必须脱敏为 `[REDACTED]`
@@ -385,6 +401,7 @@ LIMIT 200
 调查应遵循**最小侵入原则**：仅收集验证或反驳假设所必需的证据。发布结果时，遵循负责任披露实践，在公开披露前与受影响的维护者协调。
 
 如果调查揭示了真实的攻陷，请遵循协调漏洞披露流程：
+
 1. 首先私下通知仓库维护者
 2. 给予合理的修复时间（通常为 90 天）
 3. 如涉及已发布包，与包注册表（npm、PyPI 等）协调
@@ -400,6 +417,7 @@ GitHub REST API 强制执行速率限制，如不加以管理，将中断大型�
 **未认证请求**：60 次/小时（不适用于调查）
 
 **最佳实践**：
+
 - 始终进行认证：`export GITHUB_TOKEN=ghp_...` 或使用 `gh` CLI（自动认证）
 - 使用条件请求（`If-None-Match` / `If-Modified-Since` 请求头），避免对未变更数据消耗配额
 - 对分页端点，按顺序获取所有页面——不要对同一端点并行请求

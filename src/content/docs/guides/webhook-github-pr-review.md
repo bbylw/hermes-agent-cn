@@ -43,13 +43,13 @@ platforms:
   webhook:
     enabled: true
     extra:
-      port: 8644          # 默认值；如果该端口被其他服务占用，请修改
-      rate_limit: 30      # 每条路由每分钟最大请求数（非全局上限）
+      port: 8644 # 默认值；如果该端口被其他服务占用，请修改
+      rate_limit: 30 # 每条路由每分钟最大请求数（非全局上限）
 
       routes:
         github-pr-review:
-          secret: "your-webhook-secret-here"   # 必须与 GitHub webhook secret 完全一致
-          signature: github                    # 此路由仅接受 X-Hub-Signature-256
+          secret: "your-webhook-secret-here" # 必须与 GitHub webhook secret 完全一致
+          signature: github # 此路由仅接受 X-Hub-Signature-256
           events:
             - pull_request
 
@@ -79,14 +79,14 @@ platforms:
 
 **关键字段：**
 
-| 字段 | 说明 |
-|---|---|
-| `secret`（路由级别） | 该路由的 HMAC secret。如果省略，则回退到 `extra.secret` 全局配置。 |
-| `events` | 要接受的 `X-GitHub-Event` 请求头值列表。空列表 = 接受所有。 |
-| `prompt` | 模板；`{field}` 和 `{nested.field}` 从 GitHub payload 中解析。 |
-| `deliver` | `github_comment` 通过 `gh pr comment` 发布。`log` 仅写入 gateway 日志。 |
-| `deliver_extra.repo` | 从 payload 中解析为例如 `org/repo`。 |
-| `deliver_extra.pr_number` | 从 payload 中解析为 PR 编号。 |
+| 字段                      | 说明                                                                    |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `secret`（路由级别）      | 该路由的 HMAC secret。如果省略，则回退到 `extra.secret` 全局配置。      |
+| `events`                  | 要接受的 `X-GitHub-Event` 请求头值列表。空列表 = 接受所有。             |
+| `prompt`                  | 模板；`{field}` 和 `{nested.field}` 从 GitHub payload 中解析。          |
+| `deliver`                 | `github_comment` 通过 `gh pr comment` 发布。`log` 仅写入 gateway 日志。 |
+| `deliver_extra.repo`      | 从 payload 中解析为例如 `org/repo`。                                    |
+| `deliver_extra.pr_number` | 从 payload 中解析为 PR 编号。                                           |
 
 :::note[Payload 中不包含代码]
 GitHub webhook payload 包含 PR 元数据（标题、描述、分支名、URL），但**不包含 diff**。上方的 prompt 指示 agent 运行 `gh pr diff` 来获取实际变更。`terminal` 工具已包含在默认的 `hermes-webhook` 工具集中，无需额外配置。
@@ -171,6 +171,7 @@ curl -s -X POST http://localhost:8644/webhooks/github-pr-review \
 ```
 
 然后观察 agent 运行：
+
 ```bash
 tail -f "${HERMES_HOME:-$HOME/.hermes}/logs/gateway.log"
 ```
@@ -242,12 +243,12 @@ platforms:
 # Slack
 deliver: slack
 deliver_extra:
-  chat_id: "C0123456789"   # Slack 频道 ID（省略则使用配置的默认频道）
+  chat_id: "C0123456789" # Slack 频道 ID（省略则使用配置的默认频道）
 
 # Discord
 deliver: discord
 deliver_extra:
-  chat_id: "987654321012345678"  # Discord 频道 ID（省略则使用默认频道）
+  chat_id: "987654321012345678" # Discord 频道 ID（省略则使用默认频道）
 ```
 
 目标平台也必须在 gateway 中启用并连接。如果省略 `chat_id`，响应将发送到该平台配置的默认频道。
@@ -284,15 +285,15 @@ GitLab 的 payload 字段与 GitHub 不同——例如，MR 标题使用 `{objec
 
 ## 故障排查
 
-| 现象 | 检查项 |
-|---|---|
-| `404 Unknown route` | URL 中的路由名称与 `routes:` 中的键不匹配，或 config.yaml 中的 secret 与 GitHub webhook secret 不匹配（签名错误返回同样的 404，防止探测路由名；gateway 日志会显示 `Invalid signature`） |
-| `429 Rate limit exceeded` | 每条路由每分钟 30 次请求已超出——在 GitHub UI 中重新投递测试事件时常见；等待一分钟或提高 `extra.rate_limit` |
-| 未发布评论 | `gh` 未安装、不在 PATH 中，或未完成认证（`gh auth login`） |
-| Agent 运行但无评论 | 检查 gateway 日志——如果 agent 输出为空或仅为"SKIP"，投递仍会被尝试 |
-| 端口已被占用 | 在 config.yaml 中修改 `extra.port` |
-| Agent 运行但仅审查了 PR 描述 | prompt 中未包含 `gh pr diff` 指令——diff 不在 webhook payload 中 |
-| 看不到 ping 事件 | 被忽略的事件仅在 DEBUG 日志级别返回 `{"status":"ignored","event":"ping"}`——检查 GitHub 的投递日志（仓库 → Settings → Webhooks → 你的 webhook → Recent Deliveries） |
+| 现象                         | 检查项                                                                                                                                                                                  |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `404 Unknown route`          | URL 中的路由名称与 `routes:` 中的键不匹配，或 config.yaml 中的 secret 与 GitHub webhook secret 不匹配（签名错误返回同样的 404，防止探测路由名；gateway 日志会显示 `Invalid signature`） |
+| `429 Rate limit exceeded`    | 每条路由每分钟 30 次请求已超出——在 GitHub UI 中重新投递测试事件时常见；等待一分钟或提高 `extra.rate_limit`                                                                              |
+| 未发布评论                   | `gh` 未安装、不在 PATH 中，或未完成认证（`gh auth login`）                                                                                                                              |
+| Agent 运行但无评论           | 检查 gateway 日志——如果 agent 输出为空或仅为"SKIP"，投递仍会被尝试                                                                                                                      |
+| 端口已被占用                 | 在 config.yaml 中修改 `extra.port`                                                                                                                                                      |
+| Agent 运行但仅审查了 PR 描述 | prompt 中未包含 `gh pr diff` 指令——diff 不在 webhook payload 中                                                                                                                         |
+| 看不到 ping 事件             | 被忽略的事件仅在 DEBUG 日志级别返回 `{"status":"ignored","event":"ping"}`——检查 GitHub 的投递日志（仓库 → Settings → Webhooks → 你的 webhook → Recent Deliveries）                      |
 
 **GitHub 的 Recent Deliveries 标签页**（仓库 → Settings → Webhooks → 你的 webhook）显示每次投递的精确请求头、payload、HTTP 状态和响应体。这是无需查看服务器日志即可诊断故障的最快方式。
 
@@ -305,20 +306,20 @@ platforms:
   webhook:
     enabled: true
     extra:
-      host: "0.0.0.0"         # 绑定地址（默认：0.0.0.0）
-      port: 8644               # 监听端口（默认：8644）
-      secret: ""               # 可选的全局回退 secret
-      rate_limit: 30           # 每条路由每分钟请求数
-      max_body_bytes: 1048576  # payload 大小限制，单位字节（默认：1 MB）
+      host: "0.0.0.0" # 绑定地址（默认：0.0.0.0）
+      port: 8644 # 监听端口（默认：8644）
+      secret: "" # 可选的全局回退 secret
+      rate_limit: 30 # 每条路由每分钟请求数
+      max_body_bytes: 1048576 # payload 大小限制，单位字节（默认：1 MB）
 
       routes:
         <route-name>:
           secret: "required-per-route"
-          events: []            # [] = 接受所有；否则列出 X-GitHub-Event 值
-          prompt: ""            # {field} / {nested.field} 从 payload 中解析
-          skills: []            # 加载第一个匹配的 skill（仅一个）
-          deliver: "log"        # log | github_comment | telegram | discord | slack | signal | sms
-          deliver_extra: {}     # github_comment 需要 repo + pr_number；其他平台需要 chat_id
+          events: [] # [] = 接受所有；否则列出 X-GitHub-Event 值
+          prompt: "" # {field} / {nested.field} 从 payload 中解析
+          skills: [] # 加载第一个匹配的 skill（仅一个）
+          deliver: "log" # log | github_comment | telegram | discord | slack | signal | sms
+          deliver_extra: {} # github_comment 需要 repo + pr_number；其他平台需要 chat_id
 ```
 
 ---

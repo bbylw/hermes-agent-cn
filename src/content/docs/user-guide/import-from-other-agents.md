@@ -41,34 +41,34 @@ OpenClaw has its own guide, **[Migrate from OpenClaw](../guides/migrate-from-ope
 
 ### Claude Code (`~/.claude`)
 
-| Claude Code | Hermes |
-|---|---|
-| `CLAUDE.md` (global instructions) | Memory entries in `~/.hermes/memories/MEMORY.md` |
-| `settings.json` → `permissions.allow` (`Bash(...)` rules) | `command_allowlist` in `config.yaml` |
-| `settings.json` → `permissions.deny` (`Bash(...)` rules) | `approvals.deny` in `config.yaml` |
-| `mcpServers` (from `~/.claude.json` and `settings.json`) | `mcp_servers` in `config.yaml` |
-| `skills/<name>/` (dirs with `SKILL.md`) | `~/.hermes/skills/claude-code-imports/<name>/` |
-| `commands/*.md` (slash commands) | Skipped with a note — convert them into skills |
+| Claude Code                                               | Hermes                                           |
+| --------------------------------------------------------- | ------------------------------------------------ |
+| `CLAUDE.md` (global instructions)                         | Memory entries in `~/.hermes/memories/MEMORY.md` |
+| `settings.json` → `permissions.allow` (`Bash(...)` rules) | `command_allowlist` in `config.yaml`             |
+| `settings.json` → `permissions.deny` (`Bash(...)` rules)  | `approvals.deny` in `config.yaml`                |
+| `mcpServers` (from `~/.claude.json` and `settings.json`)  | `mcp_servers` in `config.yaml`                   |
+| `skills/<name>/` (dirs with `SKILL.md`)                   | `~/.hermes/skills/claude-code-imports/<name>/`   |
+| `commands/*.md` (slash commands)                          | Skipped with a note — convert them into skills   |
 
 Claude's `Bash(npm run test:*)` prefix rules become `npm run test*` globs. Non-`Bash` permission rules (`Read(...)`, `WebFetch`, ...) gate Claude-specific tools and are reported as unmapped rather than imported.
 
 ### Codex CLI (`~/.codex`)
 
-| Codex CLI | Hermes |
-|---|---|
-| `AGENTS.md` (global instructions) | Memory entries in `~/.hermes/memories/MEMORY.md` |
-| `config.toml` → `[mcp_servers.*]` | `mcp_servers` in `config.yaml` |
-| `memories/*.md` | Memory entries in `~/.hermes/memories/MEMORY.md` |
-| `skills/<name>/` (dirs with `SKILL.md`) | `~/.hermes/skills/codex-imports/<name>/` |
+| Codex CLI                               | Hermes                                           |
+| --------------------------------------- | ------------------------------------------------ |
+| `AGENTS.md` (global instructions)       | Memory entries in `~/.hermes/memories/MEMORY.md` |
+| `config.toml` → `[mcp_servers.*]`       | `mcp_servers` in `config.yaml`                   |
+| `memories/*.md`                         | Memory entries in `~/.hermes/memories/MEMORY.md` |
+| `skills/<name>/` (dirs with `SKILL.md`) | `~/.hermes/skills/codex-imports/<name>/`         |
 
 ### Cursor (`~/.cursor`)
 
-| Cursor | Hermes |
-|---|---|
-| `AGENTS.md` (global instructions) | Memory entries in `~/.hermes/memories/MEMORY.md` |
-| `rules/*.md`, `rules/*.mdc` (User Rules) | Memory entries in `~/.hermes/memories/MEMORY.md` |
-| `mcp.json` → `mcpServers` | `mcp_servers` in `config.yaml` |
-| `skills/**/<name>/` (dirs with `SKILL.md`, category folders allowed) | `~/.hermes/skills/cursor-imports/<name>/` |
+| Cursor                                                               | Hermes                                           |
+| -------------------------------------------------------------------- | ------------------------------------------------ |
+| `AGENTS.md` (global instructions)                                    | Memory entries in `~/.hermes/memories/MEMORY.md` |
+| `rules/*.md`, `rules/*.mdc` (User Rules)                             | Memory entries in `~/.hermes/memories/MEMORY.md` |
+| `mcp.json` → `mcpServers`                                            | `mcp_servers` in `config.yaml`                   |
+| `skills/**/<name>/` (dirs with `SKILL.md`, category folders allowed) | `~/.hermes/skills/cursor-imports/<name>/`        |
 
 `.mdc` frontmatter (`description`, `globs`, `alwaysApply`) is routing metadata for Cursor's rule engine and is stripped; only the rule body is imported. A skill is the folder holding `SKILL.md`, so `skills/shipping/land-it/` imports as `cursor-imports/land-it/`; two skills with the same name in different folders are reported as a conflict.
 
@@ -76,14 +76,14 @@ Claude's `Bash(npm run test:*)` prefix rules become `npm run test*` globs. Non-`
 
 Grok Bot keeps your Bots, routines and skills in its cloud account and has no export button, so each Bot exports itself. Run `hermes migrate grok-bot` (or `hermes import-agent grok-bot`): with no export yet it prints a message to paste into a Bot's chat. The Bot writes `grok-bot-export.json` (or replies with one JSON block) without changing anything; download it and run `hermes import-agent grok-bot --source <file>`. Files saved as `~/Downloads/grok-bot-export*` are found without `--source`. Repeat per Bot, into the Hermes agent that should own its work (`hermes -p <profile> ...`).
 
-| Grok Bot | Hermes |
-|---|---|
-| Routine on a schedule | [Cron job](./features/cron.md) `<Bot>: <routine>` with the same schedule, time zone and skills, created **paused** |
-| Routine on an event (Slack, GitHub, email, webhook, ...) | Its instruction and trigger saved to `grok-bot-import/<bot>-event-routines.md` to rebuild |
-| Skills | `skills/grok-bot-imports/<name>/` |
-| What the Bot remembers / facts about you | `memories/MEMORY.md` / `memories/USER.md` |
-| The Bot's role | `SOUL.md` while it still holds Hermes' default, else memory entries |
-| Apps with a remote MCP URL | `mcp_servers` in `config.yaml` |
+| Grok Bot                                                 | Hermes                                                                                                             |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Routine on a schedule                                    | [Cron job](./features/cron.md) `<Bot>: <routine>` with the same schedule, time zone and skills, created **paused** |
+| Routine on an event (Slack, GitHub, email, webhook, ...) | Its instruction and trigger saved to `grok-bot-import/<bot>-event-routines.md` to rebuild                          |
+| Skills                                                   | `skills/grok-bot-imports/<name>/`                                                                                  |
+| What the Bot remembers / facts about you                 | `memories/MEMORY.md` / `memories/USER.md`                                                                          |
+| The Bot's role                                           | `SOUL.md` while it still holds Hermes' default, else memory entries                                                |
+| Apps with a remote MCP URL                               | `mcp_servers` in `config.yaml`                                                                                     |
 
 Routines arrive paused so they don't run twice while the Grok copy is still on: turn it off in Grok Bot, then `hermes cron resume <id>` (the import prints each id), or pass `--activate-routines`. Point a job's output somewhere with `hermes cron edit <id> --deliver telegram`. An export carrying credential-looking keys is refused, and token-shaped text is redacted.
 
@@ -118,7 +118,7 @@ Sync is prompt-free and cheap: sources whose files are unchanged are skipped by 
 - **Skills you created or modified under the import category yourself are never clobbered** — they keep normal conflict semantics (use `--overwrite` on a manual run to force).
 - **Credential files never trigger a sync** — token refreshes in `~/.claude/.credentials.json` or `~/.codex/auth.json` are ignored by the digest, and secrets are still stripped from anything imported.
 
-This mirrors ChatGPT Work's *Settings > Import* automatic updates, adapted to an explicit, inspectable command instead of a background service.
+This mirrors ChatGPT Work's _Settings > Import_ automatic updates, adapted to an explicit, inspectable command instead of a background service.
 
 The manifest is per agent. An agent created with `hermes profile create <name> --clone --sync-imports` carries it over, so `hermes -p <name> import-agent --sync` keeps pulling from the same external trees (see [Agents](./profiles.md#keep-a-clones-imported-agent-setups-synced---sync-imports)).
 

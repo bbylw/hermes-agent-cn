@@ -9,7 +9,12 @@ import {
   slugify,
 } from "../content/docs";
 import { useRenderedDoc } from "../lib/markdown";
-import { DocsPage as FumadocsPage, DocsBody, DocsTitle, DocsDescription } from "fumadocs-ui/layouts/docs/page";
+import {
+  DocsPage as FumadocsPage,
+  DocsBody,
+  DocsTitle,
+  DocsDescription,
+} from "fumadocs-ui/layouts/docs/page";
 import type { TOCItemType } from "fumadocs-core/toc";
 
 const DEFAULT_TITLE = "Hermes Agent — 与你共同成长的 AI 智能体";
@@ -67,9 +72,7 @@ function NotFound({ id }: { id: string }) {
     <div className="doc-notfound">
       <div className="doc-notfound-code">404</div>
       <h1>页面不存在</h1>
-      <p>
-        文档「{id}」未收录在本站。
-      </p>
+      <p>文档「{id}」未收录在本站。</p>
       <Link className="btn btn-ghost" to="/docs">
         返回文档首页
       </Link>
@@ -87,7 +90,15 @@ function Loading() {
 
 function ArrowUpIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <line x1="12" y1="19" x2="12" y2="5" />
       <polyline points="5 12 12 5 19 12" />
     </svg>
@@ -99,7 +110,7 @@ export default function DocsPage() {
   const location = useLocation();
   const articleRef = useRef<HTMLElement>(null);
   const [toc, setToc] = useState<TocItem[]>([]);
-  const [activeSlug, setActiveSlug] = useState("");
+  const [_activeSlug, setActiveSlug] = useState("");
   const [progress, setProgress] = useState(0);
   const id = useMemo(() => {
     const full = [params.id, params["*"]].filter(Boolean).join("/");

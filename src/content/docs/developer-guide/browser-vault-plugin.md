@@ -42,7 +42,7 @@ def register(ctx):
 ```yaml
 vault:
   keepass:
-    enabled: true   # 必须恰好是 true；安装的代码从不自动启用
+    enabled: true # 必须恰好是 true；安装的代码从不自动启用
 ```
 
 无凭证获取或智能体状态读取地构造后端，并惰性读取活跃智能体的配置。注册是智能体作用域的，插件卸载时移除。
@@ -62,16 +62,16 @@ vault:
 
 Hermes 在 vault 工具看到插件后端之前，把它包装在 core 拥有的 adapter 中。这些规则无论插件如何实现其类都成立：
 
-| 规则 | 对你的后端意味着什么 |
-|---|---|
-| **仅自有命名空间** | 你的 handles 是 `<name>:…`。Hermes 从注册名决定所有权，因此它从不调用你的 `owns()`，也从不把 `vault_…`（Hermes vault）、`op:…`、`bw:…` 或另一个插件的 handle 传给你。你的 `list_items()` 返回 id 在自有命名空间之外的条目被丢弃，`get_meta()` 回答的 id 不是请求的 handle 时被忽略。 |
-| **handle 进，value 出** | `list_items()` 不接受参数；`get_meta()`、`resolve_password()`、`resolve_otp()` 与 `resolve_secret()` 只接受你的 handle，没有其他。你从不接收页面、CDP/浏览器会话、任务、其他 vault 条目或任何其他后端的解密值。 |
-| **无主密码提示** | Hermes 的解锁提示保留给内置管理器。`needs_unlock = True` 的后端在注册时被拒绝，插件后端从不提供 `unlock` 动作，因此用户从不被要求把主密码输入插件标注的对话框。通过你管理器自己的 agent、会话或 OS keychain 认证。 |
-| **保留命名空间** | 名字 `local`、`onepassword`、`bitwarden`、`vault`、`op` 与 `bw`，以及内置前缀内的任何前缀（`vault_x:`），被拒绝。另一个插件在智能体中已持有的名字也被拒绝：没有后端（内置或插件）可被替换或影射。`name` 与 `prefix` 必须是普通字符串属性，不能是 property，且类不能覆盖 `__getattribute__` 或 `__class__`：Hermes 在不运行你的代码的情况下判断注册。 |
-| **默认关闭** | 只有 `vault.<name>.enabled: true` 打开后端。 |
-| **仅进程内** | `ctx.register_login_backend` 在 `plugins.isolation: host` 下被拒绝，因为 `fill_context()` 是 server-local 上下文管理器。 |
-| **相同填充路径** | 插件条目（密码与自动一次性码）与内置条目走相同的精确 origin 预检查、页面内 origin 重新断言、supervisor CDP 秘密求值（从不 argv）与支付确认。 |
-| **秘密不进入对话** | 你返回的值在到达页面前注册到浏览器结果脱敏边界。你的后端抛出的任何异常在到达工具结果、日志行或异常链之前被固定消息（`The <name> login backend failed.`）替换，因此错误文本中的秘密不能到达模型。类型错误的值以同样方式被拒绝。Hermes 在同一 guard 内把返回值（元数据字段、密码、码）复制到自己的普通对象，因此读取字段时抛出的错误也得到固定消息。 |
+| 规则                    | 对你的后端意味着什么                                                                                                                                                                                                                                                                                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **仅自有命名空间**      | 你的 handles 是 `<name>:…`。Hermes 从注册名决定所有权，因此它从不调用你的 `owns()`，也从不把 `vault_…`（Hermes vault）、`op:…`、`bw:…` 或另一个插件的 handle 传给你。你的 `list_items()` 返回 id 在自有命名空间之外的条目被丢弃，`get_meta()` 回答的 id 不是请求的 handle 时被忽略。                                                                 |
+| **handle 进，value 出** | `list_items()` 不接受参数；`get_meta()`、`resolve_password()`、`resolve_otp()` 与 `resolve_secret()` 只接受你的 handle，没有其他。你从不接收页面、CDP/浏览器会话、任务、其他 vault 条目或任何其他后端的解密值。                                                                                                                                      |
+| **无主密码提示**        | Hermes 的解锁提示保留给内置管理器。`needs_unlock = True` 的后端在注册时被拒绝，插件后端从不提供 `unlock` 动作，因此用户从不被要求把主密码输入插件标注的对话框。通过你管理器自己的 agent、会话或 OS keychain 认证。                                                                                                                                   |
+| **保留命名空间**        | 名字 `local`、`onepassword`、`bitwarden`、`vault`、`op` 与 `bw`，以及内置前缀内的任何前缀（`vault_x:`），被拒绝。另一个插件在智能体中已持有的名字也被拒绝：没有后端（内置或插件）可被替换或影射。`name` 与 `prefix` 必须是普通字符串属性，不能是 property，且类不能覆盖 `__getattribute__` 或 `__class__`：Hermes 在不运行你的代码的情况下判断注册。 |
+| **默认关闭**            | 只有 `vault.<name>.enabled: true` 打开后端。                                                                                                                                                                                                                                                                                                         |
+| **仅进程内**            | `ctx.register_login_backend` 在 `plugins.isolation: host` 下被拒绝，因为 `fill_context()` 是 server-local 上下文管理器。                                                                                                                                                                                                                             |
+| **相同填充路径**        | 插件条目（密码与自动一次性码）与内置条目走相同的精确 origin 预检查、页面内 origin 重新断言、supervisor CDP 秘密求值（从不 argv）与支付确认。                                                                                                                                                                                                         |
+| **秘密不进入对话**      | 你返回的值在到达页面前注册到浏览器结果脱敏边界。你的后端抛出的任何异常在到达工具结果、日志行或异常链之前被固定消息（`The <name> login backend failed.`）替换，因此错误文本中的秘密不能到达模型。类型错误的值以同样方式被拒绝。Hermes 在同一 guard 内把返回值（元数据字段、密码、码）复制到自己的普通对象，因此读取字段时抛出的错误也得到固定消息。   |
 
 进程内插件是运行在 Hermes 内的普通 Python，因此这些规则是 API 契约，不是沙箱。它们保证 Hermes 从不把另一个后端的数据交给你；它们不能阻止同一进程中的任意代码读取文件。上面的来源规则决定 Hermes 向哪些插件提供此接缝；它也不是沙箱。
 

@@ -102,11 +102,11 @@ GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta
 
 `hermes model` 选择器显示 Hermes provider 注册表中维护的 Gemini 模型。常见选项包括：
 
-| 模型 | ID | 说明 |
-|------|----|------|
-| Gemini 3.1 Pro Preview | `gemini-3.1-pro-preview` | 可用时最强大的预览模型 |
-| Gemini 3 Pro Preview | `gemini-3-pro-preview` | 强大的推理和编码模型 |
-| Gemini 3 Flash Preview | `gemini-3-flash-preview` | 推荐的默认选项，速度与能力均衡 |
+| 模型                          | ID                              | 说明                           |
+| ----------------------------- | ------------------------------- | ------------------------------ |
+| Gemini 3.1 Pro Preview        | `gemini-3.1-pro-preview`        | 可用时最强大的预览模型         |
+| Gemini 3 Pro Preview          | `gemini-3-pro-preview`          | 强大的推理和编码模型           |
+| Gemini 3 Flash Preview        | `gemini-3-flash-preview`        | 推荐的默认选项，速度与能力均衡 |
 | Gemini 3.1 Flash Lite Preview | `gemini-3.1-flash-lite-preview` | 可用时速度最快、成本最低的选项 |
 
 模型可用性会随时间变化。如果某个模型消失或未对你的密钥启用，请重新运行 `hermes model` 并从当前列表中选择。
@@ -119,9 +119,9 @@ GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta
 
 Google 为 Pro 和 Flash Gemini 系列发布了滚动别名。当你希望 Google 自动升级模型而无需修改 Hermes 配置时，`gemini-pro-latest` 和 `gemini-flash-latest` 非常实用。
 
-| 别名 | 当前指向 | 说明 |
-|------|----------|------|
-| `gemini-pro-latest` | 最新 Gemini Pro 模型 | 需要 Google 当前 Pro 默认值时的最佳选择 |
+| 别名                  | 当前指向               | 说明                                      |
+| --------------------- | ---------------------- | ----------------------------------------- |
+| `gemini-pro-latest`   | 最新 Gemini Pro 模型   | 需要 Google 当前 Pro 默认值时的最佳选择   |
 | `gemini-flash-latest` | 最新 Gemini Flash 模型 | 需要 Google 当前 Flash 默认值时的最佳选择 |
 
 ```yaml
@@ -139,10 +139,10 @@ Google 也通过 Gemini API 提供 Gemma 模型。Hermes 将这些模型识别�
 
 常用评估 ID 包括：
 
-| 模型 | ID | 说明 |
-|------|----|------|
-| Gemma 4 31B IT | `gemma-4-31b-it` | 较大的 Gemma 模型；适用于兼容性和质量评估 |
-| Gemma 4 26B A4B IT | `gemma-4-26b-a4b-it` | 可用时的较小活跃参数变体 |
+| 模型               | ID                   | 说明                                      |
+| ------------------ | -------------------- | ----------------------------------------- |
+| Gemma 4 31B IT     | `gemma-4-31b-it`     | 较大的 Gemma 模型；适用于兼容性和质量评估 |
+| Gemma 4 26B A4B IT | `gemma-4-26b-a4b-it` | 可用时的较小活跃参数变体                  |
 
 这些模型最适合作为 Gemini API 密钥的评估选项。Google 的 Gemma API 定价仅限免费层级，与生产级 Gemini 模型相比使用上限较低，因此持续的 Hermes Agent 使用通常应切换到付费 Gemini 模型、自托管部署或具有适当配额的其他 provider。
 

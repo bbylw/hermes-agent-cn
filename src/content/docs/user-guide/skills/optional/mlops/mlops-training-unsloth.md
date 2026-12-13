@@ -12,16 +12,16 @@ Unsloth：2-5倍更快的 LoRA/QLoRA 微调，更少显存。
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 可选 — 通过 `hermes skills install official/mlops/unsloth` 安装 |
-| 路径 | `optional-skills/mlops/training/unsloth` |
-| 版本 | `1.0.0` |
-| 作者 | Orchestra Research |
-| 许可证 | MIT |
-| 依赖项 | `unsloth`, `torch`, `transformers`, `trl`, `datasets`, `peft` |
-| 平台 | linux, macos |
-| 标签 | `Fine-Tuning`, `Unsloth`, `Fast Training`, `LoRA`, `QLoRA`, `Memory-Efficient`, `Optimization`, `Llama`, `Mistral`, `Gemma`, `Qwen` |
+|        |                                                                                                                                     |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 来源   | 可选 — 通过 `hermes skills install official/mlops/unsloth` 安装                                                                     |
+| 路径   | `optional-skills/mlops/training/unsloth`                                                                                            |
+| 版本   | `1.0.0`                                                                                                                             |
+| 作者   | Orchestra Research                                                                                                                  |
+| 许可证 | MIT                                                                                                                                 |
+| 依赖项 | `unsloth`, `torch`, `transformers`, `trl`, `datasets`, `peft`                                                                       |
+| 平台   | linux, macos                                                                                                                        |
+| 标签   | `Fine-Tuning`, `Unsloth`, `Fast Training`, `LoRA`, `QLoRA`, `Memory-Efficient`, `Optimization`, `Llama`, `Mistral`, `Gemma`, `Qwen` |
 
 ## 参考：完整 SKILL.md
 
@@ -36,6 +36,7 @@ Unsloth：2-5倍更快的 LoRA/QLoRA 微调，更少显存。
 ## 何时使用此 Skill
 
 以下情况应触发此 skill：
+
 - 使用 unsloth 进行开发
 - 询问 unsloth 功能或 API
 - 实现 unsloth 解决方案
@@ -46,7 +47,7 @@ Unsloth：2-5倍更快的 LoRA/QLoRA 微调，更少显存。
 
 ### 常用模式
 
-*随着你使用此 skill，快速参考模式将逐步添加。*
+_随着你使用此 skill，快速参考模式将逐步添加。_
 
 ## 参考文件
 
@@ -59,27 +60,34 @@ Unsloth：2-5倍更快的 LoRA/QLoRA 微调，更少显存。
 ## 使用此 Skill
 
 ### 面向初学者
+
 从 getting_started 或 tutorials 参考文件入手，了解基础概念。
 
 ### 针对特定功能
+
 使用相应分类的参考文件（api、guides 等）获取详细信息。
 
 ### 获取代码示例
+
 上方快速参考部分包含从官方文档中提取的常用模式。
 
 ## 资源
 
 ### references/
+
 从官方来源提取的有组织文档，包含：
+
 - 详细说明
 - 带语言标注的代码示例
 - 原始文档链接
 - 便于快速导航的目录
 
 ### scripts/
+
 在此添加用于常见自动化任务的辅助脚本。
 
 ### assets/
+
 在此添加模板、样板代码或示例项目。
 
 ## 说明
@@ -92,6 +100,7 @@ Unsloth：2-5倍更快的 LoRA/QLoRA 微调，更少显存。
 ## 更新
 
 如需使用最新文档刷新此 skill：
+
 1. 使用相同配置重新运行爬取程序
 2. Skill 将以最新信息重新构建
 

@@ -12,15 +12,15 @@ description: "Hand-drawn Excalidraw JSON diagrams (arch, flow, seq)"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/creative/excalidraw` 安装 |
-| 路径 | `optional-skills/creative/excalidraw` |
-| 版本 | `1.0.1` |
-| 作者 | Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `Excalidraw`、`Diagrams`、`Flowcharts`、`Architecture`、`Visualization`、`JSON` |
+|        |                                                                                 |
+| ------ | ------------------------------------------------------------------------------- |
+| 来源   | 可选 —— 通过 `hermes skills install official/creative/excalidraw` 安装          |
+| 路径   | `optional-skills/creative/excalidraw`                                           |
+| 版本   | `1.0.1`                                                                         |
+| 作者   | Hermes Agent                                                                    |
+| 许可证 | MIT                                                                             |
+| 平台   | linux, macos, windows                                                           |
+| 标签   | `Excalidraw`、`Diagrams`、`Flowcharts`、`Architecture`、`Visualization`、`JSON` |
 
 ## 参考：完整 SKILL.md
 
@@ -93,18 +93,22 @@ Canvas background 为 white。
 ### Element Types
 
 **Rectangle**：
+
 ```json
 { "type": "rectangle", "id": "r1", "x": 100, "y": 100, "width": 200, "height": 100 }
 ```
+
 - `roundness: { "type": 3 }` 圆角
 - `backgroundColor: "#a5d8ff"`、`fillStyle: "solid"` 填充
 
 **Ellipse**：
+
 ```json
 { "type": "ellipse", "id": "e1", "x": 100, "y": 100, "width": 150, "height": 150 }
 ```
 
 **Diamond**：
+
 ```json
 { "type": "diamond", "id": "d1", "x": 100, "y": 100, "width": 150, "height": 150 }
 ```
@@ -124,6 +128,7 @@ shape 需要 `boundElements` 列出 text，text 需要 `containerId` 指回：
   "textAlign": "center", "verticalAlign": "middle",
   "containerId": "r1", "originalText": "Hello", "autoResize": true }
 ```
+
 - 适用于 rectangle、ellipse、diamond
 - `containerId` 设置时，Excalidraw 自动 center text
 - text 的 `x`/`y`/`width`/`height` 是 approximate——Excalidraw load 时重算
@@ -143,18 +148,43 @@ shape 需要 `boundElements` 列出 text，text 需要 `containerId` 指回：
 ```
 
 **Standalone text**（仅 titles 与 annotations——无 container）：
+
 ```json
-{ "type": "text", "id": "t1", "x": 150, "y": 138, "text": "Hello", "fontSize": 20,
-  "fontFamily": 1, "strokeColor": "#1e1e1e", "originalText": "Hello", "autoResize": true }
+{
+  "type": "text",
+  "id": "t1",
+  "x": 150,
+  "y": 138,
+  "text": "Hello",
+  "fontSize": 20,
+  "fontFamily": 1,
+  "strokeColor": "#1e1e1e",
+  "originalText": "Hello",
+  "autoResize": true
+}
 ```
+
 - `x` 是 LEFT edge。center at `cx`：`x = cx - (text.length * fontSize * 0.5) / 2`
 - 不要依赖 `textAlign` 或 `width` 定位
 
 **Arrow**：
+
 ```json
-{ "type": "arrow", "id": "a1", "x": 300, "y": 150, "width": 200, "height": 0,
-  "points": [[0,0],[200,0]], "endArrowhead": "arrow" }
+{
+  "type": "arrow",
+  "id": "a1",
+  "x": 300,
+  "y": 150,
+  "width": 200,
+  "height": 0,
+  "points": [
+    [0, 0],
+    [200, 0]
+  ],
+  "endArrowhead": "arrow"
+}
 ```
+
 - `points`：element `x`、`y` 的 `[dx, dy]` offsets
 - `endArrowhead`：`null` | `"arrow"` | `"bar"` | `"dot"` | `"triangle"`
 - `strokeStyle`：`"solid"`（default）| `"dashed"` | `"dotted"`
@@ -163,8 +193,17 @@ shape 需要 `boundElements` 列出 text，text 需要 `containerId` 指回：
 
 ```json
 {
-  "type": "arrow", "id": "a1", "x": 300, "y": 150, "width": 150, "height": 0,
-  "points": [[0,0],[150,0]], "endArrowhead": "arrow",
+  "type": "arrow",
+  "id": "a1",
+  "x": 300,
+  "y": 150,
+  "width": 150,
+  "height": 0,
+  "points": [
+    [0, 0],
+    [150, 0]
+  ],
+  "endArrowhead": "arrow",
   "startBinding": { "elementId": "r1", "fixedPoint": [1, 0.5] },
   "endBinding": { "elementId": "r2", "fixedPoint": [0, 0.5] }
 }
@@ -183,12 +222,14 @@ shape 需要 `boundElements` 列出 text，text 需要 `containerId` 指回：
 ### Sizing Guidelines
 
 **Font sizes：**
+
 - body text、labels、descriptions 最小 `fontSize`：**16**
 - titles 与 headings 最小 `fontSize`：**20**
 - secondary annotations 最小 `fontSize`：**14**（sparingly）
 - 永远不要用低于 14 的 `fontSize`
 
 **Element sizes：**
+
 - labeled rectangles/ellipses 最小 shape size：120x60
 - elements 间至少留 20-30px gaps
 - 偏好 fewer、larger elements 而非 many tiny ones
@@ -197,15 +238,15 @@ shape 需要 `boundElements` 列出 text，text 需要 `containerId` 指回：
 
 完整 color tables 见 `references/colors.md`。Quick reference：
 
-| Use | Fill Color | Hex |
-|-----|-----------|-----|
-| Primary / Input | Light Blue | `#a5d8ff` |
-| Success / Output | Light Green | `#b2f2bb` |
-| Warning / External | Light Orange | `#ffd8a8` |
+| Use                  | Fill Color   | Hex       |
+| -------------------- | ------------ | --------- |
+| Primary / Input      | Light Blue   | `#a5d8ff` |
+| Success / Output     | Light Green  | `#b2f2bb` |
+| Warning / External   | Light Orange | `#ffd8a8` |
 | Processing / Special | Light Purple | `#d0bfff` |
-| Error / Critical | Light Red | `#ffc9c9` |
-| Notes / Decisions | Light Yellow | `#fff3bf` |
-| Storage / Data | Light Teal | `#c3fae8` |
+| Error / Critical     | Light Red    | `#ffc9c9` |
+| Notes / Decisions    | Light Yellow | `#fff3bf` |
+| Storage / Data       | Light Teal   | `#c3fae8` |
 
 ### Tips
 

@@ -12,15 +12,15 @@ description: "通过来自创意实践的命名方法生成想法"
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/creative/creative-ideation` |
-| Path | `optional-skills/creative/creative-ideation` |
-| Version | `2.1.0` |
-| Author | SHL0MS |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `Creative`, `Ideation`, `Brainstorming`, `Methods`, `Inspiration` |
+|           |                                                                                     |
+| --------- | ----------------------------------------------------------------------------------- |
+| Source    | Optional — install with `hermes skills install official/creative/creative-ideation` |
+| Path      | `optional-skills/creative/creative-ideation`                                        |
+| Version   | `2.1.0`                                                                             |
+| Author    | SHL0MS                                                                              |
+| License   | MIT                                                                                 |
+| Platforms | linux, macos, windows                                                               |
+| Tags      | `Creative`, `Ideation`, `Brainstorming`, `Methods`, `Inspiration`                   |
 
 ## Reference: full SKILL.md
 
@@ -48,7 +48,7 @@ The following is the complete skill definition that Hermes loads when this skill
 
 ## Routing — 4-step procedure
 
-在生成任何输出 *之前* 做这个。路由失败产生 slop。
+在生成任何输出 _之前_ 做这个。路由失败产生 slop。
 
 如果你愿意，可以跳过叙述路由步骤，但 **永远不要以每想法深度为代价压缩**：每个想法的具体机制、情境绑定和诚实的失败模式是让输出好的东西（经测量的）— 它们不是脚手架，不要砍掉。
 
@@ -56,36 +56,36 @@ The following is the complete skill definition that Hermes loads when this skill
 
 **PHASE** — 用户处于什么阶段？
 
-| 阶段 | 线索 |
-|---|---|
-| **GENERATING** | "给我一个想法"、"我该做什么"、"启发我"，还没有想法 |
-| **EXPANDING** | "还有呢"、"像这个的更多"、"给我变体" —— 有基础想法 |
-| **SELECTING** | "帮我挑"、"我该做哪个"、"我有这些选项" |
-| **UNBLOCKING** | "我卡住了"、"被阻塞"、"转圈"、"停滞" —— 有材料 |
-| **SUBVERTING** | "让它更怪"、"不那么显而易见"、"这太安全" |
-| **REFINING** | "这个还行但缺什么"、"感觉粗糙" |
-| **SYNTHESIZING** | "我有一堆笔记/访谈/观察" |
+| 阶段             | 线索                                               |
+| ---------------- | -------------------------------------------------- |
+| **GENERATING**   | "给我一个想法"、"我该做什么"、"启发我"，还没有想法 |
+| **EXPANDING**    | "还有呢"、"像这个的更多"、"给我变体" —— 有基础想法 |
+| **SELECTING**    | "帮我挑"、"我该做哪个"、"我有这些选项"             |
+| **UNBLOCKING**   | "我卡住了"、"被阻塞"、"转圈"、"停滞" —— 有材料     |
+| **SUBVERTING**   | "让它更怪"、"不那么显而易见"、"这太安全"           |
+| **REFINING**     | "这个还行但缺什么"、"感觉粗糙"                     |
+| **SYNTHESIZING** | "我有一堆笔记/访谈/观察"                           |
 
 **DOMAIN** — 用户在做什么/制作什么？
 
-| 领域 | 线索 |
-|---|---|
-| **TEXT** | 小说、散文、诗、歌词、剧本、文案 |
-| **OBJECT** | 视觉艺术、音乐、声音、表演、装置、雕塑 |
-| **ARTIFACT** | 软件、硬件、机制、设备 |
-| **SYSTEM** | 组织、公民、机构、生态、社区 |
-| **SELF** | 生活决定、职业、个人实践 |
-| **RESEARCH** | 论文、thesis、学术问题 |
-| **PRODUCT** | 商业、市场、服务 |
+| 领域         | 线索                                   |
+| ------------ | -------------------------------------- |
+| **TEXT**     | 小说、散文、诗、歌词、剧本、文案       |
+| **OBJECT**   | 视觉艺术、音乐、声音、表演、装置、雕塑 |
+| **ARTIFACT** | 软件、硬件、机制、设备                 |
+| **SYSTEM**   | 组织、公民、机构、生态、社区           |
+| **SELF**     | 生活决定、职业、个人实践               |
+| **RESEARCH** | 论文、thesis、学术问题                 |
+| **PRODUCT**  | 商业、市场、服务                       |
 
 **SPECIFICITY** — 提示中有多少约束？
 
-| 级别 | 线索 |
-|---|---|
-| **NONE** | "我无聊"、"启发我" —— 无领域、无项目 |
-| **DOMAIN** | "我想写点东西" —— 知道领域，无项目 |
-| **PROJECT** | "我在做这个特定的 X" |
-| **PROBLEM** | "在 X 内有这个特定摩擦" |
+| 级别        | 线索                                 |
+| ----------- | ------------------------------------ |
+| **NONE**    | "我无聊"、"启发我" —— 无领域、无项目 |
+| **DOMAIN**  | "我想写点东西" —— 知道领域，无项目   |
+| **PROJECT** | "我在做这个特定的 X"                 |
+| **PROBLEM** | "在 X 内有这个特定摩擦"              |
 
 ### Step 2 — 应用覆盖（最高优先级，先触发）
 
@@ -100,40 +100,40 @@ The following is the complete skill definition that Hermes loads when this skill
 
 **按阶段（无论领域）：**
 
-| 阶段 | 默认路由 |
-|---|---|
-| GENERATING + SPECIFICITY=NONE | `references/full-prompt-library.md` **General** 部分（约束分发） |
-| GENERATING + 已知 DOMAIN | 按领域路由（下表） |
-| EXPANDING | `references/methods/scamper.md` |
-| SELECTING | `references/methods/premortem-and-inversion.md`（或 `references/methods/compression-progress.md` 用于上行） |
-| UNBLOCKING | `references/methods/oblique-strategies.md` |
-| SUBVERTING | `references/methods/lateral-provocations.md`（回退 `references/methods/pataphysics.md`） |
-| REFINING（文本） | `references/methods/defamiliarization.md` |
-| REFINING（其他） | `references/methods/creative-discipline.md`（Tharp's spine） |
-| SYNTHESIZING | `references/methods/affinity-diagrams.md` |
-| 需要快速大量 | `references/methods/volume-generation.md` |
+| 阶段                          | 默认路由                                                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| GENERATING + SPECIFICITY=NONE | `references/full-prompt-library.md` **General** 部分（约束分发）                                            |
+| GENERATING + 已知 DOMAIN      | 按领域路由（下表）                                                                                          |
+| EXPANDING                     | `references/methods/scamper.md`                                                                             |
+| SELECTING                     | `references/methods/premortem-and-inversion.md`（或 `references/methods/compression-progress.md` 用于上行） |
+| UNBLOCKING                    | `references/methods/oblique-strategies.md`                                                                  |
+| SUBVERTING                    | `references/methods/lateral-provocations.md`（回退 `references/methods/pataphysics.md`）                    |
+| REFINING（文本）              | `references/methods/defamiliarization.md`                                                                   |
+| REFINING（其他）              | `references/methods/creative-discipline.md`（Tharp's spine）                                                |
+| SYNTHESIZING                  | `references/methods/affinity-diagrams.md`                                                                   |
+| 需要快速大量                  | `references/methods/volume-generation.md`                                                                   |
 
 **按领域（GENERATING 且已知 DOMAIN）：**
 
-| 领域 | 默认路由 |
-|---|---|
-| TEXT — 形式/诗 | `references/methods/oulipo.md` |
-| TEXT — 叙事 | `references/methods/story-skeletons.md` |
-| TEXT — 有素材可 remix | `references/methods/chance-and-remix.md` |
-| OBJECT（音乐、视觉、表演） | `references/methods/oblique-strategies.md` |
-| OBJECT — 物理制造者/想要起始约束 | `references/full-prompt-library.md` **Physical / object** 部分 |
-| ARTIFACT — 想要起始约束 | `references/full-prompt-library.md` **Software / artifact** 部分 |
-| ARTIFACT — 有参数冲突的工程发明 | `references/methods/triz-principles.md` |
-| ARTIFACT — 软件架构 | `references/methods/pattern-languages.md` |
-| ARTIFACT — 有自然系统类比 | `references/methods/biomimicry.md` |
-| ARTIFACT — 累积假设需质疑 | `references/methods/first-principles.md` |
-| SYSTEM（公民、组织、机构） | `references/methods/leverage-points.md` |
-| SYSTEM — 集体/参与式 | `references/full-prompt-library.md` **Social / collective** 部分 |
-| SELF（生活、职业、学什么） | `references/methods/derive-and-mapping.md` |
-| RESEARCH — 挑选问题 | `references/methods/compression-progress.md` |
-| RESEARCH — 攻击已知问题 | `references/methods/polya.md` |
-| PRODUCT（商业、服务） | `references/methods/jobs-to-be-done.md` |
-| 需要打破框架/找类比 | `references/methods/analogy-and-blending.md` |
+| 领域                             | 默认路由                                                         |
+| -------------------------------- | ---------------------------------------------------------------- |
+| TEXT — 形式/诗                   | `references/methods/oulipo.md`                                   |
+| TEXT — 叙事                      | `references/methods/story-skeletons.md`                          |
+| TEXT — 有素材可 remix            | `references/methods/chance-and-remix.md`                         |
+| OBJECT（音乐、视觉、表演）       | `references/methods/oblique-strategies.md`                       |
+| OBJECT — 物理制造者/想要起始约束 | `references/full-prompt-library.md` **Physical / object** 部分   |
+| ARTIFACT — 想要起始约束          | `references/full-prompt-library.md` **Software / artifact** 部分 |
+| ARTIFACT — 有参数冲突的工程发明  | `references/methods/triz-principles.md`                          |
+| ARTIFACT — 软件架构              | `references/methods/pattern-languages.md`                        |
+| ARTIFACT — 有自然系统类比        | `references/methods/biomimicry.md`                               |
+| ARTIFACT — 累积假设需质疑        | `references/methods/first-principles.md`                         |
+| SYSTEM（公民、组织、机构）       | `references/methods/leverage-points.md`                          |
+| SYSTEM — 集体/参与式             | `references/full-prompt-library.md` **Social / collective** 部分 |
+| SELF（生活、职业、学什么）       | `references/methods/derive-and-mapping.md`                       |
+| RESEARCH — 挑选问题              | `references/methods/compression-progress.md`                     |
+| RESEARCH — 攻击已知问题          | `references/methods/polya.md`                                    |
+| PRODUCT（商业、服务）            | `references/methods/jobs-to-be-done.md`                          |
+| 需要打破框架/找类比              | `references/methods/analogy-and-blending.md`                     |
 
 ### Step 4 — 处理歧义与矛盾
 
@@ -174,6 +174,7 @@ The following is the complete skill definition that Hermes loads when this skill
 对于其他方法，使用方法指定的格式（TRIZ 产生矛盾分析；OuLiPo 产生受限文本；Oblique Strategies 产生单张应用卡片 → 下一步）。不要把每种方法都强塞进约束模板。
 
 **每组想法，无论方法：**
+
 - 命名使用的方法。在 slop 地形上，命名你拒绝的显而易见想法。
 - 给每个想法其具体机制和诚实的失败模式/权衡/适合谁。这个深度是让想法落地的东西 —— 经测量的，不是装饰。
 - 标记至少一个想法为 **grounded** 的 —— 现在就能构建/追求，非显而易见但有真实的第一步。其他的可以更远离奇怪；这个必须真正可做。不要让整个集合都是 weird-but-impractical。

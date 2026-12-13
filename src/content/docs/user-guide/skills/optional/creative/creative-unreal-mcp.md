@@ -11,15 +11,15 @@ Control Unreal Engine 5 editor via Model Context Protocol。
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/creative/unreal-mcp` |
-| Path | `optional-skills/creative/unreal-mcp` |
-| Version | `1.0.0` |
-| Author | Hermes Agent |
-| License | MIT |
-| Platforms | windows |
-| Tags | `unreal-engine`, `gamedev`, `mcp`, `3d`, `automation` |
+|           |                                                                              |
+| --------- | ---------------------------------------------------------------------------- |
+| Source    | Optional — install with `hermes skills install official/creative/unreal-mcp` |
+| Path      | `optional-skills/creative/unreal-mcp`                                        |
+| Version   | `1.0.0`                                                                      |
+| Author    | Hermes Agent                                                                 |
+| License   | MIT                                                                          |
+| Platforms | windows                                                                      |
+| Tags      | `unreal-engine`, `gamedev`, `mcp`, `3d`, `automation`                        |
 
 ## Reference: full SKILL.md
 
@@ -49,6 +49,7 @@ Control Unreal Engine 5 editor through Model Context Protocol (MCP) for automate
 ### 2. Verify Plugin Connection
 
 Plugin starts TCP server on port 55557 by default。Check Output Log for:
+
 ```
 UnrealMCP: Server started on port 55557
 ```
@@ -79,43 +80,43 @@ uv run unreal_mcp_server.py
 
 ### Actor Management
 
-| Tool | Description |
-|------|-------------|
-| `create_actor` | Spawn new actor in level |
-| `delete_actor` | Remove actor from level |
+| Tool                   | Description                      |
+| ---------------------- | -------------------------------- |
+| `create_actor`         | Spawn new actor in level         |
+| `delete_actor`         | Remove actor from level          |
 | `get_actor_properties` | Read actor transform, components |
-| `set_actor_transform` | Move/rotate/scale actor |
-| `find_actors_by_name` | Search actors by name pattern |
+| `set_actor_transform`  | Move/rotate/scale actor          |
+| `find_actors_by_name`  | Search actors by name pattern    |
 
 ### Asset Management
 
-| Tool | Description |
-|------|-------------|
-| `list_assets` | Browse content browser |
-| `import_asset` | Import external files |
+| Tool              | Description              |
+| ----------------- | ------------------------ |
+| `list_assets`     | Browse content browser   |
+| `import_asset`    | Import external files    |
 | `create_material` | Generate material assets |
-| `apply_material` | Assign material to actor |
+| `apply_material`  | Assign material to actor |
 
 ### Level Operations
 
-| Tool | Description |
-|------|-------------|
+| Tool             | Description                      |
+| ---------------- | -------------------------------- |
 | `get_level_info` | Current level name, actors count |
-| `save_level` | Persist level changes |
-| `new_level` | Create fresh level |
+| `save_level`     | Persist level changes            |
+| `new_level`      | Create fresh level               |
 
 ### Lighting
 
-| Tool | Description |
-|------|-------------|
-| `create_light` | Spawn point/spot/directional light |
-| `set_light_properties` | Intensity, color, shadows |
+| Tool                   | Description                        |
+| ---------------------- | ---------------------------------- |
+| `create_light`         | Spawn point/spot/directional light |
+| `set_light_properties` | Intensity, color, shadows          |
 
 ### Camera
 
-| Tool | Description |
-|------|-------------|
-| `set_camera_view` | Position viewport camera |
+| Tool                 | Description              |
+| -------------------- | ------------------------ |
+| `set_camera_view`    | Position viewport camera |
 | `capture_screenshot` | Render viewport to image |
 
 ## Usage Examples

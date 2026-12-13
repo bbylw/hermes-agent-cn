@@ -42,9 +42,9 @@ The rest of this page is the manual reference.
 
 ## Prerequisites
 
-1. **A Meta Business account**.  Create one at [business.facebook.com](https://business.facebook.com/).
-2. **A Meta app with WhatsApp enabled**.  See "Creating the Meta app" below.
-3. **A way to expose a local port to the public internet** with HTTPS.  Cloudflare Tunnel (`cloudflared`) is recommended — free, no port forwarding, no domain required.  ngrok, your own domain with a reverse proxy + TLS, or a VPS with the gateway directly bound to a public IP all work too.
+1. **A Meta Business account**. Create one at [business.facebook.com](https://business.facebook.com/).
+2. **A Meta app with WhatsApp enabled**. See "Creating the Meta app" below.
+3. **A way to expose a local port to the public internet** with HTTPS. Cloudflare Tunnel (`cloudflared`) is recommended — free, no port forwarding, no domain required. ngrok, your own domain with a reverse proxy + TLS, or a VPS with the gateway directly bound to a public IP all work too.
 4. **Optional but recommended**: ffmpeg on `PATH` so outbound voice messages render as native WhatsApp voice-note bubbles (green waveform) instead of MP3 audio attachments. Hermes degrades gracefully if absent.
 
 ---
@@ -53,25 +53,25 @@ The rest of this page is the manual reference.
 
 1. Go to [developers.facebook.com/apps](https://developers.facebook.com/apps) → **Create App**.
 2. Choose use case: **"Connect with customers through WhatsApp"** → **Next**.
-3. Pick or create a business portfolio.  Review the publishing requirements.  Confirm → **Create app**.
-4. After creation you'll land on **Customize use case → Connect on WhatsApp → Quickstart**.  Click **Start using the API** → you're now on the **API Setup** page.
-5. Make sure a WhatsApp Business Account (WABA) is linked.  If you created a new portfolio in step 3, one was auto-created.  Verify in the API Setup page.
+3. Pick or create a business portfolio. Review the publishing requirements. Confirm → **Create app**.
+4. After creation you'll land on **Customize use case → Connect on WhatsApp → Quickstart**. Click **Start using the API** → you're now on the **API Setup** page.
+5. Make sure a WhatsApp Business Account (WABA) is linked. If you created a new portfolio in step 3, one was auto-created. Verify in the API Setup page.
 
 You'll need these values from the dashboard — the wizard prompts for them in this order:
 
-| Value | Where in dashboard | Field shape | Notes |
-|---|---|---|---|
-| **Phone Number ID** | App Dashboard → WhatsApp → API Setup → below the "From" dropdown | Numeric, 15-17 digits | **NOT** the phone number itself. The #1 setup mistake is pasting the actual phone number here. |
-| **Access Token** | App Dashboard → WhatsApp → API Setup → "Generate access token" | Starts with `EAA`, 100+ chars | Temp tokens last 24h — see "Permanent token" below for production. |
-| **App Secret** | App Dashboard → Settings → Basic → click "Show" next to App secret | 32-character lowercase hex | Used to verify incoming webhook signatures.  Without it, inbound delivery is refused with 503. |
-| **App ID** (optional) | App Dashboard → Settings → Basic | Numeric, 15-16 digits | Not required for messaging, useful for analytics. |
-| **WABA ID** (optional) | App Dashboard → WhatsApp → API Setup → near the top | Numeric, 15+ digits | When set, inbound webhooks must match this business account. |
+| Value                  | Where in dashboard                                                 | Field shape                   | Notes                                                                                          |
+| ---------------------- | ------------------------------------------------------------------ | ----------------------------- | ---------------------------------------------------------------------------------------------- |
+| **Phone Number ID**    | App Dashboard → WhatsApp → API Setup → below the "From" dropdown   | Numeric, 15-17 digits         | **NOT** the phone number itself. The #1 setup mistake is pasting the actual phone number here. |
+| **Access Token**       | App Dashboard → WhatsApp → API Setup → "Generate access token"     | Starts with `EAA`, 100+ chars | Temp tokens last 24h — see "Permanent token" below for production.                             |
+| **App Secret**         | App Dashboard → Settings → Basic → click "Show" next to App secret | 32-character lowercase hex    | Used to verify incoming webhook signatures. Without it, inbound delivery is refused with 503.  |
+| **App ID** (optional)  | App Dashboard → Settings → Basic                                   | Numeric, 15-16 digits         | Not required for messaging, useful for analytics.                                              |
+| **WABA ID** (optional) | App Dashboard → WhatsApp → API Setup → near the top                | Numeric, 15+ digits           | When set, inbound webhooks must match this business account.                                   |
 
 ---
 
 ## Permanent token (production)
 
-Temporary access tokens expire after **24 hours**, which means a token generated today stops working tomorrow.  For production deployments use a **System User permanent token**:
+Temporary access tokens expire after **24 hours**, which means a token generated today stops working tomorrow. For production deployments use a **System User permanent token**:
 
 1. Go to [business.facebook.com/latest/settings](https://business.facebook.com/latest/settings) → **System users** (left sidebar).
 2. **Add** → name (e.g. `hermes-bot`) → role: **Admin**.
@@ -92,11 +92,11 @@ System User tokens don't expire unless you explicitly revoke them.
 
 ## Exposing Hermes to the internet
 
-The Cloud API delivers inbound messages by HTTPS POST to your webhook URL — that means the Hermes gateway has to be reachable from Meta's servers.  Three common ways:
+The Cloud API delivers inbound messages by HTTPS POST to your webhook URL — that means the Hermes gateway has to be reachable from Meta's servers. Three common ways:
 
 ### Cloudflare Tunnel (recommended)
 
-Free, no port forwarding, works on Windows / macOS / Linux.  Runs as a separate process alongside the gateway.
+Free, no port forwarding, works on Windows / macOS / Linux. Runs as a separate process alongside the gateway.
 
 **Install:**
 
@@ -120,7 +120,7 @@ cloudflared tunnel --url http://localhost:8090
 Note the printed URL — that's what you'll give Meta.
 
 :::warning[Quick tunnels rotate]
-The free quick-tunnel URL changes every time you restart `cloudflared`.  For a stable URL, log in with `cloudflared tunnel login` and create a named tunnel.  Free Cloudflare accounts get unlimited named tunnels — see [Cloudflare's docs](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/) for the named-tunnel workflow.
+The free quick-tunnel URL changes every time you restart `cloudflared`. For a stable URL, log in with `cloudflared tunnel login` and create a named tunnel. Free Cloudflare accounts get unlimited named tunnels — see [Cloudflare's docs](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/) for the named-tunnel workflow.
 :::
 
 ### ngrok
@@ -129,11 +129,11 @@ The free quick-tunnel URL changes every time you restart `cloudflared`.  For a s
 ngrok http 8090
 ```
 
-Free tier shows a different URL on each restart.  Paid tier gives you a stable subdomain.
+Free tier shows a different URL on each restart. Paid tier gives you a stable subdomain.
 
 ### Your own domain + reverse proxy
 
-If you already have a server with a TLS cert (Caddy, nginx, etc.), point a route at `localhost:8090`.  This is the most stable option for production but requires existing infrastructure.
+If you already have a server with a TLS cert (Caddy, nginx, etc.), point a route at `localhost:8090`. This is the most stable option for production but requires existing infrastructure.
 
 ---
 
@@ -152,8 +152,8 @@ Once your tunnel is running:
 5. Fill in:
    - **Callback URL**: `https://abc123.trycloudflare.com/whatsapp/webhook`
    - **Verify Token**: the string from step 2 (must match exactly)
-6. Click **Verify and save**.  Meta hits your URL with a GET request, the gateway echoes back the challenge, and Meta marks the webhook as verified.
-7. Under **Webhook fields**, click **Manage** → subscribe to the **messages** field.  This is what tells Meta to actually deliver inbound messages to your webhook.
+6. Click **Verify and save**. Meta hits your URL with a GET request, the gateway echoes back the challenge, and Meta marks the webhook as verified.
+7. Under **Webhook fields**, click **Manage** → subscribe to the **messages** field. This is what tells Meta to actually deliver inbound messages to your webhook.
 
 **To verify the loop manually** (from a third terminal):
 
@@ -176,15 +176,15 @@ In development mode (before your app goes through App Review), Meta restricts wh
 
 1. App Dashboard → WhatsApp → API Setup → **To** dropdown.
 2. Click **Manage phone number list**.
-3. Add the phone numbers you want to message (yours, your team's, friendly testers).  Meta sends each one a 6-digit verification code via SMS or WhatsApp.
+3. Add the phone numbers you want to message (yours, your team's, friendly testers). Meta sends each one a 6-digit verification code via SMS or WhatsApp.
 
-Up to 5 numbers in dev mode.  Going to App Review removes this limit.
+Up to 5 numbers in dev mode. Going to App Review removes this limit.
 
 ---
 
 ## Allowlist (Hermes-side)
 
-In addition to Meta's recipient whitelist, Hermes has its own per-platform allowlist that controls **which incoming messages the agent processes**.  Add to `~/.hermes/.env`:
+In addition to Meta's recipient whitelist, Hermes has its own per-platform allowlist that controls **which incoming messages the agent processes**. Add to `~/.hermes/.env`:
 
 ```bash
 # Comma-separated phone numbers, country code, no '+' / spaces / dashes
@@ -194,7 +194,7 @@ WHATSAPP_CLOUD_ALLOWED_USERS=15551234567,15557654321
 # WHATSAPP_CLOUD_ALLOW_ALL_USERS=true
 ```
 
-The wizard sets this in step 6.  Without an allowlist, **every inbound message is denied** — this is intentional, so the bot can't be invoked by random numbers if the recipient whitelist is ever loosened.
+The wizard sets this in step 6. Without an allowlist, **every inbound message is denied** — this is intentional, so the bot can't be invoked by random numbers if the recipient whitelist is ever loosened.
 
 ---
 
@@ -204,12 +204,12 @@ WhatsApp displays a **name and profile picture** for your bot in the chat header
 
 Once your bot is working, head to **[business.facebook.com/wa/manage/phone-numbers](https://business.facebook.com/wa/manage/phone-numbers/)**, click your phone number, and you'll find:
 
-| What | Where | Notes |
-|---|---|---|
-| **Display name** | Top of the phone-number page | Changes go through Meta's name-review process (~24–48 hours). |
-| **Profile picture** | Top of the phone-number page | Square image, ≥640×640px recommended. Updates immediately. |
-| **About / description / website / email / hours / category** | "Edit profile" button | These appear in the info pane when a user taps the bot's name. Cosmetic. |
-| **Verified badge** (green checkmark) | Business Manager → Security Center → Start Verification | Requires Meta's separate business verification process. |
+| What                                                         | Where                                                   | Notes                                                                    |
+| ------------------------------------------------------------ | ------------------------------------------------------- | ------------------------------------------------------------------------ |
+| **Display name**                                             | Top of the phone-number page                            | Changes go through Meta's name-review process (~24–48 hours).            |
+| **Profile picture**                                          | Top of the phone-number page                            | Square image, ≥640×640px recommended. Updates immediately.               |
+| **About / description / website / email / hours / category** | "Edit profile" button                                   | These appear in the info pane when a user taps the bot's name. Cosmetic. |
+| **Verified badge** (green checkmark)                         | Business Manager → Security Center → Start Verification | Requires Meta's separate business verification process.                  |
 
 The `hermes whatsapp-cloud` wizard prints these links at the end of setup. None of this is required for the bot to work — it's pure polish for how your bot appears to users.
 
@@ -217,23 +217,23 @@ The `hermes whatsapp-cloud` wizard prints these links at the end of setup. None 
 
 ## Configuration reference
 
-All settings live in `~/.hermes/.env`.  Required values are in **bold**.
+All settings live in `~/.hermes/.env`. Required values are in **bold**.
 
-| Variable | Default | Description |
-|---|---|---|
-| **`WHATSAPP_CLOUD_PHONE_NUMBER_ID`** | — | The 15-17 digit ID from API Setup.  **Not** the phone number. |
-| **`WHATSAPP_CLOUD_ACCESS_TOKEN`** | — | Meta access token (starts with `EAA`).  Temp 24h or System User permanent. |
-| **`WHATSAPP_CLOUD_APP_SECRET`** | — | 32-char hex from Settings → Basic.  Without it, inbound is refused with 503. |
-| **`WHATSAPP_CLOUD_VERIFY_TOKEN`** | — | Shared secret for the GET handshake.  Auto-generated by the wizard. |
-| **`WHATSAPP_CLOUD_ALLOWED_USERS`** | — | Comma-separated wa_ids allowed to message the bot. |
-| `WHATSAPP_CLOUD_ALLOW_ALL_USERS` | `false` | Set to `true` to bypass the allowlist. |
-| `WHATSAPP_CLOUD_APP_ID` | — | Optional, for future analytics integration. |
-| `WHATSAPP_CLOUD_WABA_ID` | — | Optional; when set, inbound webhooks must match this business account. |
-| `WHATSAPP_CLOUD_WEBHOOK_HOST` | unset (dual-stack: all interfaces, IPv4+IPv6) | Interface the webhook server binds to. |
-| `WHATSAPP_CLOUD_WEBHOOK_PORT` | `8090` | Port the webhook server binds to.  Must match the port your tunnel forwards. |
-| `WHATSAPP_CLOUD_WEBHOOK_PATH` | `/whatsapp/webhook` | URL path Meta posts to. |
-| `WHATSAPP_CLOUD_API_VERSION` | `v20.0` | Meta Graph API version. Only override if a newer version is recommended in Meta's docs. |
-| `WHATSAPP_CLOUD_HOME_CHANNEL` | — | wa_id to use as the bot's home channel (for cron jobs etc). |
+| Variable                             | Default                                       | Description                                                                             |
+| ------------------------------------ | --------------------------------------------- | --------------------------------------------------------------------------------------- |
+| **`WHATSAPP_CLOUD_PHONE_NUMBER_ID`** | —                                             | The 15-17 digit ID from API Setup. **Not** the phone number.                            |
+| **`WHATSAPP_CLOUD_ACCESS_TOKEN`**    | —                                             | Meta access token (starts with `EAA`). Temp 24h or System User permanent.               |
+| **`WHATSAPP_CLOUD_APP_SECRET`**      | —                                             | 32-char hex from Settings → Basic. Without it, inbound is refused with 503.             |
+| **`WHATSAPP_CLOUD_VERIFY_TOKEN`**    | —                                             | Shared secret for the GET handshake. Auto-generated by the wizard.                      |
+| **`WHATSAPP_CLOUD_ALLOWED_USERS`**   | —                                             | Comma-separated wa_ids allowed to message the bot.                                      |
+| `WHATSAPP_CLOUD_ALLOW_ALL_USERS`     | `false`                                       | Set to `true` to bypass the allowlist.                                                  |
+| `WHATSAPP_CLOUD_APP_ID`              | —                                             | Optional, for future analytics integration.                                             |
+| `WHATSAPP_CLOUD_WABA_ID`             | —                                             | Optional; when set, inbound webhooks must match this business account.                  |
+| `WHATSAPP_CLOUD_WEBHOOK_HOST`        | unset (dual-stack: all interfaces, IPv4+IPv6) | Interface the webhook server binds to.                                                  |
+| `WHATSAPP_CLOUD_WEBHOOK_PORT`        | `8090`                                        | Port the webhook server binds to. Must match the port your tunnel forwards.             |
+| `WHATSAPP_CLOUD_WEBHOOK_PATH`        | `/whatsapp/webhook`                           | URL path Meta posts to.                                                                 |
+| `WHATSAPP_CLOUD_API_VERSION`         | `v20.0`                                       | Meta Graph API version. Only override if a newer version is recommended in Meta's docs. |
+| `WHATSAPP_CLOUD_HOME_CHANNEL`        | —                                             | wa_id to use as the bot's home channel (for cron jobs etc).                             |
 
 You can have **both** the Baileys (`whatsapp`) and Cloud (`whatsapp_cloud`) adapters enabled simultaneously, targeting different phone numbers.
 
@@ -317,11 +317,11 @@ Message-template support (the workaround for outside-window sends) is not yet im
 
 ### Group chats
 
-The Cloud API has limited group support (capability-tier gated by Meta).  Hermes's `whatsapp_cloud` adapter currently handles **direct messages only** in v1.  If you need group chats, use the Baileys bridge.
+The Cloud API has limited group support (capability-tier gated by Meta). Hermes's `whatsapp_cloud` adapter currently handles **direct messages only** in v1. If you need group chats, use the Baileys bridge.
 
 ### Outbound rate limit
 
-Meta's default throughput is **80 messages/second per business phone number**, with upgrades available.  Hermes doesn't currently enforce this client-side — extremely high-volume sends could hit Meta's limit.
+Meta's default throughput is **80 messages/second per business phone number**, with upgrades available. Hermes doesn't currently enforce this client-side — extremely high-volume sends could hit Meta's limit.
 
 ---
 
@@ -331,45 +331,45 @@ Meta's default throughput is **80 messages/second per business phone number**, w
 
 Almost always one of:
 
-- **Tunnel URL is wrong or stale** — cloudflared quick tunnels rotate.  Get a fresh URL and update both `.env` and Meta's dashboard.
-- **Verify token mismatch** — the token in `~/.hermes/.env`'s `WHATSAPP_CLOUD_VERIFY_TOKEN` must match exactly what you typed into Meta's dashboard.  Run the curl probe above to confirm the gateway's verify handshake works locally first.
+- **Tunnel URL is wrong or stale** — cloudflared quick tunnels rotate. Get a fresh URL and update both `.env` and Meta's dashboard.
+- **Verify token mismatch** — the token in `~/.hermes/.env`'s `WHATSAPP_CLOUD_VERIFY_TOKEN` must match exactly what you typed into Meta's dashboard. Run the curl probe above to confirm the gateway's verify handshake works locally first.
 - **Gateway not running** — check `hermes gateway` is up.
-- **App Secret not set** — without it, Hermes refuses inbound POSTs with 503.  Meta interprets that as "can't validate."
+- **App Secret not set** — without it, Hermes refuses inbound POSTs with 503. Meta interprets that as "can't validate."
 
 ### `graph error 100`: Object with ID '...' does not exist
 
-You pasted your phone number (10-11 digits) into `WHATSAPP_CLOUD_PHONE_NUMBER_ID` instead of the Phone Number ID (Meta's 15-17 digit internal ID).  Re-check the API Setup page — the Phone Number ID is shown *below* the "From" dropdown.
+You pasted your phone number (10-11 digits) into `WHATSAPP_CLOUD_PHONE_NUMBER_ID` instead of the Phone Number ID (Meta's 15-17 digit internal ID). Re-check the API Setup page — the Phone Number ID is shown _below_ the "From" dropdown.
 
 The wizard catches this with a validator now, but it's worth knowing if you're configuring manually.
 
 ### `graph error 190`: Authentication Error
 
-Your access token is invalid.  Subcodes:
+Your access token is invalid. Subcodes:
 
-- `subcode 463` — token expired.  Temp tokens last 24h.  Regenerate, or switch to a System User permanent token (see above).
+- `subcode 463` — token expired. Temp tokens last 24h. Regenerate, or switch to a System User permanent token (see above).
 - `subcode 467` — token invalidated (revoked or password changed).
-- Other 190 — token didn't have the required permissions when generated.  Make sure all three (`business_management`, `whatsapp_business_messaging`, `whatsapp_business_management`) were selected.
+- Other 190 — token didn't have the required permissions when generated. Make sure all three (`business_management`, `whatsapp_business_messaging`, `whatsapp_business_management`) were selected.
 
 ### `graph error 131047`: Re-engagement message
 
-The 24-hour conversation window expired (see "Known limitations").  Either:
+The 24-hour conversation window expired (see "Known limitations"). Either:
 
 - Ask the user to DM the bot first to reopen the window.
 - Wait for template support to land in Hermes.
 
 ### Inbound message: `media metadata fetch failed (status=401)`
 
-Same 401 root causes as outbound (`graph error 190`) — the access token is invalid or expired.  Fix the token.
+Same 401 root causes as outbound (`graph error 190`) — the access token is invalid or expired. Fix the token.
 
 ### Bot replies appear as raw JSON / tool-call leakage
 
-Common cause: the toolset configured for `whatsapp_cloud` is missing the tools the agent wants to call.  Check `hermes tools list` and verify the platform is using `hermes-whatsapp` (the default Cloud adapter toolset, same as Baileys).
+Common cause: the toolset configured for `whatsapp_cloud` is missing the tools the agent wants to call. Check `hermes tools list` and verify the platform is using `hermes-whatsapp` (the default Cloud adapter toolset, same as Baileys).
 
-If the model emits tool-call-shaped text instead of a structured call, it usually means the toolset was effectively empty.  See `hermes_cli/platforms.py` for the platform → default toolset mapping.
+If the model emits tool-call-shaped text instead of a structured call, it usually means the toolset was effectively empty. See `hermes_cli/platforms.py` for the platform → default toolset mapping.
 
 ### STT (voice note transcription) returns empty / "could not transcribe"
 
-Without a Nous Portal sign-in the default is Local Whisper, which installs faster-whisper on the first transcription; if that install is blocked (`security.allow_lazy_installs: false`), install it with `python -c "import pm; pm.sync_venv(['stt-whisper'], explicit=True)"`.  If you're a Nous subscriber, signing in makes the managed gateway the default; you can also pick it explicitly — select **Nous Subscription** for speech-to-text in `hermes tools`, or set it directly:
+Without a Nous Portal sign-in the default is Local Whisper, which installs faster-whisper on the first transcription; if that install is blocked (`security.allow_lazy_installs: false`), install it with `python -c "import pm; pm.sync_venv(['stt-whisper'], explicit=True)"`. If you're a Nous subscriber, signing in makes the managed gateway the default; you can also pick it explicitly — select **Nous Subscription** for speech-to-text in `hermes tools`, or set it directly:
 
 ```bash
 hermes config set stt.provider nous
@@ -384,31 +384,31 @@ This uses your Nous Portal access token instead of needing a separate OpenAI key
 
 - **Treat the App Secret like a password** — anyone with it can forge webhook payloads that Hermes will accept as authentic.
 - **The verify token is a shared secret** — leaks are lower-stakes (worst case someone could re-subscribe Meta's webhook to a different URL of theirs), but still avoid committing it.
-- **The access token is your bot's identity** — System User tokens are equivalent to long-lived API keys.  Rotate immediately if a deployment is compromised.
-- **The webhook endpoint accepts only signed requests when `WHATSAPP_CLOUD_APP_SECRET` is set** — leave it set even in development.  Without it, the gateway refuses inbound delivery with HTTP 503.
-- **The `/health` endpoint is unauthenticated** — it's safe to expose because it only reports config-presence booleans, not the values themselves.  But if you'd rather not surface it, restrict access at the reverse proxy / tunnel layer.
+- **The access token is your bot's identity** — System User tokens are equivalent to long-lived API keys. Rotate immediately if a deployment is compromised.
+- **The webhook endpoint accepts only signed requests when `WHATSAPP_CLOUD_APP_SECRET` is set** — leave it set even in development. Without it, the gateway refuses inbound delivery with HTTP 503.
+- **The `/health` endpoint is unauthenticated** — it's safe to expose because it only reports config-presence booleans, not the values themselves. But if you'd rather not surface it, restrict access at the reverse proxy / tunnel layer.
 
 ---
 
 ## Comparison to the Baileys bridge
 
-| | Baileys (`hermes whatsapp`) | Cloud API (`hermes whatsapp-cloud`) |
-|---|---|---|
-| Account type | Personal | Business |
-| Setup | QR code scan | Meta app + WABA + token |
-| Dependencies | Node.js + npm | Pure Python (httpx + aiohttp) |
-| Process | Managed Node subprocess | aiohttp webhook server |
-| Public URL needed? | No | Yes |
-| Account ban risk | Yes (unofficial API) | No (officially supported) |
-| Inbound | Polling Node bridge | Webhook POST from Meta |
-| Outbound | Local bridge → Baileys | HTTPS to graph.facebook.com |
-| Groups | Full support | DMs only (v1) |
-| 24h window | No restriction | Hard rule — templates required after |
-| Voice notes (out) | Native | Native with ffmpeg, MP3 fallback otherwise |
-| Read receipts | No | Yes (blue double-checkmarks) |
-| Typing indicator | No | Yes (auto-dismisses on response) |
-| Interactive buttons | Text fallback only | Native (clarify, approval, slash-confirm) |
-| Production use | Risky (Meta can ban) | Designed for it |
+|                     | Baileys (`hermes whatsapp`) | Cloud API (`hermes whatsapp-cloud`)        |
+| ------------------- | --------------------------- | ------------------------------------------ |
+| Account type        | Personal                    | Business                                   |
+| Setup               | QR code scan                | Meta app + WABA + token                    |
+| Dependencies        | Node.js + npm               | Pure Python (httpx + aiohttp)              |
+| Process             | Managed Node subprocess     | aiohttp webhook server                     |
+| Public URL needed?  | No                          | Yes                                        |
+| Account ban risk    | Yes (unofficial API)        | No (officially supported)                  |
+| Inbound             | Polling Node bridge         | Webhook POST from Meta                     |
+| Outbound            | Local bridge → Baileys      | HTTPS to graph.facebook.com                |
+| Groups              | Full support                | DMs only (v1)                              |
+| 24h window          | No restriction              | Hard rule — templates required after       |
+| Voice notes (out)   | Native                      | Native with ffmpeg, MP3 fallback otherwise |
+| Read receipts       | No                          | Yes (blue double-checkmarks)               |
+| Typing indicator    | No                          | Yes (auto-dismisses on response)           |
+| Interactive buttons | Text fallback only          | Native (clarify, approval, slash-confirm)  |
+| Production use      | Risky (Meta can ban)        | Designed for it                            |
 
 Most users running Hermes for personal projects prefer Baileys. Most users running customer-facing bots prefer Cloud API.
 

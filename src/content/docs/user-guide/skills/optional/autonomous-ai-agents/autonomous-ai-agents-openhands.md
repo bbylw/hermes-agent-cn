@@ -12,15 +12,15 @@ description: "Delegate coding to OpenHands CLI (model-agnostic, LiteLLM)"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/autonomous-ai-agents/openhands` 安装 |
-| 路径 | `optional-skills/autonomous-ai-agents/openhands` |
-| 版本 | `0.1.0` |
-| 作者 | Tim Koepsel (xzessmedia), Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos |
-| 标签 | `Coding-Agent`、`OpenHands`、`Model-Agnostic`、`LiteLLM` |
+|          |                                                                                                                                                                                                                                                                                                                                                     |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 —— 通过 `hermes skills install official/autonomous-ai-agents/openhands` 安装                                                                                                                                                                                                                                                                   |
+| 路径     | `optional-skills/autonomous-ai-agents/openhands`                                                                                                                                                                                                                                                                                                    |
+| 版本     | `0.1.0`                                                                                                                                                                                                                                                                                                                                             |
+| 作者     | Tim Koepsel (xzessmedia), Hermes Agent                                                                                                                                                                                                                                                                                                              |
+| 许可证   | MIT                                                                                                                                                                                                                                                                                                                                                 |
+| 平台     | linux, macos                                                                                                                                                                                                                                                                                                                                        |
+| 标签     | `Coding-Agent`、`OpenHands`、`Model-Agnostic`、`LiteLLM`                                                                                                                                                                                                                                                                                            |
 | 相关技能 | [`claude-code`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code.md)、[`codex`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-codex.md)、[`opencode`](../../optional/autonomous-ai-agents/autonomous-ai-agents-opencode.md)、[`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md) |
 
 ## 参考：完整 SKILL.md
@@ -106,19 +106,19 @@ terminal(
 
 Verified against `openhands --help`（CLI 1.16.0）。Anything not in this table is not a flag——pass via env var 或 settings file。
 
-| Flag | Effect |
-|------|--------|
-| `--headless` | No UI，requires `-t` or `-f`。Auto-approves all actions（no `--llm-approve` in this mode）。 |
-| `--json` | JSONL event stream（requires `--headless`）。 |
-| `-t TEXT` | Task prompt。 |
-| `-f PATH` | Read task from file。 |
-| `--resume [ID]` | Resume conversation。No ID → list recent。 |
-| `--last` | Resume most recent（with `--resume`）。 |
-| `--override-with-envs` | Apply `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL` env vars。Without this，OpenHands 用 `~/.openhands/settings.json` 并 ignores env。 |
-| `--exit-without-confirmation` | Don't show "are you sure" exit dialog。 |
-| `--always-approve` / `--yolo` | Auto-approve every action（default in `--headless`）。 |
-| `--llm-approve` | LLM-based security gate（interactive only——does NOT work in headless）。 |
-| `--version` / `-v` | Print version and exit。 |
+| Flag                          | Effect                                                                                                                                |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `--headless`                  | No UI，requires `-t` or `-f`。Auto-approves all actions（no `--llm-approve` in this mode）。                                          |
+| `--json`                      | JSONL event stream（requires `--headless`）。                                                                                         |
+| `-t TEXT`                     | Task prompt。                                                                                                                         |
+| `-f PATH`                     | Read task from file。                                                                                                                 |
+| `--resume [ID]`               | Resume conversation。No ID → list recent。                                                                                            |
+| `--last`                      | Resume most recent（with `--resume`）。                                                                                               |
+| `--override-with-envs`        | Apply `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL` env vars。Without this，OpenHands 用 `~/.openhands/settings.json` 并 ignores env。 |
+| `--exit-without-confirmation` | Don't show "are you sure" exit dialog。                                                                                               |
+| `--always-approve` / `--yolo` | Auto-approve every action（default in `--headless`）。                                                                                |
+| `--llm-approve`               | LLM-based security gate（interactive only——does NOT work in headless）。                                                              |
+| `--version` / `-v`            | Print version and exit。                                                                                                              |
 
 **There is no `--model`、`--max-iterations`、`--workspace`、`--sandbox`、`--sandbox-type` flag。** Model 是 `LLM_MODEL`。Workspace 是 `terminal` tool 的 `workdir`。Sandbox / runtime 是 `RUNTIME` 与 `SANDBOX_VOLUMES` env vars。
 

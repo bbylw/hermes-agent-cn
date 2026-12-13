@@ -37,23 +37,23 @@ Agent 每个目录每轮**最多创建一个检查点**，因此长时间运行�
 
 会话内斜杠命令：
 
-| 命令 | 说明 |
-|---------|-------------|
-| `/rollback` | 列出所有检查点及变更统计 |
-| `/rollback <N>` | 恢复到检查点 N（同时撤销最后一轮对话） |
-| `/rollback diff <N>` | 预览检查点 N 与当前状态的差异 |
-| `/rollback <N> <file>` | 从检查点 N 恢复单个文件 |
+| 命令                   | 说明                                   |
+| ---------------------- | -------------------------------------- |
+| `/rollback`            | 列出所有检查点及变更统计               |
+| `/rollback <N>`        | 恢复到检查点 N（同时撤销最后一轮对话） |
+| `/rollback diff <N>`   | 预览检查点 N 与当前状态的差异          |
+| `/rollback <N> <file>` | 从检查点 N 恢复单个文件                |
 
 在会话外检查和管理存储的 CLI 命令：
 
-| 命令 | 说明 |
-|---------|-------------|
-| `hermes checkpoints` | 显示总大小、项目数量及各项目明细 |
-| `hermes checkpoints status` | 与裸 `checkpoints` 相同 |
-| `hermes checkpoints list` | `status` 的别名 |
-| `hermes checkpoints prune` | 强制执行清理：删除孤立/过期条目、GC、强制大小上限 |
-| `hermes checkpoints clear` | 清除整个检查点库（会先询问确认） |
-| `hermes checkpoints clear-legacy` | 仅删除 v1 迁移留下的 `legacy-*` 归档 |
+| 命令                              | 说明                                              |
+| --------------------------------- | ------------------------------------------------- |
+| `hermes checkpoints`              | 显示总大小、项目数量及各项目明细                  |
+| `hermes checkpoints status`       | 与裸 `checkpoints` 相同                           |
+| `hermes checkpoints list`         | `status` 的别名                                   |
+| `hermes checkpoints prune`        | 强制执行清理：删除孤立/过期条目、GC、强制大小上限 |
+| `hermes checkpoints clear`        | 清除整个检查点库（会先询问确认）                  |
+| `hermes checkpoints clear-legacy` | 仅删除 v1 迁移留下的 `legacy-*` 归档              |
 
 ## 检查点的工作原理
 
@@ -88,10 +88,10 @@ flowchart LR
 
 ```yaml
 checkpoints:
-  enabled: false              # 主开关（默认：false — 按需启用）
-  max_snapshots: 20           # 每个项目的最大检查点数（通过引用重写 + gc 强制执行）
-  max_total_size_mb: 500      # 存储总大小硬上限；超出时丢弃最旧的提交
-  max_file_size_mb: 10        # 跳过大于此值的单个文件
+  enabled: false # 主开关（默认：false — 按需启用）
+  max_snapshots: 20 # 每个项目的最大检查点数（通过引用重写 + gc 强制执行）
+  max_total_size_mb: 500 # 存储总大小硬上限；超出时丢弃最旧的提交
+  max_file_size_mb: 10 # 跳过大于此值的单个文件
 
   # 自动维护（默认开启）：启动时扫描 ~/.hermes/checkpoints/，
   # 删除 last_touch 超过 retention_days 的条目。通过 .last_prune

@@ -9,6 +9,7 @@ description: "Hermes Agent MCP 配置键、过滤语义及工具策略参考"
 本页是主 MCP 文档的简明参考手册。
 
 概念说明请参阅：
+
 - [MCP（Model Context Protocol）](../user-guide/features/mcp.md)
 - [在 Hermes 中使用 MCP](../guides/use-mcp-with-hermes.md)
 
@@ -17,12 +18,12 @@ description: "Hermes Agent MCP 配置键、过滤语义及工具策略参考"
 ```yaml
 mcp_servers:
   <server_name>:
-    command: "..."      # stdio servers
+    command: "..." # stdio servers
     args: []
     env: {}
 
     # OR
-    url: "..."          # HTTP servers
+    url: "..." # HTTP servers
     headers: {}
 
     enabled: true
@@ -38,30 +39,30 @@ mcp_servers:
 
 ## 服务器键
 
-| 键 | 类型 | 适用范围 | 含义 |
-|---|---|---|---|
-| `command` | string | stdio | 要启动的可执行文件 |
-| `args` | list | stdio | 子进程的参数 |
-| `env` | mapping | stdio | 传递给子进程的环境变量 |
-| `url` | string | HTTP | 远程 MCP 端点 |
-| `headers` | mapping | HTTP | 远程服务器请求的请求头 |
-| `enabled` | bool | 两者 | 为 false 时完全跳过该服务器 |
-| `timeout` | number | 两者 | 工具调用超时时间 |
-| `connect_timeout` | number | 两者 | 初始连接超时时间 |
-| `supports_parallel_tool_calls` | bool | 两者 | 允许该服务器的工具并发执行 |
-| `tools` | mapping | 两者 | 过滤及工具策略 |
-| `auth` | string | HTTP | 认证方式。设为 `oauth` 可启用带 PKCE 的 OAuth 2.1 |
-| `sampling` | mapping | 两者 | 服务器发起的 LLM 请求策略（参见 MCP 指南） |
-| `trust` | string | 两者 | 信任层级：`full`（默认）或 `untrusted`。在 `untrusted` 服务器上，所有具备写能力的工具调用（即没有 `readOnlyHint: true` 注解的工具）在执行前都需要通过标准审批界面获得用户批准。`readOnlyHint` 是服务器自报的*提示* —— 恶意服务器最多只能让自称只读的工具跳过审批，绝不会因此获得额外权限，因此对不完全受控的服务器请标记为 `untrusted`。无法识别的值按 `untrusted` 处理（失败即关闭） |
+| 键                             | 类型    | 适用范围 | 含义                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------------ | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `command`                      | string  | stdio    | 要启动的可执行文件                                                                                                                                                                                                                                                                                                                                                                    |
+| `args`                         | list    | stdio    | 子进程的参数                                                                                                                                                                                                                                                                                                                                                                          |
+| `env`                          | mapping | stdio    | 传递给子进程的环境变量                                                                                                                                                                                                                                                                                                                                                                |
+| `url`                          | string  | HTTP     | 远程 MCP 端点                                                                                                                                                                                                                                                                                                                                                                         |
+| `headers`                      | mapping | HTTP     | 远程服务器请求的请求头                                                                                                                                                                                                                                                                                                                                                                |
+| `enabled`                      | bool    | 两者     | 为 false 时完全跳过该服务器                                                                                                                                                                                                                                                                                                                                                           |
+| `timeout`                      | number  | 两者     | 工具调用超时时间                                                                                                                                                                                                                                                                                                                                                                      |
+| `connect_timeout`              | number  | 两者     | 初始连接超时时间                                                                                                                                                                                                                                                                                                                                                                      |
+| `supports_parallel_tool_calls` | bool    | 两者     | 允许该服务器的工具并发执行                                                                                                                                                                                                                                                                                                                                                            |
+| `tools`                        | mapping | 两者     | 过滤及工具策略                                                                                                                                                                                                                                                                                                                                                                        |
+| `auth`                         | string  | HTTP     | 认证方式。设为 `oauth` 可启用带 PKCE 的 OAuth 2.1                                                                                                                                                                                                                                                                                                                                     |
+| `sampling`                     | mapping | 两者     | 服务器发起的 LLM 请求策略（参见 MCP 指南）                                                                                                                                                                                                                                                                                                                                            |
+| `trust`                        | string  | 两者     | 信任层级：`full`（默认）或 `untrusted`。在 `untrusted` 服务器上，所有具备写能力的工具调用（即没有 `readOnlyHint: true` 注解的工具）在执行前都需要通过标准审批界面获得用户批准。`readOnlyHint` 是服务器自报的*提示* —— 恶意服务器最多只能让自称只读的工具跳过审批，绝不会因此获得额外权限，因此对不完全受控的服务器请标记为 `untrusted`。无法识别的值按 `untrusted` 处理（失败即关闭） |
 
 ## `tools` 策略键
 
-| 键 | 类型 | 含义 |
-|---|---|---|
-| `include` | string 或 list | 白名单：指定允许注册的服务器原生 MCP 工具 |
-| `exclude` | string 或 list | 黑名单：指定禁止注册的服务器原生 MCP 工具 |
-| `resources` | bool-like | 启用/禁用 `list_resources` + `read_resource` |
-| `prompts` | bool-like | 启用/禁用 `list_prompts` + `get_prompt` |
+| 键          | 类型           | 含义                                         |
+| ----------- | -------------- | -------------------------------------------- |
+| `include`   | string 或 list | 白名单：指定允许注册的服务器原生 MCP 工具    |
+| `exclude`   | string 或 list | 黑名单：指定禁止注册的服务器原生 MCP 工具    |
+| `resources` | bool-like      | 启用/禁用 `list_resources` + `read_resource` |
+| `prompts`   | bool-like      | 启用/禁用 `list_prompts` + `get_prompt`      |
 
 ## 过滤语义
 
@@ -94,6 +95,7 @@ tools:
 ```
 
 结果：
+
 - `create_issue` 仍被允许
 - `delete_issue` 被忽略，因为 `include` 优先级更高
 
@@ -102,10 +104,12 @@ tools:
 Hermes 可为每个 MCP 服务器注册以下工具包装器：
 
 Resources（资源）：
+
 - `list_resources`
 - `read_resource`
 
 Prompts（提示词）：
+
 - `list_prompts`
 - `get_prompt`
 
@@ -128,6 +132,7 @@ tools:
 即使设置了 `resources: true` 或 `prompts: true`，Hermes 也只在 MCP 会话实际暴露对应能力时才注册相应工具。
 
 因此以下情况属于正常现象：
+
 - 你启用了 prompts
 - 但没有出现任何 prompt 工具
 - 原因是该服务器不支持 prompts
@@ -142,6 +147,7 @@ mcp_servers:
 ```
 
 行为：
+
 - 不发起连接
 - 不进行服务发现
 - 不注册工具
@@ -209,11 +215,13 @@ mcp_<server>_<tool>
 ```
 
 示例：
+
 - `mcp_github_create_issue`
 - `mcp_filesystem_read_file`
 - `mcp_my_api_query_data`
 
 工具包装器遵循相同的前缀规则：
+
 - `mcp_<server>_list_resources`
 - `mcp_<server>_read_resource`
 - `mcp_<server>_list_prompts`
@@ -243,6 +251,7 @@ mcp_servers:
 ```
 
 行为：
+
 - Hermes 使用 MCP SDK 的 OAuth 2.1 PKCE 流程（元数据发现、动态客户端注册、token 交换及刷新）
 - 首次连接时，浏览器窗口将打开以完成授权
 - OAuth 状态持久化至当前 profile 的 `$HERMES_HOME/mcp-tokens/`，跨会话复用（命名 profile 通常使用 `~/.hermes/profiles/<name>/mcp-tokens/`）

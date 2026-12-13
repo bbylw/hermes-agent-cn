@@ -251,15 +251,15 @@ hermes auth logout nous       # 清除本地 refresh token
 
 ## 用具体数字说明 Portal 的价值
 
-| 不使用 Portal | 使用 Portal |
-|----------------|-------------|
+| 不使用 Portal                                        | 使用 Portal                                |
+| ---------------------------------------------------- | ------------------------------------------ |
 | 1 个 OpenRouter / Anthropic / OpenAI 密钥写入 `.env` | 1 个 OAuth refresh token，无需 `.env` 密钥 |
-| 1 个网页搜索密钥 | 网页搜索通过 gateway 路由 |
-| 1 个 FAL 密钥用于图像生成 | 图像生成通过 gateway 路由 |
-| 1 个 Browser Use / Browserbase 密钥用于浏览器 | 浏览器通过 gateway 路由 |
-| 1 个 OpenAI 密钥用于 TTS / 语音模式 | TTS 通过 gateway 路由 |
-| 5 个独立的控制台、充值、发票 | 1 个订阅，1 张发票 |
-| 跨机器：复制全部 5 个密钥 | 跨机器：重新 OAuth 一次 |
+| 1 个网页搜索密钥                                     | 网页搜索通过 gateway 路由                  |
+| 1 个 FAL 密钥用于图像生成                            | 图像生成通过 gateway 路由                  |
+| 1 个 Browser Use / Browserbase 密钥用于浏览器        | 浏览器通过 gateway 路由                    |
+| 1 个 OpenAI 密钥用于 TTS / 语音模式                  | TTS 通过 gateway 路由                      |
+| 5 个独立的控制台、充值、发票                         | 1 个订阅，1 张发票                         |
+| 跨机器：复制全部 5 个密钥                            | 跨机器：重新 OAuth 一次                    |
 
 这就是 Portal 的价值。如果你本来就在使用其中两个以上的后端，订阅费用自然就回来了。
 

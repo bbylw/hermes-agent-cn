@@ -12,15 +12,15 @@ description: "Turn meeting notes into cited decisions, owners, tickets"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 捆绑（默认安装） |
-| 路径 | `skills/productivity/meeting-action-items` |
-| 版本 | `0.1.0` |
-| 作者 | Ben Barclay (benbarclay), Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `Meetings`、`Action-Items`、`Follow-Up`、`Productivity` |
+|          |                                                                                               |
+| -------- | --------------------------------------------------------------------------------------------- |
+| 来源     | 捆绑（默认安装）                                                                              |
+| 路径     | `skills/productivity/meeting-action-items`                                                    |
+| 版本     | `0.1.0`                                                                                       |
+| 作者     | Ben Barclay (benbarclay), Hermes Agent                                                        |
+| 许可证   | MIT                                                                                           |
+| 平台     | linux, macos, windows                                                                         |
+| 标签     | `Meetings`、`Action-Items`、`Follow-Up`、`Productivity`                                       |
 | 相关技能 | [`teams-meeting-pipeline`](../../bundled/productivity/productivity-teams-meeting-pipeline.md) |
 
 ## 参考：完整 SKILL.md
@@ -65,14 +65,14 @@ description: "Turn meeting notes into cited decisions, owners, tickets"
 
 对每条承诺记录：
 
-| 字段 | 规则 |
-|---|---|
-| outcome | 具体结果，不是模糊主题 |
-| owner | 明确命名的负责人；否则为 `unresolved` |
-| due date | 明确日期或 `unresolved`；绝不编造 |
-| dependency | 必须先发生什么 |
-| acceptance | 可观察的完成条件 |
-| source | 转录/笔记引用 |
+| 字段       | 规则                                  |
+| ---------- | ------------------------------------- |
+| outcome    | 具体结果，不是模糊主题                |
+| owner      | 明确命名的负责人；否则为 `unresolved` |
+| due date   | 明确日期或 `unresolved`；绝不编造     |
+| dependency | 必须先发生什么                        |
+| acceptance | 可观察的完成条件                      |
+| source     | 转录/笔记引用                         |
 
 当每条行动项都有支持字段或可见的 unresolved 值时，此步完成。
 

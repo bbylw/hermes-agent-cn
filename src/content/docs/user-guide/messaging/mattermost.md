@@ -14,11 +14,11 @@ Hermes Agent 以机器人身份集成到 Mattermost，让你可以通过私信�
 
 ## Hermes 的行为方式
 
-| 场景 | 行为 |
-|---------|----------|
-| **私信（DM）** | Hermes 响应每一条消息，无需 `@提及`。每个私信有独立的会话。 |
-| **公开/私有频道** | Hermes 仅在被 `@提及` 时响应。未被提及时，Hermes 忽略消息。 |
-| **线程（Thread）** | 若设置 `MATTERMOST_REPLY_MODE=thread`，Hermes 在你的消息下方以线程形式回复。线程上下文与父频道隔离。 |
+| 场景               | 行为                                                                                                            |
+| ------------------ | --------------------------------------------------------------------------------------------------------------- |
+| **私信（DM）**     | Hermes 响应每一条消息，无需 `@提及`。每个私信有独立的会话。                                                     |
+| **公开/私有频道**  | Hermes 仅在被 `@提及` 时响应。未被提及时，Hermes 忽略消息。                                                     |
+| **线程（Thread）** | 若设置 `MATTERMOST_REPLY_MODE=thread`，Hermes 在你的消息下方以线程形式回复。线程上下文与父频道隔离。            |
 | **多用户共享频道** | 默认情况下，Hermes 在频道内按用户隔离会话历史。同一频道中的两个人不会共享同一份对话记录，除非你明确禁用该设置。 |
 
 :::tip
@@ -114,6 +114,7 @@ Hermes Agent 使用你的 Mattermost 用户 ID 来控制谁可以与机器人交
    ```
 
    不要用 bot token 调用 `/api/v4/users/me`：那返回的是 **bot** 的 ID，不是你的。
+
 4. **mmctl**（系统管理员）：`mmctl user list --all` 会为每个用户输出一行 `<id>: <username> (<email>)`。
 
 你的用户 ID 是一个 26 位字母数字字符串，例如 `3uo8dkh1p7g1mfk49ear5fzs5c`。
@@ -205,10 +206,10 @@ MATTERMOST_HOME_CHANNEL=abc123def456ghi789jkl012mn
 
 `MATTERMOST_REPLY_MODE` 设置控制 Hermes 发布响应的方式：
 
-| 模式 | 行为 |
-|------|----------|
-| `off`（默认） | Hermes 在频道中发送普通消息，与普通用户一样。 |
-| `thread` | Hermes 在你的原始消息下方以线程形式回复。在大量来回交流时保持频道整洁。 |
+| 模式          | 行为                                                                    |
+| ------------- | ----------------------------------------------------------------------- |
+| `off`（默认） | Hermes 在频道中发送普通消息，与普通用户一样。                           |
+| `thread`      | Hermes 在你的原始消息下方以线程形式回复。在大量来回交流时保持频道整洁。 |
 
 在你的 `~/.hermes/.env` 中设置：
 
@@ -220,9 +221,9 @@ MATTERMOST_REPLY_MODE=thread
 
 默认情况下，机器人仅在频道中被 `@提及` 时响应。你可以更改此行为：
 
-| 变量 | 默认值 | 描述 |
-|----------|---------|-------------|
-| `MATTERMOST_REQUIRE_MENTION` | `true` | 设为 `false` 可响应频道中的所有消息（私信始终有效）。 |
+| 变量                                | 默认值   | 描述                                                                                       |
+| ----------------------------------- | -------- | ------------------------------------------------------------------------------------------ |
+| `MATTERMOST_REQUIRE_MENTION`        | `true`   | 设为 `false` 可响应频道中的所有消息（私信始终有效）。                                      |
 | `MATTERMOST_FREE_RESPONSE_CHANNELS` | _（无）_ | 逗号分隔的频道 ID，机器人在这些频道中无需 `@提及` 即可响应，即使 require_mention 为 true。 |
 
 在 Mattermost 中查找频道 ID：打开频道，点击频道名称标题，在 URL 或频道详情中查找 ID。
@@ -238,8 +239,8 @@ MATTERMOST_REPLY_MODE=thread
 ```yaml
 mattermost:
   allowed_channels:
-    - "abc123def456ghi789jkl012mno"   # #ops
-    - "xyz987uvw654rst321opq098nml"   # #incident-response
+    - "abc123def456ghi789jkl012mno" # #ops
+    - "xyz987uvw654rst321opq098nml" # #incident-response
 ```
 
 或通过环境变量设置（逗号分隔）：

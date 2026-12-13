@@ -85,16 +85,16 @@ same checks instead of failing as an unknown tool.
 
 ## When does it activate?
 
-Tool Search uses **tiered disclosure**: the presence of *any* deferred
+Tool Search uses **tiered disclosure**: the presence of _any_ deferred
 tool (MCP/plugin or explicitly named built-in) activates the bridge; what
 scales with catalog size is how much of the catalog stays visible, not whether
 schemas defer.
 
-| Tier | Condition | What the model sees |
-| --- | --- | --- |
-| **0** | No deferred tools | Every tool eager, no bridge. Pass-through. |
-| **1** | Deferred catalog's listing fits the budget | Bridge + a skills-style manifest of every deferred tool (name + short description, degrading to names-only when over budget). Degradation is **per server**: when one oversized server (Cloudflare) is attached alongside small ones (Linear), the small servers keep their per-tool listings and only the oversized server collapses to a summary line. |
-| **2** | Per-tool listing exceeds the budget even names-only for every server (e.g. Cloudflare's flat API surface alone: ~3,300 tools whose names are ~32K tokens) | Bare bridge + a one-line-per-server summary (server name + tool count), so the model knows which domains are reachable; individual tools are discoverable only through `tool_search`. |
+| Tier  | Condition                                                                                                                                                 | What the model sees                                                                                                                                                                                                                                                                                                                                      |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **0** | No deferred tools                                                                                                                                         | Every tool eager, no bridge. Pass-through.                                                                                                                                                                                                                                                                                                               |
+| **1** | Deferred catalog's listing fits the budget                                                                                                                | Bridge + a skills-style manifest of every deferred tool (name + short description, degrading to names-only when over budget). Degradation is **per server**: when one oversized server (Cloudflare) is attached alongside small ones (Linear), the small servers keep their per-tool listings and only the oversized server collapses to a summary line. |
+| **2** | Per-tool listing exceeds the budget even names-only for every server (e.g. Cloudflare's flat API surface alone: ~3,300 tools whose names are ~32K tokens) | Bare bridge + a one-line-per-server summary (server name + tool count), so the model knows which domains are reachable; individual tools are discoverable only through `tool_search`.                                                                                                                                                                    |
 
 The listing budget is `min(threshold_pct% of context, listing_max_tokens)`.
 The decision is re-evaluated every time the tools array is built, so
@@ -106,13 +106,13 @@ tiers on the next assembly.
 ```yaml
 tools:
   tool_search:
-    enabled: auto       # auto (default), on, or off
-    threshold_pct: 5    # listing budget as a percentage of context
+    enabled: auto # auto (default), on, or off
+    threshold_pct: 5 # listing budget as a percentage of context
     search_default_limit: 5
     max_search_limit: 25
-    listing: auto       # embed a grouped name+description catalog manifest
+    listing: auto # embed a grouped name+description catalog manifest
     listing_max_tokens: 4000
-    defer:              # replace the curated default; [] keeps every tool eager
+    defer: # replace the curated default; [] keeps every tool eager
       - computer_use
       - session_search
       - image_generate
@@ -128,22 +128,22 @@ The default `defer` list also includes the selected desktop GUI helpers listed
 in `hermes_cli/config_defaults.py`. It is the single source of truth for the
 shipped curated set; the runtime fallback uses the same value.
 
-| Key | Default | Meaning |
-| --- | --- | --- |
-| `enabled` | `auto` | `auto`/`on` activate whenever at least one deferred tool exists; `off` disables entirely (everything stays eager). `auto` is currently an alias of `on` — it is reserved for a future mode that inlines schemas when they fit the context and defers only when they don't. Pin `on` or `off` if you want today's behavior guaranteed across upgrades. |
-| `threshold_pct` | `5` | Listing budget as a percentage of the active model's context length. Range 0–100. |
-| `search_default_limit` | `5` | Hits returned per query when the model calls `tool_search` without a `limit`. |
-| `max_search_limit` | `25` | Hard upper bound the model can request via `limit` (per query). Range 1–50. |
-| `listing` | `auto` | Embed a skills-style manifest of every deferred tool (name + first sentence of its description, ≤60 chars, grouped by MCP server) in the `tool_search` bridge description. `auto` includes it when it fits the budget (falling back to names-only, then to the tier-2 server summary); `on`/`off` force either way. |
-| `listing_max_tokens` | `4000` | Absolute cap on the embedded listing, regardless of context size. Range 200–60000. Large catalogs degrade to names-only or per-server summaries, keeping full schemas available through search. |
-| `defer` | Curated list | Tool names replaced by the bridge by default. The list may include cold built-in tools as well as MCP/plugin tools; an explicit list replaces it, and `[]` disables deferral for every tool. |
+| Key                    | Default      | Meaning                                                                                                                                                                                                                                                                                                                                               |
+| ---------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`              | `auto`       | `auto`/`on` activate whenever at least one deferred tool exists; `off` disables entirely (everything stays eager). `auto` is currently an alias of `on` — it is reserved for a future mode that inlines schemas when they fit the context and defers only when they don't. Pin `on` or `off` if you want today's behavior guaranteed across upgrades. |
+| `threshold_pct`        | `5`          | Listing budget as a percentage of the active model's context length. Range 0–100.                                                                                                                                                                                                                                                                     |
+| `search_default_limit` | `5`          | Hits returned per query when the model calls `tool_search` without a `limit`.                                                                                                                                                                                                                                                                         |
+| `max_search_limit`     | `25`         | Hard upper bound the model can request via `limit` (per query). Range 1–50.                                                                                                                                                                                                                                                                           |
+| `listing`              | `auto`       | Embed a skills-style manifest of every deferred tool (name + first sentence of its description, ≤60 chars, grouped by MCP server) in the `tool_search` bridge description. `auto` includes it when it fits the budget (falling back to names-only, then to the tier-2 server summary); `on`/`off` force either way.                                   |
+| `listing_max_tokens`   | `4000`       | Absolute cap on the embedded listing, regardless of context size. Range 200–60000. Large catalogs degrade to names-only or per-server summaries, keeping full schemas available through search.                                                                                                                                                       |
+| `defer`                | Curated list | Tool names replaced by the bridge by default. The list may include cold built-in tools as well as MCP/plugin tools; an explicit list replaces it, and `[]` disables deferral for every tool.                                                                                                                                                          |
 
 Per-call array caps are internal safety bounds, not configuration. Over-cap
 calls return an error so the model can retry with a smaller batch.
 
 ### Why the listing exists
 
-Without it, deferred capabilities are *invisible* — live benchmarking showed
+Without it, deferred capabilities are _invisible_ — live benchmarking showed
 models substituting visible core tools (running `gh` in the terminal instead
 of searching for the deferred GitHub tool) or declaring a capability
 nonexistent instead of calling `tool_search`. The listing applies the skills
@@ -156,7 +156,7 @@ You can also flip the legacy boolean shape:
 
 ```yaml
 tools:
-  tool_search: true   # equivalent to {enabled: auto}
+  tool_search: true # equivalent to {enabled: auto}
 ```
 
 ## Connectors (remote tools)
@@ -182,8 +182,8 @@ with recomputed counts.
 ```yaml
 tools:
   connectors:
-    enabled: true   # false — never touch connector routes; the bridge
-                    # behaves exactly as if the feature didn't exist
+    enabled: true # false — never touch connector routes; the bridge
+      # behaves exactly as if the feature didn't exist
 ```
 
 Connectors need a Nous identity. You do not have to sign in for one: if you
@@ -301,7 +301,7 @@ to any progressive-disclosure design, not specific to this implementation:
   sources and a retry hint, instead of `limit` tools that share one
   common word.
 - **Relevance floor:** a tool must match at least half of a query's
-  *answerable* terms (terms present anywhere in the catalog) before it
+  _answerable_ terms (terms present anywhere in the catalog) before it
   is offered — sharing one incidental word with a long query is not a
   match. A hunt for a capability that doesn't exist returns no results
   instead of a plausible-looking list the model rephrases against
@@ -309,7 +309,7 @@ to any progressive-disclosure design, not specific to this implementation:
   short queries like "list issues" keep full recall, and an exact
   tool-name query always matches.
 - **Parallel execution unwraps the bridge.** The batch planner decides
-  concurrency on the *underlying* tool of a `tool_call`, not on the
+  concurrency on the _underlying_ tool of a `tool_call`, not on the
   literal bridge name — so an MCP server opted in via
   `supports_parallel_tool_calls: true` keeps its concurrency when its
   tools are called through the bridge, and `tool_search` /

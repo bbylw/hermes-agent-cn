@@ -43,7 +43,7 @@ Curator 由空闲检查触发，而非 cron 守护进程。在 CLI 会话启动�
 ```yaml
 curator:
   enabled: true
-  interval_hours: 168          # 7 days
+  interval_hours: 168 # 7 days
   min_idle_hours: 2
   stale_after_days: 14
   archive_after_days: 30
@@ -71,7 +71,7 @@ auxiliary:
   curator:
     provider: openrouter
     model: google/gemini-3-flash-preview
-    timeout: 600               # generous — reviews can take several minutes
+    timeout: 600 # generous — reviews can take several minutes
 ```
 
 保持 `provider: auto`（默认值）会将审查 pass 路由到主聊天模型，与所有其他辅助任务的行为一致。

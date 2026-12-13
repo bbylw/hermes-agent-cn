@@ -7,7 +7,7 @@ description: "What to do when Hermes says another process holds an old copy of t
 
 Hermes 把每个 conversation 保存在 per agent 的一个 SQLite 文件 `state.db`，带 SQLite 自己管理的两个 sidecar files：`state.db-wal`（write-ahead log）与 `state.db-shm`。多个 Hermes processes 可以 safely share 该 file——gateway、Desktop app、dashboard、cron 与 CLI commands 全部通过 SQLite 自己的 locking 写入。
 
-有一件事 unsafe：**在另一个 process 正在 write 时 rewrite store**。发生时，仍持有 *old* copy of log 的 processes 有目的 stop writing，每个 turn 回答消息如：
+有一件事 unsafe：**在另一个 process 正在 write 时 rewrite store**。发生时，仍持有 _old_ copy of log 的 processes 有目的 stop writing，每个 turn 回答消息如：
 
 > another Hermes process still holds an old copy of the session database's write-ahead log, so Hermes stopped writing to keep the file safe …
 
@@ -21,7 +21,7 @@ Hermes 把每个 conversation 保存在 per agent 的一个 SQLite 文件 `state
    hermes gateway stop          # add -p <profile> for a named profile
    ```
 
-   然后从 menu quit Desktop app 并 stop 任何 dashboard（`hermes dashboard --stop`）或 custom service 你 run。Restarting *one* of them 不够——a single process left holding old log keeps every new one refusing。
+   然后从 menu quit Desktop app 并 stop 任何 dashboard（`hermes dashboard --stop`）或 custom service 你 run。Restarting _one_ of them 不够——a single process left holding old log keeps every new one refusing。
 
 2. **Ask doctor who is still holding the log。**
 
@@ -60,13 +60,13 @@ Override with --force if you accept the risk.
 
 ## Files you may find beside `state.db`
 
-| File or directory | What it is | What to do |
-|---|---|---|
-| `state.db-wal`, `state.db-shm` | SQLite 的 live write-ahead log 与 shared-memory index。large `-wal` normal while gateway 或 Desktop running。 | Leave them alone。They shrink on their own at next checkpoint。 |
-| `state.db.retired-wal-<timestamp>-<pid>/` | capture Hermes made of log copy a process was still holding when it refused to write，plus `manifest.json` describing it。Forensic evidence，not a backup you restore blindly。 | Keep it。If conversations from just before incident missing after recovery，attach directory to bug report；maintainer can tell from `manifest.json` whether those frames belong on top of current file。 |
-| `state.db.pre-update-emergency-<timestamp>.bak` | snapshot Desktop updater takes before it touches store。 | Keep it until you have used updated app for a while。Restore only with every Hermes process stopped：`hermes sessions recover --source <file> --inspect-only` first。 |
-| `state.db.corrupt.<timestamp>.bak`, `*.malformed-backup` | copies of file Hermes found damaged before it repaired or quarantined it。 | Do not restore them over `state.db`——they are same damage。Keep for report；safe to delete once back to normal。 |
-| `state-snapshots/` | quick snapshots `hermes update` 与 `hermes backup` take。 | Restore with every Hermes process stopped；see [`hermes backup`](../reference/cli-commands.md#hermes-backup)。 |
+| File or directory                                        | What it is                                                                                                                                                                      | What to do                                                                                                                                                                                                |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `state.db-wal`, `state.db-shm`                           | SQLite 的 live write-ahead log 与 shared-memory index。large `-wal` normal while gateway 或 Desktop running。                                                                   | Leave them alone。They shrink on their own at next checkpoint。                                                                                                                                           |
+| `state.db.retired-wal-<timestamp>-<pid>/`                | capture Hermes made of log copy a process was still holding when it refused to write，plus `manifest.json` describing it。Forensic evidence，not a backup you restore blindly。 | Keep it。If conversations from just before incident missing after recovery，attach directory to bug report；maintainer can tell from `manifest.json` whether those frames belong on top of current file。 |
+| `state.db.pre-update-emergency-<timestamp>.bak`          | snapshot Desktop updater takes before it touches store。                                                                                                                        | Keep it until you have used updated app for a while。Restore only with every Hermes process stopped：`hermes sessions recover --source <file> --inspect-only` first。                                     |
+| `state.db.corrupt.<timestamp>.bak`, `*.malformed-backup` | copies of file Hermes found damaged before it repaired or quarantined it。                                                                                                      | Do not restore them over `state.db`——they are same damage。Keep for report；safe to delete once back to normal。                                                                                          |
+| `state-snapshots/`                                       | quick snapshots `hermes update` 与 `hermes backup` take。                                                                                                                       | Restore with every Hermes process stopped；see [`hermes backup`](../reference/cli-commands.md#hermes-backup)。                                                                                            |
 
 ## When the three steps do not work
 

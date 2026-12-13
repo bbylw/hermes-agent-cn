@@ -1,6 +1,6 @@
 ---
 sidebar_position: 27
-title: "Troubleshooting: \"My Agent Feels Dumber\""
+title: 'Troubleshooting: "My Agent Feels Dumber"'
 description: "当 Hermes 看起来不如以前能干或在会话中途遗忘事情时的诊断清单 — 模型切换、上下文压力、错误的上下文检测和冻结的 memory 快照"
 ---
 
@@ -56,7 +56,7 @@ description: "当 Hermes 看起来不如以前能干或在会话中途遗忘事�
 # 在 ~/.hermes/config.yaml
 model:
   default: your-model-name
-  context_length: 131072  # 你的模型的实际上下文窗口
+  context_length: 131072 # 你的模型的实际上下文窗口
 ```
 
 或对于自定义端点，在提供商条目上按模型：
@@ -70,7 +70,7 @@ providers:
         context_length: 64000
 ```
 
-Ollama 用户：如果你设置了自定义 `num_ctx`，在 Hermes 中设置匹配的上下文长度 — Ollama 的 `/api/show` 报告模型的 *最大* 上下文，不是你配置的有效 `num_ctx`。在运行中的 gateway 上，对 `model.context_length` 或任何 `compression.*` 键的编辑在下一条消息生效 — 无需重启。
+Ollama 用户：如果你设置了自定义 `num_ctx`，在 Hermes 中设置匹配的上下文长度 — Ollama 的 `/api/show` 报告模型的 _最大_ 上下文，不是你配置的有效 `num_ctx`。在运行中的 gateway 上，对 `model.context_length` 或任何 `compression.*` 键的编辑在下一条消息生效 — 无需重启。
 
 见 [Context Length Detection](../integrations/providers.md#context-length-detection) 了解自动检测如何工作及所有覆盖选项。
 
@@ -134,12 +134,12 @@ Ollama 用户：如果你设置了自定义 `num_ctx`，在 Hermes 中设置匹�
 
 ## Quick reference
 
-| 症状 | 第一个命令 | 可能原因 |
-|---------|--------------|--------------|
-| 一切感觉不那么能干 | `/model` | 会话在与你想的不同的模型上 |
-| 长会话退化 | `/usage` | 上下文压力 — 压缩或重新开始 |
-| 限制异常早触发 | CLI 启动行 / `/usage` | 错误的自动检测上下文长度 |
-| 忘记本会话说过的话 | —（按设计） | 冻结的 memory 快照 — 下一会话出现 |
-| 忘记上周的讨论 | 让它 `session_search` | Memory 是有界的、仅整理的事实 |
-| 丢失特定能力 | `/skills`、`/tools list` | 本会话未加载 skill 或 toolset |
-| 长会话后丢失旧细节 | `/usage`、`/context` | 压缩总结了较旧的历史 |
+| 症状               | 第一个命令               | 可能原因                          |
+| ------------------ | ------------------------ | --------------------------------- |
+| 一切感觉不那么能干 | `/model`                 | 会话在与你想的不同的模型上        |
+| 长会话退化         | `/usage`                 | 上下文压力 — 压缩或重新开始       |
+| 限制异常早触发     | CLI 启动行 / `/usage`    | 错误的自动检测上下文长度          |
+| 忘记本会话说过的话 | —（按设计）              | 冻结的 memory 快照 — 下一会话出现 |
+| 忘记上周的讨论     | 让它 `session_search`    | Memory 是有界的、仅整理的事实     |
+| 丢失特定能力       | `/skills`、`/tools list` | 本会话未加载 skill 或 toolset     |
+| 长会话后丢失旧细节 | `/usage`、`/context`     | 压缩总结了较旧的历史              |

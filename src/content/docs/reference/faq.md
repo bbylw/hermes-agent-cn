@@ -138,6 +138,7 @@ response = agent.chat("Explain quantum computing briefly")
 **原因：** Shell 未重新加载更新后的 PATH。
 
 **解决方案：**
+
 ```bash
 # 重新加载 shell 配置文件
 source ~/.bashrc    # bash
@@ -147,6 +148,7 @@ source ~/.zshrc     # zsh
 ```
 
 如果仍然无效，请验证安装位置：
+
 ```bash
 which hermes
 ls ~/.local/bin/hermes
@@ -172,9 +174,9 @@ Hermes 要求 Python 3.14（`>=3.14,<3.15`），不是任意更新版本。
 ```yaml
 terminal:
   shell_init_files:
-    - ~/.zshrc                     # zsh 用户：将 zsh 管理的 PATH 引入 bash 快照
-    - ~/.nvm/nvm.sh                # 直接初始化 nvm（不依赖 shell 类型）
-    - /etc/profile.d/cargo.sh      # 系统级 rc 文件
+    - ~/.zshrc # zsh 用户：将 zsh 管理的 PATH 引入 bash 快照
+    - ~/.nvm/nvm.sh # 直接初始化 nvm（不依赖 shell 类型）
+    - /etc/profile.d/cargo.sh # 系统级 rc 文件
   # 设置此列表后，默认的 ~/.bashrc 自动 source 不会被添加 —
   # 如需同时保留，请显式包含：
   #   - ~/.bashrc
@@ -195,6 +197,7 @@ terminal:
 **原因：** `uv` 包管理器未安装或不在 PATH 中。
 
 **解决方案：**
+
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
 source ~/.bashrc
@@ -205,6 +208,7 @@ source ~/.bashrc
 **原因：** 对安装目录的写入权限不足。
 
 **解决方案：**
+
 ```bash
 # 不要对安装程序使用 sudo — 它安装到 ~/.local/bin
 # 如果之前使用 sudo 安装，请先清理：
@@ -235,11 +239,11 @@ hermes model
 通过 `hermes model` 添加新提供商后，启动新的聊天会话 — `/model` 将显示所有已配置的提供商。
 
 :::tip[快速参考]
-| 目标 | 使用方式 |
-|-----------|-----|
-| 添加新提供商 | `hermes model`（从终端） |
-| 输入/更改 API key | `hermes model`（从终端） |
-| 会话中途切换模型 | `/model <name>`（会话内） |
+| 目标                     | 使用方式                          |
+| ------------------------ | --------------------------------- |
+| 添加新提供商             | `hermes model`（从终端）          |
+| 输入/更改 API key        | `hermes model`（从终端）          |
+| 会话中途切换模型         | `/model <name>`（会话内）         |
 | 切换到其他已配置的提供商 | `/model provider:model`（会话内） |
 :::
 
@@ -248,6 +252,7 @@ hermes model
 **原因：** key 缺失、已过期、设置错误或属于错误的提供商。
 
 **解决方案：**
+
 ```bash
 # 检查您的配置
 hermes config show
@@ -268,6 +273,7 @@ hermes config set OPENROUTER_API_KEY sk-or-v1-xxxxxxxxxxxx
 **原因：** 模型标识符不正确，或该模型在您的提供商上不可用。
 
 **解决方案：**
+
 ```bash
 # 列出您的提供商可用的模型
 hermes model
@@ -284,6 +290,7 @@ hermes chat --model openrouter/meta-llama/llama-3.1-70b-instruct
 **原因：** 您已超出提供商的速率限制。
 
 **解决方案：** 稍等片刻后重试。对于持续使用，请考虑：
+
 - 升级您的提供商套餐
 - 切换到其他模型或提供商
 - 使用 `hermes chat --provider <alternative>` 路由到其他后端
@@ -293,6 +300,7 @@ hermes chat --model openrouter/meta-llama/llama-3.1-70b-instruct
 **原因：** 对话内容超出模型的上下文窗口，或 Hermes 检测到的模型上下文长度有误。
 
 **解决方案：**
+
 ```bash
 # 压缩当前会话
 /compress
@@ -314,7 +322,7 @@ hermes chat --model openrouter/google/gemini-3-flash-preview
 # 在 ~/.hermes/config.yaml 中
 model:
   default: your-model-name
-  context_length: 131072  # 您模型的实际上下文窗口
+  context_length: 131072 # 您模型的实际上下文窗口
 ```
 
 或对于自定义端点，按模型添加：
@@ -339,6 +347,7 @@ custom_providers:
 **原因：** Hermes 检测到潜在的破坏性命令（例如 `rm -rf`、`DROP TABLE`）。这是一项安全功能。
 
 **解决方案：** 出现提示时，检查命令并输入 `y` 批准执行。您也可以：
+
 - 要求智能体使用更安全的替代方案
 - 在[安全文档](../user-guide/security.md)中查看完整的危险模式列表
 
@@ -351,6 +360,7 @@ custom_providers:
 **原因：** 消息网关在没有交互式终端的情况下运行，因此 `sudo` 无法提示输入密码。
 
 **解决方案：**
+
 - 在消息中避免使用 `sudo` — 请智能体寻找替代方案
 - 如果必须使用 `sudo`，在 `/etc/sudoers` 中为特定命令配置免密 sudo
 - 或切换到终端界面执行管理任务：`hermes chat`
@@ -360,6 +370,7 @@ custom_providers:
 **原因：** Docker 守护进程未运行，或用户缺少相应权限。
 
 **解决方案：**
+
 ```bash
 # 检查 Docker 是否在运行
 docker info
@@ -381,6 +392,7 @@ docker run hello-world
 **原因：** Bot 未运行、未授权，或您的用户不在白名单中。
 
 **解决方案：**
+
 ```bash
 # 检查网关是否在运行
 hermes gateway status
@@ -397,6 +409,7 @@ cat ~/.hermes/logs/gateway.log | tail -50
 **原因：** 网络问题、bot token 已过期，或平台 webhook 配置错误。
 
 **解决方案：**
+
 - 使用 `hermes gateway setup` 验证您的 bot token 是否有效
 - 检查网关日志：`cat ~/.hermes/logs/gateway.log | tail -50`
 - 对于基于 webhook 的平台（Slack、WhatsApp），确保您的服务器可公开访问
@@ -407,11 +420,11 @@ cat ~/.hermes/logs/gateway.log | tail -50
 
 **解决方案：**
 
-| 模式 | 工作方式 |
-|------|-------------|
-| **白名单** | 只有配置中列出的用户 ID 可以交互 |
+| 模式         | 工作方式                                 |
+| ------------ | ---------------------------------------- |
+| **白名单**   | 只有配置中列出的用户 ID 可以交互         |
 | **私信配对** | 第一个在私信中发消息的用户获得独占访问权 |
-| **开放** | 任何人都可以交互（不建议用于生产环境） |
+| **开放**     | 任何人都可以交互（不建议用于生产环境）   |
 
 在 `~/.hermes/config.yaml` 中您的网关设置下进行配置。请参阅[消息文档](../user-guide/messaging/index.md)。
 
@@ -420,6 +433,7 @@ cat ~/.hermes/logs/gateway.log | tail -50
 **原因：** 缺少依赖项、端口冲突或 token 配置错误。
 
 **解决方案：**
+
 ```bash
 # 安装核心消息网关依赖项
 cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"  # Telegram、Discord、Slack 及共享网关依赖
@@ -463,6 +477,7 @@ nohup hermes gateway run > ~/.hermes/logs/gateway.log 2>&1 &
 
 :::tip[Windows 开机自启]
 如需可靠的自启动，使用 Windows 任务计划程序在登录时启动 WSL + 网关：
+
 1. 创建一个任务，运行 `wsl -d Ubuntu -- bash -lc 'hermes gateway run'`
 2. 设置在用户登录时触发
 :::
@@ -479,6 +494,7 @@ hermes gateway start      # 检测到更新的 plist 并重新加载
 ```
 
 您可以验证 plist 中的 PATH 是否正确：
+
 ```bash
 /usr/libexec/PlistBuddy -c "Print :EnvironmentVariables:PATH" \
   ~/Library/LaunchAgents/ai.hermes.gateway.plist
@@ -493,6 +509,7 @@ hermes gateway start      # 检测到更新的 plist 并重新加载
 **原因：** 模型较大、API 服务器距离较远，或系统 prompt（提示词）包含过多工具。
 
 **解决方案：**
+
 - 尝试更快/更小的模型：`hermes chat --model openrouter/meta-llama/llama-3.1-8b-instruct`
 - 减少激活的工具集：`hermes chat -t "terminal"`
 - 检查到提供商的网络延迟
@@ -503,6 +520,7 @@ hermes gateway start      # 检测到更新的 plist 并重新加载
 **原因：** 对话过长、系统 prompt 冗长，或大量工具调用积累了上下文。
 
 **解决方案：**
+
 ```bash
 # 压缩对话以减少 token
 /compress
@@ -520,6 +538,7 @@ hermes gateway start      # 检测到更新的 plist 并重新加载
 **原因：** 长时间对话积累了大量消息和工具输出，接近上下文限制。
 
 **解决方案：**
+
 ```bash
 # 压缩当前会话（保留关键上下文）
 /compress
@@ -540,6 +559,7 @@ hermes chat --continue
 **原因：** 找不到服务器二进制文件、命令路径错误或缺少运行时。
 
 **解决方案：**
+
 ```bash
 # 确保 MCP 依赖项已安装（标准安装中已包含）
 cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
@@ -553,6 +573,7 @@ npx -y @modelcontextprotocol/server-filesystem /tmp
 ```
 
 验证您的 `~/.hermes/config.yaml` 中的 MCP 配置：
+
 ```yaml
 mcp_servers:
   filesystem:
@@ -565,6 +586,7 @@ mcp_servers:
 **原因：** 服务器已启动但工具发现失败、工具被配置过滤掉，或服务器不支持您期望的 MCP 能力。
 
 **解决方案：**
+
 - 检查网关/智能体日志中的 MCP 连接错误
 - 确保服务器响应 `tools/list` RPC 方法
 - 检查该服务器下的 `tools.include`、`tools.exclude`、`tools.resources`、`tools.prompts` 或 `enabled` 设置
@@ -580,6 +602,7 @@ hermes chat
 ```
 
 另请参阅：
+
 - [MCP（模型上下文协议）](../user-guide/features/mcp.md)
 - [在 Hermes 中使用 MCP](../guides/use-mcp-with-hermes.md)
 - [MCP 配置参考](./mcp-config-reference.md)
@@ -589,6 +612,7 @@ hermes chat
 **原因：** MCP 服务器响应时间过长，或在执行过程中崩溃。
 
 **解决方案：**
+
 - 如果 MCP 服务器配置支持，增加超时时间
 - 检查 MCP 服务器进程是否仍在运行
 - 对于远程 HTTP MCP 服务器，检查网络连接
@@ -633,13 +657,13 @@ hermes chat
 
 ```yaml
 delegation:
-  model: "google/gemini-3-flash-preview"   # 子智能体使用此模型
-  provider: "openrouter"                    # 子智能体的提供商
+  model: "google/gemini-3-flash-preview" # 子智能体使用此模型
+  provider: "openrouter" # 子智能体的提供商
 ```
 
 现在当您告诉 Hermes "帮我写一个关于 X 的 Twitter 帖子"并生成 `delegate_task` 子智能体时，该子智能体将在 Gemini 上运行，而非您的主模型。您的主对话仍在 GPT-5.4 上进行。
 
-您也可以在 prompt 中明确指定：*"委托一个任务来撰写关于我们产品发布的社交媒体帖子。让你的子智能体负责实际写作。"* 智能体将使用 `delegate_task`，它会自动读取委托配置。
+您也可以在 prompt 中明确指定：_"委托一个任务来撰写关于我们产品发布的社交媒体帖子。让你的子智能体负责实际写作。"_ 智能体将使用 `delegate_task`，它会自动读取委托配置。
 
 如需一次性切换模型而不使用委托，请在 CLI 中使用 `/model`：
 
@@ -677,7 +701,7 @@ delegation:
 
 ```yaml
 display:
-  tool_progress: "off"   # 选项：off、new、all、verbose
+  tool_progress: "off" # 选项：off、new、all、verbose
 ```
 
 - **`off`** — 仅显示最终响应。无工具调用、无推理过程、无日志。
@@ -691,7 +715,7 @@ display:
 
 ```yaml
 display:
-  tool_progress_command: true   # 在网关中启用 /verbose
+  tool_progress_command: true # 在网关中启用 /verbose
 ```
 
 ### 在 Telegram 上管理技能（slash 命令限制）
@@ -702,9 +726,9 @@ display:
 
 ```yaml
 skills:
-  disabled: []                    # 全局禁用的技能
+  disabled: [] # 全局禁用的技能
   platform_disabled:
-    telegram: [skill-a, skill-b]  # 仅在 telegram 上禁用
+    telegram: [skill-a, skill-b] # 仅在 telegram 上禁用
 ```
 
 更改后，**重启网关**（`hermes gateway restart` 或终止并重新启动）。Telegram bot 命令菜单在启动时重建。
@@ -734,19 +758,23 @@ skills:
 **解决方案：**
 
 1. 在新机器上安装 Hermes Agent：
+
    ```bash
    curl -fsSL https://hermesagent.com/install.sh | bash
    ```
 
 2. 在**源机器**上创建完整备份：
+
    ```bash
    hermes backup
    ```
+
    归档保存到 `~/hermes-backup-<timestamp>.zip`。
    完整备份涵盖 Hermes 数据根目录中的配置、凭据、记忆、技能、会话和智能体。
    它不是应用程序或运行时的完整镜像。
 
 3. 将 zip 文件复制到新机器并导入：
+
    ```bash
    # 在源机器上
    scp ~/hermes-backup-<timestamp>.zip newmachine:~/
@@ -773,13 +801,13 @@ hermes profile import ./work-backup.tar.gz work
 
 ### `hermes backup` 与 `hermes profile export` 的对比 [#hermes-backup-vs-hermes-profile-export]
 
-| 功能 | `hermes backup` | `hermes profile export` |
-| :--- | :--- | :--- |
-| **使用场景** | **整机迁移** | **移植/共享特定智能体** |
-| **范围** | Hermes 数据根目录，下列排除项除外 | 单个智能体目录 |
+| 功能         | `hermes backup`                     | `hermes profile export`               |
+| :----------- | :---------------------------------- | :------------------------------------ |
+| **使用场景** | **整机迁移**                        | **移植/共享特定智能体**               |
+| **范围**     | Hermes 数据根目录，下列排除项除外   | 单个智能体目录                        |
 | **包含内容** | 所有智能体、全局配置、API key、会话 | 单个智能体：SOUL.md、记忆、会话、技能 |
-| **凭据** | **包含**（`.env` 和 `auth.json`） | **排除**（为安全共享而剥离） |
-| **格式** | `.zip` | `.tar.gz` |
+| **凭据**     | **包含**（`.env` 和 `auth.json`）   | **排除**（为安全共享而剥离）          |
+| **格式**     | `.zip`                              | `.tar.gz`                             |
 
 完整备份不包含以下内容：
 
@@ -797,6 +825,7 @@ hermes profile import ./work-backup.tar.gz work
 上述排除项不会把 `.env` 和 `auth.json` 排除在完整备份之外。
 
 **手动备选方案（rsync）：** 如果您倾向于直接复制文件，请排除代码仓库：
+
 ```bash
 rsync -av --exclude='hermes-agent' ~/.hermes/ newmachine:~/.hermes/
 ```
@@ -812,6 +841,7 @@ rsync -av --exclude='hermes-agent' ~/.hermes/ newmachine:~/.hermes/
 **原因：** 这通常发生在 `~/.zshrc`（或 `~/.bashrc`）文件权限不正确，或安装程序无法干净写入时。这不是 Hermes 特有的问题 — 而是 shell 配置权限问题。
 
 **解决方案：**
+
 ```bash
 # 检查权限
 ls -la ~/.zshrc
@@ -826,6 +856,7 @@ source ~/.zshrc
 ```
 
 如果安装程序已添加 PATH 行但权限有误，您可以手动添加：
+
 ```bash
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
 ```
@@ -837,6 +868,7 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
 **原因：** 通常是模型名称不匹配 — 配置的模型在您的提供商上不存在，或 API key 没有访问该模型的权限。
 
 **解决方案：**
+
 ```bash
 # 检查已配置的模型和提供商
 hermes config show | head -20

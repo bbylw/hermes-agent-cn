@@ -12,15 +12,15 @@ description: "Generate a bash wizard guiding a human through manual setup"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/devops/setup-wizard-generator` 安装 |
-| 路径 | `optional-skills/devops/setup-wizard-generator` |
-| 版本 | `1.0.0` |
-| 作者 | Matt Pocock (mattpocock/skills, wizard) + Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos |
-| 标签 | `wizard`、`setup`、`onboarding`、`credentials`、`secrets`、`migration`、`bash`、`human-in-the-loop` |
+|        |                                                                                                     |
+| ------ | --------------------------------------------------------------------------------------------------- |
+| 来源   | 可选 —— 通过 `hermes skills install official/devops/setup-wizard-generator` 安装                    |
+| 路径   | `optional-skills/devops/setup-wizard-generator`                                                     |
+| 版本   | `1.0.0`                                                                                             |
+| 作者   | Matt Pocock (mattpocock/skills, wizard) + Hermes Agent                                              |
+| 许可证 | MIT                                                                                                 |
+| 平台   | linux, macos                                                                                        |
+| 标签   | `wizard`、`setup`、`onboarding`、`credentials`、`secrets`、`migration`、`bash`、`human-in-the-loop` |
 
 ## 参考：完整 SKILL.md
 

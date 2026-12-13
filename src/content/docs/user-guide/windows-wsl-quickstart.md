@@ -10,11 +10,13 @@ sidebar_position: 2
 Hermes Agent 现已同时支持原生 Windows 和 WSL2。本页介绍 WSL2 路径；如需原生 PowerShell 安装方式，请参阅专属的 **[Windows（原生）指南](./windows-native.md)**。
 
 **何时选择 WSL2 而非原生：**
+
 - 你想使用 dashboard 内嵌终端（`/chat` 标签页）—— 该面板需要 POSIX PTY（伪终端），仅 WSL2 支持。
 - 你在进行大量 POSIX 相关的开发工作，希望 Hermes 会话与开发工具共享同一文件系统和路径。
 - 你已有 WSL2 环境，不想维护第二套安装。
 
 **何时原生更合适（甚至更好）：**
+
 - 交互式聊天、gateway（Telegram/Discord 等）、cron 调度器、浏览器工具、MCP 服务器以及大多数 Hermes 功能均可在 Windows 上原生运行。
 - 你不想在每次引用文件或打开 URL 时都考虑跨越 WSL↔Windows 边界的问题。
 
@@ -113,10 +115,10 @@ hermes
 
 ### 两个方向
 
-| 方向 | 内部路径 | 使用的路径 |
-|---|---|---|
-| Windows 磁盘，从 WSL 访问 | `C:\Users\you\Documents` | `/mnt/c/Users/you/Documents` |
-| WSL 磁盘，从 Windows 访问 | `/home/you/code` | `\\wsl$\Ubuntu\home\you\code`（较新版本为 `\\wsl.localhost\Ubuntu\...`） |
+| 方向                      | 内部路径                 | 使用的路径                                                               |
+| ------------------------- | ------------------------ | ------------------------------------------------------------------------ |
+| Windows 磁盘，从 WSL 访问 | `C:\Users\you\Documents` | `/mnt/c/Users/you/Documents`                                             |
+| WSL 磁盘，从 Windows 访问 | `/home/you/code`         | `\\wsl$\Ubuntu\home\you\code`（较新版本为 `\\wsl.localhost\Ubuntu\...`） |
 
 两者都是真实存在的，都可以使用，但它们**不是同一个文件系统** —— 底层通过 9P 网络协议桥接。这带来了真实的性能和语义差异。
 

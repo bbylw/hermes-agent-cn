@@ -12,15 +12,15 @@ Plan-in-code fan-outs, adversarial verification, waves.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/autonomous-ai-agents/dynamic-workflow` |
-| Path | `optional-skills/autonomous-ai-agents/dynamic-workflow` |
-| Version | `2.1.0` |
-| Author | Teknium + Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `orchestration`, `fan-out`, `subagents`, `delegation`, `verification`, `migration`, `audit`, `research`, `campaign` |
+|                |                                                                                                                                                                                        |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/autonomous-ai-agents/dynamic-workflow`                                                                                         |
+| Path           | `optional-skills/autonomous-ai-agents/dynamic-workflow`                                                                                                                                |
+| Version        | `2.1.0`                                                                                                                                                                                |
+| Author         | Teknium + Hermes Agent                                                                                                                                                                 |
+| License        | MIT                                                                                                                                                                                    |
+| Platforms      | linux, macos, windows                                                                                                                                                                  |
+| Tags           | `orchestration`, `fan-out`, `subagents`, `delegation`, `verification`, `migration`, `audit`, `research`, `campaign`                                                                    |
 | Related skills | [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md), [`simplify-code`](../../bundled/software-development/software-development-simplify-code.md) |
 
 ## Reference: full SKILL.md
@@ -40,7 +40,9 @@ The following is the complete skill definition that Hermes loads when this skill
 ## Prerequisites
 
 - `delegate_task` available and `delegation.max_concurrent_children` sized for wave（default 10；runtime rejects `tasks=[]` larger than that with clear error rather than queueing）。`delegation.max_spawn_depth >= 2` only if children must fan out themselves。
+
 <!-- no-tmp: ok — explains why a literal /tmp is wrong -->
+
 - Writable run directory resolved from terminal environment's temp dir (`$TMPDIR`, else platform temp dir)。Never literal `/tmp`：Termux has no such directory and native Windows breaks on it。Use `<tmp>/wf_<name>_<uuid>/`, unique per run，so interrupted earlier run cannot leave stale outputs to be misread。
 - `execute_code` for deterministic layer（only `web_search`, `web_extract`, `read_file`, `write_file`, `search_files`, `terminal`, `patch` exist inside it）。
 
@@ -48,13 +50,13 @@ The following is the complete skill definition that Hermes loads when this skill
 
 Two layers，split by real capability boundary：
 
-| | Layer A - `execute_code` script | Layer B - `delegate_task` batch |
-|---|---|---|
-| Use for | DETERMINISTIC work: fetch N URLs, parse N files, run N commands, template N outputs, build manifests, merge outputs | LLM-JUDGMENT work: classify, review, decide, write, refute, refactor one unit |
-| Holds | loop, branching, intermediate variables | nothing; one call with `tasks=[...]`, each task its own isolated agent |
-| Tools | sandbox set above; it can NOT call `delegate_task` | parent's toolsets, inherited unchanged (no per-task narrowing); children lose `delegate_task`, `clarify`, `memory`, `send_message`, `cronjob_manage` |
-| Concurrency | yours (`ThreadPoolExecutor`, batches) | bounded by `delegation.max_concurrent_children` |
-| Cost | tool calls only | one full agent tree per task; multiplies linearly |
+|             | Layer A - `execute_code` script                                                                                     | Layer B - `delegate_task` batch                                                                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Use for     | DETERMINISTIC work: fetch N URLs, parse N files, run N commands, template N outputs, build manifests, merge outputs | LLM-JUDGMENT work: classify, review, decide, write, refute, refactor one unit                                                                        |
+| Holds       | loop, branching, intermediate variables                                                                             | nothing; one call with `tasks=[...]`, each task its own isolated agent                                                                               |
+| Tools       | sandbox set above; it can NOT call `delegate_task`                                                                  | parent's toolsets, inherited unchanged (no per-task narrowing); children lose `delegate_task`, `clarify`, `memory`, `send_message`, `cronjob_manage` |
+| Concurrency | yours (`ThreadPoolExecutor`, batches)                                                                               | bounded by `delegation.max_concurrent_children`                                                                                                      |
+| Cost        | tool calls only                                                                                                     | one full agent tree per task; multiplies linearly                                                                                                    |
 
 Do deterministic part in Layer A first, fan out only irreducibly-LLM step in Layer B, synthesize on parent。
 

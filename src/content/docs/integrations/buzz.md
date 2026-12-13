@@ -10,13 +10,13 @@ description: "将 Hermes Agent 连接到 Buzz（Block 基于 Nostr 的人机协�
 
 Hermes 有三种方式与 Buzz 集成。根据 Hermes 运行的位置和你的需求选择：
 
-| | ① Desktop 运行时 | ② 中继桥接（ACP） | ③ 原生网关平台 |
-|---|---|---|---|
-| **是什么** | Buzz Desktop 在本地将 Hermes 作为托管 harness 启动 | Buzz 的 `buzz-acp` 通过 stdio 将频道桥接到 `hermes acp` | Hermes 网关将 Buzz 作为一等消息平台加入 |
-| **Hermes 运行在** | 你的桌面，由 Buzz 启动 | 服务器，由 `buzz-acp` 启动 | 你自己的网关，与 Telegram/Discord 等并列 |
-| **适合** | 零配置在 Buzz Desktop 中试用 Hermes | 由 Buzz 掌管传输的托管 agent 身份 | 完整 Hermes：记忆、技能、审批、cron、会话 |
-| **入站** | ACP stdio | ACP stdio（经中继 WebSocket） | NIP-42 认证的 Nostr WebSocket（轮询兜底） |
-| **设置** | 自动发现 | `buzz-acp` 环境变量 | `hermes gateway setup` → Buzz |
+|                   | ① Desktop 运行时                                   | ② 中继桥接（ACP）                                       | ③ 原生网关平台                            |
+| ----------------- | -------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------- |
+| **是什么**        | Buzz Desktop 在本地将 Hermes 作为托管 harness 启动 | Buzz 的 `buzz-acp` 通过 stdio 将频道桥接到 `hermes acp` | Hermes 网关将 Buzz 作为一等消息平台加入   |
+| **Hermes 运行在** | 你的桌面，由 Buzz 启动                             | 服务器，由 `buzz-acp` 启动                              | 你自己的网关，与 Telegram/Discord 等并列  |
+| **适合**          | 零配置在 Buzz Desktop 中试用 Hermes                | 由 Buzz 掌管传输的托管 agent 身份                       | 完整 Hermes：记忆、技能、审批、cron、会话 |
+| **入站**          | ACP stdio                                          | ACP stdio（经中继 WebSocket）                           | NIP-42 认证的 Nostr WebSocket（轮询兜底） |
+| **设置**          | 自动发现                                           | `buzz-acp` 环境变量                                     | `hermes gateway setup` → Buzz             |
 
 ## ① Buzz Desktop 托管运行时
 
@@ -26,7 +26,7 @@ Buzz Desktop 将 Hermes 作为预设运行时提供。按常规方式安装 Herm
 
 ## ② 中继桥接（buzz-acp + ACP）
 
-适合托管的 Hermes 身份加入 Buzz *频道*，由 Buzz 自己的 harness 掌管传输：
+适合托管的 Hermes 身份加入 Buzz _频道_，由 Buzz 自己的 harness 掌管传输：
 
 ```text
 Buzz relay <-- WebSocket --> buzz-acp <-- ACP over stdio --> Hermes Agent

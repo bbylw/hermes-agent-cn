@@ -48,6 +48,7 @@ Hermes 可以选择将 `openai/*` 和 `openai-codex/*` 的轮次交由 [Codex CL
 - ……以及其他你通过 `codex plugin marketplace add openai-curated` + `codex plugin install ...` 安装的插件
 
 **未迁移的内容：**
+
 - 你尚未安装的插件——请先在 Codex 中安装。
 - ChatGPT 应用市场条目（`app/list`）——这些已通过你的账户认证在 Codex 内部启用。
 
@@ -85,11 +86,13 @@ Hermes 将自身注册为 MCP server，以便 Codex 能够回调获取 Codex 自
 **在此运行时上可用，但有一个细微依赖。** Kanban 分发器将每个 worker 生成为独立的 `hermes chat -q` 子进程，该子进程读取用户配置——这意味着如果全局设置了 `model.openai_runtime: codex_app_server`，worker 也会在 Codex 运行时上启动。
 
 Codex 运行时 worker 内可用的功能：
+
 - Codex 完整工具集（shell、apply_patch、update_plan、view_image、web_search）——worker 原生完成实际任务
 - 已迁移的 Codex 插件——Linear、GitHub 等
 - 用于网页、vision、image_gen、技能、TTS 的 Hermes 工具回调
 
 通过 MCP 回调同样可用的功能：
+
 - **`kanban_complete` / `kanban_block` / `kanban_comment` / `kanban_heartbeat`** — worker 交接工具。这些工具从环境变量中读取 `HERMES_KANBAN_TASK`（由分发器设置），正确进行访问控制，并写入由 `HERMES_KANBAN_DB` 固定的每个看板 SQLite 数据库。若回调中没有这些工具，此运行时上的 worker 可以完成任务但无法汇报，会一直挂起直到分发器超时。
 - **`kanban_show` / `kanban_list`** — 只读看板查询，供 worker 检查自身上下文。
 - **`kanban_create` / `kanban_unblock` / `kanban_link`** — 仅限编排器的操作。供运行在 Codex 运行时上、需要分发新任务的编排器 agent 使用。
@@ -102,30 +105,30 @@ Kanban 工具通过分发器设置的 `HERMES_KANBAN_TASK` 环境变量进行访
 
 ## 权衡对比
 
-|  | Hermes 默认运行时 | Codex app-server（可选启用） |
-|---|---|---|
-| `delegate_task` 子 agent | 是 | 不可用——需要 agent 循环上下文 |
-| `memory`、`session_search`、`todo` | 是 | 不可用——需要 agent 循环上下文 |
-| `web_search`、`web_extract` | 是 | 是（通过 MCP 回调） |
-| 浏览器自动化（`browser_exec`、`browser_cdp`、`browser_dialog`、`browser_vault`） | 是 | 不可用——未通过 MCP 回调暴露 |
-| `vision_analyze`、`image_generate` | 是 | 是（通过 MCP 回调） |
-| `skill_view`、`skills_list` | 是 | 是（通过 MCP 回调） |
-| `text_to_speech` | 是 | 是（通过 MCP 回调） |
-| Codex `shell`（终端/读/写/搜索/查找/运行） | — | 是（Codex 内置） |
-| Codex `apply_patch`（结构化多文件编辑） | — | 是（Codex 内置） |
-| Codex `update_plan`（运行时内待办） | — | 是（Codex 内置） |
-| Codex `view_image`（将图像加载到对话） | — | 是（Codex 内置） |
-| Codex 沙箱（seatbelt/landlock，配置文件） | — | 是（Codex 内置） |
-| ChatGPT 订阅认证 | — | 是（通过 `openai-codex` 提供商） |
-| 原生 Codex 插件（Linear、GitHub 等） | — | 是（自动迁移） |
-| 用户 MCP server | 是 | 是（自动迁移到 Codex） |
-| 记忆 + 技能审查（后台） | 是 | 是（通过事件投影） |
-| 多轮对话 | 是 | 是 |
-| `/goal`（Ralph 循环） | 是 | 是 |
-| Kanban worker 分发 | 是 | 是（通过回调） |
-| Kanban 编排器工具 | 是 | 是（通过回调） |
-| 所有 gateway 平台 | 是 | 是 |
-| 非 OpenAI 提供商 | 是 | 不适用——仅限 OpenAI/Codex |
+|                                                                                  | Hermes 默认运行时 | Codex app-server（可选启用）     |
+| -------------------------------------------------------------------------------- | ----------------- | -------------------------------- |
+| `delegate_task` 子 agent                                                         | 是                | 不可用——需要 agent 循环上下文    |
+| `memory`、`session_search`、`todo`                                               | 是                | 不可用——需要 agent 循环上下文    |
+| `web_search`、`web_extract`                                                      | 是                | 是（通过 MCP 回调）              |
+| 浏览器自动化（`browser_exec`、`browser_cdp`、`browser_dialog`、`browser_vault`） | 是                | 不可用——未通过 MCP 回调暴露      |
+| `vision_analyze`、`image_generate`                                               | 是                | 是（通过 MCP 回调）              |
+| `skill_view`、`skills_list`                                                      | 是                | 是（通过 MCP 回调）              |
+| `text_to_speech`                                                                 | 是                | 是（通过 MCP 回调）              |
+| Codex `shell`（终端/读/写/搜索/查找/运行）                                       | —                 | 是（Codex 内置）                 |
+| Codex `apply_patch`（结构化多文件编辑）                                          | —                 | 是（Codex 内置）                 |
+| Codex `update_plan`（运行时内待办）                                              | —                 | 是（Codex 内置）                 |
+| Codex `view_image`（将图像加载到对话）                                           | —                 | 是（Codex 内置）                 |
+| Codex 沙箱（seatbelt/landlock，配置文件）                                        | —                 | 是（Codex 内置）                 |
+| ChatGPT 订阅认证                                                                 | —                 | 是（通过 `openai-codex` 提供商） |
+| 原生 Codex 插件（Linear、GitHub 等）                                             | —                 | 是（自动迁移）                   |
+| 用户 MCP server                                                                  | 是                | 是（自动迁移到 Codex）           |
+| 记忆 + 技能审查（后台）                                                          | 是                | 是（通过事件投影）               |
+| 多轮对话                                                                         | 是                | 是                               |
+| `/goal`（Ralph 循环）                                                            | 是                | 是                               |
+| Kanban worker 分发                                                               | 是                | 是（通过回调）                   |
+| Kanban 编排器工具                                                                | 是                | 是（通过回调）                   |
+| 所有 gateway 平台                                                                | 是                | 是                               |
+| 非 OpenAI 提供商                                                                 | 是                | 不适用——仅限 OpenAI/Codex        |
 
 ## 前提条件
 
@@ -135,9 +138,11 @@ Kanban 工具通过分发器设置的 `HERMES_KANBAN_TASK` 环境变量进行访
    codex --version   # 0.130.0 或更新版本
    ```
 2. **Codex OAuth 登录。** Codex 子进程读取 `~/.codex/auth.json`。有两种方式填充它：
+
    ```bash
    codex login                  # 将 token 写入 ~/.codex/auth.json
    ```
+
    Hermes 自己的 `hermes auth login codex` 写入 `~/.hermes/auth.json`——那是独立的会话。**如果你还没有运行过 `codex login`，请单独运行它。**
 
 3. **（可选）安装你想要的 Codex 插件。** 启用运行时时，Hermes 会自动迁移你已通过 Codex CLI 安装的所有精选插件：
@@ -156,6 +161,7 @@ Kanban 工具通过分发器设置的 `HERMES_KANBAN_TASK` 环境变量进行访
 ```
 
 该命令会：
+
 - 验证 `codex` CLI 是否已安装（若未安装则阻止并提示安装方法）。
 - 将 `model.openai_runtime: codex_app_server` 持久化到你的 config.yaml。
 - 将用户 MCP server 从 `~/.hermes/config.yaml` 迁移到 `~/.codex/config.toml`。
@@ -167,14 +173,16 @@ Kanban 工具通过分发器设置的 `HERMES_KANBAN_TASK` 环境变量进行访
 同义命令：`/model --runtime on`、`/model --runtime off`、`/model --runtime auto`。
 
 查看当前状态而不做任何更改：
+
 ```
 /model --runtime
 ```
 
 你也可以在 `~/.hermes/config.yaml` 中手动设置：
+
 ```yaml
 model:
-  openai_runtime: codex_app_server   # 默认值为 "auto"（= Hermes 运行时）
+  openai_runtime: codex_app_server # 默认值为 "auto"（= Hermes 运行时）
 ```
 
 ## 自我改进循环（记忆 + 技能提示）
@@ -188,13 +196,13 @@ Hermes 的后台自我改进在计数器达到阈值时触发：
 
 连接方式保持等效：
 
-| | 默认运行时 | Codex 运行时 |
-|---|---|---|
-| `_turns_since_memory` 递增 | 每个用户 prompt，在 run_conversation 预循环中 | 相同代码路径，在提前返回之前 |
-| `_iters_since_skill` 递增 | 在聊天补全循环的每次工具迭代中 | 通过 Codex 轮次返回后的 `turn.tool_iterations` |
-| 记忆触发（`_turns_since_memory >= _memory_nudge_interval`） | 在预循环中计算，响应后触发 | 在预循环中计算，传递给 Codex 辅助函数 |
-| 技能触发（`_iters_since_skill >= _skill_nudge_interval`） | 在循环结束后计算 | 在 Codex 轮次结束后计算 |
-| `_spawn_background_review(messages_snapshot=..., review_memory=..., review_skills=...)` | 任一触发器触发时调用 | 任一触发器触发时以相同方式调用 |
+|                                                                                         | 默认运行时                                    | Codex 运行时                                   |
+| --------------------------------------------------------------------------------------- | --------------------------------------------- | ---------------------------------------------- |
+| `_turns_since_memory` 递增                                                              | 每个用户 prompt，在 run_conversation 预循环中 | 相同代码路径，在提前返回之前                   |
+| `_iters_since_skill` 递增                                                               | 在聊天补全循环的每次工具迭代中                | 通过 Codex 轮次返回后的 `turn.tool_iterations` |
+| 记忆触发（`_turns_since_memory >= _memory_nudge_interval`）                             | 在预循环中计算，响应后触发                    | 在预循环中计算，传递给 Codex 辅助函数          |
+| 技能触发（`_iters_since_skill >= _skill_nudge_interval`）                               | 在循环结束后计算                              | 在 Codex 轮次结束后计算                        |
+| `_spawn_background_review(messages_snapshot=..., review_memory=..., review_skills=...)` | 任一触发器触发时调用                          | 任一触发器触发时以相同方式调用                 |
 
 一个细节：审查分叉本身需要调用 Hermes 的 agent 循环工具（`memory`、`skill_manage`），这需要 Hermes 自身的分发。因此，当父 agent 处于 `codex_app_server` 时，审查分叉会**降级为 `codex_responses`**——相同的 OAuth 凭据，相同的 `openai-codex` 提供商，但直接与 OpenAI 的 Responses API 通信，使 Hermes 拥有循环控制权，agent 循环工具得以正常工作。这对用户不可见。
 
@@ -227,6 +235,7 @@ Codex 在执行命令或应用 patch 之前会请求审批。这些请求会被�
 ## 权限配置文件
 
 Codex 有三个内置权限配置文件：
+
 - `:read-only` — 禁止写入；每条 shell 命令都需要审批
 - `:workspace` — 允许在当前工作区内写入而无需提示（启用运行时时 Hermes 的默认值）
 - `:danger-no-sandbox` — 完全不使用沙箱（除非你清楚其含义，否则不要使用）
@@ -318,15 +327,16 @@ Hermes 的 `mcp_servers` 配置会自动转换为 Codex 所需的 TOML 格式。
 
 转换内容：
 
-| Hermes（`config.yaml`） | Codex（`config.toml`） |
-|---|---|
-| `command` + `args` + `env` | stdio transport |
-| `url` + `headers` | streamable_http transport |
-| `timeout` | `tool_timeout_sec` |
-| `connect_timeout` | `startup_timeout_sec` |
-| `enabled: false` | `enabled = false` |
+| Hermes（`config.yaml`）    | Codex（`config.toml`）    |
+| -------------------------- | ------------------------- |
+| `command` + `args` + `env` | stdio transport           |
+| `url` + `headers`          | streamable_http transport |
+| `timeout`                  | `tool_timeout_sec`        |
+| `connect_timeout`          | `startup_timeout_sec`     |
+| `enabled: false`           | `enabled = false`         |
 
 未迁移的内容：
+
 - Hermes 特有的键，如 `sampling`（Codex 的 MCP 客户端没有等效项——这些会被丢弃并附带每个 server 的警告）。
 
 ## 原生 Codex 插件迁移
@@ -336,6 +346,7 @@ Hermes 的 `mcp_servers` 配置会自动转换为 Codex 所需的 TOML 格式。
 这意味着：当你的朋友说"我在 Codex CLI 中设置了 Calendar 和 GitHub"，他们启用 Hermes 的 Codex 运行时后，Hermes 会自动激活这些插件。无需重新配置。
 
 **未迁移的内容：**
+
 - 你尚未安装的插件——请先在 Codex 中安装。
 - Codex 报告 `availability != AVAILABLE` 的插件（安装损坏、OAuth 过期、已从市场下架等）。这些会被跳过，以避免写入激活时会失败的配置。
 - ChatGPT 应用市场条目（每账户的 `app/list` 结果——这些已通过你的账户认证在 Codex 内部启用）。

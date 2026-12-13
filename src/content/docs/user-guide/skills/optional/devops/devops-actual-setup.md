@@ -12,15 +12,15 @@ description: "Set up Actual Computer (actual.inc) inference in Hermes"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/devops/actual-setup` 安装 |
-| 路径 | `optional-skills/devops/actual-setup` |
-| 版本 | `2.0.0` |
-| 作者 | shl0ms + Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `actual`、`actual-inc`、`provider`、`local-inference`、`relay`、`gguf`、`setup` |
+|        |                                                                                 |
+| ------ | ------------------------------------------------------------------------------- |
+| 来源   | 可选 —— 通过 `hermes skills install official/devops/actual-setup` 安装          |
+| 路径   | `optional-skills/devops/actual-setup`                                           |
+| 版本   | `2.0.0`                                                                         |
+| 作者   | shl0ms + Hermes Agent                                                           |
+| 许可证 | MIT                                                                             |
+| 平台   | linux, macos, windows                                                           |
+| 标签   | `actual`、`actual-inc`、`provider`、`local-inference`、`relay`、`gguf`、`setup` |
 
 ## 参考：完整 SKILL.md
 
@@ -87,16 +87,16 @@ description: "Set up Actual Computer (actual.inc) inference in Hermes"
 
 ## Quick Reference
 
-| Thing | Value |
-|---|---|
-| Hosted relay | `https://api.actual.inc/v1`（bare host 自动 normalized） |
-| Local daemon | `http://127.0.0.1:8080/v1`（loopback 无 auth） |
-| Key env var | `ACTUAL_API_KEY`（`ac_...`） |
-| Base URL env var | `ACTUAL_BASE_URL`（loopback host ⇒ local no-auth mode） |
-| Provider id / aliases | `actual` / `actual-computer`、`actualcomputer`、`aci` |
-| Transport | Responses API（`codex_responses`）—— built-in，不要 override |
-| Cluster pinning | `X-Cluster-ID` header via `providers.actual.extra_headers` in config.yaml |
-| Model size guide | 0.5B Q4_K_M ~470MB（toy）、7-8B Q4_K_M ~4.5GB（daily driver）、32B ~20GB |
+| Thing                 | Value                                                                     |
+| --------------------- | ------------------------------------------------------------------------- |
+| Hosted relay          | `https://api.actual.inc/v1`（bare host 自动 normalized）                  |
+| Local daemon          | `http://127.0.0.1:8080/v1`（loopback 无 auth）                            |
+| Key env var           | `ACTUAL_API_KEY`（`ac_...`）                                              |
+| Base URL env var      | `ACTUAL_BASE_URL`（loopback host ⇒ local no-auth mode）                   |
+| Provider id / aliases | `actual` / `actual-computer`、`actualcomputer`、`aci`                     |
+| Transport             | Responses API（`codex_responses`）—— built-in，不要 override              |
+| Cluster pinning       | `X-Cluster-ID` header via `providers.actual.extra_headers` in config.yaml |
+| Model size guide      | 0.5B Q4_K_M ~470MB（toy）、7-8B Q4_K_M ~4.5GB（daily driver）、32B ~20GB  |
 
 ## Pitfalls
 

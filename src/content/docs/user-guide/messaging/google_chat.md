@@ -14,13 +14,13 @@ Google Chat 是 Google Workspace 的一部分。你可以在个人 Workspace（�
 
 ## 概览
 
-| 组件 | 值 |
-|-----------|-------|
-| **依赖库** | `google-cloud-pubsub`、`google-api-python-client`、`google-auth` |
-| **入站传输** | Cloud Pub/Sub 拉取订阅（无需公网端点） |
-| **出站传输** | Chat REST API（`chat.googleapis.com`） |
-| **认证** | 在订阅上具有 `roles/pubsub.subscriber` 的 Service Account JSON |
-| **用户标识** | Chat 资源名称（`users/{id}`）+ 邮箱 |
+| 组件         | 值                                                               |
+| ------------ | ---------------------------------------------------------------- |
+| **依赖库**   | `google-cloud-pubsub`、`google-api-python-client`、`google-auth` |
+| **入站传输** | Cloud Pub/Sub 拉取订阅（无需公网端点）                           |
+| **出站传输** | Chat REST API（`chat.googleapis.com`）                           |
+| **认证**     | 在订阅上具有 `roles/pubsub.subscriber` 的 Service Account JSON   |
+| **用户标识** | Chat 资源名称（`users/{id}`）+ 邮箱                              |
 
 ---
 
@@ -167,11 +167,11 @@ hermes gateway
 
 Google Chat 支持有限的 Markdown 子集：
 
-| 支持 | 不支持 |
-|-----------|---------------|
-| `*粗体*`、`_斜体_`、`~删除线~`、`` `代码` `` | 标题、列表 |
-| 通过 URL 内联图片 | 交互式 Card v2 按钮（此 gateway 为 v1） |
-| 原生文件附件（执行 `/setup-files` 后——见第十步） | 原生语音消息 / 圆形视频消息 |
+| 支持                                             | 不支持                                  |
+| ------------------------------------------------ | --------------------------------------- |
+| `*粗体*`、`_斜体_`、`~删除线~`、`` `代码` ``     | 标题、列表                              |
+| 通过 URL 内联图片                                | 交互式 Card v2 按钮（此 gateway 为 v1） |
+| 原生文件附件（执行 `/setup-files` 后——见第十步） | 原生语音消息 / 圆形视频消息             |
 
 Agent 的系统 prompt（提示词）包含 Google Chat 专属提示，使其了解这些限制，避免使用无法渲染的格式。
 
@@ -206,7 +206,7 @@ python -m gateway.platforms.google_chat_user_oauth \
     --client-secret /path/to/client_secret.json
 ```
 
-该命令会写入 `~/.hermes/google_chat_user_client_secret.json`。这是共享基础设施——它标识 OAuth *应用*，而非某个具体用户。无论后续有多少用户授权，每台宿主机只需一个文件。
+该命令会写入 `~/.hermes/google_chat_user_client_secret.json`。这是共享基础设施——它标识 OAuth _应用_，而非某个具体用户。无论后续有多少用户授权，每台宿主机只需一个文件。
 
 ### 每用户授权（在 Chat 中操作）
 

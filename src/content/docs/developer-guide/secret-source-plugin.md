@@ -25,15 +25,15 @@ The bundled set is deliberately closed, same policy as [memory providers](./memo
 
 The orchestrator (`agent.secret_sources.registry.apply_all`) owns everything security- and precedence-sensitive, so a backend cannot get it wrong:
 
-| Framework owns | You own |
-|---|---|
-| Source ordering, mapped-vs-bulk precedence | Fetching values from your backend |
-| First-claim-wins conflict handling + warnings | Validating your reference format |
-| `override_existing` semantics (never crosses sources) | Talking to your CLI/SDK/API |
-| Protected bootstrap tokens | Declaring which env var IS your bootstrap token |
-| Per-source wall-clock timeout | Keeping `fetch()` reasonably fast |
-| Per-var provenance + `(from X)` labels | A human-readable `label` |
-| `os.environ` writes | Nothing — you never touch the environment |
+| Framework owns                                        | You own                                         |
+| ----------------------------------------------------- | ----------------------------------------------- |
+| Source ordering, mapped-vs-bulk precedence            | Fetching values from your backend               |
+| First-claim-wins conflict handling + warnings         | Validating your reference format                |
+| `override_existing` semantics (never crosses sources) | Talking to your CLI/SDK/API                     |
+| Protected bootstrap tokens                            | Declaring which env var IS your bootstrap token |
+| Per-source wall-clock timeout                         | Keeping `fetch()` reasonably fast               |
+| Per-var provenance + `(from X)` labels                | A human-readable `label`                        |
+| `os.environ` writes                                   | Nothing — you never touch the environment       |
 
 ## Directory structure
 
@@ -102,7 +102,7 @@ class MyVaultSource(SecretSource):
 - **`fetch()` never raises.** Errors go in `result.error` + `result.error_kind`. A raising fetch is contained by the orchestrator and reported as `INTERNAL` — a contract violation, not a feature.
 - **`fetch()` never prompts.** Startup runs in non-TTY contexts (gateway, cron, Docker). `run_secret_cli()` closes stdin so a prompting helper fails fast. Interactive auth belongs in your CLI setup flow, never on the startup path.
 - **Sync, within budget.** The orchestrator enforces a wall-clock timeout (default 120s, user-tunable via `secrets.<name>.timeout_seconds`). Exceeding it reports `TIMEOUT` and your result is discarded.
-- **You fetch; the orchestrator applies.** Return the mapping you *would* contribute. Never write `os.environ` yourself — you'd bypass precedence, conflict detection, and provenance.
+- **You fetch; the orchestrator applies.** Return the mapping you _would_ contribute. Never write `os.environ` yourself — you'd bypass precedence, conflict detection, and provenance.
 - **API versioning.** `SecretSource.api_version` defaults to the current `SECRET_SOURCE_API_VERSION`. The registry skips (with a warning) sources built against a different version instead of crashing startup.
 
 ### Choosing your `shape`
@@ -112,14 +112,14 @@ class MyVaultSource(SecretSource):
 
 ### Optional hooks
 
-| Method | Default | Override when |
-|---|---|---|
-| `is_enabled(cfg)` | `cfg.get("enabled")` | Custom activation logic |
-| `override_existing(cfg)` | `cfg.get("override_existing", False)` | You want a different default (both bundled sources default `True` for rotation) |
-| `protected_env_vars(cfg)` | empty | You have a bootstrap token (you almost certainly do) |
-| `fetch_timeout_seconds(cfg)` | 120s | Your backend needs a different budget |
-| `config_schema()` | `{}` | Declare config keys for setup surfaces |
-| `remediation(kind, cfg)` | generic per-`ErrorKind` hints | You want failure warnings to point at your own fix-it command (e.g. the bundled sources return `Run hermes secrets <name> token…` for `AUTH_FAILED`). Must be a pure kind→string mapping: no I/O, never raises. Return `""` to suppress the hint. |
+| Method                       | Default                               | Override when                                                                                                                                                                                                                                     |
+| ---------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `is_enabled(cfg)`            | `cfg.get("enabled")`                  | Custom activation logic                                                                                                                                                                                                                           |
+| `override_existing(cfg)`     | `cfg.get("override_existing", False)` | You want a different default (both bundled sources default `True` for rotation)                                                                                                                                                                   |
+| `protected_env_vars(cfg)`    | empty                                 | You have a bootstrap token (you almost certainly do)                                                                                                                                                                                              |
+| `fetch_timeout_seconds(cfg)` | 120s                                  | Your backend needs a different budget                                                                                                                                                                                                             |
+| `config_schema()`            | `{}`                                  | Declare config keys for setup surfaces                                                                                                                                                                                                            |
+| `remediation(kind, cfg)`     | generic per-`ErrorKind` hints         | You want failure warnings to point at your own fix-it command (e.g. the bundled sources return `Run hermes secrets <name> token…` for `AUTH_FAILED`). Must be a pure kind→string mapping: no I/O, never raises. Return `""` to suppress the hint. |
 
 ## Subprocess safety: use `run_secret_cli()`
 
@@ -136,14 +136,14 @@ def register(ctx):
 Registration is rejected (with a log warning, never a crash) for: non-`SecretSource` instances, invalid/duplicate names, a `scheme` another source owns, wrong `api_version`, or a `shape` outside `mapped`/`bulk`.
 
 :::note[Timing]
-Plugin discovery runs later in startup than the first `load_hermes_dotenv()` call. Immediately after discovery, Hermes re-pulls enabled plugin secret sources (`reset_secret_source_cache()` + `load_hermes_dotenv()`), so the discovering process *does* pick them up — see [First-process bootstrap timing](#first-process-bootstrap-timing) above (#64177). The re-pull is fail-open and skipped when no plugin source is enabled. Any code that reads `os.environ` during the plugin module's import or `register(ctx)` still runs before the re-pull and cannot depend on credentials supplied by that same source; keep credentialed work inside `fetch()`. Gateway, cron, and subagent processes perform the same discovery/re-pull sequence. The re-pull (and the per-fire cron re-pull) resets only the resolving home's cache, so under a multiplex gateway sibling agents keep their hydrated snapshots; and a re-pull whose keys already sit in the process environment (`skipped_existing`, e.g. the previous apply's own write-back) still records the home's effective values, so `override_existing` is never required just to survive a re-pull.
+Plugin discovery runs later in startup than the first `load_hermes_dotenv()` call. Immediately after discovery, Hermes re-pulls enabled plugin secret sources (`reset_secret_source_cache()` + `load_hermes_dotenv()`), so the discovering process _does_ pick them up — see [First-process bootstrap timing](#first-process-bootstrap-timing) above (#64177). The re-pull is fail-open and skipped when no plugin source is enabled. Any code that reads `os.environ` during the plugin module's import or `register(ctx)` still runs before the re-pull and cannot depend on credentials supplied by that same source; keep credentialed work inside `fetch()`. Gateway, cron, and subagent processes perform the same discovery/re-pull sequence. The re-pull (and the per-fire cron re-pull) resets only the resolving home's cache, so under a multiplex gateway sibling agents keep their hydrated snapshots; and a re-pull whose keys already sit in the process environment (`skipped_existing`, e.g. the previous apply's own write-back) still records the home's effective values, so `override_existing` is never required just to survive a re-pull.
 :::
 
 ## Users configure it like any other source
 
 ```yaml
 secrets:
-  sources: [myvault, bitwarden]   # optional ordering
+  sources: [myvault, bitwarden] # optional ordering
   myvault:
     enabled: true
     # ... your config_schema keys
@@ -169,13 +169,13 @@ It checks the rules that break other people when violated: never-raises on malfo
 
 ## ErrorKind reference
 
-| Kind | Meaning |
-|---|---|
-| `NOT_CONFIGURED` | Enabled but missing token / project / map |
-| `BINARY_MISSING` | Helper CLI not found or not executable |
-| `AUTH_FAILED` / `AUTH_EXPIRED` | Bad / expired credentials |
-| `REF_INVALID` | A secret reference failed validation |
-| `NETWORK` | Transport-level failure |
-| `EMPTY_VALUE` | Backend returned nothing for a ref — never apply `""` over a good credential |
-| `TIMEOUT` | Fetch exceeded its budget |
-| `INTERNAL` | Anything else (bug, unexpected shape) |
+| Kind                           | Meaning                                                                      |
+| ------------------------------ | ---------------------------------------------------------------------------- |
+| `NOT_CONFIGURED`               | Enabled but missing token / project / map                                    |
+| `BINARY_MISSING`               | Helper CLI not found or not executable                                       |
+| `AUTH_FAILED` / `AUTH_EXPIRED` | Bad / expired credentials                                                    |
+| `REF_INVALID`                  | A secret reference failed validation                                         |
+| `NETWORK`                      | Transport-level failure                                                      |
+| `EMPTY_VALUE`                  | Backend returned nothing for a ref — never apply `""` over a good credential |
+| `TIMEOUT`                      | Fetch exceeded its budget                                                    |
+| `INTERNAL`                     | Anything else (bug, unexpected shape)                                        |

@@ -12,15 +12,15 @@ description: "设计一次性 HTML 制品（落地页、幻灯片、原型）"
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
-| 路径 | `skills/creative/claude-design` |
-| 版本 | `1.0.0` |
-| 作者 | BadTechBandit |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `design`, `html`, `prototype`, `ux`, `ui`, `creative`, `artifact`, `deck`, `motion`, `design-system` |
+|            |                                                                                                                                                                                                                                                                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源       | 内置（默认安装）                                                                                                                                                                                                                                                                                                                         |
+| 路径       | `skills/creative/claude-design`                                                                                                                                                                                                                                                                                                          |
+| 版本       | `1.0.0`                                                                                                                                                                                                                                                                                                                                  |
+| 作者       | BadTechBandit                                                                                                                                                                                                                                                                                                                            |
+| 许可证     | MIT                                                                                                                                                                                                                                                                                                                                      |
+| 平台       | linux, macos, windows                                                                                                                                                                                                                                                                                                                    |
+| 标签       | `design`, `html`, `prototype`, `ux`, `ui`, `creative`, `artifact`, `deck`, `motion`, `design-system`                                                                                                                                                                                                                                     |
 | 相关 skill | [`design-md`](/user-guide/skills/optional/creative/creative-design-md), [`popular-web-designs`](/user-guide/skills/bundled/creative/creative-popular-web-designs), [`excalidraw`](/user-guide/skills/optional/creative/creative-excalidraw), [`architecture-diagram`](/user-guide/skills/bundled/creative/creative-architecture-diagram) |
 
 ## 参考：完整 SKILL.md
@@ -41,11 +41,11 @@ description: "设计一次性 HTML 制品（落地页、幻灯片、原型）"
 
 Hermes 在 `skills/creative/` 下有三个与设计相关的 skill，它们各司其职——请加载正确的一个（或组合使用）：
 
-| Skill | 提供内容 | 适用场景 |
-|---|---|---|
-| **claude-design**（本 skill） | 设计*流程与审美*——如何界定需求、收集上下文、生成变体、验证本地 HTML 制品、避免 AI 设计糟粕 | 从零开始设计制品（落地页、原型、幻灯片、组件实验室、动效研究），且无特定品牌或 token 系统要求 |
-| **popular-web-designs** | 54 套即用设计系统——Stripe、Linear、Vercel、Notion、Airbnb 等网站的精确颜色、字体、组件、CSS 值 | "做成 Stripe / Linear / Vercel 的风格"、仿照已知品牌的页面，或从真实产品中提取视觉起点 |
-| **design-md** | Google 的 DESIGN.md 规范格式——编写/验证/差异对比/导出设计 token 文件，WCAG 对比度检查，Tailwind/DTCG 导出 | 正式的、持久的、机器可读的设计系统*规范文件*（token + 设计理由），存放于代码仓库并随时间被 agent 消费 |
+| Skill                         | 提供内容                                                                                                  | 适用场景                                                                                              |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **claude-design**（本 skill） | 设计*流程与审美*——如何界定需求、收集上下文、生成变体、验证本地 HTML 制品、避免 AI 设计糟粕                | 从零开始设计制品（落地页、原型、幻灯片、组件实验室、动效研究），且无特定品牌或 token 系统要求         |
+| **popular-web-designs**       | 54 套即用设计系统——Stripe、Linear、Vercel、Notion、Airbnb 等网站的精确颜色、字体、组件、CSS 值            | "做成 Stripe / Linear / Vercel 的风格"、仿照已知品牌的页面，或从真实产品中提取视觉起点                |
+| **design-md**                 | Google 的 DESIGN.md 规范格式——编写/验证/差异对比/导出设计 token 文件，WCAG 对比度检查，Tailwind/DTCG 导出 | 正式的、持久的、机器可读的设计系统*规范文件*（token + 设计理由），存放于代码仓库并随时间被 agent 消费 |
 
 经验法则：
 

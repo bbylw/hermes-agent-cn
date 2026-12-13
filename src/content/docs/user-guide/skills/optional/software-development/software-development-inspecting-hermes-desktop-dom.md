@@ -12,15 +12,15 @@ description: "Read the live Hermes desktop DOM/CSS over CDP"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/software-development/inspecting-hermes-desktop-dom` 安装 |
-| 路径 | `optional-skills/software-development/inspecting-hermes-desktop-dom` |
-| 版本 | `1.0.0` |
-| 作者 | Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `desktop`、`electron`、`cdp`、`dom`、`ui-verification`、`self-inspection` |
+|          |                                                                                                                                                                                                                                                                                                          |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 —— 通过 `hermes skills install official/software-development/inspecting-hermes-desktop-dom` 安装                                                                                                                                                                                                    |
+| 路径     | `optional-skills/software-development/inspecting-hermes-desktop-dom`                                                                                                                                                                                                                                     |
+| 版本     | `1.0.0`                                                                                                                                                                                                                                                                                                  |
+| 作者     | Hermes Agent                                                                                                                                                                                                                                                                                             |
+| 许可证   | MIT                                                                                                                                                                                                                                                                                                      |
+| 平台     | linux, macos, windows                                                                                                                                                                                                                                                                                    |
+| 标签     | `desktop`、`electron`、`cdp`、`dom`、`ui-verification`、`self-inspection`                                                                                                                                                                                                                                |
 | 相关技能 | [`node-inspect-debugger`](../../optional/software-development/software-development-node-inspect-debugger.md)、[`systematic-debugging`](../../bundled/software-development/software-development-systematic-debugging.md)、[`dogfood`](../../bundled/software-development/software-development-dogfood.md) |
 
 ## 参考：完整 SKILL.md
@@ -37,7 +37,7 @@ description: "Read the live Hermes desktop DOM/CSS over CDP"
 
 Dev-server runs 自动在 `127.0.0.1:9222` 开 Chrome DevTools Protocol 端口。renderer 是 Chromium page，所以 DevTools 能读的，script 也能读。
 
-**这不替代看它。** CDP 回答 *factual* questions（"computed padding 是什么"、"这个 element 是否 render"、"which selector matches"）。它不能告诉你结果是否看起来好。Colour balance、spacing feel 与 "is this ugly" 仍需用户的眼睛或 screenshot。用 CDP 回答 facts；美学交给用户。
+**这不替代看它。** CDP 回答 _factual_ questions（"computed padding 是什么"、"这个 element 是否 render"、"which selector matches"）。它不能告诉你结果是否看起来好。Colour balance、spacing feel 与 "is this ugly" 仍需用户的眼睛或 screenshot。用 CDP 回答 facts；美学交给用户。
 
 ## When to Use
 
@@ -80,14 +80,14 @@ node scripts/eval.mjs "document.querySelectorAll('[data-slot]').length"
 multi-step work 用 shared client——它有 target discovery 与 promise-aware eval：
 
 ```js
-import { CDP, SELECTORS } from './scripts/perf/lib/cdp.mjs'
+import { CDP, SELECTORS } from "./scripts/perf/lib/cdp.mjs";
 
-const cdp = await CDP.connect({ port: 9222, match: '5174' })
+const cdp = await CDP.connect({ port: 9222, match: "5174" });
 const out = await cdp.eval(`JSON.stringify({
   radius: getComputedStyle(document.documentElement).getPropertyValue('--radius-scalar').trim(),
   composer: !!document.querySelector('[data-slot="composer-rich-input"]')
-})`)
-cdp.close()
+})`);
+cdp.close();
 ```
 
 `scripts/perf/lib/cdp.mjs` 中的 `SELECTORS` 持有 stable `data-slot` hooks（composer、thread viewport、assistant message、turn pair、profile rail）。偏好它们而非 invent `querySelector`——components move 时它们作为 unit 更新。
@@ -97,17 +97,17 @@ cdp.close()
 每次 call site 都 edit 因为 style "isn't applying" 是 classic waste。先读 real node：
 
 ```js
-const el = document.querySelector('[data-slot="aui_assistant-message-root"] a')
+const el = document.querySelector('[data-slot="aui_assistant-message-root"] a');
 JSON.stringify({
   ownClasses: el.className,
   weight: getComputedStyle(el).fontWeight,
   parents: (() => {
-    const out = []
-    let n = el
-    while ((n = n.parentElement) && out.length < 6) out.push(n.className)
-    return out
-  })()
-})
+    const out = [];
+    let n = el;
+    while ((n = n.parentElement) && out.length < 6) out.push(n.className);
+    return out;
+  })(),
+});
 ```
 
 如果 node 自己不 carry class，value 是 **inherited**——sweeping call sites 不会 fix，需要 ancestor rule。plugin stylesheet（如 `@tailwindcss/typography` 的 `prose a { font-weight: 500 }`）常 beat utility class；override 在 shared class，不在 each usage。

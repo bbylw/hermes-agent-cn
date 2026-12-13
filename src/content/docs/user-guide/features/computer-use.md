@@ -60,7 +60,7 @@ cua-driver 项目会定期发布修复（例如 v0.1.6 修复了 UTM 工作流�
 
 ## 快速示例
 
-用户 prompt（提示词）：*「找到我最近一封来自 Stripe 的邮件，总结他们希望我做什么。」*
+用户 prompt（提示词）：_「找到我最近一封来自 Stripe 的邮件，总结他们希望我做什么。」_
 
 Agent 的执行计划：
 
@@ -74,13 +74,13 @@ Agent 的执行计划：
 
 ## 提供商兼容性
 
-| 提供商 | 支持视觉？ | 可用？ | 备注 |
-|---|---|---|---|
-| Anthropic（Claude Sonnet/Opus 3+） | ✅ | ✅ | 综合表现最佳；支持 SOM 与原始坐标。 |
-| OpenRouter（任意视觉模型） | ✅ | ✅ | 支持多部分工具消息。 |
-| OpenAI（GPT-4+、GPT-5） | ✅ | ✅ | 同上。 |
-| 本地 vLLM / LM Studio（视觉模型） | ✅ | ✅ | 需模型支持多部分工具内容。 |
-| 纯文本模型 | ❌ | ✅（降级） | 使用 `mode="ax"` 仅通过无障碍树操作。 |
+| 提供商                             | 支持视觉？ | 可用？     | 备注                                  |
+| ---------------------------------- | ---------- | ---------- | ------------------------------------- |
+| Anthropic（Claude Sonnet/Opus 3+） | ✅         | ✅         | 综合表现最佳；支持 SOM 与原始坐标。   |
+| OpenRouter（任意视觉模型）         | ✅         | ✅         | 支持多部分工具消息。                  |
+| OpenAI（GPT-4+、GPT-5）            | ✅         | ✅         | 同上。                                |
+| 本地 vLLM / LM Studio（视觉模型）  | ✅         | ✅         | 需模型支持多部分工具内容。            |
+| 纯文本模型                         | ❌         | ✅（降级） | 使用 `mode="ax"` 仅通过无障碍树操作。 |
 
 截图以 OpenAI 风格的 `image_url` 部分内联在工具结果中发送。对于 Anthropic，适配器会将其转换为原生 `tool_result` 图像块。
 
@@ -134,7 +134,7 @@ HERMES_CUA_DRIVER_CMD=/opt/homebrew/bin/cua-driver
 
 ```yaml
 computer_use:
-  autostart: true   # 默认：false（按需启动；不注册计划任务）
+  autostart: true # 默认：false（按需启动；不注册计划任务）
 ```
 
 通过 SSH 远程驱动 Windows 时需要它：Session 0 没有交互式桌面，按需启动的驱动无法访问

@@ -12,15 +12,15 @@ description: "通过 Hyperframes 生成项目启动视频，上游维护"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/creative/brag` 安装 |
-| 路径 | `optional-skills/creative/brag` |
-| 版本 | `0.4.0` |
-| 作者 | Shunit Haviv Hakimi (shunithaviv) |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `video`、`launch-video`、`marketing`、`hyperframes`、`motion-graphics`、`share-copy` |
+|          |                                                                                                                                |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 来源     | 可选 —— 通过 `hermes skills install official/creative/brag` 安装                                                               |
+| 路径     | `optional-skills/creative/brag`                                                                                                |
+| 版本     | `0.4.0`                                                                                                                        |
+| 作者     | Shunit Haviv Hakimi (shunithaviv)                                                                                              |
+| 许可证   | MIT                                                                                                                            |
+| 平台     | linux, macos, windows                                                                                                          |
+| 标签     | `video`、`launch-video`、`marketing`、`hyperframes`、`motion-graphics`、`share-copy`                                           |
 | 相关技能 | [`brag-slim`](../../optional/creative/creative-brag-slim.md)、[`hyperframes`](../../optional/creative/creative-hyperframes.md) |
 
 ## 参考：完整 SKILL.md

@@ -31,17 +31,17 @@ iex (irm https://hermesagent.com/install.ps1)
 & ([scriptblock]::Create((irm https://hermesagent.com/install.ps1))) -NonInteractive -Branch main
 ```
 
-| 参数 | 用途 |
-|---|---|
-| `-Branch NAME` | 选择源码分支，默认 `main`。 |
-| `-Commit SHA` | 在分支检出后固定到指定 commit。 |
-| `-HermesHome PATH` | 选择数据目录。 |
-| `-InstallDir PATH` | 选择源码目录。 |
-| `-NonInteractive` | 跳过需要输入的 setup/gateway 阶段。 |
-| `-IncludeDesktop` | 构建桌面应用并创建快捷方式。 |
-| `-ShowResolvedPaths` | 只输出解析后的路径 JSON，不安装。 |
-| `-Manifest` / `-ProtocolVersion` | 查看引导 GUI 使用的阶段协议。 |
-| `-Stage NAME -Json` | 执行单个阶段并输出结果帧。 |
+| 参数                             | 用途                                |
+| -------------------------------- | ----------------------------------- |
+| `-Branch NAME`                   | 选择源码分支，默认 `main`。         |
+| `-Commit SHA`                    | 在分支检出后固定到指定 commit。     |
+| `-HermesHome PATH`               | 选择数据目录。                      |
+| `-InstallDir PATH`               | 选择源码目录。                      |
+| `-NonInteractive`                | 跳过需要输入的 setup/gateway 阶段。 |
+| `-IncludeDesktop`                | 构建桌面应用并创建快捷方式。        |
+| `-ShowResolvedPaths`             | 只输出解析后的路径 JSON，不安装。   |
+| `-Manifest` / `-ProtocolVersion` | 查看引导 GUI 使用的阶段协议。       |
+| `-Stage NAME -Json`              | 执行单个阶段并输出结果帧。          |
 
 当前脚本不接受 `-NoVenv` 或 `-Tag`；`-SkipSetup` 仍被接受，作为 `-NonInteractive` 的已弃用别名，以便旧的安装包装脚本继续兼容。
 
@@ -85,18 +85,18 @@ PM 通过 `pm/lock.json` 管理工具版本，不使用旧的 winget/分层 pip 
 
 Windows 支持取决于功能和架构。部分可选 SDK 不支持所有 Windows 目标。
 
-| 功能                                                         | 原生 Windows        | WSL2               |
-| ------------------------------------------------------------ | ------------------- | ------------------ |
-| CLI（`hermes chat`、`hermes setup`、`hermes gateway` 等）    | ✓                   | ✓                  |
-| 交互式 TUI（`hermes --tui`）                                 | ✓                   | ✓                  |
-| 消息 gateway（Telegram、Discord、Slack、WhatsApp，15+ 平台） | ✓                   | ✓                  |
-| Cron 调度器                                                  | ✓                   | ✓                  |
-| 浏览器工具（通过 Node 驱动 Chromium）                        | ✓                   | ✓                  |
-| MCP 服务器（stdio 和 HTTP）                                  | ✓                   | ✓                  |
-| 本地 Ollama / LM Studio / llama-server                       | ✓                   | ✓（通过 WSL 网络） |
-| Web dashboard（会话、任务、指标、配置）                      | ✓                   | ✓                  |
-| Dashboard `/chat` 内嵌终端面板 | `pywinpty`/ConPTY | POSIX PTY |
-| 登录时自动启动                                               | ✓（schtasks）       | ✓（systemd）       |
+| 功能                                                         | 原生 Windows      | WSL2               |
+| ------------------------------------------------------------ | ----------------- | ------------------ |
+| CLI（`hermes chat`、`hermes setup`、`hermes gateway` 等）    | ✓                 | ✓                  |
+| 交互式 TUI（`hermes --tui`）                                 | ✓                 | ✓                  |
+| 消息 gateway（Telegram、Discord、Slack、WhatsApp，15+ 平台） | ✓                 | ✓                  |
+| Cron 调度器                                                  | ✓                 | ✓                  |
+| 浏览器工具（通过 Node 驱动 Chromium）                        | ✓                 | ✓                  |
+| MCP 服务器（stdio 和 HTTP）                                  | ✓                 | ✓                  |
+| 本地 Ollama / LM Studio / llama-server                       | ✓                 | ✓（通过 WSL 网络） |
+| Web dashboard（会话、任务、指标、配置）                      | ✓                 | ✓                  |
+| Dashboard `/chat` 内嵌终端面板                               | `pywinpty`/ConPTY | POSIX PTY          |
+| 登录时自动启动                                               | ✓（schtasks）     | ✓（systemd）       |
 
 Dashboard 已有 Windows ConPTY 实现，依赖 `pywinpty`。SDK 缺失或损坏时终端仍可能不可用。原生 Windows ARM64 不包含 Mem0/Google Chat SDK、Faster-Whisper 或 openWakeWord。Sherpa 支持原生 Windows ARM64，且是该平台自动选择的唤醒词引擎。
 
@@ -193,13 +193,13 @@ hermes gateway uninstall   # 移除 schtasks 条目、Startup 快捷方式、pid
 
 ## 数据布局
 
-| 路径 | 内容 |
-|---|---|
+| 路径                                  | 内容                                          |
+| ------------------------------------- | --------------------------------------------- |
 | `%LOCALAPPDATA%\hermes\hermes-agent\` | 源码安装的 checkout；纯 MSIX 安装没有此目录。 |
-| `%LOCALAPPDATA%\hermes\tools\` | 可写工具存储；MSIX 基础工具保留在包内。 |
-| `%LOCALAPPDATA%\hermes\installs\` | 每个安装的环境选择、事务日志和 Python 代际。 |
-| `%LOCALAPPDATA%\hermes\bin\` | 源码安装启动器；MSIX 使用执行别名。 |
-| `%LOCALAPPDATA%\hermes\` | 用户配置、密钥、会话、插件、技能和日志。 |
+| `%LOCALAPPDATA%\hermes\tools\`        | 可写工具存储；MSIX 基础工具保留在包内。       |
+| `%LOCALAPPDATA%\hermes\installs\`     | 每个安装的环境选择、事务日志和 Python 代际。  |
+| `%LOCALAPPDATA%\hermes\bin\`          | 源码安装启动器；MSIX 使用执行别名。           |
+| `%LOCALAPPDATA%\hermes\`              | 用户配置、密钥、会话、插件、技能和日志。      |
 
 这些是默认路径，`HERMES_HOME` 可以更改数据位置。
 不要删除整个 `%LOCALAPPDATA%\hermes` 来修复应用，否则会丢失共享数据。
@@ -239,10 +239,10 @@ TELEGRAM_BOT_TOKEN=...
 
 这些变量仅影响原生 Windows 安装：
 
-| 变量                          | 效果                                                                                                                                |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `HERMES_DISABLE_WINDOWS_UTF8` | 设为 `1` 可禁用 UTF-8 stdio 垫片，回退到区域设置代码页。用于排查编码 bug。                                                          |
-| `EDITOR` / `VISUAL`           | 用于 `/edit` 和 `Ctrl-X Ctrl-E` 的编辑器。如果两者均未设置，Hermes 默认使用 `notepad`。                                             |
+| 变量                          | 效果                                                                                    |
+| ----------------------------- | --------------------------------------------------------------------------------------- |
+| `HERMES_DISABLE_WINDOWS_UTF8` | 设为 `1` 可禁用 UTF-8 stdio 垫片，回退到区域设置代码页。用于排查编码 bug。              |
+| `EDITOR` / `VISUAL`           | 用于 `/edit` 和 `Ctrl-X Ctrl-E` 的编辑器。如果两者均未设置，Hermes 默认使用 `notepad`。 |
 
 ## 卸载
 

@@ -70,6 +70,7 @@ CLI 会自动检测多行粘贴。直接粘贴代码块或错误堆栈——不�
 
 ```markdown
 # Project Context
+
 - This is a FastAPI backend with SQLAlchemy ORM
 - Always use async/await for database operations
 - Tests go in tests/ and use pytest-asyncio
@@ -84,6 +85,7 @@ CLI 会自动检测多行粘贴。直接粘贴代码块或错误堆栈——不�
 
 ```markdown
 # Soul
+
 You are a senior backend engineer. Be terse and direct.
 Skip explanations unless asked. Prefer one-liners over verbose solutions.
 Always consider error handling and edge cases.
@@ -231,4 +233,4 @@ GATEWAY_ALLOWED_USERS=123456789,987654321
 
 ---
 
-*有值得收录的技巧？欢迎提交 issue 或 PR——社区贡献随时欢迎。*
+_有值得收录的技巧？欢迎提交 issue 或 PR——社区贡献随时欢迎。_

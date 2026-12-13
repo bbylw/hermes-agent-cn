@@ -12,14 +12,14 @@ description: "健身房训练计划与营养追踪"
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 可选 — 通过 `hermes skills install official/health/fitness-nutrition` 安装 |
-| 路径 | `optional-skills/health/fitness-nutrition` |
-| 版本 | `1.0.0` |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `health`, `fitness`, `nutrition`, `gym`, `workout`, `diet`, `exercise` |
+|        |                                                                            |
+| ------ | -------------------------------------------------------------------------- |
+| 来源   | 可选 — 通过 `hermes skills install official/health/fitness-nutrition` 安装 |
+| 路径   | `optional-skills/health/fitness-nutrition`                                 |
+| 版本   | `1.0.0`                                                                    |
+| 许可证 | MIT                                                                        |
+| 平台   | linux, macos, windows                                                      |
+| 标签   | `health`, `fitness`, `nutrition`, `gym`, `workout`, `diet`, `exercise`     |
 
 ## 参考：完整 SKILL.md
 
@@ -45,6 +45,7 @@ description: "健身房训练计划与营养追踪"
 ## 使用时机
 
 当用户询问以下内容时触发此 skill：
+
 - 动作、训练、健身计划、肌肉群、训练分化
 - 食物宏量、热量、蛋白质含量、饮食计划、热量计算
 - 身体成分：BMI、体脂率、TDEE、热量盈余/赤字
@@ -71,43 +72,43 @@ description: "健身房训练计划与营养追踪"
 
 动作类别：
 
-| ID | 类别        |
-|----|-------------|
-| 8  | Arms        |
-| 9  | Legs        |
-| 10 | Abs         |
-| 11 | Chest       |
-| 12 | Back        |
-| 13 | Shoulders   |
-| 14 | Calves      |
-| 15 | Cardio      |
+| ID  | 类别      |
+| --- | --------- |
+| 8   | Arms      |
+| 9   | Legs      |
+| 10  | Abs       |
+| 11  | Chest     |
+| 12  | Back      |
+| 13  | Shoulders |
+| 14  | Calves    |
+| 15  | Cardio    |
 
 肌肉：
 
-| ID | 肌肉                      | ID | 肌肉                    |
-|----|---------------------------|----|-------------------------|
-| 1  | Biceps brachii            | 2  | Anterior deltoid        |
-| 3  | Serratus anterior         | 4  | Pectoralis major        |
-| 5  | Obliquus externus         | 6  | Gastrocnemius           |
-| 7  | Rectus abdominis          | 8  | Gluteus maximus         |
-| 9  | Trapezius                 | 10 | Quadriceps femoris      |
-| 11 | Biceps femoris            | 12 | Latissimus dorsi        |
-| 13 | Brachialis                | 14 | Triceps brachii         |
-| 15 | Soleus                    |    |                         |
+| ID  | 肌肉              | ID  | 肌肉               |
+| --- | ----------------- | --- | ------------------ |
+| 1   | Biceps brachii    | 2   | Anterior deltoid   |
+| 3   | Serratus anterior | 4   | Pectoralis major   |
+| 5   | Obliquus externus | 6   | Gastrocnemius      |
+| 7   | Rectus abdominis  | 8   | Gluteus maximus    |
+| 9   | Trapezius         | 10  | Quadriceps femoris |
+| 11  | Biceps femoris    | 12  | Latissimus dorsi   |
+| 13  | Brachialis        | 14  | Triceps brachii    |
+| 15  | Soleus            |     |                    |
 
 器械：
 
-| ID | 器械           |
-|----|----------------|
-| 1  | Barbell        |
-| 3  | Dumbbell       |
-| 4  | Gym mat        |
-| 5  | Swiss Ball     |
-| 6  | Pull-up bar    |
-| 7  | none (bodyweight) |
-| 8  | Bench          |
-| 9  | Incline bench  |
-| 10 | Kettlebell     |
+| ID  | 器械              |
+| --- | ----------------- |
+| 1   | Barbell           |
+| 3   | Dumbbell          |
+| 4   | Gym mat           |
+| 5   | Swiss Ball        |
+| 6   | Pull-up bar       |
+| 7   | none (bodyweight) |
+| 8   | Bench             |
+| 9   | Incline bench     |
+| 10  | Kettlebell        |
 
 **第三步 — 获取并展示结果：**
 
@@ -242,14 +243,14 @@ for x in sorted(d.get('foodNutrients',[]),key=lambda x:x.get('nutrient',{}).get(
 
 ## 快速参考
 
-| 任务 | 数据源 | 端点 |
-|------|--------|----------|
-| 按名称搜索动作 | wger | `GET /api/v2/exercise/search/?term=&language=english` |
-| 动作详情 | wger | `GET /api/v2/exerciseinfo/{id}/` |
-| 按肌肉筛选 | wger | `GET /api/v2/exercise/?muscles={id}&language=2&status=2` |
-| 按器械筛选 | wger | `GET /api/v2/exercise/?equipment={id}&language=2&status=2` |
-| 列出类别 | wger | `GET /api/v2/exercisecategory/` |
-| 列出肌肉 | wger | `GET /api/v2/muscle/` |
-| 搜索食物 | USDA | `GET /fdc/v1/foods/search?query=&dataType=Foundation,SR Legacy` |
-| 食物详情 | USDA | `GET /fdc/v1/food/{fdcId}` |
-| BMI / TDEE / 单次最大重量 / 宏量 | 离线 | `python3 scripts/body_calc.py` |
+| 任务                             | 数据源 | 端点                                                            |
+| -------------------------------- | ------ | --------------------------------------------------------------- |
+| 按名称搜索动作                   | wger   | `GET /api/v2/exercise/search/?term=&language=english`           |
+| 动作详情                         | wger   | `GET /api/v2/exerciseinfo/{id}/`                                |
+| 按肌肉筛选                       | wger   | `GET /api/v2/exercise/?muscles={id}&language=2&status=2`        |
+| 按器械筛选                       | wger   | `GET /api/v2/exercise/?equipment={id}&language=2&status=2`      |
+| 列出类别                         | wger   | `GET /api/v2/exercisecategory/`                                 |
+| 列出肌肉                         | wger   | `GET /api/v2/muscle/`                                           |
+| 搜索食物                         | USDA   | `GET /fdc/v1/foods/search?query=&dataType=Foundation,SR Legacy` |
+| 食物详情                         | USDA   | `GET /fdc/v1/food/{fdcId}`                                      |
+| BMI / TDEE / 单次最大重量 / 宏量 | 离线   | `python3 scripts/body_calc.py`                                  |

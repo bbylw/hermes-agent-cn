@@ -7,7 +7,7 @@ description: "Design of the one-gateway-for-all-agents mode: scope composition, 
 
 One gateway process can serve every agent in the install. The mode is on by
 default (`gateway.multiplex_profiles`, default `true`), and everything it
-changes reverts the moment the flag is off. An *unset* flag is settled at boot
+changes reverts the moment the flag is off. An _unset_ flag is settled at boot
 by `hermes_cli/gateway_multiplex_mode.py::resolve_multiplex_mode`, which runs
 the `hermes gateway migrate` preflight and keeps the gateway standalone when a
 secondary still runs its own gateway, a blocker exists, or the host cannot be
@@ -192,7 +192,7 @@ B's turns and into every subprocess spawned with `env=dict(os.environ)`.
 - A small allowlist (`HERMES_HOME`, `HERMES_PROFILE`, proxy settings,
   `API_SERVER_*` listener settings — but deliberately not `API_SERVER_KEY`)
   stays global because those describe the process, not an agent.
-- Cloud SDK *default credential chains* are ambient by construction
+- Cloud SDK _default credential chains_ are ambient by construction
   (`google.auth.default()`, `DefaultAzureCredential`, `boto3.Session()` with
   no keys): every source they walk — process env, CLI caches, instance
   metadata — is the launch context's identity. Under multiplexing a served
@@ -204,7 +204,7 @@ Because the per-turn `.env` reload is a no-op under multiplexing, rotated
 credentials are picked up through the agent scope on the next turn — never
 via `os.environ`. This holds at the loader boundary, not just the gateway's
 reload helper: `hermes_cli.env_loader.load_hermes_dotenv` skips the
-process-global load whenever multiplexing is active *and* an agent-home
+process-global load whenever multiplexing is active _and_ an agent-home
 override is installed (import-time and cron callers hit it mid-turn), while
 still hydrating the agent's external secret sources into its private
 snapshot (`#77562`). The unscoped startup load is unchanged.
@@ -300,13 +300,13 @@ conflating (`gateway/authz_mixin.py`):
   `None` for a secondary whose bot is disconnected (it never borrows the
   default bot).
 
-| Topology | Runtime (`runtime_profile`, key namespace, home) | Intake | Delivery |
-| --- | --- | --- | --- |
-| Per-credential bot, no route | The bot's own agent | Owner adapter | Owner adapter |
-| Shared credential → satellite via `profile_routes` | Routed agent | Receiving (shared) adapter | Receiving adapter; after a restart the satellite still drains through the primary |
-| Shared bot → an agent that owns its own bot | Routed agent | Receiving adapter | Receiving adapter — the conversation stays with the bot the user wrote to |
-| Secondary-owned bot → `default` (`bot_profile: <secondary>`) | `default` (`agent:main`, default home) | Receiving (secondary) adapter | Receiving adapter |
-| Restored / synthetic source, no live provenance | Stored `source.profile` | **None** (fail closed) | Unique owner of `(platform, runtime)`, else the Relay in that agent's map when it fronts the platform, else `None` |
+| Topology                                                     | Runtime (`runtime_profile`, key namespace, home) | Intake                        | Delivery                                                                                                           |
+| ------------------------------------------------------------ | ------------------------------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Per-credential bot, no route                                 | The bot's own agent                              | Owner adapter                 | Owner adapter                                                                                                      |
+| Shared credential → satellite via `profile_routes`           | Routed agent                                     | Receiving (shared) adapter    | Receiving adapter; after a restart the satellite still drains through the primary                                  |
+| Shared bot → an agent that owns its own bot                  | Routed agent                                     | Receiving adapter             | Receiving adapter — the conversation stays with the bot the user wrote to                                          |
+| Secondary-owned bot → `default` (`bot_profile: <secondary>`) | `default` (`agent:main`, default home)           | Receiving (secondary) adapter | Receiving adapter                                                                                                  |
+| Restored / synthetic source, no live provenance              | Stored `source.profile`                          | **None** (fail closed)        | Unique owner of `(platform, runtime)`, else the Relay in that agent's map when it fronts the platform, else `None` |
 
 Outside multiplexing there is one adapter per platform, so both seams return
 it. `tests/gateway/test_multiplex_transport_matrix.py` asserts every row.
@@ -373,18 +373,18 @@ HERMES_HOME override. Asset writes are atomic, type- and size-capped.
 
 Process-global state that is not yet agent-scoped:
 
-| Surface | State at time of writing |
-| --- | --- |
-| MCP discovery and tool registration | Process-global; the first agent to start wins the discovery slot. Full per-agent MCP registries are tracked in `#67605`. |
-| Terminal / sandbox env (`TERMINAL_*`) | Global by allowlist; tools read it from the process environment. |
-| Built-in tool registry | Built-ins are process-global; plugin-registered tools are overlaid per agent via `hermes_home_key()`. |
-| Provider/capability registries | Same hybrid overlay pattern (browser, image-gen, TTS, transcription, video-gen, web-search, secret sources). |
-| HTTP listener, relay ingress, process lock | One per process, owned by the default/active agent. Per-agent `runtime_status.json` is still written. |
+| Surface                                    | State at time of writing                                                                                                 |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| MCP discovery and tool registration        | Process-global; the first agent to start wins the discovery slot. Full per-agent MCP registries are tracked in `#67605`. |
+| Terminal / sandbox env (`TERMINAL_*`)      | Global by allowlist; tools read it from the process environment.                                                         |
+| Built-in tool registry                     | Built-ins are process-global; plugin-registered tools are overlaid per agent via `hermes_home_key()`.                    |
+| Provider/capability registries             | Same hybrid overlay pattern (browser, image-gen, TTS, transcription, video-gen, web-search, secret sources).             |
+| HTTP listener, relay ingress, process lock | One per process, owned by the default/active agent. Per-agent `runtime_status.json` is still written.                    |
 
 ## Non-goals
 
-Multiplexing isolates *agents*; it does not authenticate or authorize *end
-users*. An agent is a configuration, not a person: the gateway trusts its
+Multiplexing isolates _agents_; it does not authenticate or authorize _end
+users_. An agent is a configuration, not a person: the gateway trusts its
 transport and its routing table to decide which agent an event belongs to.
 Request-level identity and per-user authorization above the agent layer are
 out of scope for this document.

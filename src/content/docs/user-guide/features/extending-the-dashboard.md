@@ -85,13 +85,13 @@ palette:
 
 调色板由三层颜色加一个暖光晕（warm-glow）颜色和一个噪点颗粒倍增器组成。Dashboard 的设计系统级联通过 CSS `color-mix()` 从这三层颜色派生出所有兼容 shadcn 的 token（card、popover、muted、border、primary、destructive、ring 等）。覆盖三个颜色即可级联影响整个 UI。
 
-| 键 | 描述 |
-|-----|-------------|
-| `palette.background` | 最深的画布颜色——通常接近黑色。驱动页面背景和卡片填充。 |
-| `palette.midground` | 主要文字和强调色。大多数 UI 外观读取此值（前景文字、按钮轮廓、焦点环）。 |
-| `palette.foreground` | 顶层高亮色。默认主题将其设为 alpha 为 0 的白色（不可见）；需要顶层亮色强调的主题可提高其 alpha 值。 |
-| `palette.warmGlow` | `rgba(...)` 字符串，用作 `<Backdrop />` 的晕光颜色。 |
-| `palette.noiseOpacity` | 0–1.2 的颗粒叠加层倍增器。越低越柔和，越高越粗粝。 |
+| 键                     | 描述                                                                                                |
+| ---------------------- | --------------------------------------------------------------------------------------------------- |
+| `palette.background`   | 最深的画布颜色——通常接近黑色。驱动页面背景和卡片填充。                                              |
+| `palette.midground`    | 主要文字和强调色。大多数 UI 外观读取此值（前景文字、按钮轮廓、焦点环）。                            |
+| `palette.foreground`   | 顶层高亮色。默认主题将其设为 alpha 为 0 的白色（不可见）；需要顶层亮色强调的主题可提高其 alpha 值。 |
+| `palette.warmGlow`     | `rgba(...)` 字符串，用作 `<Backdrop />` 的晕光颜色。                                                |
+| `palette.noiseOpacity` | 0–1.2 的颗粒叠加层倍增器。越低越柔和，越高越粗粝。                                                  |
 
 每层接受 `{hex: "#RRGGBB", alpha: 0.0–1.0}` 或裸十六进制字符串（alpha 默认为 1.0）。
 
@@ -100,25 +100,25 @@ palette:
   background:
     hex: "#05091a"
     alpha: 1.0
-  midground: "#d8f0ff"          # bare hex, alpha = 1.0
+  midground: "#d8f0ff" # bare hex, alpha = 1.0
   foreground:
     hex: "#ffffff"
-    alpha: 0                    # invisible top layer
+    alpha: 0 # invisible top layer
   warmGlow: "rgba(255, 199, 55, 0.24)"
   noiseOpacity: 0.7
 ```
 
 #### 字体排版
 
-| 键 | 类型 | 描述 |
-|-----|------|-------------|
-| `fontSans` | string | 正文的 CSS font-family 栈（应用于 `html`、`body`）。 |
-| `fontMono` | string | 代码块、`<code>`、`.font-mono` 工具类的 CSS font-family 栈。 |
-| `fontDisplay` | string | 可选的标题/展示字体栈。回退到 `fontSans`。 |
-| `fontUrl` | string | 可选的外部样式表 URL。在主题切换时以 `<link rel="stylesheet">` 注入 `<head>`。相同 URL 不会重复注入。支持 Google Fonts、Bunny Fonts、自托管 `@font-face` 样式表——任何可链接的资源均可。 |
-| `baseSize` | string | 根字体大小——控制 rem 比例。例如 `"14px"`、`"16px"`。 |
-| `lineHeight` | string | 默认行高。例如 `"1.5"`、`"1.65"`。 |
-| `letterSpacing` | string | 默认字间距。例如 `"0"`、`"0.01em"`、`"-0.01em"`。 |
+| 键              | 类型   | 描述                                                                                                                                                                                    |
+| --------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fontSans`      | string | 正文的 CSS font-family 栈（应用于 `html`、`body`）。                                                                                                                                    |
+| `fontMono`      | string | 代码块、`<code>`、`.font-mono` 工具类的 CSS font-family 栈。                                                                                                                            |
+| `fontDisplay`   | string | 可选的标题/展示字体栈。回退到 `fontSans`。                                                                                                                                              |
+| `fontUrl`       | string | 可选的外部样式表 URL。在主题切换时以 `<link rel="stylesheet">` 注入 `<head>`。相同 URL 不会重复注入。支持 Google Fonts、Bunny Fonts、自托管 `@font-face` 样式表——任何可链接的资源均可。 |
+| `baseSize`      | string | 根字体大小——控制 rem 比例。例如 `"14px"`、`"16px"`。                                                                                                                                    |
+| `lineHeight`    | string | 默认行高。例如 `"1.5"`、`"1.65"`。                                                                                                                                                      |
+| `letterSpacing` | string | 默认字间距。例如 `"0"`、`"0.01em"`、`"-0.01em"`。                                                                                                                                       |
 
 ```yaml
 typography:
@@ -133,10 +133,10 @@ typography:
 
 #### 布局
 
-| 键 | 值 | 描述 |
-|-----|--------|-------------|
-| `radius` | 任意 CSS 长度（`"0"`、`"0.25rem"`、`"0.5rem"`、`"1rem"` 等） | 圆角 token。映射到 `--radius` 并级联到 `--radius-sm/md/lg/xl`——所有圆角元素同步变化。 |
-| `density` | `compact` \| `comfortable` \| `spacious` | 间距倍增器，以 `--spacing-mul` CSS 变量形式应用。`compact = 0.85×`，`comfortable = 1.0×`（默认），`spacious = 1.2×`。缩放 Tailwind 的基础间距，因此 padding、gap 和 space-between 工具类均按比例调整。 |
+| 键        | 值                                                           | 描述                                                                                                                                                                                                   |
+| --------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `radius`  | 任意 CSS 长度（`"0"`、`"0.25rem"`、`"0.5rem"`、`"1rem"` 等） | 圆角 token。映射到 `--radius` 并级联到 `--radius-sm/md/lg/xl`——所有圆角元素同步变化。                                                                                                                  |
+| `density` | `compact` \| `comfortable` \| `spacious`                     | 间距倍增器，以 `--spacing-mul` CSS 变量形式应用。`compact = 0.85×`，`comfortable = 1.0×`（默认），`spacious = 1.2×`。缩放 Tailwind 的基础间距，因此 padding、gap 和 space-between 工具类均按比例调整。 |
 
 ```yaml
 layout:
@@ -148,11 +148,11 @@ layout:
 
 `layoutVariant` 选择整体 shell 布局。缺省时默认为 `"standard"`。
 
-| 变体 | 行为 |
-|---------|-----------|
-| `standard` | 单列，最大宽度 1600px（默认）。 |
-| `cockpit` | 左侧边栏轨道（260px）+ 主内容区。由插件通过 `sidebar` 插槽填充——参见 [Shell 插槽](#shell-slots)。没有插件时轨道显示占位符。 |
-| `tiled` | 取消最大宽度限制，页面可使用完整视口宽度。 |
+| 变体       | 行为                                                                                                                        |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `standard` | 单列，最大宽度 1600px（默认）。                                                                                             |
+| `cockpit`  | 左侧边栏轨道（260px）+ 主内容区。由插件通过 `sidebar` 插槽填充——参见 [Shell 插槽](#shell-slots)。没有插件时轨道显示占位符。 |
+| `tiled`    | 取消最大宽度限制，页面可使用完整视口宽度。                                                                                  |
 
 ```yaml
 layoutVariant: cockpit
@@ -166,14 +166,14 @@ layoutVariant: cockpit
 
 ```yaml
 assets:
-  bg: "https://example.com/hero-bg.jpg"           # auto-wired into <Backdrop />
-  hero: "/my-images/strike-freedom.png"           # for plugin sidebars
-  crest: "/my-images/crest.svg"                   # for header-left plugins
+  bg: "https://example.com/hero-bg.jpg" # auto-wired into <Backdrop />
+  hero: "/my-images/strike-freedom.png" # for plugin sidebars
+  crest: "/my-images/crest.svg" # for header-left plugins
   logo: "/my-images/logo.png"
   sidebar: "/my-images/rail.png"
   header: "/my-images/header-art.png"
   custom:
-    scanLines: "/my-images/scanlines.png"         # → --theme-asset-custom-scanLines
+    scanLines: "/my-images/scanlines.png" # → --theme-asset-custom-scanLines
 ```
 
 值接受：
@@ -189,7 +189,8 @@ assets:
 ```javascript
 // In a plugin slot
 const hero = getComputedStyle(document.documentElement)
-  .getPropertyValue("--theme-asset-hero").trim();
+  .getPropertyValue("--theme-asset-hero")
+  .trim();
 ```
 
 ### 组件外观覆盖
@@ -262,15 +263,15 @@ CSS 在主题应用时以单个带作用域的 `<style data-hermes-theme-css>` �
 
 每个内置主题都有自己的调色板、字体排版和布局——切换时产生的变化不仅限于颜色。
 
-| 主题 | 调色板 | 字体排版 | 布局 |
-|-------|---------|------------|--------|
-| **Hermes Teal**（`default`） | 深青色 + 奶油色 | 系统字体栈，15px | 0.5rem 圆角，comfortable |
-| **Hermes Teal (Large)**（`default-large`） | 同 default | 系统字体栈，18px，行高 1.65 | 0.5rem 圆角，spacious |
-| **Midnight**（`midnight`） | 深蓝紫色 | Inter + JetBrains Mono，14px | 0.75rem 圆角，comfortable |
-| **Ember**（`ember`） | 暖深红 + 古铜色 | Spectral（衬线）+ IBM Plex Mono，15px | 0.25rem 圆角，comfortable |
-| **Mono**（`mono`） | 灰度 | IBM Plex Sans + IBM Plex Mono，13px | 0 圆角，compact |
-| **Cyberpunk**（`cyberpunk`） | 黑底霓虹绿 | Share Tech Mono 全局，14px | 0 圆角，compact |
-| **Rosé**（`rose`） | 粉色 + 象牙色 | Fraunces（衬线）+ DM Mono，16px | 1rem 圆角，spacious |
+| 主题                                       | 调色板          | 字体排版                              | 布局                      |
+| ------------------------------------------ | --------------- | ------------------------------------- | ------------------------- |
+| **Hermes Teal**（`default`）               | 深青色 + 奶油色 | 系统字体栈，15px                      | 0.5rem 圆角，comfortable  |
+| **Hermes Teal (Large)**（`default-large`） | 同 default      | 系统字体栈，18px，行高 1.65           | 0.5rem 圆角，spacious     |
+| **Midnight**（`midnight`）                 | 深蓝紫色        | Inter + JetBrains Mono，14px          | 0.75rem 圆角，comfortable |
+| **Ember**（`ember`）                       | 暖深红 + 古铜色 | Spectral（衬线）+ IBM Plex Mono，15px | 0.25rem 圆角，comfortable |
+| **Mono**（`mono`）                         | 灰度            | IBM Plex Sans + IBM Plex Mono，13px   | 0 圆角，compact           |
+| **Cyberpunk**（`cyberpunk`）               | 黑底霓虹绿      | Share Tech Mono 全局，14px            | 0 圆角，compact           |
+| **Rosé**（`rose`）                         | 粉色 + 象牙色   | Fraunces（衬线）+ DM Mono，16px       | 1rem 圆角，spacious       |
 
 引用 Google Fonts 的主题（除 Hermes Teal 外均如此）会按需加载样式表——首次切换时会向 `<head>` 注入一个 `<link>` 标签。
 
@@ -301,7 +302,7 @@ palette:
 typography:
   fontSans: "Poppins, system-ui, sans-serif"
   fontMono: "Fira Code, ui-monospace, monospace"
-  fontDisplay: "Poppins, system-ui, sans-serif"   # optional
+  fontDisplay: "Poppins, system-ui, sans-serif" # optional
   fontUrl: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Fira+Code:wght@400;500&display=swap"
   baseSize: "15px"
   lineHeight: "1.6"
@@ -311,7 +312,7 @@ layout:
   radius: "0.75rem"
   density: comfortable
 
-layoutVariant: standard        # standard | cockpit | tiled
+layoutVariant: standard # standard | cockpit | tiled
 
 assets:
   bg: "https://example.com/ocean-bg.jpg"
@@ -382,12 +383,16 @@ mkdir -p ~/.hermes/plugins/my-plugin/dashboard/dist
   const { Card, CardHeader, CardTitle, CardContent } = SDK.components;
 
   function MyPage() {
-    return React.createElement(Card, null,
-      React.createElement(CardHeader, null,
-        React.createElement(CardTitle, null, "My Plugin"),
-      ),
-      React.createElement(CardContent, null,
-        React.createElement("p", { className: "text-sm text-muted-foreground" },
+    return React.createElement(
+      Card,
+      null,
+      React.createElement(CardHeader, null, React.createElement(CardTitle, null, "My Plugin")),
+      React.createElement(
+        CardContent,
+        null,
+        React.createElement(
+          "p",
+          { className: "text-sm text-muted-foreground" },
           "Hello from my custom dashboard tab.",
         ),
       ),
@@ -448,21 +453,21 @@ mkdir -p ~/.hermes/plugins/my-plugin/dashboard/dist
 }
 ```
 
-| 字段 | 必填 | 描述 |
-|-------|----------|-------------|
-| `name` | 是 | 唯一插件标识符。小写，可用连字符。用于 URL 和注册。 |
-| `label` | 是 | 导航标签页中显示的名称。 |
-| `description` | 否 | 简短描述（显示在 dashboard 管理界面）。 |
-| `icon` | 否 | Lucide 图标名称。默认为 `Puzzle`。未知名称回退到 `Puzzle`。 |
-| `version` | 否 | Semver 字符串。默认为 `0.0.0`。 |
-| `tab.path` | 是 | 标签页的 URL 路径（例如 `/my-plugin`）。 |
-| `tab.position` | 否 | 标签页插入位置。`"end"`（默认）、`"after:<path>"` 或 `"before:<path>"`——冒号后的值是目标标签页的**路径段**（无前导斜杠）。例如：`"after:skills"`、`"before:config"`。 |
-| `tab.override` | 否 | 设置为内置路由路径（`"/"`、`"/sessions"`、`"/config"` 等）以**替换**该页面，而非添加新标签页。参见[替换内置页面](#replacing-built-in-pages-taboverride)。 |
-| `tab.hidden` | 否 | 为 true 时，注册组件和所有插槽，但不向导航添加标签页。用于仅插槽插件。参见[仅插槽插件](#slot-only-plugins-tabhidden)。 |
-| `slots` | 否 | 此插件填充的命名 shell 插槽。**仅作文档说明**——实际注册通过 JS bundle 中的 `registerSlot()` 完成。在此列出插槽可使发现界面更具信息量。 |
-| `entry` | 是 | 相对于 `dashboard/` 的 JS bundle 路径。默认为 `dist/index.js`。 |
-| `css` | 否 | 以 `<link>` 标签注入的 CSS 文件路径。 |
-| `api` | 否 | 包含 FastAPI 路由的 Python 文件路径。挂载在 `/api/plugins/<name>/`。 |
+| 字段           | 必填 | 描述                                                                                                                                                                  |
+| -------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`         | 是   | 唯一插件标识符。小写，可用连字符。用于 URL 和注册。                                                                                                                   |
+| `label`        | 是   | 导航标签页中显示的名称。                                                                                                                                              |
+| `description`  | 否   | 简短描述（显示在 dashboard 管理界面）。                                                                                                                               |
+| `icon`         | 否   | Lucide 图标名称。默认为 `Puzzle`。未知名称回退到 `Puzzle`。                                                                                                           |
+| `version`      | 否   | Semver 字符串。默认为 `0.0.0`。                                                                                                                                       |
+| `tab.path`     | 是   | 标签页的 URL 路径（例如 `/my-plugin`）。                                                                                                                              |
+| `tab.position` | 否   | 标签页插入位置。`"end"`（默认）、`"after:<path>"` 或 `"before:<path>"`——冒号后的值是目标标签页的**路径段**（无前导斜杠）。例如：`"after:skills"`、`"before:config"`。 |
+| `tab.override` | 否   | 设置为内置路由路径（`"/"`、`"/sessions"`、`"/config"` 等）以**替换**该页面，而非添加新标签页。参见[替换内置页面](#replacing-built-in-pages-taboverride)。             |
+| `tab.hidden`   | 否   | 为 true 时，注册组件和所有插槽，但不向导航添加标签页。用于仅插槽插件。参见[仅插槽插件](#slot-only-plugins-tabhidden)。                                                |
+| `slots`        | 否   | 此插件填充的命名 shell 插槽。**仅作文档说明**——实际注册通过 JS bundle 中的 `registerSlot()` 完成。在此列出插槽可使发现界面更具信息量。                                |
+| `entry`        | 是   | 相对于 `dashboard/` 的 JS bundle 路径。默认为 `dist/index.js`。                                                                                                       |
+| `css`          | 否   | 以 `<link>` 标签注入的 CSS 文件路径。                                                                                                                                 |
+| `api`          | 否   | 包含 FastAPI 路由的 Python 文件路径。挂载在 `/api/plugins/<name>/`。                                                                                                  |
 
 #### 可用图标
 
@@ -480,43 +485,43 @@ mkdir -p ~/.hermes/plugins/my-plugin/dashboard/dist
 const SDK = window.__HERMES_PLUGIN_SDK__;
 
 // React + hooks
-SDK.React                    // the React instance
-SDK.hooks.useState
-SDK.hooks.useEffect
-SDK.hooks.useCallback
-SDK.hooks.useMemo
-SDK.hooks.useRef
-SDK.hooks.useContext
-SDK.hooks.createContext
+SDK.React; // the React instance
+SDK.hooks.useState;
+SDK.hooks.useEffect;
+SDK.hooks.useCallback;
+SDK.hooks.useMemo;
+SDK.hooks.useRef;
+SDK.hooks.useContext;
+SDK.hooks.createContext;
 
 // UI components (shadcn/ui primitives)
-SDK.components.Card
-SDK.components.CardHeader
-SDK.components.CardTitle
-SDK.components.CardContent
-SDK.components.Badge
-SDK.components.Button
-SDK.components.Input
-SDK.components.Label
-SDK.components.Select
-SDK.components.SelectOption
-SDK.components.Separator
-SDK.components.Tabs
-SDK.components.TabsList
-SDK.components.TabsTrigger
-SDK.components.PluginSlot    // render a named slot (useful for nested plugin UIs)
+SDK.components.Card;
+SDK.components.CardHeader;
+SDK.components.CardTitle;
+SDK.components.CardContent;
+SDK.components.Badge;
+SDK.components.Button;
+SDK.components.Input;
+SDK.components.Label;
+SDK.components.Select;
+SDK.components.SelectOption;
+SDK.components.Separator;
+SDK.components.Tabs;
+SDK.components.TabsList;
+SDK.components.TabsTrigger;
+SDK.components.PluginSlot; // render a named slot (useful for nested plugin UIs)
 
 // Hermes API client + raw fetcher
-SDK.api                      // typed client — getStatus, getSessions, getConfig, ...
-SDK.fetchJSON                // raw fetch for custom endpoints (plugin-registered routes)
+SDK.api; // typed client — getStatus, getSessions, getConfig, ...
+SDK.fetchJSON; // raw fetch for custom endpoints (plugin-registered routes)
 
 // Utilities
-SDK.utils.cn                 // Tailwind class merger (clsx + twMerge)
-SDK.utils.timeAgo            // "5m ago" from unix timestamp
-SDK.utils.isoTimeAgo         // "5m ago" from ISO string
+SDK.utils.cn; // Tailwind class merger (clsx + twMerge)
+SDK.utils.timeAgo; // "5m ago" from unix timestamp
+SDK.utils.isoTimeAgo; // "5m ago" from ISO string
 
 // Hooks
-SDK.useI18n                  // i18n hook for multi-language plugins
+SDK.useI18n; // i18n hook for multi-language plugins
 ```
 
 #### 调用插件的后端
@@ -556,40 +561,45 @@ window.__HERMES_PLUGINS__.registerSlot("my-plugin", "header-left", MyCrest);
 
 **Shell 全局插槽**（在应用外壳的任意位置渲染）：
 
-| 插槽 | 位置 |
-|------|----------|
-| `backdrop` | `<Backdrop />` 层叠栈内，噪点层之上。 |
-| `header-left` | 顶栏 Hermes 品牌之前。 |
-| `header-right` | 顶栏主题/语言切换器之前。 |
-| `header-banner` | 导航栏下方的全宽条带。 |
-| `sidebar` | Cockpit 侧边栏轨道——**仅在 `layoutVariant === "cockpit"` 时渲染**。 |
-| `pre-main` | 路由出口之上（`<main>` 内部）。 |
-| `post-main` | 路由出口之下（`<main>` 内部）。 |
-| `footer-left` | 底栏单元格内容（替换默认内容）。 |
-| `footer-right` | 底栏单元格内容（替换默认内容）。 |
-| `overlay` | 位于所有内容之上的固定定位层。适用于 `customCSS` 无法单独实现的外观效果（扫描线、晕影等）。 |
+| 插槽            | 位置                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------- |
+| `backdrop`      | `<Backdrop />` 层叠栈内，噪点层之上。                                                       |
+| `header-left`   | 顶栏 Hermes 品牌之前。                                                                      |
+| `header-right`  | 顶栏主题/语言切换器之前。                                                                   |
+| `header-banner` | 导航栏下方的全宽条带。                                                                      |
+| `sidebar`       | Cockpit 侧边栏轨道——**仅在 `layoutVariant === "cockpit"` 时渲染**。                         |
+| `pre-main`      | 路由出口之上（`<main>` 内部）。                                                             |
+| `post-main`     | 路由出口之下（`<main>` 内部）。                                                             |
+| `footer-left`   | 底栏单元格内容（替换默认内容）。                                                            |
+| `footer-right`  | 底栏单元格内容（替换默认内容）。                                                            |
+| `overlay`       | 位于所有内容之上的固定定位层。适用于 `customCSS` 无法单独实现的外观效果（扫描线、晕影等）。 |
 
 **页面级插槽**（仅在指定内置页面上渲染——用于向现有页面注入小部件、卡片或工具栏，而无需覆盖整个路由）：
 
-| 插槽 | 渲染位置 |
-|------|------------------|
-| `sessions:top` / `sessions:bottom` | `/sessions` 页面顶部 / 底部。 |
-| `analytics:top` / `analytics:bottom` | `/analytics` 页面顶部 / 底部。 |
-| `logs:top` / `logs:bottom` | `/logs` 顶部（过滤工具栏之上）/ 底部（日志查看器之下）。 |
-| `cron:top` / `cron:bottom` | `/cron` 页面顶部 / 底部。 |
-| `skills:top` / `skills:bottom` | `/skills` 页面顶部 / 底部。 |
-| `config:top` / `config:bottom` | `/config` 页面顶部 / 底部。 |
-| `env:top` / `env:bottom` | `/env`（Keys）页面顶部 / 底部。 |
-| `docs:top` / `docs:bottom` | `/docs` 顶部（iframe 之上）/ 底部。 |
-| `chat:top` / `chat:bottom` | `/chat` 顶部 / 底部（仅在启用嵌入式聊天时有效）。 |
+| 插槽                                 | 渲染位置                                                 |
+| ------------------------------------ | -------------------------------------------------------- |
+| `sessions:top` / `sessions:bottom`   | `/sessions` 页面顶部 / 底部。                            |
+| `analytics:top` / `analytics:bottom` | `/analytics` 页面顶部 / 底部。                           |
+| `logs:top` / `logs:bottom`           | `/logs` 顶部（过滤工具栏之上）/ 底部（日志查看器之下）。 |
+| `cron:top` / `cron:bottom`           | `/cron` 页面顶部 / 底部。                                |
+| `skills:top` / `skills:bottom`       | `/skills` 页面顶部 / 底部。                              |
+| `config:top` / `config:bottom`       | `/config` 页面顶部 / 底部。                              |
+| `env:top` / `env:bottom`             | `/env`（Keys）页面顶部 / 底部。                          |
+| `docs:top` / `docs:bottom`           | `/docs` 顶部（iframe 之上）/ 底部。                      |
+| `chat:top` / `chat:bottom`           | `/chat` 顶部 / 底部（仅在启用嵌入式聊天时有效）。        |
 
 示例——向 Sessions 页面顶部添加横幅卡片：
 
 ```javascript
 function PinnedSessionsBanner() {
-  return React.createElement(Card, null,
-    React.createElement(CardContent, { className: "py-2 text-xs" },
-      "Pinned note injected by my-plugin"),
+  return React.createElement(
+    Card,
+    null,
+    React.createElement(
+      CardContent,
+      { className: "py-2 text-xs" },
+      "Pinned note injected by my-plugin",
+    ),
   );
 }
 
@@ -660,14 +670,21 @@ Shell 只为上述插槽渲染 `<PluginSlot name="..." />`。注册表接受额�
   const { Card, CardContent } = SDK.components;
 
   function Banner() {
-    return React.createElement(Card, null,
-      React.createElement(CardContent, { className: "py-2 text-xs" },
-        "Remember to label important sessions before archiving."),
+    return React.createElement(
+      Card,
+      null,
+      React.createElement(
+        CardContent,
+        { className: "py-2 text-xs" },
+        "Remember to label important sessions before archiving.",
+      ),
     );
   }
 
   // Placeholder for the hidden tab.
-  window.__HERMES_PLUGINS__.register("session-notes", function () { return null; });
+  window.__HERMES_PLUGINS__.register("session-notes", function () {
+    return null;
+  });
 
   // The real work.
   window.__HERMES_PLUGINS__.registerSlot("session-notes", "sessions:top", Banner);
@@ -782,12 +799,12 @@ Dashboard 将每个 shadcn token 暴露为 `--color-*`，以及主题额外变�
 
 Dashboard 扫描三个目录中的 `dashboard/manifest.json`：
 
-| 优先级 | 目录 | 来源标签 |
-|----------|-----------|--------------|
-| 1（冲突时优先） | `~/.hermes/plugins/<name>/dashboard/` | `user` |
-| 2 | `<repo>/plugins/memory/<name>/dashboard/` | `bundled` |
-| 2 | `<repo>/plugins/<name>/dashboard/` | `bundled` |
-| 3 | `./.hermes/plugins/<name>/dashboard/` | `project`——仅在设置 `HERMES_ENABLE_PROJECT_PLUGINS` 时生效 |
+| 优先级          | 目录                                      | 来源标签                                                   |
+| --------------- | ----------------------------------------- | ---------------------------------------------------------- |
+| 1（冲突时优先） | `~/.hermes/plugins/<name>/dashboard/`     | `user`                                                     |
+| 2               | `<repo>/plugins/memory/<name>/dashboard/` | `bundled`                                                  |
+| 2               | `<repo>/plugins/<name>/dashboard/`        | `bundled`                                                  |
+| 3               | `./.hermes/plugins/<name>/dashboard/`     | `project`——仅在设置 `HERMES_ENABLE_PROJECT_PLUGINS` 时生效 |
 
 发现结果在每个 dashboard 进程中缓存。添加新插件后，可以：
 
@@ -848,27 +865,27 @@ cp -r hermes-example-plugins/strike-freedom-cockpit ~/.hermes/plugins/
 
 ### 主题端点
 
-| 端点 | 方法 | 描述 |
-|----------|--------|-------------|
-| `/api/dashboard/themes` | GET | 列出可用主题及当前激活名称。内置主题返回 `{name, label, description}`；用户主题还包含带有完整规范化主题对象的 `definition` 字段。 |
-| `/api/dashboard/theme` | PUT | 设置激活主题。请求体：`{"name": "midnight"}`。持久化到 `config.yaml` 的 `dashboard.theme` 下。 |
+| 端点                    | 方法 | 描述                                                                                                                              |
+| ----------------------- | ---- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/dashboard/themes` | GET  | 列出可用主题及当前激活名称。内置主题返回 `{name, label, description}`；用户主题还包含带有完整规范化主题对象的 `definition` 字段。 |
+| `/api/dashboard/theme`  | PUT  | 设置激活主题。请求体：`{"name": "midnight"}`。持久化到 `config.yaml` 的 `dashboard.theme` 下。                                    |
 
 ### 插件端点
 
-| 端点 | 方法 | 描述 |
-|----------|--------|-------------|
-| `/api/dashboard/plugins` | GET | 列出已发现的插件（含 manifest，去除内部字段）。 |
-| `/api/dashboard/plugins/rescan` | GET | 强制重新扫描插件目录，无需重启。 |
-| `/dashboard-plugins/<name>/<path>` | GET | 从插件的 `dashboard/` 目录提供静态资源。路径遍历已被阻止。 |
-| `/api/plugins/<name>/*` | * | 插件注册的后端路由。 |
+| 端点                               | 方法 | 描述                                                       |
+| ---------------------------------- | ---- | ---------------------------------------------------------- |
+| `/api/dashboard/plugins`           | GET  | 列出已发现的插件（含 manifest，去除内部字段）。            |
+| `/api/dashboard/plugins/rescan`    | GET  | 强制重新扫描插件目录，无需重启。                           |
+| `/dashboard-plugins/<name>/<path>` | GET  | 从插件的 `dashboard/` 目录提供静态资源。路径遍历已被阻止。 |
+| `/api/plugins/<name>/*`            | *    | 插件注册的后端路由。                                       |
 
 ### `window` 上的 SDK
 
-| 全局变量 | 类型 | 提供方 |
-|--------|------|----------|
-| `window.__HERMES_PLUGIN_SDK__` | object | `registry.ts` — React、hooks、UI 组件、API 客户端、工具函数。 |
-| `window.__HERMES_PLUGINS__.register(name, Component)` | function | 注册插件的主组件。 |
-| `window.__HERMES_PLUGINS__.registerSlot(name, slot, Component)` | function | 注册到命名 shell 插槽。 |
+| 全局变量                                                        | 类型     | 提供方                                                        |
+| --------------------------------------------------------------- | -------- | ------------------------------------------------------------- |
+| `window.__HERMES_PLUGIN_SDK__`                                  | object   | `registry.ts` — React、hooks、UI 组件、API 客户端、工具函数。 |
+| `window.__HERMES_PLUGINS__.register(name, Component)`           | function | 注册插件的主组件。                                            |
+| `window.__HERMES_PLUGINS__.registerSlot(name, slot, Component)` | function | 注册到命名 shell 插槽。                                       |
 
 ---
 
@@ -878,6 +895,7 @@ cp -r hermes-example-plugins/strike-freedom-cockpit ~/.hermes/plugins/
 检查文件是否在 `~/.hermes/dashboard-themes/` 中且以 `.yaml` 或 `.yml` 结尾。刷新页面。运行 `curl http://127.0.0.1:9119/api/dashboard/themes`——你的主题应出现在响应中。如果 YAML 有解析错误，dashboard 会记录到 `~/.hermes/logs/` 下的 `errors.log`。
 
 **我的插件标签页没有显示。**
+
 1. 检查 manifest 是否在 `~/.hermes/plugins/<name>/dashboard/manifest.json`（注意 `dashboard/` 子目录）。
 2. 运行 `curl http://127.0.0.1:9119/api/dashboard/plugins/rescan` 强制重新发现。
 3. 打开浏览器开发工具 → Network——确认 `manifest.json`、`index.js` 和任何 CSS 均无 404 加载成功。
@@ -888,6 +906,7 @@ cp -r hermes-example-plugins/strike-freedom-cockpit ~/.hermes/plugins/
 `sidebar` 插槽仅在激活主题设置了 `layoutVariant: cockpit` 时渲染。其他插槽始终渲染。如果你注册到某个插槽但没有命中，在 `registerSlot` 内添加 `console.log` 以确认插件 bundle 是否已运行。
 
 **插件后端路由返回 404。**
+
 1. 确认 manifest 中有 `"api": "plugin_api.py"` 且指向 `dashboard/` 内的现有文件。
 2. 重启 `hermes dashboard`——插件 API 路由在启动时挂载一次，**不会**在重新扫描时挂载。
 3. 检查 `plugin_api.py` 是否导出了模块级的 `router = APIRouter()`。其他导出名称不会被识别。

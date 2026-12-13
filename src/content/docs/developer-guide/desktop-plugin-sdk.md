@@ -67,11 +67,11 @@ plugin, and fail to resolve in a disk plugin). Capability comes in tiers:
 
 ## Two delivery modes
 
-| Mode | Where | Who | Build step |
-|------|-------|-----|------------|
-| **Disk** (recommended) | `$HERMES_HOME/desktop-plugins/<id>/plugin.js` | users, agents | none — plain ESM, loaded uncompiled |
-| **Unified package** | `$HERMES_HOME/plugins/<id>/desktop/plugin.js` | plugins that also ship agent-side code | none — same disk pipeline |
-| **Bundled** | `apps/desktop/src/plugins/<id>/plugin.tsx` | in-tree, shipped with the app | the app's own Vite build |
+| Mode                   | Where                                         | Who                                    | Build step                          |
+| ---------------------- | --------------------------------------------- | -------------------------------------- | ----------------------------------- |
+| **Disk** (recommended) | `$HERMES_HOME/desktop-plugins/<id>/plugin.js` | users, agents                          | none — plain ESM, loaded uncompiled |
+| **Unified package**    | `$HERMES_HOME/plugins/<id>/desktop/plugin.js` | plugins that also ship agent-side code | none — same disk pipeline           |
+| **Bundled**            | `apps/desktop/src/plugins/<id>/plugin.tsx`    | in-tree, shipped with the app          | the app's own Vite build            |
 
 All three take the same `HermesPlugin` contract, appear in **Capabilities → Plugins**,
 and enable/disable live. A unified package is just the disk door scanning inside
@@ -95,21 +95,21 @@ reads exactly as it did before the redesign. Each also has a **Simple** and an
 contribution area below renders in both shells, and core decides where. What
 moves is the place it lands:
 
-| Area | Classic | Redesign |
-|---|---|---|
-| `panes` | The pane tree: a pane stacks with its `placement` role's zone (left beside Sessions, right in the right column, bottom under the chat) or docks where `dock` says. | The same pane tree and placement rules. |
-| `panes` with `collapsible: true` | Leave the grid below 640px and reveal as an edge overlay. | Leave the grid below 1024px and open as a sheet past the rail; a plugin pane's sheet keeps the `width` it declared (up to the room a sheet may take). |
-| `routes` | A full page in the workspace pane. | A page painted over the kept chat (the chat stays mounted underneath). |
-| Page sizing | The page gets a block box with a definite height. | The same. Size your root with `h-full`; a `flex-1 min-h-0` root collapses to its content in both shells. |
-| `sidebar.nav` | A nav row in the sidebar. | A button on the 60px global rail: your `codicon`, your `label` as its tooltip, lit on your route and its sub-routes; right-click opens your Settings ▸ Plugins page. |
-| `sidebarNav.prefs` | Hide/order the nav rows. | The same ids on the rail (`capabilities`, `artifacts`, `cron`, plugin pages). Chats and Agents lead and Settings stays at the foot; `new-session` and `messaging` have no rail button. |
-| `sessionRow.leading` / `.trailing` | After the row's status dot / before its actions. | Inside the row's one button: before the title / before the age. [Keep them decorations](#session-rows--decorations--the-session-list-api). |
-| `sidebar.profileGroup.header` | Top of an expanded profile group (Sessions grouped by profile). | Under each expanded agent's heading in the Agents section; `route.connectionId` is that agent's machine. |
-| `titleBar.left` / `.center` / `.right`, `titleBar.tools.*` | The titlebar's clusters; unmounted while an overlay page (Settings, Agents, …) is open. | The band's clusters; kept mounted (hidden) while Agents, Routines or Settings is open, since those are everyday destinations. |
-| `workspace.pageHeader` | The workspace page header. | The same. |
-| `statusBar.left` / `.right` | The status bar (Advanced; Simple shows the bar only when it carries something that must stay reachable). | **Currently limited**: no status bar. Items are listed in the rail's **System** popover, under its collapsed System disclosure, in Advanced mode only. |
-| `themes` | Listed and painted. | Listed; the redesign paints its own layout tokens over a theme, and **theme CSS written against classic markup is currently limited** there. |
-| Composer areas, `modelMenu.row`, `palette`, `keybinds`, `chat.empty`, `transcript.*`, `kanban.card.badges`, `appearance.extra`, Settings ▸ Plugins pages, `layouts`, `host.openWorkspace` | Their surface. | The same surface in the redesign's frame. |
+| Area                                                                                                                                                                                      | Classic                                                                                                                                                            | Redesign                                                                                                                                                                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `panes`                                                                                                                                                                                   | The pane tree: a pane stacks with its `placement` role's zone (left beside Sessions, right in the right column, bottom under the chat) or docks where `dock` says. | The same pane tree and placement rules.                                                                                                                                                |
+| `panes` with `collapsible: true`                                                                                                                                                          | Leave the grid below 640px and reveal as an edge overlay.                                                                                                          | Leave the grid below 1024px and open as a sheet past the rail; a plugin pane's sheet keeps the `width` it declared (up to the room a sheet may take).                                  |
+| `routes`                                                                                                                                                                                  | A full page in the workspace pane.                                                                                                                                 | A page painted over the kept chat (the chat stays mounted underneath).                                                                                                                 |
+| Page sizing                                                                                                                                                                               | The page gets a block box with a definite height.                                                                                                                  | The same. Size your root with `h-full`; a `flex-1 min-h-0` root collapses to its content in both shells.                                                                               |
+| `sidebar.nav`                                                                                                                                                                             | A nav row in the sidebar.                                                                                                                                          | A button on the 60px global rail: your `codicon`, your `label` as its tooltip, lit on your route and its sub-routes; right-click opens your Settings ▸ Plugins page.                   |
+| `sidebarNav.prefs`                                                                                                                                                                        | Hide/order the nav rows.                                                                                                                                           | The same ids on the rail (`capabilities`, `artifacts`, `cron`, plugin pages). Chats and Agents lead and Settings stays at the foot; `new-session` and `messaging` have no rail button. |
+| `sessionRow.leading` / `.trailing`                                                                                                                                                        | After the row's status dot / before its actions.                                                                                                                   | Inside the row's one button: before the title / before the age. [Keep them decorations](#session-rows--decorations--the-session-list-api).                                             |
+| `sidebar.profileGroup.header`                                                                                                                                                             | Top of an expanded profile group (Sessions grouped by profile).                                                                                                    | Under each expanded agent's heading in the Agents section; `route.connectionId` is that agent's machine.                                                                               |
+| `titleBar.left` / `.center` / `.right`, `titleBar.tools.*`                                                                                                                                | The titlebar's clusters; unmounted while an overlay page (Settings, Agents, …) is open.                                                                            | The band's clusters; kept mounted (hidden) while Agents, Routines or Settings is open, since those are everyday destinations.                                                          |
+| `workspace.pageHeader`                                                                                                                                                                    | The workspace page header.                                                                                                                                         | The same.                                                                                                                                                                              |
+| `statusBar.left` / `.right`                                                                                                                                                               | The status bar (Advanced; Simple shows the bar only when it carries something that must stay reachable).                                                           | **Currently limited**: no status bar. Items are listed in the rail's **System** popover, under its collapsed System disclosure, in Advanced mode only.                                 |
+| `themes`                                                                                                                                                                                  | Listed and painted.                                                                                                                                                | Listed; the redesign paints its own layout tokens over a theme, and **theme CSS written against classic markup is currently limited** there.                                           |
+| Composer areas, `modelMenu.row`, `palette`, `keybinds`, `chat.empty`, `transcript.*`, `kanban.card.badges`, `appearance.extra`, Settings ▸ Plugins pages, `layouts`, `host.openWorkspace` | Their surface.                                                                                                                                                     | The same surface in the redesign's frame.                                                                                                                                              |
 
 Contracts that do not change with the shell:
 
@@ -136,52 +136,52 @@ or remote machine the window connects to. The folder name must equal the plugin 
 
 ```javascript
 // ~/.hermes/desktop-plugins/hello/plugin.js
-import { host, haptic, useValue } from '@hermes/plugin-sdk'
-import { jsx, jsxs } from 'react/jsx-runtime'
+import { host, haptic, useValue } from "@hermes/plugin-sdk";
+import { jsx, jsxs } from "react/jsx-runtime";
 
 function HelloPane() {
-  const gateway = useValue(host.state.gateway)
+  const gateway = useValue(host.state.gateway);
 
-  return jsxs('div', {
-    className: 'flex h-full flex-col gap-2 p-3 text-sm',
+  return jsxs("div", {
+    className: "flex h-full flex-col gap-2 p-3 text-sm",
     children: [
-      jsx('div', { className: 'font-medium', children: 'Hello, Hermes' }),
-      jsx('div', {
-        className: 'text-(--ui-text-tertiary)',
-        children: `gateway: ${gateway}`
-      })
-    ]
-  })
+      jsx("div", { className: "font-medium", children: "Hello, Hermes" }),
+      jsx("div", {
+        className: "text-(--ui-text-tertiary)",
+        children: `gateway: ${gateway}`,
+      }),
+    ],
+  });
 }
 
 export default {
-  id: 'hello', // must match the folder name
-  name: 'Hello',
+  id: "hello", // must match the folder name
+  name: "Hello",
   register(ctx) {
     ctx.register({
-      id: 'pane',
-      area: 'panes',
-      title: 'hello',
-      data: { placement: 'right', width: '260px' },
-      render: () => jsx(HelloPane, {})
-    })
+      id: "pane",
+      area: "panes",
+      title: "hello",
+      data: { placement: "right", width: "260px" },
+      render: () => jsx(HelloPane, {}),
+    });
     ctx.register({
-      id: 'chip',
-      area: 'statusBar.right',
+      id: "chip",
+      area: "statusBar.right",
       order: 130,
       render: () =>
-        jsx('button', {
-          type: 'button',
-          className: 'px-1.5 text-[0.6875rem] text-(--ui-text-tertiary)',
+        jsx("button", {
+          type: "button",
+          className: "px-1.5 text-[0.6875rem] text-(--ui-text-tertiary)",
           onClick: () => {
-            haptic('tap')
-            host.notify({ kind: 'info', message: 'Hello from my plugin!' })
+            haptic("tap");
+            host.notify({ kind: "info", message: "Hello from my plugin!" });
           },
-          children: 'hello'
-        })
-    })
-  }
-}
+          children: "hello",
+        }),
+    });
+  },
+};
 ```
 
 Save it. The app watches `desktop-plugins/`, loads the file within a few seconds,
@@ -203,18 +203,18 @@ A plugin default-exports a `HermesPlugin`:
 ```ts
 interface HermesPlugin {
   /** Stable slug — becomes the `plugin:<id>` source and the id namespace. */
-  id: string
+  id: string;
   /** Human name for Settings / about UI. Defaults to `id`. */
-  name?: string
+  name?: string;
   /** Registers on load when the user hasn't chosen (default true). Set false
    *  for opt-in plugins: they inventory in Capabilities ▸ Plugins, off until the
    *  user flips the switch. */
-  defaultEnabled?: boolean
+  defaultEnabled?: boolean;
   /** Sensitive doors this plugin uses, declared up front. Today:
    *  'preview.executeJavaScript' (ctx.preview). An undeclared door refuses. */
-  capabilities?: readonly string[]
+  capabilities?: readonly string[];
   /** Called once at load; wire contributions through `ctx`. */
-  register: (ctx: PluginContext) => void
+  register: (ctx: PluginContext) => void;
 }
 ```
 
@@ -226,36 +226,41 @@ collide.
 ```ts
 interface PluginContext {
   /** Resolved source tag, e.g. `'plugin:hello'`. */
-  readonly source: string
+  readonly source: string;
   /** Register one contribution (id namespaced, source stamped). Returns a disposer. */
-  register: (c: PluginContribution) => () => void
+  register: (c: PluginContribution) => () => void;
   /** Register several at once; the returned disposer removes all of them. */
-  registerMany: (cs: PluginContribution[]) => () => void
+  registerMany: (cs: PluginContribution[]) => () => void;
   /** Own entry (+ sub-pages) under Settings → Plugins. Removed on disable/unload. */
-  registerSettingsPage: (page: PluginSettingsPage) => () => void
+  registerSettingsPage: (page: PluginSettingsPage) => () => void;
   /** REST to this plugin's own backend namespace (`/api/plugins/<id>`). */
-  rest: <T>(path: string, opts?: PluginRestOptions) => Promise<T>
+  rest: <T>(path: string, opts?: PluginRestOptions) => Promise<T>;
   /** Live WebSocket to this plugin's own namespace. Returns a disposer. */
-  socket: (path: string, onMessage: (data: unknown) => void) => () => void
+  socket: (path: string, onMessage: (data: unknown) => void) => () => void;
   /** Gateway event stream by type (`'*'` = all). Tracked: removed on unload/reload/disable. */
-  onEvent: (type: string, listener: (event: GatewayEvent) => void) => () => void
+  onEvent: (type: string, listener: (event: GatewayEvent) => void) => () => void;
   /** Answer your own Python half's `ctx.request_client(...)` (see "Answering your Python half"). */
-  onRequest: (name: string, handler: (request: PluginRequest) => unknown) => () => void
+  onRequest: (name: string, handler: (request: PluginRequest) => unknown) => () => void;
   /** Any other cleanup to run on unload/reload/disable (store subscriptions, injected DOM). */
-  onDispose: (fn: () => void) => void
+  onDispose: (fn: () => void) => void;
   /** Scoped timers and DOM listeners — cleared with the plugin. Each returns a disposer. */
-  setTimeout: (fn: () => void, ms: number) => () => void
-  setInterval: (fn: () => void, ms: number) => () => void
-  addEventListener: (target: EventTarget, type: string, listener: EventListener, options?: AddEventListenerOptions | boolean) => () => void
+  setTimeout: (fn: () => void, ms: number) => () => void;
+  setInterval: (fn: () => void, ms: number) => () => void;
+  addEventListener: (
+    target: EventTarget,
+    type: string,
+    listener: EventListener,
+    options?: AddEventListenerOptions | boolean,
+  ) => () => void;
   /** The curated OS door: native notification, open-external, reveal-in-file-manager, clipboard. */
-  os: PluginOs
+  os: PluginOs;
   /** Lines in the core pet's speech bubble, attributed to this plugin (see "Pet bubble"). */
-  pet: PluginPet
+  pet: PluginPet;
   /** Script in the preview Browser page — declared capability + per-origin user consent
    *  (see "Preview page scripts"). */
-  preview: PluginPreview
+  preview: PluginPreview;
   /** Plugin-scoped JSON persistence (keys live under `hermes.plugin.<id>.`). */
-  storage: PluginStorage
+  storage: PluginStorage;
 }
 ```
 
@@ -263,14 +268,14 @@ A **contribution** is the one primitive every surface shares:
 
 ```ts
 interface Contribution {
-  id: string          // you write the local id; the host namespaces it
-  area: string        // WHERE it goes (a contribution-area constant)
-  title?: string
-  order?: number      // sort within the area (lower = earlier)
-  when?: () => boolean // dynamic visibility; re-evaluated by the area
-  enabled?: boolean
-  render?: () => ReactNode  // the component to mount
-  data?: unknown      // area-specific payload (see the cookbook)
+  id: string; // you write the local id; the host namespaces it
+  area: string; // WHERE it goes (a contribution-area constant)
+  title?: string;
+  order?: number; // sort within the area (lower = earlier)
+  when?: () => boolean; // dynamic visibility; re-evaluated by the area
+  enabled?: boolean;
+  render?: () => ReactNode; // the component to mount
+  data?: unknown; // area-specific payload (see the cookbook)
 }
 ```
 
@@ -280,23 +285,23 @@ You provide `render`, `data`, or both, depending on the area.
 
 Import the area constants from the SDK; each area has its own `data` payload.
 
-| Surface | `area` | You provide |
-|---------|--------|-------------|
-| Layout pane | `PANES_AREA` (`'panes'`) | `title` + `render` + `data: { placement, dock?, width?, height? }` |
-| Full page | `ROUTES_AREA` | `data: { path }` + `render` |
-| Sidebar nav | `SIDEBAR_NAV_AREA` | `data: { path, label, codicon }` |
-| Status bar | `STATUSBAR_AREAS.left` / `.right` | `render` (or `data` as `StatusbarItem`) |
-| Title bar | `TITLEBAR_AREAS.left` / `.center` / `.right` | `data` as `TitlebarTool`, or a mount-scoped `<Contribute>` |
-| Page header | `WORKSPACE_PAGE_HEADER_AREA` | `<WorkspacePageHeaderControl>` inside your page (inline in a split tile) |
-| ⌘K palette | `PALETTE_AREA` | `data: PaletteContribution` |
-| Keybind | `KEYBINDS_AREA` | `data: KeybindContribution` |
-| Theme | `THEMES_AREA` | `data` as a `DesktopTheme` |
-| Composer | `COMPOSER_AREAS.*` | render slots, or middleware / attachment providers |
-| Model menu rows | `MODEL_MENU_ROW_AREA` | `data: ModelMenuRowContribution` — a leading icon / trailing badge per model |
-| Kanban card badges | `KANBAN_CARD_AREAS.badges` | `data: KanbanCardBadgeContribution` — short text labels per card, painted by the board |
-| Appearance settings | `APPEARANCE_AREAS.extra` | `render` — controls appended to Settings → Appearance |
-| Tool media | `TOOL_MEDIA_RENDERER_AREA` (`'transcript.toolMedia'`) | `data: { tools, render }` — draw the `MEDIA:` files your package's own tools produced ([Tool media renderers](#tool-media-renderers)) |
-| Plugin settings page | `SETTINGS_PLUGINS_AREA` (`'settings.plugins'`) | Use `ctx.registerSettingsPage({ id, title, render, icon?, order?, children? })` — your own entry (with sub-pages) under Settings → Plugins |
+| Surface              | `area`                                                | You provide                                                                                                                                |
+| -------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Layout pane          | `PANES_AREA` (`'panes'`)                              | `title` + `render` + `data: { placement, dock?, width?, height? }`                                                                         |
+| Full page            | `ROUTES_AREA`                                         | `data: { path }` + `render`                                                                                                                |
+| Sidebar nav          | `SIDEBAR_NAV_AREA`                                    | `data: { path, label, codicon }`                                                                                                           |
+| Status bar           | `STATUSBAR_AREAS.left` / `.right`                     | `render` (or `data` as `StatusbarItem`)                                                                                                    |
+| Title bar            | `TITLEBAR_AREAS.left` / `.center` / `.right`          | `data` as `TitlebarTool`, or a mount-scoped `<Contribute>`                                                                                 |
+| Page header          | `WORKSPACE_PAGE_HEADER_AREA`                          | `<WorkspacePageHeaderControl>` inside your page (inline in a split tile)                                                                   |
+| ⌘K palette           | `PALETTE_AREA`                                        | `data: PaletteContribution`                                                                                                                |
+| Keybind              | `KEYBINDS_AREA`                                       | `data: KeybindContribution`                                                                                                                |
+| Theme                | `THEMES_AREA`                                         | `data` as a `DesktopTheme`                                                                                                                 |
+| Composer             | `COMPOSER_AREAS.*`                                    | render slots, or middleware / attachment providers                                                                                         |
+| Model menu rows      | `MODEL_MENU_ROW_AREA`                                 | `data: ModelMenuRowContribution` — a leading icon / trailing badge per model                                                               |
+| Kanban card badges   | `KANBAN_CARD_AREAS.badges`                            | `data: KanbanCardBadgeContribution` — short text labels per card, painted by the board                                                     |
+| Appearance settings  | `APPEARANCE_AREAS.extra`                              | `render` — controls appended to Settings → Appearance                                                                                      |
+| Tool media           | `TOOL_MEDIA_RENDERER_AREA` (`'transcript.toolMedia'`) | `data: { tools, render }` — draw the `MEDIA:` files your package's own tools produced ([Tool media renderers](#tool-media-renderers))      |
+| Plugin settings page | `SETTINGS_PLUGINS_AREA` (`'settings.plugins'`)        | Use `ctx.registerSettingsPage({ id, title, render, icon?, order?, children? })` — your own entry (with sub-pages) under Settings → Plugins |
 
 ### Panes
 
@@ -306,12 +311,12 @@ afterward.
 
 ```javascript
 ctx.register({
-  id: 'pane',
-  area: 'panes',
-  title: 'my pane',
-  data: { placement: 'right', width: '260px' },
-  render: () => jsx(MyPane, {})
-})
+  id: "pane",
+  area: "panes",
+  title: "my pane",
+  data: { placement: "right", width: "260px" },
+  render: () => jsx(MyPane, {}),
+});
 ```
 
 `placement` is `'main' | 'left' | 'right' | 'top' | 'bottom'`. To land on a
@@ -344,21 +349,21 @@ A route mounts a full page in the workspace pane, like any built-in view. Pair i
 with a sidebar nav row (and/or a palette command) to make it reachable.
 
 ```javascript
-import { ROUTES_AREA, SIDEBAR_NAV_AREA } from '@hermes/plugin-sdk'
+import { ROUTES_AREA, SIDEBAR_NAV_AREA } from "@hermes/plugin-sdk";
 
 ctx.registerMany([
   {
-    id: 'page',
+    id: "page",
     area: ROUTES_AREA,
-    data: { path: '/my-page' },
-    render: () => jsx(MyPage, {})
+    data: { path: "/my-page" },
+    render: () => jsx(MyPage, {}),
   },
   {
-    id: 'nav',
+    id: "nav",
     area: SIDEBAR_NAV_AREA,
-    data: { path: '/my-page', label: 'My Page', codicon: 'project' }
-  }
-])
+    data: { path: "/my-page", label: "My Page", codicon: "project" },
+  },
+]);
 ```
 
 `codicon` is a [VS Code codicon](https://microsoft.github.io/vscode-codicons/dist/codicon.html)
@@ -371,14 +376,14 @@ Simplest is a `render` function; for a plain button use `data` as a
 `StatusbarItem` (`{ id, label?, icon?, detail?, variant?, menuItems?, … }`).
 
 ```javascript
-import { STATUSBAR_AREAS, TITLEBAR_AREAS } from '@hermes/plugin-sdk'
+import { STATUSBAR_AREAS, TITLEBAR_AREAS } from "@hermes/plugin-sdk";
 
 ctx.register({
-  id: 'count',
+  id: "count",
   area: STATUSBAR_AREAS.right,
   order: 120,
-  render: () => jsx(MyStatus, {})
-})
+  render: () => jsx(MyStatus, {}),
+});
 ```
 
 Title-bar tools live in `TITLEBAR_AREAS.left | .center | .right` as `TitlebarTool`
@@ -403,31 +408,31 @@ shows up in the workspace pane.
 ### Palette commands and keybinds
 
 ```javascript
-import { PALETTE_AREA, KEYBINDS_AREA } from '@hermes/plugin-sdk'
+import { PALETTE_AREA, KEYBINDS_AREA } from "@hermes/plugin-sdk";
 
 ctx.registerMany([
   {
-    id: 'open',
+    id: "open",
     area: PALETTE_AREA,
     data: {
-      id: 'my-page.open',
-      label: 'Open My Page',
-      keywords: ['my', 'page'],
-      run: () => host.navigate('/my-page')
-    }
+      id: "my-page.open",
+      label: "Open My Page",
+      keywords: ["my", "page"],
+      run: () => host.navigate("/my-page"),
+    },
   },
   {
-    id: 'refresh',
+    id: "refresh",
     area: KEYBINDS_AREA,
     data: {
-      id: 'my-page.refresh',
-      label: 'Refresh My Page',
-      category: 'My Plugin',
-      defaults: ['mod+shift+r'],
-      run: () => void doRefresh()
-    }
-  }
-])
+      id: "my-page.refresh",
+      label: "Refresh My Page",
+      category: "My Plugin",
+      defaults: ["mod+shift+r"],
+      run: () => void doRefresh(),
+    },
+  },
+]);
 ```
 
 Keybinds are user-rebindable in settings; `defaults` is just the initial binding.
@@ -443,9 +448,9 @@ A theme contribution ships a full `DesktopTheme` as its `data` (name, label,
 colors, …). It appears in the theme picker like a built-in.
 
 ```javascript
-import { THEMES_AREA } from '@hermes/plugin-sdk'
+import { THEMES_AREA } from "@hermes/plugin-sdk";
 
-ctx.register({ id: 'noir', area: THEMES_AREA, data: myDesktopTheme })
+ctx.register({ id: "noir", area: THEMES_AREA, data: myDesktopTheme });
 ```
 
 Registering a theme lists it; it does not select it. `useTheme()` reads the
@@ -453,16 +458,16 @@ painted appearance (`theme`, `themeName`, `availableThemes`, `resolvedMode`) and
 changes it (`setTheme`, `setMode`, `previewTheme`) from a component:
 
 ```javascript
-import { Button, useTheme } from '@hermes/plugin-sdk'
+import { Button, useTheme } from "@hermes/plugin-sdk";
 
 function ThemePicker() {
-  const { availableThemes, setTheme, themeName } = useTheme()
+  const { availableThemes, setTheme, themeName } = useTheme();
 
-  return availableThemes.map(t => (
+  return availableThemes.map((t) => (
     <Button key={t.name} disabled={t.name === themeName} onClick={() => setTheme(t.name)}>
       {t.label}
     </Button>
-  ))
+  ));
 }
 ```
 
@@ -473,17 +478,17 @@ coerced to the default skin, so the return value doubles as the availability
 check and a wrong name can never silently reset someone's appearance:
 
 ```javascript
-import { host, requestTheme } from '@hermes/plugin-sdk'
+import { host, requestTheme } from "@hermes/plugin-sdk";
 
-host.onEvent('gateway.ready', () => {
-  if (!requestTheme('noir')) {
-    host.notifyError('Connected, but the noir theme is not installed.')
+host.onEvent("gateway.ready", () => {
+  if (!requestTheme("noir")) {
+    host.notifyError("Connected, but the noir theme is not installed.");
   }
-})
+});
 ```
 
 Both doors persist per agent, so a plugin-driven switch sticks exactly like a
-manual pick. To tint the *active* theme rather than replace it, use
+manual pick. To tint the _active_ theme rather than replace it, use
 `setAccentOverride(hex)` and clear it in `ctx.onDispose` — the official
 [Accent Picker](https://github.com/NousResearch/hermes-official-plugins/tree/main/accent-picker)
 plugin is the worked example (it is also a complete, installable disk plugin).
@@ -503,7 +508,9 @@ then removes it.
 :root[data-hermes-theme="noir"] [data-chat-surface] [data-slot="aui_thread-viewport"] {
   transition: opacity 0.12s ease-out;
 }
-:root[data-hermes-theme="noir"] [data-chat-surface][data-session-switching] [data-slot="aui_thread-viewport"] {
+:root[data-hermes-theme="noir"]
+  [data-chat-surface][data-session-switching]
+  [data-slot="aui_thread-viewport"] {
   opacity: 0;
   transition: none;
 }
@@ -549,43 +556,48 @@ style and keyboard-navigate like the built-in ones; a plugin never touches the
 menu's DOM.
 
 ```javascript
-import { COMPOSER_AREAS, host } from '@hermes/plugin-sdk'
+import { COMPOSER_AREAS, host } from "@hermes/plugin-sdk";
 
 ctx.register({
-  id: 'spelling',
+  id: "spelling",
   area: COMPOSER_AREAS.contextMenu,
   data: {
     // context = { word: string | null, selection: string } — nothing else.
     items: ({ word }) => {
-      if (!word || isKnown(word)) return []
+      if (!word || isKnown(word)) return [];
 
       return [
-        ...suggest(word).slice(0, 5).map(suggestion => ({
-          label: suggestion,
-          // Runs after the menu closed, with the caret back in the composer.
-          onSelect: action => action.replaceWord(suggestion)
-        })),
-        { label: ctx.i18n.t('addToDictionary'), onSelect: () => void host.spellcheck.addWord(word) }
-      ]
-    }
-  }
-})
+        ...suggest(word)
+          .slice(0, 5)
+          .map((suggestion) => ({
+            label: suggestion,
+            // Runs after the menu closed, with the caret back in the composer.
+            onSelect: (action) => action.replaceWord(suggestion),
+          })),
+        {
+          label: ctx.i18n.t("addToDictionary"),
+          onSelect: () => void host.spellcheck.addWord(word),
+        },
+      ];
+    },
+  },
+});
 ```
 
 ```ts
 interface ComposerContextMenuContext {
-  word: string | null // the word under the caret (or at the selection's start)
-  selection: string // the selected composer text, '' when the caret is collapsed
+  word: string | null; // the word under the caret (or at the selection's start)
+  selection: string; // the selected composer text, '' when the caret is collapsed
 }
 
 interface ComposerContextMenuItem {
-  label: string // plain text: controls/bidi overrides stripped, clamped to 80 chars
-  disabled?: boolean
-  onSelect: (action: ComposerContextMenuAction) => void
+  label: string; // plain text: controls/bidi overrides stripped, clamped to 80 chars
+  disabled?: boolean;
+  onSelect: (action: ComposerContextMenuAction) => void;
 }
 
 interface ComposerContextMenuAction extends ComposerContextMenuContext {
-  replaceWord(text: string): boolean // one line, <= 200 chars
+  replaceWord(text: string): boolean; // one line, <= 200 chars
 }
 ```
 
@@ -634,32 +646,32 @@ composer, in the primary pane or a tile; `'new'` = the fresh draft that has no
 session id yet.
 
 ```javascript
-import { host } from '@hermes/plugin-sdk'
+import { host } from "@hermes/plugin-sdk";
 
 // Append to the active composer (modes: 'block' | 'inline' | 'prefix';
 // 'prefix' seats a slash command at the start). Acknowledged like setDraft:
 // true when a mounted surface applied the text, false when the text is blank
 // or no live surface answers for the address.
-const inserted = await host.composer.insertText(null, 'draft note', { mode: 'inline' })
+const inserted = await host.composer.insertText(null, "draft note", { mode: "inline" });
 
 // Replace a session's whole draft — '@'-ref and '/command' tokens hydrate
 // into chips exactly like an official paste. False when no mounted surface
 // answers (an unmounted session is never half-written).
-const ok = await host.composer.setDraft('sess-1', 'plan:\n- @file:src/app.ts')
+const ok = await host.composer.setDraft("sess-1", "plan:\n- @file:src/app.ts");
 
 // Read the live draft: the mounted surface's in-DOM text (unsaved keystrokes
 // included), falling back to the debounced persisted stash. Null when nothing
 // holds it.
-const text = await host.composer.getDraft('sess-1')
+const text = await host.composer.getDraft("sess-1");
 
 // Send as if the user typed + pressed Enter. Fail-closed like the app's own
 // panels: no visible surface for the address → false, never a broadcast.
-const sent = host.composer.submit('sess-1', 'ship it')
+const sent = host.composer.submit("sess-1", "ship it");
 
 // Put the caret in a composer (same addressing). insertText/setDraft already
 // focus a visible surface they paint; use this to return the caret after a
 // plugin popover closes or from a "go to input" keybind.
-host.composer.focus(null)
+host.composer.focus(null);
 ```
 
 ```ts
@@ -692,15 +704,15 @@ plugin write can never land in another session's composer.
 **Migrating off DOM reach-in** (the held catalog plugins that motivated this API
 and its siblings; the pet-wallet row uses the [pet bubble](#pet-bubble) door):
 
-| Plugin | Was | Now |
-|---|---|---|
-| next-prompt (#120660) | `window.dispatchEvent(new CustomEvent('hermes:composer-insert', …))` + a `setTimeout` `hermes:composer-focus`; `[data-composer-target]`/`[data-pane-hidden]` scan for the visible target | `await host.composer.insertText(null, suggestion.text, { mode: 'block' })`, then `host.composer.focus(null)` if the pill lost the caret |
-| prompt-snippets (#116030) | same `hermes:composer-insert` event; `[data-slot="composer-input"]`/ProseMirror `textContent` + synthetic `InputEvent` fallback; `surfaceEditorEl().focus()` | `host.composer.insertText(sid, text, { mode: 'block' })`; `setDraft(sid, (await getDraft(sid) ?? '') + '\n' + text)` replaces the fallback; `host.composer.focus(sid)` — `sid = host.state.focusedSessionId.get()` |
-| prompt-enhancer (#116031) | walks the editor's child nodes to serialize, rebuilds chip DOM, `replaceChildren` + synthetic `InputEvent` | `const draft = await host.composer.getDraft(sid)` → transform → `await host.composer.setDraft(sid, enhanced)` (chips hydrate app-side); revert is another `setDraft` |
-| memory-review (#115966) | `host.request('slash.exec', { session_id, command })` for `/memory …` — already SDK-only | optional: `host.composer.insertText(sid, '/memory pending', { mode: 'prefix' })` to seat the command for the user instead of executing it |
-| intelligent-tool-break (#115964) | "Message" button only toasts "type /break" (no composer write) | `host.composer.setDraft(host.state.focusedSessionId.get(), '/break ')` then `host.composer.focus(null)` restores the intended behaviour |
-| pet-wallet (#135178) | `document.querySelector('canvas[aria-label$=" pet"]')` to find the core pet, a `position:fixed; z-index:9999` overlay on `document.body` that follows it every frame, document-wide capture-phase pointer listeners | `ctx.pet.say(text, { id: 'balance', tone?, ttlMs? })` — the core bubble shows it over the pet, in-window and popped out, labelled with the plugin name; `ctx.pet.visible` tells you when there is no pet so you can fall back to your status-bar chip |
-| browser-toggle | `document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'L', ctrlKey: true, shiftKey: true, … }))` to fake the built-in browser-panel shortcut; silently stops working when the user rebinds or unbinds it | `ctx.runAction('view.showBrowser')` — runs the same handler as the shortcut and the palette entry, whatever the binding ([run app actions](#run-app-actions)) |
+| Plugin                           | Was                                                                                                                                                                                                                 | Now                                                                                                                                                                                                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| next-prompt (#120660)            | `window.dispatchEvent(new CustomEvent('hermes:composer-insert', …))` + a `setTimeout` `hermes:composer-focus`; `[data-composer-target]`/`[data-pane-hidden]` scan for the visible target                            | `await host.composer.insertText(null, suggestion.text, { mode: 'block' })`, then `host.composer.focus(null)` if the pill lost the caret                                                                                                               |
+| prompt-snippets (#116030)        | same `hermes:composer-insert` event; `[data-slot="composer-input"]`/ProseMirror `textContent` + synthetic `InputEvent` fallback; `surfaceEditorEl().focus()`                                                        | `host.composer.insertText(sid, text, { mode: 'block' })`; `setDraft(sid, (await getDraft(sid) ?? '') + '\n' + text)` replaces the fallback; `host.composer.focus(sid)` — `sid = host.state.focusedSessionId.get()`                                    |
+| prompt-enhancer (#116031)        | walks the editor's child nodes to serialize, rebuilds chip DOM, `replaceChildren` + synthetic `InputEvent`                                                                                                          | `const draft = await host.composer.getDraft(sid)` → transform → `await host.composer.setDraft(sid, enhanced)` (chips hydrate app-side); revert is another `setDraft`                                                                                  |
+| memory-review (#115966)          | `host.request('slash.exec', { session_id, command })` for `/memory …` — already SDK-only                                                                                                                            | optional: `host.composer.insertText(sid, '/memory pending', { mode: 'prefix' })` to seat the command for the user instead of executing it                                                                                                             |
+| intelligent-tool-break (#115964) | "Message" button only toasts "type /break" (no composer write)                                                                                                                                                      | `host.composer.setDraft(host.state.focusedSessionId.get(), '/break ')` then `host.composer.focus(null)` restores the intended behaviour                                                                                                               |
+| pet-wallet (#135178)             | `document.querySelector('canvas[aria-label$=" pet"]')` to find the core pet, a `position:fixed; z-index:9999` overlay on `document.body` that follows it every frame, document-wide capture-phase pointer listeners | `ctx.pet.say(text, { id: 'balance', tone?, ttlMs? })` — the core bubble shows it over the pet, in-window and popped out, labelled with the plugin name; `ctx.pet.visible` tells you when there is no pet so you can fall back to your status-bar chip |
+| browser-toggle                   | `document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'L', ctrlKey: true, shiftKey: true, … }))` to fake the built-in browser-panel shortcut; silently stops working when the user rebinds or unbinds it | `ctx.runAction('view.showBrowser')` — runs the same handler as the shortcut and the palette entry, whatever the binding ([run app actions](#run-app-actions))                                                                                         |
 
 `sessionId` in the table is the id the plugin's UI is bound to; for a composer
 slot render it is `host.state.focusedSessionId.get()`.
@@ -712,25 +724,43 @@ type-to-focus, the focus and dictation keys, `host.composer` verbs addressed to 
 unfocused image pastes.
 
 ```tsx
-import { DictationStrip, useActiveComposerClaim, useSurfaceDictation } from '@hermes/plugin-sdk'
+import { DictationStrip, useActiveComposerClaim, useSurfaceDictation } from "@hermes/plugin-sdk";
 
 // owner: the connection and profile your surface belongs to (recording, STT settings, transcription)
-const dictation = useSurfaceDictation({ focusInput, onTranscript: text => append(text), owner })
+const dictation = useSurfaceDictation({ focusInput, onTranscript: (text) => append(text), owner });
 
 const { holds } = useActiveComposerClaim(surfaceRef, {
-  target: 'my-plugin:room-1',
-  focus: typeChar => { input.focus(); if (typeChar) append(typeChar) },
-  insert: (text, mode) => { append(text); return true },
-  draft: { read: () => draft, write: text => { setDraft(text); return true } },
+  target: "my-plugin:room-1",
+  focus: (typeChar) => {
+    input.focus();
+    if (typeChar) append(typeChar);
+  },
+  insert: (text, mode) => {
+    append(text);
+    return true;
+  },
+  draft: {
+    read: () => draft,
+    write: (text) => {
+      setDraft(text);
+      return true;
+    },
+  },
   dictate: dictation.dictate,
   escape: true, // your own Escape handler stops or dismisses
-  available: feature => !locked // withdraw a feature for a moment
-})
+  available: (feature) => !locked, // withdraw a feature for a moment
+});
 
-{dictation.status !== 'idle' && (
-  <DictationStrip activity={dictation.activity} cancel={dictation.cancel}
-    onStop={dictation.dictate} onStopAndSend={dictation.stopAndSend} />
-)}
+{
+  dictation.status !== "idle" && (
+    <DictationStrip
+      activity={dictation.activity}
+      cancel={dictation.cancel}
+      onStop={dictation.dictate}
+      onStopAndSend={dictation.stopAndSend}
+    />
+  );
+}
 ```
 
 A click or focus inside `surfaceRef` claims the key, and one anywhere else hands it back. A dialog, menu, popover or the command palette opened over the surface does not count as leaving it. It also
@@ -835,26 +865,33 @@ MutationObserver text-rewriting plugins do today.
 #### Model pill label providers
 
 ```ts
-import { COMPOSER_AREAS, type ComposerModelPillContext, type ComposerModelPillProvider } from '@hermes/plugin-sdk'
+import {
+  COMPOSER_AREAS,
+  type ComposerModelPillContext,
+  type ComposerModelPillProvider,
+} from "@hermes/plugin-sdk";
 
 interface ComposerModelPillContext {
-  model: string            // the model slug the pill would show
-  reasoningEffort: string  // the session's live effort level, '' when the model has none
-  compact: boolean         // floating-composer mode: chevron only, providers are NOT consulted
+  model: string; // the model slug the pill would show
+  reasoningEffort: string; // the session's live effort level, '' when the model has none
+  compact: boolean; // floating-composer mode: chevron only, providers are NOT consulted
 }
 interface ComposerModelPillProvider {
-  label: (ctx: ComposerModelPillContext) => string | null
+  label: (ctx: ComposerModelPillContext) => string | null;
 }
 
 ctx.register({
   area: COMPOSER_AREAS.modelPill,
-  id: 'my-label',
-  data: { label: ({ model, reasoningEffort }) => reasoningEffort ? `${model} · ${reasoningEffort}` : null } satisfies ComposerModelPillProvider
-})
+  id: "my-label",
+  data: {
+    label: ({ model, reasoningEffort }) =>
+      reasoningEffort ? `${model} · ${reasoningEffort}` : null,
+  } satisfies ComposerModelPillProvider,
+});
 ```
 
-**Arbitration.** Providers are consulted in registry order and the *first
-non-empty string wins*; later providers are not called. Anything else declines
+**Arbitration.** Providers are consulted in registry order and the _first
+non-empty string wins_; later providers are not called. Anything else declines
 and the next provider is asked: `null`, `''`, a whitespace-only string, and any
 non-string value (an object, array or number is never rendered — the label is
 placed straight into JSX). A provider that **throws** also declines — the error
@@ -960,36 +997,42 @@ board's, and the row takes no space on cards no plugin has a badge for.
 import {
   KANBAN_CARD_AREAS,
   KANBAN_CARD_BADGE_HUES,
-  type KanbanCardBadgeContribution
-} from '@hermes/plugin-sdk'
+  type KanbanCardBadgeContribution,
+} from "@hermes/plugin-sdk";
 
-interface KanbanCard {            // frozen; identity and routing fields only
-  id: string                      // task id (t_…): key your own per-card data by it
-  status: string                  // the column: 'triage', 'ready', 'running', …
-  tenant: string | null
-  assignee: string | null
+interface KanbanCard {
+  // frozen; identity and routing fields only
+  id: string; // task id (t_…): key your own per-card data by it
+  status: string; // the column: 'triage', 'ready', 'running', …
+  tenant: string | null;
+  assignee: string | null;
 }
-interface KanbanCardBoard {       // frozen; shared by every card on the board
-  tenants: readonly string[]      // every tenant on the board (its filter menu's list)
+interface KanbanCardBoard {
+  // frozen; shared by every card on the board
+  tenants: readonly string[]; // every tenant on the board (its filter menu's list)
 }
 interface KanbanCardBadge {
-  label: string                   // plain text
-  tone?: KanbanCardBadgeTone      // 'neutral' (default) or one of KANBAN_CARD_BADGE_HUES
-  tooltip?: string                // plain text hover line
+  label: string; // plain text
+  tone?: KanbanCardBadgeTone; // 'neutral' (default) or one of KANBAN_CARD_BADGE_HUES
+  tooltip?: string; // plain text hover line
 }
 
 ctx.register({
   area: KANBAN_CARD_AREAS.badges,
-  id: 'tenant',
+  id: "tenant",
   data: {
     // `tenants` lets you give each tenant on the board its own hue instead of
     // hashing blind (two tenants can hash to the same one).
     decorate: ({ tenant }, { tenants }) =>
       tenant
-        ? { label: tenant, tone: KANBAN_CARD_BADGE_HUES[distinctIndex(tenant, tenants) % 12], tooltip: `Tenant: ${tenant}` }
-        : null
-  } satisfies KanbanCardBadgeContribution
-})
+        ? {
+            label: tenant,
+            tone: KANBAN_CARD_BADGE_HUES[distinctIndex(tenant, tenants) % 12],
+            tooltip: `Tenant: ${tenant}`,
+          }
+        : null,
+  } satisfies KanbanCardBadgeContribution,
+});
 ```
 
 `decorate(card, board)` may return one badge, an array, or `null` for cards it
@@ -1055,14 +1098,14 @@ ctx.register({
 })
 ```
 
-*Arbitration:* every registration mounts, in registry order, each inside its
+_Arbitration:_ every registration mounts, in registry order, each inside its
 own error boundary — a contribution that throws collapses to an inline error
 card naming its `id` (with Retry) and the rest of the page (and other plugins'
 cards) keep rendering. The slot mounts on the top-level Appearance page only,
 not on deep-link subpages (`settings/appearance/<section>`), and there is no
 "first wins" — plugins cannot suppress each other here.
 
-*Teardown:* the registration is owned by the plugin loader; disabling or
+_Teardown:_ the registration is owned by the plugin loader; disabling or
 reloading the plugin disposes it and the card disappears on the next render.
 Nothing persists app-side, so there is nothing to clean up in `ctx.onDispose`.
 
@@ -1073,16 +1116,16 @@ with your own `onChange`; feed it `PROFILE_SWATCHES` and pair it with
 
 Migrations for the plugins that motivated this slot:
 
-* **better-session-appearance** — replace the fiber walk that harvests the
+- **better-session-appearance** — replace the fiber walk that harvests the
   Appearance submenu's `{ onChange, swatches }` and the `clearBtn.after(...)` /
   `host.appendChild(panel)` injection into the app dropdown with one
   `ctx.register({ area: APPEARANCE_AREAS.extra, id: 'rules', render })` whose
   card renders `<ColorSwatches swatches={PROFILE_SWATCHES} value onChange />`
   plus its bold/glyph/auto-rule controls; drop the `data-better-session-appearance`
   attribute writes and the dropdown `max-height` overrides.
-* **hermes-appearance-hub** — mount its paper-texture / font / intro-copy
+- **hermes-appearance-hub** — mount its paper-texture / font / intro-copy
   controls as an `APPEARANCE_AREAS.extra` card instead of a status-bar menu
-  that reaches into Settings; the settings *values* still go through
+  that reaches into Settings; the settings _values_ still go through
   `host.settings` (allowlisted keys) and `THEMES_AREA`.
 
 ### Plugin settings pages (Settings → Plugins) [#plugin-settings-pages]
@@ -1094,16 +1137,17 @@ preferences dialog, pane, or sidebar row for settings. Register a page:
 
 ```javascript
 ctx.registerSettingsPage?.({
-  id: 'settings',            // unique within your plugin
-  title: 'Weather',          // rail label + breadcrumb
-  icon: 'cloud',             // codicon name; a plug when omitted
-  order: 0,                  // ascending; ties sort by title
-  render: () => jsx(General, {}),        // the entry's landing page
-  children: [                // optional sub-pages, listed in this order
-    { id: 'units', title: 'Units', render: () => jsx(Units, {}) },
-    { id: 'alerts', title: 'Alerts', render: () => jsx(Alerts, {}) }
-  ]
-})
+  id: "settings", // unique within your plugin
+  title: "Weather", // rail label + breadcrumb
+  icon: "cloud", // codicon name; a plug when omitted
+  order: 0, // ascending; ties sort by title
+  render: () => jsx(General, {}), // the entry's landing page
+  children: [
+    // optional sub-pages, listed in this order
+    { id: "units", title: "Units", render: () => jsx(Units, {}) },
+    { id: "alerts", title: "Alerts", render: () => jsx(Alerts, {}) },
+  ],
+});
 ```
 
 - The page lives as long as the plugin. Disable or unload removes it, the same
@@ -1139,12 +1183,14 @@ lazy loading. Never mount a raw Electron `<webview>`: it lands on the app's
 
 ```ts
 interface SandboxedFrameProps {
-  src: string      // absolute http(s): or data: URL; any other scheme renders nothing (console.warn)
-  title: string    // required — an untitled frame is unlabelled in the a11y tree
-  sandbox?: string // extra tokens; filtered through the allowlist below
-  className?: string; style?: CSSProperties
-  onLoad?, onError?: ReactEventHandler<HTMLIFrameElement>
-  ref?: Ref<HTMLIFrameElement>
+  src: string; // absolute http(s): or data: URL; any other scheme renders nothing (console.warn)
+  title: string; // required — an untitled frame is unlabelled in the a11y tree
+  sandbox?: string; // extra tokens; filtered through the allowlist below
+  className?: string;
+  style?: CSSProperties;
+  onLoad?;
+  onError?: ReactEventHandler<HTMLIFrameElement>;
+  ref?: Ref<HTMLIFrameElement>;
 }
 ```
 
@@ -1154,7 +1200,7 @@ grant the app holds), `srcdoc`, `name`, `allowFullScreen`, `csp`,
 `credentialless` and every other iframe attribute are not props and nothing is
 spread onto the element, so they cannot reach the DOM even through a cast.
 
-*Arbitration (allowlist, not blocklist):* the only tokens a caller may add are
+_Arbitration (allowlist, not blocklist):_ the only tokens a caller may add are
 `allow-scripts`, `allow-forms`, `allow-downloads`, `allow-pointer-lock`,
 `allow-orientation-lock`, `allow-presentation`. Everything else —
 `allow-same-origin`, `allow-top-navigation*`, `allow-popups*`, `allow-modals`,
@@ -1166,7 +1212,7 @@ attribute is fully privileged. `loading="lazy"` and
 containment: guest content cannot reach the app, its storage, or the preload
 bridge.
 
-*Webapp (browser tab):* the page's Content-Security-Policy would also bind a
+_Webapp (browser tab):_ the page's Content-Security-Policy would also bind a
 `data:` document, so a `data:text/html` src is rendered through the gateway's
 guest shell (`/assets/webapp-guest.html`, its own policy, same opaque origin
 and sandbox tokens) instead of being navigated to directly. Scripts run as on
@@ -1182,11 +1228,11 @@ the frame rather than keeping the first one. A direct frame on native Desktop
 keeps the element and its current document, and the new tokens apply from its
 next navigation.
 
-*Teardown:* it is a plain React element — unmounting your pane/page removes the
+_Teardown:_ it is a plain React element — unmounting your pane/page removes the
 frame and its realm; nothing is registered app-side for it (the Webapp routes
 guest shells through one shared listener that holds frames only weakly).
 
-*Web apps that need their own origin — `siteOrigin`.* Some hosted web apps
+_Web apps that need their own origin — `siteOrigin`._ Some hosted web apps
 (editors, whiteboards) read their own `localStorage`/IndexedDB on boot and crash
 in an opaque origin. `<SandboxedFrame src="https://app.example.com" siteOrigin />`
 lets an **`https:` page on another origin than the app's** keep that origin:
@@ -1214,16 +1260,17 @@ Register a named directive and the agent can render your component inline in
 an assistant message by emitting a paragraph of the form `::name{key="value"}`:
 
 ```javascript
-import { TRANSCRIPT_DIRECTIVE_AREA } from '@hermes/plugin-sdk'
+import { TRANSCRIPT_DIRECTIVE_AREA } from "@hermes/plugin-sdk";
 
 ctx.register({
-  id: 'task-card',
+  id: "task-card",
   area: TRANSCRIPT_DIRECTIVE_AREA,
   data: {
-    name: 'task', // the model writes ::task{id="BB-12"}
-    render: ({ attrs, sessionId, streaming }) => jsx(TaskCard, { taskId: attrs.id, sessionId, streaming })
-  }
-})
+    name: "task", // the model writes ::task{id="BB-12"}
+    render: ({ attrs, sessionId, streaming }) =>
+      jsx(TaskCard, { taskId: attrs.id, sessionId, streaming }),
+  },
+});
 ```
 
 `render` receives `{ attrs, source, streaming, sessionId }`. `sessionId` names
@@ -1237,10 +1284,10 @@ function TaskCard({ taskId, sessionId }) {
   const next = () => {
     // Older hosts don't pass sessionId (undefined): fall back to the active
     // composer, which is what `null` addresses.
-    const sent = host.composer.submit(sessionId ?? null, `Continue task ${taskId}`)
-    if (!sent) host.notify({ kind: 'warning', message: 'Open that chat to continue' })
-  }
-  return jsx('button', { onClick: next, children: 'Next' })
+    const sent = host.composer.submit(sessionId ?? null, `Continue task ${taskId}`);
+    if (!sent) host.notify({ kind: "warning", message: "Open that chat to continue" });
+  };
+  return jsx("button", { onClick: next, children: "Next" });
 }
 ```
 
@@ -1297,54 +1344,59 @@ the path, earlier in the transcript. If the plugin that owns that tool registere
 the tool's name, your component replaces the built-in player:
 
 ```javascript
-import * as sdk from '@hermes/plugin-sdk'
-import { useEffect, useState } from 'react'
-import { jsx, jsxs } from 'react/jsx-runtime'
+import * as sdk from "@hermes/plugin-sdk";
+import { useEffect, useState } from "react";
+import { jsx, jsxs } from "react/jsx-runtime";
 
 export default {
-  id: 'sound-fx', // the desktop half of the `sound-fx` package
+  id: "sound-fx", // the desktop half of the `sound-fx` package
   register(ctx) {
     // Older Desktops don't export the area: keep your old path there.
-    if (typeof sdk.TOOL_MEDIA_RENDERER_AREA !== 'string') return
+    if (typeof sdk.TOOL_MEDIA_RENDERER_AREA !== "string") return;
 
     ctx.register({
-      id: 'sound-card',
+      id: "sound-card",
       area: sdk.TOOL_MEDIA_RENDERER_AREA,
       data: {
-        tools: ['sound_fx_generate'], // a tool this package's plugin.yaml registers
-        render: props => jsx(SoundCard, props)
-      }
-    })
-  }
-}
+        tools: ["sound_fx_generate"], // a tool this package's plugin.yaml registers
+        render: (props) => jsx(SoundCard, props),
+      },
+    });
+  },
+};
 
 function SoundCard({ file, args, result, sessionId, fallback }) {
-  const [src, setSrc] = useState(null)
+  const [src, setSrc] = useState(null);
   useEffect(() => {
-    let live = true
-    file.resolveUrl().then(url => live && setSrc(url), () => live && setSrc(''))
-    return () => { live = false }
-  }, [file])
+    let live = true;
+    file.resolveUrl().then(
+      (url) => live && setSrc(url),
+      () => live && setSrc(""),
+    );
+    return () => {
+      live = false;
+    };
+  }, [file]);
 
-  if (file.kind !== 'audio' || src === '') return fallback // the built-in player
-  return jsxs('figure', {
+  if (file.kind !== "audio" || src === "") return fallback; // the built-in player
+  return jsxs("figure", {
     children: [
-      jsx('figcaption', { children: args.prompt ?? file.name }),
-      src && jsx('audio', { controls: true, src })
-    ]
-  })
+      jsx("figcaption", { children: args.prompt ?? file.name }),
+      src && jsx("audio", { controls: true, src }),
+    ],
+  });
 }
 ```
 
 `render` receives:
 
-| Prop | What it is |
-|------|------------|
-| `file` | `{ path, name, kind, mime, resolveUrl() }`. `path` is the path on the **backend's** machine exactly as the `MEDIA:` line wrote it; never open it yourself. `resolveUrl()` returns a URL this window can load with a local or a remote backend: a range-streaming route for audio and video, a data URL for anything else (capped by the host's file reader), read from the backend that owns the chat. A large file (a 3D model) is better served by your own `plugin_api.py` route, called with `ctx.rest` and the `path`. |
-| `toolName`, `toolCallId` | The producing call. |
-| `args`, `result` | The call's arguments and result payload (the result as the tool returned it: an object, or a string). A reopened chat rebuilds them from history, so read fields defensively: `args` can carry display keys (`context`, labels) and `result` can arrive parsed where it was a JSON string live. |
-| `sessionId` | The chat whose transcript shows the file (same meaning as a directive's `sessionId`), or `null`. |
-| `fallback` | The built-in player for this file. Return it (or `null`) for anything you don't draw. |
+| Prop                     | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `file`                   | `{ path, name, kind, mime, resolveUrl() }`. `path` is the path on the **backend's** machine exactly as the `MEDIA:` line wrote it; never open it yourself. `resolveUrl()` returns a URL this window can load with a local or a remote backend: a range-streaming route for audio and video, a data URL for anything else (capped by the host's file reader), read from the backend that owns the chat. A large file (a 3D model) is better served by your own `plugin_api.py` route, called with `ctx.rest` and the `path`. |
+| `toolName`, `toolCallId` | The producing call.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `args`, `result`         | The call's arguments and result payload (the result as the tool returned it: an object, or a string). A reopened chat rebuilds them from history, so read fields defensively: `args` can carry display keys (`context`, labels) and `result` can arrive parsed where it was a JSON string live.                                                                                                                                                                                                                             |
+| `sessionId`              | The chat whose transcript shows the file (same meaning as a directive's `sessionId`), or `null`.                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `fallback`               | The built-in player for this file. Return it (or `null`) for anything you don't draw.                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 What the host guarantees:
 
@@ -1390,13 +1442,13 @@ die with a component that's already on screen (a page's own header control
 leaves when the page unmounts), render `<Contribute>` inside it instead:
 
 ```javascript
-import { Contribute, WORKSPACE_PAGE_HEADER_AREA } from '@hermes/plugin-sdk'
+import { Contribute, WORKSPACE_PAGE_HEADER_AREA } from "@hermes/plugin-sdk";
 
 jsx(Contribute, {
   area: WORKSPACE_PAGE_HEADER_AREA,
-  id: 'my-page:switcher', // namespace with your slug
-  children: jsx(MySwitcher, {})
-})
+  id: "my-page:switcher", // namespace with your slug
+  children: jsx(MySwitcher, {}),
+});
 ```
 
 It registers on mount and disposes on unmount automatically.
@@ -1408,12 +1460,12 @@ tile) it renders its children in place. Put it where the control should sit
 when inline:
 
 ```javascript
-import { WorkspacePageHeaderControl } from '@hermes/plugin-sdk'
+import { WorkspacePageHeaderControl } from "@hermes/plugin-sdk";
 
 jsx(WorkspacePageHeaderControl, {
-  id: 'my-page:switcher', // namespace with your slug
-  children: jsx(MySwitcher, {})
-})
+  id: "my-page:switcher", // namespace with your slug
+  children: jsx(MySwitcher, {}),
+});
 ```
 
 `WorkspacePageHeaderControl` is new in this release. Older desktop builds don't
@@ -1430,19 +1482,22 @@ contribution at render and applies the result to the rows it would otherwise
 show; the default list itself never changes.
 
 ```ts
-import { SIDEBAR_NAV_PREFS_AREA, type SidebarNavPrefsContribution } from '@hermes/plugin-sdk'
+import { SIDEBAR_NAV_PREFS_AREA, type SidebarNavPrefsContribution } from "@hermes/plugin-sdk";
 
 // Payload (`data`) of a sidebarNav.prefs contribution
 interface SidebarNavPrefsContribution {
-  hide?: string[]   // rows to drop
-  order?: string[]  // rows to place first, in this order
+  hide?: string[]; // rows to drop
+  order?: string[]; // rows to place first, in this order
 }
 
 ctx.register({
-  id: 'prefs',
+  id: "prefs",
   area: SIDEBAR_NAV_PREFS_AREA,
-  data: { hide: ['cron'], order: ['capabilities', 'new-session'] } satisfies SidebarNavPrefsContribution
-})
+  data: {
+    hide: ["cron"],
+    order: ["capabilities", "new-session"],
+  } satisfies SidebarNavPrefsContribution,
+});
 ```
 
 Nav ids are the rows' own ids. Core rows: `new-session`, `capabilities`,
@@ -1474,14 +1529,15 @@ edit save + dispose + re-contribute (re-registering the same `id` replaces it).
 
 ```ts
 // sidebar-manager: replaces `[data-sbm-off] { display:none }` + re-parenting <li>s
-let dispose = () => {}
+let dispose = () => {};
 const apply = (prefs: SidebarNavPrefsContribution) => {
-  dispose()
-  dispose = ctx.register({ id: 'prefs', area: SIDEBAR_NAV_PREFS_AREA, data: prefs })
-}
-apply(ctx.storage.get('navPrefs', {}))
+  dispose();
+  dispose = ctx.register({ id: "prefs", area: SIDEBAR_NAV_PREFS_AREA, data: prefs });
+};
+apply(ctx.storage.get("navPrefs", {}));
 // in the editor's onChange:
-ctx.storage.set('navPrefs', next); apply(next)
+ctx.storage.set("navPrefs", next);
+apply(next);
 ```
 
 Session sections (Pinned, Recents, Cron jobs) are not covered — nav rows only.
@@ -1500,20 +1556,20 @@ readonly — read with `.get()` in handlers, subscribe with `useValue(atom)` in
 components.
 
 ```ts
-host.state.activeSessionId  // ReadableAtom<string | null>
-host.state.awaitingResponse // ReadableAtom<boolean>  true until the first assistant payload
-host.state.busy             // ReadableAtom<boolean>  focused chat is working after a send
-host.state.busyBySession    // ReadableAtom<Record<string, boolean>>  runtime id → mid-turn
-host.state.focusedSessionId // ReadableAtom<string | null>  (runtime id of the FOCUSED session — tile-aware; prefer for session.* RPC)
-host.state.focusedSessionProfile // ReadableAtom<string>  (owner profile of the focused chat — same value as `profile`)
-host.state.focusedStoredSessionId // ReadableAtom<string | null>  (durable id — navigation / session-list matching)
-host.state.focusedUsage     // ReadableAtom<UsageStats | null>  (live streamed usage of the focused session, no RPC needed)
-host.state.cwd              // ReadableAtom<string>
-host.state.gateway          // ReadableAtom<string>  socket state ('idle' | 'connecting' | 'open' | …)
-host.state.model            // ReadableAtom<string>
-host.state.profile          // ReadableAtom<string>  the agent the plugin is used for (see below)
-host.state.gatewayProfile   // ReadableAtom<string>  the agent the window's gateway socket is homed on
-host.state.viewport         // ReadableAtom<{ width, height, narrow }>
+host.state.activeSessionId; // ReadableAtom<string | null>
+host.state.awaitingResponse; // ReadableAtom<boolean>  true until the first assistant payload
+host.state.busy; // ReadableAtom<boolean>  focused chat is working after a send
+host.state.busyBySession; // ReadableAtom<Record<string, boolean>>  runtime id → mid-turn
+host.state.focusedSessionId; // ReadableAtom<string | null>  (runtime id of the FOCUSED session — tile-aware; prefer for session.* RPC)
+host.state.focusedSessionProfile; // ReadableAtom<string>  (owner profile of the focused chat — same value as `profile`)
+host.state.focusedStoredSessionId; // ReadableAtom<string | null>  (durable id — navigation / session-list matching)
+host.state.focusedUsage; // ReadableAtom<UsageStats | null>  (live streamed usage of the focused session, no RPC needed)
+host.state.cwd; // ReadableAtom<string>
+host.state.gateway; // ReadableAtom<string>  socket state ('idle' | 'connecting' | 'open' | …)
+host.state.model; // ReadableAtom<string>
+host.state.profile; // ReadableAtom<string>  the agent the plugin is used for (see below)
+host.state.gatewayProfile; // ReadableAtom<string>  the agent the window's gateway socket is homed on
+host.state.viewport; // ReadableAtom<{ width, height, narrow }>
 ```
 
 `profile` names the agent the plugin is being used for: the owner of the focused
@@ -1735,7 +1791,7 @@ session tile when one holds focus, else the primary workspace chat (the same
 signal the statusbar's busy pulse reads). Subscribe in a component:
 
 ```javascript
-const busy = useValue(host.state.busy)
+const busy = useValue(host.state.busy);
 ```
 
 For token-level detail, listen with `host.onEvent` (`message.start`,
@@ -1756,21 +1812,22 @@ tool row shows it as `42% · <message>` next to its timer; a plugin can render
 its own view:
 
 ```javascript
-ctx.onEvent('tool.progress', ({ session_id, payload }) => {
+ctx.onEvent("tool.progress", ({ session_id, payload }) => {
   // payload: { tool_id, name, progress, total, percent, message }
-  if (payload.name.startsWith('mcp__meshy__')) showRefineProgress(payload.tool_id, payload.percent, payload.message)
-})
-ctx.onEvent('tool.complete', ({ payload }) => clearRefineProgress(payload.tool_id))
+  if (payload.name.startsWith("mcp__meshy__"))
+    showRefineProgress(payload.tool_id, payload.percent, payload.message);
+});
+ctx.onEvent("tool.complete", ({ payload }) => clearRefineProgress(payload.tool_id));
 ```
 
-| Field | Type | Meaning |
-|---|---|---|
-| `tool_id` | `string` | The call id; the same `tool_id` as the call's `tool.start` / `tool.complete` |
-| `name` | `string` | Registered tool name (`mcp__<server>__<tool>`) |
-| `progress` | `number` | The server's raw progress value |
-| `total` | `number \| null` | The server's total, when it sent one |
-| `percent` | `number \| null` | `0`–`100` (rounded, clamped) when `total` is set, else `null` |
-| `message` | `string \| null` | The server's progress message |
+| Field      | Type             | Meaning                                                                      |
+| ---------- | ---------------- | ---------------------------------------------------------------------------- |
+| `tool_id`  | `string`         | The call id; the same `tool_id` as the call's `tool.start` / `tool.complete` |
+| `name`     | `string`         | Registered tool name (`mcp__<server>__<tool>`)                               |
+| `progress` | `number`         | The server's raw progress value                                              |
+| `total`    | `number \| null` | The server's total, when it sent one                                         |
+| `percent`  | `number \| null` | `0`–`100` (rounded, clamped) when `total` is set, else `null`                |
+| `message`  | `string \| null` | The server's progress message                                                |
 
 Events are throttled to at most one per 500 ms per call; the first update and
 the one that reaches `total` always arrive. They are never stored in the
@@ -1789,19 +1846,19 @@ Rich presentation + activation (extends the original `ctx.os` door):
 
 ```ts
 ctx.os.notify({
-  title: 'New match found',
-  body: 'Someone matched your signal',
-  icon: '/abs/path/to/icon.png', // Electron Notification icon
+  title: "New match found",
+  body: "Someone matched your signal",
+  icon: "/abs/path/to/icon.png", // Electron Notification icon
   // Body click → focus Hermes + navigate. Same vocabulary as OS deep links:
-  activate: 'hermes://index-network/intent/1',
+  activate: "hermes://index-network/intent/1",
   // or: activate: '/index-network/intent/1'
   // or: activate: { path: '/index-network/intent/1' }
-  onActivate: () => focusLocalState('1'), // optional renderer callback
+  onActivate: () => focusLocalState("1"), // optional renderer callback
   actions: [
-    { id: 'open', label: 'Open', activate: 'hermes://index-network/intent/1' },
-    { id: 'dismiss', label: 'Dismiss', onAction: () => dismiss('1') },
+    { id: "open", label: "Open", activate: "hermes://index-network/intent/1" },
+    { id: "dismiss", label: "Dismiss", onAction: () => dismiss("1") },
   ],
-})
+});
 ```
 
 `activate` is deeplink-compatible: `hermes://index-network/intent/1` and the
@@ -1843,22 +1900,22 @@ the app's check and its open is refused rather than followed.
 
 ```ts
 // First run: ask once, remember the handle.
-let vault = (await ctx.files.folders())[0]
+let vault = (await ctx.files.folders())[0];
 if (!vault) {
-  const picked = await ctx.files.requestFolder()
-  if (!picked.ok || !picked.folder) return   // cancelled, refused, or an older app
-  vault = picked.folder
+  const picked = await ctx.files.requestFolder();
+  if (!picked.ok || !picked.folder) return; // cancelled, refused, or an older app
+  vault = picked.folder;
 }
 
-const listing = await ctx.files.list(vault.id, 'notes')        // { ok, entries: [{ name, path, isDirectory }], truncated }
-const note = await ctx.files.readText(vault.id, 'notes/a.md')  // { ok, text, size, mtimeMs }
-await ctx.files.writeText(vault.id, 'notes/b.md', '# B\n', { exclusive: true }) // refuses to replace a file
-await ctx.files.rename(vault.id, 'notes/b.md', 'c.md')         // same folder only
-await ctx.files.trash(vault.id, 'notes/c.md')                  // OS trash, recoverable
-await ctx.files.readDataUrl(vault.id, 'img/cover.png')         // { ok, url: 'data:image/png;base64,…' }
-await ctx.files.stat(vault.id, 'notes/a.md')                   // { ok, exists, isDirectory?, size?, mtimeMs? }
-await ctx.files.writeText('data', 'index.json', JSON.stringify(index))
-await ctx.files.release(vault.id)                              // give the folder back
+const listing = await ctx.files.list(vault.id, "notes"); // { ok, entries: [{ name, path, isDirectory }], truncated }
+const note = await ctx.files.readText(vault.id, "notes/a.md"); // { ok, text, size, mtimeMs }
+await ctx.files.writeText(vault.id, "notes/b.md", "# B\n", { exclusive: true }); // refuses to replace a file
+await ctx.files.rename(vault.id, "notes/b.md", "c.md"); // same folder only
+await ctx.files.trash(vault.id, "notes/c.md"); // OS trash, recoverable
+await ctx.files.readDataUrl(vault.id, "img/cover.png"); // { ok, url: 'data:image/png;base64,…' }
+await ctx.files.stat(vault.id, "notes/a.md"); // { ok, exists, isDirectory?, size?, mtimeMs? }
+await ctx.files.writeText("data", "index.json", JSON.stringify(index));
+await ctx.files.release(vault.id); // give the folder back
 ```
 
 No member throws. `dataFolder` is the string `'data'`; `folders()` resolves
@@ -1909,9 +1966,12 @@ register(ctx) {
 
 ```ts
 interface PluginPet {
-  say(text: string, options?: { id?: string; tone?: 'info' | 'wait' | 'error'; ttlMs?: number }): () => void
-  clear(id?: string): void
-  visible: ReadableAtom<boolean>
+  say(
+    text: string,
+    options?: { id?: string; tone?: "info" | "wait" | "error"; ttlMs?: number },
+  ): () => void;
+  clear(id?: string): void;
+  visible: ReadableAtom<boolean>;
 }
 ```
 
@@ -1974,34 +2034,34 @@ register(ctx) {
 
 ```ts
 interface PluginContext {
-  runAction(id: PluginAppActionId): PluginRunActionResult
-  listActions(): Array<{ id: PluginAppActionId; label: string; category: string }>
+  runAction(id: PluginAppActionId): PluginRunActionResult;
+  listActions(): Array<{ id: PluginAppActionId; label: string; category: string }>;
 }
 
 type PluginRunActionResult =
   | { ok: true }
-  | { ok: false; reason: 'unknown' | 'denied' | 'unavailable'; error: string }
+  | { ok: false; reason: "unknown" | "denied" | "unavailable"; error: string };
 ```
 
 Only view and navigation actions are allowed. `PluginAppActionId` is the typed
 union; `PLUGIN_APP_ACTIONS` is the same list at runtime:
 
-| Id | What it does |
-|---|---|
-| `view.showBrowser` | Toggle the browser panel |
-| `view.showFiles` | Show the file browser |
-| `view.toggleSidebar` | Toggle the left sidebar |
-| `view.toggleRightSidebar` | Toggle the right side |
-| `view.toggleReview` | Toggle the review (git) pane |
-| `view.toggleStatusbar` | Toggle the status bar |
-| `view.findInPage` | Open find-in-page |
-| `composer.focus` | Focus the composer |
-| `session.new` | Start a new chat |
-| `session.focusSearch` | Focus session search |
-| `conversation.scrollPageUp` / `conversation.scrollPageDown` | Scroll the transcript a page |
-| `nav.commandPalette` | Toggle the command palette |
-| `nav.settings`, `nav.profiles`, `nav.capabilities`, `nav.messaging`, `nav.artifacts`, `nav.cron`, `nav.agents` | Open that page |
-| `keybinds.openPanel` | Open Settings ▸ Keyboard Shortcuts |
+| Id                                                                                                             | What it does                       |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `view.showBrowser`                                                                                             | Toggle the browser panel           |
+| `view.showFiles`                                                                                               | Show the file browser              |
+| `view.toggleSidebar`                                                                                           | Toggle the left sidebar            |
+| `view.toggleRightSidebar`                                                                                      | Toggle the right side              |
+| `view.toggleReview`                                                                                            | Toggle the review (git) pane       |
+| `view.toggleStatusbar`                                                                                         | Toggle the status bar              |
+| `view.findInPage`                                                                                              | Open find-in-page                  |
+| `composer.focus`                                                                                               | Focus the composer                 |
+| `session.new`                                                                                                  | Start a new chat                   |
+| `session.focusSearch`                                                                                          | Focus session search               |
+| `conversation.scrollPageUp` / `conversation.scrollPageDown`                                                    | Scroll the transcript a page       |
+| `nav.commandPalette`                                                                                           | Toggle the command palette         |
+| `nav.settings`, `nav.profiles`, `nav.capabilities`, `nav.messaging`, `nav.artifacts`, `nav.cron`, `nav.agents` | Open that page                     |
+| `keybinds.openPanel`                                                                                           | Open Settings ▸ Keyboard Shortcuts |
 
 Anything else is refused: `{ ok: false, reason: 'denied' }` for a real app
 action that is not on the list (archive, pin, agent / model / reasoning
@@ -2029,24 +2089,31 @@ default and the **app** arbitrates every call:
 
    ```js
    export default {
-     id: 'page-tools',
-     name: 'Page Tools',
-     capabilities: ['preview.executeJavaScript'],
+     id: "page-tools",
+     name: "Page Tools",
+     capabilities: ["preview.executeJavaScript"],
      register(ctx) {
-       ctx.register({ area: PALETTE_AREA, id: 'title', data: {
-         id: 'pageTools.title', label: 'Copy page title',
-         run: async () => ctx.os.writeClipboard(String(await ctx.preview.executeJavaScript('document.title')))
-       } })
-     }
-   }
+       ctx.register({
+         area: PALETTE_AREA,
+         id: "title",
+         data: {
+           id: "pageTools.title",
+           label: "Copy page title",
+           run: async () =>
+             ctx.os.writeClipboard(String(await ctx.preview.executeJavaScript("document.title"))),
+         },
+       });
+     },
+   };
    ```
 
    A plugin that did not declare it is refused on every call; nothing is asked
    and nothing runs.
+
 2. **The user allows it per origin.** The first call on a page origin raises an
    app-owned dialog naming the plugin and the origin (`https://mail.example.com`).
-   *Allow on this site* persists a grant for that plugin and origin; *Don't
-   allow* (or Esc) refuses for the rest of the app run, then asks again next
+   _Allow on this site_ persists a grant for that plugin and origin; _Don't
+   allow_ (or Esc) refuses for the rest of the app run, then asks again next
    launch. Grants are listed on the plugin's row in **Capabilities → Plugins**,
    each with its own revoke; a revoked origin asks again.
 3. **Web origins only.** `http(s)://host[:port]`; `about:blank`, `data:` and
@@ -2056,8 +2123,8 @@ default and the **app** arbitrates every call:
    check and the run refuses instead of landing on another site.
 
 ```js
-ctx.preview.isAvailable()             // declared AND a live Browser page in this window (not consent)
-await ctx.preview.executeJavaScript(code)
+ctx.preview.isAvailable(); // declared AND a live Browser page in this window (not consent)
+await ctx.preview.executeJavaScript(code);
 // rejects: undeclared · 'No preview page is open.' · non-web origin ·
 //          '<Plugin> is not allowed to run scripts on <origin>.' · page changed origin
 ```
@@ -2115,8 +2182,8 @@ explicit user action in your UI (never at `register`), and read/subscribe to
 adapt your own rendering.
 
 ```ts
-const dispose = host.settings.subscribe('chatTextScale', pct => setMyFontScale(pct / 100))
-ctx.onDispose(dispose)
+const dispose = host.settings.subscribe("chatTextScale", (pct) => setMyFontScale(pct / 100));
+ctx.onDispose(dispose);
 ```
 
 Arbitration: the allowlist above is closed. An unknown key or a value outside
@@ -2127,13 +2194,13 @@ migration. Feature-detect `host.settings` when supporting older Desktop builds.
 
 Deliberately **not** keys, and why:
 
-| Wanted | Use instead | Why not a raw key |
-|--------|-------------|-------------------|
-| keybind map (`hermes.desktop.keybinds`) | `KEYBINDS_AREA` contribution | a raw map write rebinds every other plugin's shortcuts; the area merges per plugin and is torn down with it |
-| active theme / mode record | `THEMES_AREA` (register a theme; the user selects it) | theme selection is per window/agent and arbitrated by the app, not a flat preference |
-| `pluginDecisions` (desktop plugin on/off) | the app's Plugins tab (a read-only view is a separate SDK hook) | a plugin toggling another plugin's enable state is plugins interfering with each other |
-| chat / composer width, turn spacing, session-row geometry | nothing yet — these become keys only once they exist as core Appearance preferences (chat width: #55287) | layout is host-owned; a plugin-owned geometry contract would make every theme a layout contract |
-| `toolView.technical`, `embed-mode`, `titlebarAppActions`, `translucency.v2`, `user-bubble-transparency.v1`, `hermesDesktop.zoom.*` | follow-up keys after each store is audited | some drive the main process or window chrome; each needs its own guard and ownership review before it becomes plugin-writable |
+| Wanted                                                                                                                             | Use instead                                                                                              | Why not a raw key                                                                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| keybind map (`hermes.desktop.keybinds`)                                                                                            | `KEYBINDS_AREA` contribution                                                                             | a raw map write rebinds every other plugin's shortcuts; the area merges per plugin and is torn down with it                   |
+| active theme / mode record                                                                                                         | `THEMES_AREA` (register a theme; the user selects it)                                                    | theme selection is per window/agent and arbitrated by the app, not a flat preference                                          |
+| `pluginDecisions` (desktop plugin on/off)                                                                                          | the app's Plugins tab (a read-only view is a separate SDK hook)                                          | a plugin toggling another plugin's enable state is plugins interfering with each other                                        |
+| chat / composer width, turn spacing, session-row geometry                                                                          | nothing yet — these become keys only once they exist as core Appearance preferences (chat width: #55287) | layout is host-owned; a plugin-owned geometry contract would make every theme a layout contract                               |
+| `toolView.technical`, `embed-mode`, `titlebarAppActions`, `translucency.v2`, `user-bubble-transparency.v1`, `hermesDesktop.zoom.*` | follow-up keys after each store is audited                                                               | some drive the main process or window chrome; each needs its own guard and ownership review before it becomes plugin-writable |
 
 Migration — `hermes-appearance-hub`, which today does
 `localStorage.setItem('hermes.desktop.sessionListDensity', id)` followed by
@@ -2142,15 +2209,17 @@ Migration — `hermes-appearance-hub`, which today does
 
 ```ts
 // before
-localStorage.setItem('hermes.desktop.backdrop.v1', String(on))
-window.dispatchEvent(new StorageEvent('storage', { key: 'hermes.desktop.backdrop.v1', newValue: String(on) }))
+localStorage.setItem("hermes.desktop.backdrop.v1", String(on));
+window.dispatchEvent(
+  new StorageEvent("storage", { key: "hermes.desktop.backdrop.v1", newValue: String(on) }),
+);
 // after — the store notifies its own subscribers; no synthetic StorageEvent
-host.settings.set('backdrop.v1', on)
-host.settings.set('sessionListDensity', id)          // was hermes.desktop.sessionListDensity
-host.settings.set('tabStripDefault', id)             // was hermes.desktop.tabStripDefault
-host.settings.set('reasoning.collapsedByDefault', on) // was hermes.desktop.reasoning.collapsedByDefault
-host.settings.set('composerPopout.gesturesEnabled', on)
-host.settings.set('intro-splash.v1', mode !== 'off') // replaces clicking #setting-field-appearance.intro-splash
+host.settings.set("backdrop.v1", on);
+host.settings.set("sessionListDensity", id); // was hermes.desktop.sessionListDensity
+host.settings.set("tabStripDefault", id); // was hermes.desktop.tabStripDefault
+host.settings.set("reasoning.collapsedByDefault", on); // was hermes.desktop.reasoning.collapsedByDefault
+host.settings.set("composerPopout.gesturesEnabled", on);
+host.settings.set("intro-splash.v1", mode !== "off"); // replaces clicking #setting-field-appearance.intro-splash
 ```
 
 Reads become `host.settings.get(key)`; its `MutationObserver` on the Settings
@@ -2232,9 +2301,14 @@ both shells.
 
 ```ts
 ctx.i18n.register(
-  { en: { title: 'Bots', count: n => `${n} bots` }, ja: { title: 'ボット' } },
-  { redesign: { en: { title: 'Agents', count: n => `${n} agents` }, ja: { title: 'エージェント' } } }
-)
+  { en: { title: "Bots", count: (n) => `${n} bots` }, ja: { title: "ボット" } },
+  {
+    redesign: {
+      en: { title: "Agents", count: (n) => `${n} agents` },
+      ja: { title: "エージェント" },
+    },
+  },
+);
 ```
 
 `usePluginI18n` re-renders on a shell flip as it does on a locale switch;
@@ -2254,22 +2328,22 @@ whatever the user chose: registering is not selecting.
 
 ```ts
 export default {
-  id: 'hermes-lang-pl',
+  id: "hermes-lang-pl",
   register(ctx) {
     // Attributed to this plugin and dropped on unload/disable.
-    ctx.i18n.registerAppLocale('pl', {
-      endonym: 'Polski',
-      englishName: 'Polish',        // search-only
+    ctx.i18n.registerAppLocale("pl", {
+      endonym: "Polski",
+      englishName: "Polish", // search-only
       rtl: false,
       translations: {
         // Nested like en.ts…
-        common: { save: 'Zapisz', cancel: 'Anuluj' },
+        common: { save: "Zapisz", cancel: "Anuluj" },
         // …or flat dotted keys (what a .desktop.yaml pack flattens to).
-        'catalog.results': '{0} wyników'
-      }
-    })
-  }
-}
+        "catalog.results": "{0} wyników",
+      },
+    });
+  },
+};
 ```
 
 ```ts
@@ -2300,13 +2374,20 @@ Plugins share the app's single `QueryClient`, so plugin queries cache, dedupe,
 poll, and invalidate exactly like core screens — never hand-roll a fetch loop.
 
 ```javascript
-import { useQuery, useMutation, useQueryClient, atom, computed, useValue } from '@hermes/plugin-sdk'
+import {
+  useQuery,
+  useMutation,
+  useQueryClient,
+  atom,
+  computed,
+  useValue,
+} from "@hermes/plugin-sdk";
 
 function MyPanel() {
   const { data, isLoading } = useQuery({
-    queryKey: ['my-plugin', 'items'],
-    queryFn: () => host.request('my.list', {})
-  })
+    queryKey: ["my-plugin", "items"],
+    queryFn: () => host.request("my.list", {}),
+  });
   // …
 }
 ```
@@ -2317,11 +2398,11 @@ renders the value with `useValue`. To invalidate a query from **outside** React
 (e.g. a `ctx.socket` frame arriving), import the shared `queryClient`:
 
 ```javascript
-import { queryClient } from '@hermes/plugin-sdk'
+import { queryClient } from "@hermes/plugin-sdk";
 
-ctx.socket('/events', () => {
-  queryClient.invalidateQueries({ queryKey: ['my-plugin', 'items'] })
-})
+ctx.socket("/events", () => {
+  queryClient.invalidateQueries({ queryKey: ["my-plugin", "items"] });
+});
 ```
 
 ## The UI kit and theming
@@ -2398,7 +2479,7 @@ target and renamed into place, so an interrupted copy (a transient file lock, a
 crash mid-copy) never leaves a half-written folder behind; a leftover
 `desktop-plugins/<id>/` that has no marker and no `plugin.js` is treated as
 such damage and replaced on the next **Rescan**, while a marker-less folder
-that *does* hold a `plugin.js` is a standalone plugin you installed by hand and
+that _does_ hold a `plugin.js` is a standalone plugin you installed by hand and
 is never overwritten.
 
 #### Developing a unified package
@@ -2567,7 +2648,7 @@ broadcast_plugin_event("rss-reader", "feed.updated", {"count": 3})
 
 ```javascript
 // register(ctx): the subscription is retired with the plugin
-host.onEvent('plugin.rss-reader.feed.updated', ({ payload }) => refreshFeeds(payload))
+host.onEvent("plugin.rss-reader.feed.updated", ({ payload }) => refreshFeeds(payload));
 ```
 
 `broadcast_plugin_event(plugin_id, event, payload=None)`: the wire name is
@@ -2581,12 +2662,12 @@ as the event's `payload`; the frame carries `session_id: ""` like every global
 event. Delivery is fire-and-forget (a wedged client is skipped, never stalling
 your handler). Where it lands depends on the process the call runs in:
 
-| Caller runs in | Reaches |
-|---|---|
-| the process Desktop is connected to — the host gateway a local Desktop attaches to, or a remote `hermes serve`: `plugin_api.py` routers, plugin slash commands, tools and hooks in the agent turn | every Desktop window connected to that process |
-| the `dashboard.turn_isolation` compute-host child (tools/hooks of an isolated turn) | relayed over the host pipe to its parent process, then every connected window |
-| the stdio TUI (`hermes` in a terminal) | that terminal's client |
-| `hermes chat`, cron, `hermes plugins validate`, or a gateway with no Desktop window connected | nobody — no Desktop client is attached to that process; the call is a logged no-op |
+| Caller runs in                                                                                                                                                                                    | Reaches                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| the process Desktop is connected to — the host gateway a local Desktop attaches to, or a remote `hermes serve`: `plugin_api.py` routers, plugin slash commands, tools and hooks in the agent turn | every Desktop window connected to that process                                     |
+| the `dashboard.turn_isolation` compute-host child (tools/hooks of an isolated turn)                                                                                                               | relayed over the host pipe to its parent process, then every connected window      |
+| the stdio TUI (`hermes` in a terminal)                                                                                                                                                            | that terminal's client                                                             |
+| `hermes chat`, cron, `hermes plugins validate`, or a gateway with no Desktop window connected                                                                                                     | nobody — no Desktop client is attached to that process; the call is a logged no-op |
 
 Use this instead of importing `tui_gateway.server` internals; for plugin-scoped frames
 with a payload tailored per connection, `ctx.socket('/events')` remains the
@@ -2669,9 +2750,9 @@ Persist your own state with `ctx.storage`, namespaced to your plugin
 (`hermes.plugin.<id>.*`) so plugins can't read or clobber each other:
 
 ```javascript
-ctx.storage.set('lastTab', 'board')
-const tab = ctx.storage.get('lastTab', 'summary')
-ctx.storage.remove('lastTab')
+ctx.storage.set("lastTab", "board");
+const tab = ctx.storage.get("lastTab", "summary");
+ctx.storage.remove("lastTab");
 ```
 
 For files (a vault, a notes folder, exports) use [`ctx.files`](#plugin-files):
@@ -2760,16 +2841,16 @@ pipeline as a trust boundary.
 
 ### SDK exports at a glance
 
-| Category | Exports |
-|----------|---------|
-| Host | `host` (`.state.*`, `.settings`, `.notify`, `.notifyError`, `.navigate`, `.onEvent`, `.logs`, `.status`, `.restartGateway`, `.request`, `.composer`, `.spellcheck`, `.sessions`, `.skills`, `.toolsets`, `.profiles`, `.pluginDecisions`) |
-| Plugin contract | `HermesPlugin`, `PluginContext`, `PluginContribution`, `PluginStorage`, `PluginFiles`, `PluginFolder`, `PluginFileEntry`, `PluginFilesResult`, `PluginOs`, `PluginPet`, `PetSayOptions`, `PetMessageTone`, `PluginAppActionId`, `PluginAppActionInfo`, `PluginRunActionResult`, `PLUGIN_APP_ACTIONS`, `PluginRestOptions`, `PluginNativeNotificationInput`, `PluginNotificationAction`, `HermesOpenTarget`, `Contribution` |
-| Area constants | `PANES_AREA`, `ROUTES_AREA`, `SIDEBAR_NAV_AREA`, `STATUSBAR_AREAS`, `TITLEBAR_AREAS`, `WORKSPACE_PAGE_HEADER_AREA`, `PALETTE_AREA`, `KEYBINDS_AREA`, `THEMES_AREA`, `COMPOSER_AREAS`, `MODEL_MENU_ROW_AREA`, `KANBAN_CARD_AREAS`, `SESSION_ROW_AREAS`, `SIDEBAR_NAV_PREFS_AREA`, `APPEARANCE_AREAS`, `SETTINGS_PLUGINS_AREA` |
-| Area payloads | `PluginSettingsPage`, `PluginSettingsSubpage` (+ `pluginSettingsHref`), `RouteContribution`, `SidebarNavContribution`, `StatusbarItem`, `TitlebarTool`, `PaletteContribution`, `KeybindContribution`, `ComposerMiddleware`, `ComposerAttachmentProvider`, `ComposerContextMenuProvider` (+ `ComposerContextMenuItem`, `ComposerContextMenuContext`, `ComposerContextMenuAction`), `SessionRowSlotContribution`, `KanbanCardBadgeContribution` (+ `KanbanCard`, `KanbanCardBoard`, `KanbanCardBadge`, `KanbanCardBadgeTone`, `KANBAN_CARD_BADGE_HUES`, `KANBAN_CARD_BADGE_LIMITS`), `SidebarNavPrefsContribution` |
-| React / state | `useValue`, `atom`, `computed`, `useQuery`, `useMutation`, `useQueryClient`, `queryClient`, `Contribute`, `WorkspacePageHeaderControl` |
-| Theming | `useTheme`, `requestTheme`, `setAccentOverride`, `$accentOverride`, `retintTheme`, `themeHue`, `DesktopTheme`, `DesktopThemeColors`, plus OKLCH math (`hexToOklch`, `oklchToHex`, `oklchToSrgb255`, `mixOklab`, `maxChroma`, `hueDelta`, `normalizeHex`) and sRGB measures (`contrastRatio` — `number | null`, null for unparseable input — `readableOn`) |
-| UI kit | `Button`, `Input`, `Textarea`, `Select*`, `Switch`, `Checkbox`, `SegmentedControl`, `Tabs*`, `Dialog*`, `ConfirmDialog`, `DropdownMenu*`, `ContextMenu*`, `Popover*`, `Tip`/`Tooltip*`, `Badge`, `Kbd`/`KbdGroup`, `SearchField`, `ScrollArea`, `Separator`, `Skeleton`, `GlyphSpinner`, `Loader`, `EmptyState`, `ErrorState`, `CopyButton`, `StatusDot`, `LogView`, `Codicon`, `DecodeText`, `SandboxedFrame` |
-| Helpers | `cn`, `icons`, `haptic`, `useActiveComposerClaim` (with the `ComposerFeature` / `ComposerInsertMode` types), `useSurfaceDictation`, `DictationStrip`, `OVERLAY_SURFACE_SELECTOR`, `isEditableTarget`, `isImeComposing`, `useI18n` (strings plus language-config `isLoadingConfig` / `configLoadError`), `useI18nConfigStatus` (just those two status fields), `profileColor`, `profileColorSoft`, `relativeTime`, `fmtDateTime`, `fmtDayTime`, `coarseElapsed`, `evaluateRuntimeReadiness`, `catalogProviderMatches`, `PROFILE_ID_ARG_RE` (the profile-id grammar) |
+| Category        | Exports                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Host            | `host` (`.state.*`, `.settings`, `.notify`, `.notifyError`, `.navigate`, `.onEvent`, `.logs`, `.status`, `.restartGateway`, `.request`, `.composer`, `.spellcheck`, `.sessions`, `.skills`, `.toolsets`, `.profiles`, `.pluginDecisions`)                                                                                                                                                                                                                                                                                                                                                                        |
+| Plugin contract | `HermesPlugin`, `PluginContext`, `PluginContribution`, `PluginStorage`, `PluginFiles`, `PluginFolder`, `PluginFileEntry`, `PluginFilesResult`, `PluginOs`, `PluginPet`, `PetSayOptions`, `PetMessageTone`, `PluginAppActionId`, `PluginAppActionInfo`, `PluginRunActionResult`, `PLUGIN_APP_ACTIONS`, `PluginRestOptions`, `PluginNativeNotificationInput`, `PluginNotificationAction`, `HermesOpenTarget`, `Contribution`                                                                                                                                                                                       |
+| Area constants  | `PANES_AREA`, `ROUTES_AREA`, `SIDEBAR_NAV_AREA`, `STATUSBAR_AREAS`, `TITLEBAR_AREAS`, `WORKSPACE_PAGE_HEADER_AREA`, `PALETTE_AREA`, `KEYBINDS_AREA`, `THEMES_AREA`, `COMPOSER_AREAS`, `MODEL_MENU_ROW_AREA`, `KANBAN_CARD_AREAS`, `SESSION_ROW_AREAS`, `SIDEBAR_NAV_PREFS_AREA`, `APPEARANCE_AREAS`, `SETTINGS_PLUGINS_AREA`                                                                                                                                                                                                                                                                                     |
+| Area payloads   | `PluginSettingsPage`, `PluginSettingsSubpage` (+ `pluginSettingsHref`), `RouteContribution`, `SidebarNavContribution`, `StatusbarItem`, `TitlebarTool`, `PaletteContribution`, `KeybindContribution`, `ComposerMiddleware`, `ComposerAttachmentProvider`, `ComposerContextMenuProvider` (+ `ComposerContextMenuItem`, `ComposerContextMenuContext`, `ComposerContextMenuAction`), `SessionRowSlotContribution`, `KanbanCardBadgeContribution` (+ `KanbanCard`, `KanbanCardBoard`, `KanbanCardBadge`, `KanbanCardBadgeTone`, `KANBAN_CARD_BADGE_HUES`, `KANBAN_CARD_BADGE_LIMITS`), `SidebarNavPrefsContribution` |
+| React / state   | `useValue`, `atom`, `computed`, `useQuery`, `useMutation`, `useQueryClient`, `queryClient`, `Contribute`, `WorkspacePageHeaderControl`                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Theming         | `useTheme`, `requestTheme`, `setAccentOverride`, `$accentOverride`, `retintTheme`, `themeHue`, `DesktopTheme`, `DesktopThemeColors`, plus OKLCH math (`hexToOklch`, `oklchToHex`, `oklchToSrgb255`, `mixOklab`, `maxChroma`, `hueDelta`, `normalizeHex`) and sRGB measures (`contrastRatio` — `number                                                                                                                                                                                                                                                                                                            | null`, null for unparseable input — `readableOn`) |
+| UI kit          | `Button`, `Input`, `Textarea`, `Select*`, `Switch`, `Checkbox`, `SegmentedControl`, `Tabs*`, `Dialog*`, `ConfirmDialog`, `DropdownMenu*`, `ContextMenu*`, `Popover*`, `Tip`/`Tooltip*`, `Badge`, `Kbd`/`KbdGroup`, `SearchField`, `ScrollArea`, `Separator`, `Skeleton`, `GlyphSpinner`, `Loader`, `EmptyState`, `ErrorState`, `CopyButton`, `StatusDot`, `LogView`, `Codicon`, `DecodeText`, `SandboxedFrame`                                                                                                                                                                                                   |
+| Helpers         | `cn`, `icons`, `haptic`, `useActiveComposerClaim` (with the `ComposerFeature` / `ComposerInsertMode` types), `useSurfaceDictation`, `DictationStrip`, `OVERLAY_SURFACE_SELECTOR`, `isEditableTarget`, `isImeComposing`, `useI18n` (strings plus language-config `isLoadingConfig` / `configLoadError`), `useI18nConfigStatus` (just those two status fields), `profileColor`, `profileColorSoft`, `relativeTime`, `fmtDateTime`, `fmtDayTime`, `coarseElapsed`, `evaluateRuntimeReadiness`, `catalogProviderMatches`, `PROFILE_ID_ARG_RE` (the profile-id grammar)                                               |
 
 The canonical, always-current export list is `apps/desktop/src/sdk/index.ts`.
 

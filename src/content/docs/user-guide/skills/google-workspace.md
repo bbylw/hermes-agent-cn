@@ -72,7 +72,7 @@ $GAPI gmail send --to user@example.com --cc "team@example.com" \
 $GAPI gmail send --to client@co.com --subject "Research Summary" \
   --from '"Research Agent" <shared@company.com>' --body "..."
 
-# Agent 2  
+# Agent 2
 $GAPI gmail send --to client@co.com --subject "Code Review" \
   --from '"Code Assistant" <shared@company.com>' --body "..."
 ```
@@ -169,23 +169,23 @@ $GAPI contacts list --max 20
 
 所有命令均返回 JSON。各服务的关键字段：
 
-| 命令 | 字段 |
-|---------|--------|
-| `gmail search` | `id`、`threadId`、`from`、`to`、`subject`、`date`、`snippet`、`labels` |
-| `gmail get` | `id`、`threadId`、`from`、`to`、`subject`、`date`、`labels`、`body` |
-| `gmail send/reply` | `status`、`id`、`threadId` |
-| `calendar list` | `id`、`summary`、`start`、`end`、`location`、`description`、`htmlLink` |
-| `calendar create` | `status`、`id`、`summary`、`htmlLink` |
-| `drive search` | `id`、`name`、`mimeType`、`modifiedTime`、`webViewLink` |
-| `contacts list` | `name`、`emails`、`phones` |
-| `sheets get` | 单元格值的二维数组 |
+| 命令               | 字段                                                                   |
+| ------------------ | ---------------------------------------------------------------------- |
+| `gmail search`     | `id`、`threadId`、`from`、`to`、`subject`、`date`、`snippet`、`labels` |
+| `gmail get`        | `id`、`threadId`、`from`、`to`、`subject`、`date`、`labels`、`body`    |
+| `gmail send/reply` | `status`、`id`、`threadId`                                             |
+| `calendar list`    | `id`、`summary`、`start`、`end`、`location`、`description`、`htmlLink` |
+| `calendar create`  | `status`、`id`、`summary`、`htmlLink`                                  |
+| `drive search`     | `id`、`name`、`mimeType`、`modifiedTime`、`webViewLink`                |
+| `contacts list`    | `name`、`emails`、`phones`                                             |
+| `sheets get`       | 单元格值的二维数组                                                     |
 
 ## 故障排查
 
-| 问题 | 解决方法 |
-|---------|-----|
-| `NOT_AUTHENTICATED` | 运行配置（让 Hermes 设置 Google Workspace） |
-| `REFRESH_FAILED` | Token 已被撤销——重新执行授权步骤 |
+| 问题                                     | 解决方法                                           |
+| ---------------------------------------- | -------------------------------------------------- |
+| `NOT_AUTHENTICATED`                      | 运行配置（让 Hermes 设置 Google Workspace）        |
+| `REFRESH_FAILED`                         | Token 已被撤销——重新执行授权步骤                   |
 | `HttpError 403: Insufficient Permission` | 缺少 scope（权限范围）——撤销并以正确的服务重新授权 |
-| `HttpError 403: Access Not Configured` | API 未在 Google Cloud Console 中启用 |
-| `ModuleNotFoundError` | 使用 `--install-deps` 运行配置脚本 |
+| `HttpError 403: Access Not Configured`   | API 未在 Google Cloud Console 中启用               |
+| `ModuleNotFoundError`                    | 使用 `--install-deps` 运行配置脚本                 |

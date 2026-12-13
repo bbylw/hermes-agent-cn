@@ -9,10 +9,10 @@ source checkout 与 packaged app 是 separate installations。bundled app 继续
 
 User data 通常 live outside application：
 
-| Host | Default data location |
-|---|---|
-| Linux, macOS, WSL, Termux | `~/.hermes/` |
-| Native Windows | `%LOCALAPPDATA%\hermes\` |
+| Host                      | Default data location                |
+| ------------------------- | ------------------------------------ |
+| Linux, macOS, WSL, Termux | `~/.hermes/`                         |
+| Native Windows            | `%LOCALAPPDATA%\hermes\`             |
 | Official Docker container | `/opt/data/`, mapped to host storage |
 
 `HERMES_HOME` 与 selected agent 可 override these defaults。change installations 前 record actual source 与 destination homes。

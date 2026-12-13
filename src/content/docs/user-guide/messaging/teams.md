@@ -12,11 +12,11 @@ description: "将 Hermes Agent 设置为 Microsoft Teams 机器人"
 
 ## 机器人的响应方式
 
-| 场景 | 行为 |
-|------|------|
+| 场景                 | 行为                               |
+| -------------------- | ---------------------------------- |
 | **个人聊天（私信）** | 机器人响应每一条消息，无需 @提及。 |
-| **群聊** | 机器人仅在被 @提及时响应。 |
-| **频道** | 机器人仅在被 @提及时响应。 |
+| **群聊**             | 机器人仅在被 @提及时响应。         |
+| **频道**             | 机器人仅在被 @提及时响应。         |
 
 Teams 将 @提及作为普通消息投递，其中包含 `<at>BotName</at>` 标签，Hermes 在处理前会自动去除这些标签。
 
@@ -107,6 +107,7 @@ docker logs -f hermes
 ```
 
 查找以下日志：
+
 ```
 [teams] Webhook server listening on 0.0.0.0:3978/api/messages
 ```
@@ -127,16 +128,16 @@ teams app get <teamsAppId> --install-link
 
 ### 环境变量
 
-| 变量 | 说明 |
-|------|------|
-| `TEAMS_CLIENT_ID` | Azure AD 应用（客户端）ID |
-| `TEAMS_CLIENT_SECRET` | Azure AD 客户端密钥 |
-| `TEAMS_TENANT_ID` | Azure AD 租户 ID |
-| `TEAMS_ALLOWED_USERS` | 允许使用机器人的 AAD 对象 ID，逗号分隔 |
-| `TEAMS_ALLOW_ALL_USERS` | 设为 `true` 可跳过白名单，允许所有人使用 |
-| `TEAMS_HOME_CHANNEL` | 用于 cron/主动消息投递的会话 ID |
-| `TEAMS_HOME_CHANNEL_NAME` | 主频道的显示名称 |
-| `TEAMS_PORT` | Webhook 端口（默认：`3978`） |
+| 变量                      | 说明                                     |
+| ------------------------- | ---------------------------------------- |
+| `TEAMS_CLIENT_ID`         | Azure AD 应用（客户端）ID                |
+| `TEAMS_CLIENT_SECRET`     | Azure AD 客户端密钥                      |
+| `TEAMS_TENANT_ID`         | Azure AD 租户 ID                         |
+| `TEAMS_ALLOWED_USERS`     | 允许使用机器人的 AAD 对象 ID，逗号分隔   |
+| `TEAMS_ALLOW_ALL_USERS`   | 设为 `true` 可跳过白名单，允许所有人使用 |
+| `TEAMS_HOME_CHANNEL`      | 用于 cron/主动消息投递的会话 ID          |
+| `TEAMS_HOME_CHANNEL_NAME` | 主频道的显示名称                         |
+| `TEAMS_PORT`              | Webhook 端口（默认：`3978`）             |
 
 ### config.yaml
 
@@ -182,9 +183,9 @@ platforms:
       # 现有机器人配置（client_id、client_secret、tenant_id、port）...
 
       # 会议摘要投递（仅在安装 teams-pipeline 插件后生效）
-      delivery_mode: "graph"       # 或 "incoming_webhook"
+      delivery_mode: "graph" # 或 "incoming_webhook"
       # 对于 delivery_mode: graph — 选择其中一项：
-      chat_id: "19:meeting_..."    # 发布到 Teams 聊天
+      chat_id: "19:meeting_..." # 发布到 Teams 聊天
       # team_id: "..."             # 或发布到频道
       # channel_id: "..."
       # access_token: "..."        # 可选；回退到 MSGRAPH_* 应用凭据
@@ -192,10 +193,10 @@ platforms:
       # incoming_webhook_url: "https://outlook.office.com/webhook/..."
 ```
 
-| 模式 | 适用场景 | 权衡 |
-|------|----------|------|
-| `incoming_webhook` | 使用 Teams 生成的静态 URL，简单地将摘要发布到某个频道。 | 不支持回复线程和表情回应，显示为 webhook 配置的身份。 |
-| `graph` | 通过 Microsoft Graph 以机器人身份发布带线程的频道帖子或 1:1/群聊消息。 | 需要完成 [Graph 应用注册](../../guides/microsoft-graph-app-registration.md)，并具备 `ChannelMessage.Send`（频道）或 `Chat.ReadWrite.All`（聊天）应用权限。 |
+| 模式               | 适用场景                                                               | 权衡                                                                                                                                                       |
+| ------------------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `incoming_webhook` | 使用 Teams 生成的静态 URL，简单地将摘要发布到某个频道。                | 不支持回复线程和表情回应，显示为 webhook 配置的身份。                                                                                                      |
+| `graph`            | 通过 Microsoft Graph 以机器人身份发布带线程的频道帖子或 1:1/群聊消息。 | 需要完成 [Graph 应用注册](../../guides/microsoft-graph-app-registration.md)，并具备 `ChannelMessage.Send`（频道）或 `Chat.ReadWrite.All`（聊天）应用权限。 |
 
 如果 `teams-pipeline` 插件**未安装并启用**，这些设置不会生效——它们仅在该插件将自身绑定到 `msgraph_webhook` 入口后才会激活。
 
@@ -223,17 +224,17 @@ teams app update --id <teamsAppId> --endpoint "https://your-domain.com/api/messa
 
 ## 故障排查
 
-| 问题 | 解决方案 |
-|------|----------|
-| `health` 端点正常但机器人不响应 | 检查隧道是否仍在运行，以及机器人的消息端点是否与隧道 URL 匹配 |
-| Teams 发送消息时日志显示 `"UNKNOWN / HTTP/1.0" 400` | 隧道或反向代理正在将 HTTPS 转发到 Hermes 的纯 HTTP 监听器。请在代理处终止 TLS，并将 HTTP 转发到 `3978` 端口 |
-| 日志中出现 `KeyError: 'teams'` | 重启容器——此问题已在当前版本中修复 |
-| 机器人响应时出现认证错误 | 验证 `TEAMS_CLIENT_ID`、`TEAMS_CLIENT_SECRET` 和 `TEAMS_TENANT_ID` 是否均已正确设置 |
-| `No inference provider configured` | 检查 `~/.hermes/.env` 中是否设置了 `ANTHROPIC_API_KEY`（或其他提供商密钥） |
-| 机器人收到消息但忽略它们 | 你的 AAD 对象 ID 可能不在 `TEAMS_ALLOWED_USERS` 中。运行 `teams status --verbose` 查找 |
-| 隧道 URL 在重启后变更 | 使用命名隧道（`devtunnel create hermes-bot`）时，devtunnel URL 是持久的。ngrok 和 cloudflared 每次运行都会生成新 URL（除非你有付费计划）——URL 变更时请用 `teams app update` 更新机器人端点 |
-| Teams 显示"此机器人未响应" | Webhook 返回了错误。检查 `docker logs hermes` 中的错误堆栈 |
-| 日志中出现 `[teams] Failed to connect` | SDK 认证失败。仔细检查凭据，并确认租户 ID 与 `teams login` 时使用的账户匹配 |
+| 问题                                                | 解决方案                                                                                                                                                                                   |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `health` 端点正常但机器人不响应                     | 检查隧道是否仍在运行，以及机器人的消息端点是否与隧道 URL 匹配                                                                                                                              |
+| Teams 发送消息时日志显示 `"UNKNOWN / HTTP/1.0" 400` | 隧道或反向代理正在将 HTTPS 转发到 Hermes 的纯 HTTP 监听器。请在代理处终止 TLS，并将 HTTP 转发到 `3978` 端口                                                                                |
+| 日志中出现 `KeyError: 'teams'`                      | 重启容器——此问题已在当前版本中修复                                                                                                                                                         |
+| 机器人响应时出现认证错误                            | 验证 `TEAMS_CLIENT_ID`、`TEAMS_CLIENT_SECRET` 和 `TEAMS_TENANT_ID` 是否均已正确设置                                                                                                        |
+| `No inference provider configured`                  | 检查 `~/.hermes/.env` 中是否设置了 `ANTHROPIC_API_KEY`（或其他提供商密钥）                                                                                                                 |
+| 机器人收到消息但忽略它们                            | 你的 AAD 对象 ID 可能不在 `TEAMS_ALLOWED_USERS` 中。运行 `teams status --verbose` 查找                                                                                                     |
+| 隧道 URL 在重启后变更                               | 使用命名隧道（`devtunnel create hermes-bot`）时，devtunnel URL 是持久的。ngrok 和 cloudflared 每次运行都会生成新 URL（除非你有付费计划）——URL 变更时请用 `teams app update` 更新机器人端点 |
+| Teams 显示"此机器人未响应"                          | Webhook 返回了错误。检查 `docker logs hermes` 中的错误堆栈                                                                                                                                 |
+| 日志中出现 `[teams] Failed to connect`              | SDK 认证失败。仔细检查凭据，并确认租户 ID 与 `teams login` 时使用的账户匹配                                                                                                                |
 
 ---
 

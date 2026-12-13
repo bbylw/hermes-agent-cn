@@ -12,16 +12,16 @@ PDF 文件：创建、读取、合并、填充、OCR、编辑文本。
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Bundled (installed by default) |
-| Path | `skills/productivity/pdf` |
-| Version | `1.1.0` |
-| Author | Nous Research |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `pdf`, `documents`, `forms`, `ocr`, `text-extraction`, `reportlab`, `pypdf`, `pdfplumber`, `pymupdf`, `marker` |
-| Related skills | [`microsoft-office`](../../bundled/productivity/productivity-microsoft-office.md) |
+|                |                                                                                                                |
+| -------------- | -------------------------------------------------------------------------------------------------------------- |
+| Source         | Bundled (installed by default)                                                                                 |
+| Path           | `skills/productivity/pdf`                                                                                      |
+| Version        | `1.1.0`                                                                                                        |
+| Author         | Nous Research                                                                                                  |
+| License        | MIT                                                                                                            |
+| Platforms      | linux, macos, windows                                                                                          |
+| Tags           | `pdf`, `documents`, `forms`, `ocr`, `text-extraction`, `reportlab`, `pypdf`, `pdfplumber`, `pymupdf`, `marker` |
+| Related skills | [`microsoft-office`](../../bundled/productivity/productivity-microsoft-office.md)                              |
 
 ## Reference: full SKILL.md
 
@@ -112,23 +112,23 @@ python scripts/pdf_meta.py doc.pdf --list-attachments | --extract-attachments di
 
 ## Quick Reference
 
-| 任务 | 工具 | 命令 / API |
-|---|---|---|
-| 创建文档（标题、表格、图像） | reportlab platypus | `pdf_create.py spec.json -o out.pdf` |
-| 构建可填充表单 | reportlab acroForm | `pdf_make_form.py formspec.json -o form.pdf` |
-| Lint 表单布局 / 覆盖图像 | pure python + PIL | `pdf_form_layout.py formspec.json [--render-overlay o.png]` |
-| 按页文本 | pdfplumber | `pdf_read.py f.pdf --text` |
-| 表格 → JSON/CSV | pdfplumber | `pdf_read.py f.pdf --tables` |
-| 元数据 / 尺寸 / 加密 / 扫描 | pypdf + pdfplumber | `pdf_read.py f.pdf --meta` |
-| 合并（+ 大纲） | pypdf | `pdf_merge.py a.pdf b.pdf -o m.pdf` |
-| 拆分 / 提取 / 旋转 | pypdf | `pdf_split.py f.pdf --pages 2-5 --rotate 90` |
-| 列出 / 填充 / 展平表单 | pypdf | `pdf_read.py --fields`、`pdf_fill_form.py` |
-| 加密 / 解密（AES-256） | pypdf | `pdf_secure.py --encrypt/--decrypt` |
-| 水印 / 盖章 PDF 页面 | pypdf | `pdf_watermark.py f.pdf --stamp w.pdf` |
-| 在坐标处盖章文本/图像 | reportlab + pypdf | `pdf_stamp.py f.pdf --text "Sign here" --x 400 --y 60` |
-| 页面 → PNG（审查 / OCR 交接） | pypdfium2 或 pdftoppm | `pdf_page_image.py f.pdf --pages 1-3 --out-dir imgs/` |
-| 设置/清除元数据、附件 | pypdf | `pdf_meta.py --set-meta / --attach / --extract-attachments` |
-| 压缩内容流 | pypdf | `pdf_split.py f.pdf --pages 1-N --compress` |
+| 任务                          | 工具                  | 命令 / API                                                  |
+| ----------------------------- | --------------------- | ----------------------------------------------------------- |
+| 创建文档（标题、表格、图像）  | reportlab platypus    | `pdf_create.py spec.json -o out.pdf`                        |
+| 构建可填充表单                | reportlab acroForm    | `pdf_make_form.py formspec.json -o form.pdf`                |
+| Lint 表单布局 / 覆盖图像      | pure python + PIL     | `pdf_form_layout.py formspec.json [--render-overlay o.png]` |
+| 按页文本                      | pdfplumber            | `pdf_read.py f.pdf --text`                                  |
+| 表格 → JSON/CSV               | pdfplumber            | `pdf_read.py f.pdf --tables`                                |
+| 元数据 / 尺寸 / 加密 / 扫描   | pypdf + pdfplumber    | `pdf_read.py f.pdf --meta`                                  |
+| 合并（+ 大纲）                | pypdf                 | `pdf_merge.py a.pdf b.pdf -o m.pdf`                         |
+| 拆分 / 提取 / 旋转            | pypdf                 | `pdf_split.py f.pdf --pages 2-5 --rotate 90`                |
+| 列出 / 填充 / 展平表单        | pypdf                 | `pdf_read.py --fields`、`pdf_fill_form.py`                  |
+| 加密 / 解密（AES-256）        | pypdf                 | `pdf_secure.py --encrypt/--decrypt`                         |
+| 水印 / 盖章 PDF 页面          | pypdf                 | `pdf_watermark.py f.pdf --stamp w.pdf`                      |
+| 在坐标处盖章文本/图像         | reportlab + pypdf     | `pdf_stamp.py f.pdf --text "Sign here" --x 400 --y 60`      |
+| 页面 → PNG（审查 / OCR 交接） | pypdfium2 或 pdftoppm | `pdf_page_image.py f.pdf --pages 1-3 --out-dir imgs/`       |
+| 设置/清除元数据、附件         | pypdf                 | `pdf_meta.py --set-meta / --attach / --extract-attachments` |
+| 压缩内容流                    | pypdf                 | `pdf_split.py f.pdf --pages 1-N --compress`                 |
 
 ## Procedure
 

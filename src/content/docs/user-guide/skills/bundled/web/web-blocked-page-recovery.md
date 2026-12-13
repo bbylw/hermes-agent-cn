@@ -12,15 +12,15 @@ description: "Use when a fetch fails: 403/429, paywall, WAF, bot wall"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
-| 路径 | `skills/web/blocked-page-recovery` |
-| 版本 | `1.0.0` |
-| 作者 | Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `Research`、`Archives`、`Wayback`、`Paywall`、`WAF`、`Fallback` |
+|          |                                                                               |
+| -------- | ----------------------------------------------------------------------------- |
+| 来源     | 内置（默认安装）                                                              |
+| 路径     | `skills/web/blocked-page-recovery`                                            |
+| 版本     | `1.0.0`                                                                       |
+| 作者     | Hermes Agent                                                                  |
+| 许可证   | MIT                                                                           |
+| 平台     | linux, macos, windows                                                         |
+| 标签     | `Research`、`Archives`、`Wayback`、`Paywall`、`WAF`、`Fallback`               |
 | 相关技能 | [`grounded-citations`](../../bundled/research/research-grounded-citations.md) |
 
 ## 参考：完整 SKILL.md
@@ -55,13 +55,13 @@ python3 scripts/recover_page.py "https://example.com/blocked-article" --json
 
 每个恢复的副本都带 provenance，引用时必须保留：
 
-| 路线 | Provenance | 如何引用 |
-|-------|-----------|-------------|
+| 路线                    | Provenance | 如何引用                                                                                           |
+| ----------------------- | ---------- | -------------------------------------------------------------------------------------------------- |
 | Wayback / archive.today | `snapshot` | 必须带 snapshot 日期引用："as archived 2026-08-06"。永远不要把 snapshot 当 live 页面——它可能过时。 |
-| Jina Reader | `live` | 服务器端重新渲染的 live 页面；正常引用。 |
-| Live fetch / browser | `live` | 正常引用。 |
+| Jina Reader             | `live`     | 服务器端重新渲染的 live 页面；正常引用。                                                           |
+| Live fetch / browser    | `live`     | 正常引用。                                                                                         |
 
-如果用户需要 *当前* 数据（价格、可用性、突发新闻），snapshot 只是上下文，不是答案——明确说明并注明其年龄。
+如果用户需要 _当前_ 数据（价格、可用性、突发新闻），snapshot 只是上下文，不是答案——明确说明并注明其年龄。
 
 ## 手动路线
 
@@ -109,6 +109,7 @@ curl -s -H "Authorization: Bearer $JINA_API_KEY" "https://r.jina.ai/{URL}"
 ### 4. API-first pivot
 
 WAF 保护 HTML 表面远比其后的数据端点激进。在站点被拦截 2-3 次后，停止与 HTML 斗争，寻找：
+
 - 页面 URL 的 `/api/...`、`/graphql` 或 `.json` 变体
 - RSS/Atom feed（`/feed`、`/rss`、或任何恢复副本中的 `<link rel="alternate">`）
 - sitemap（`/sitemap.xml`）揭示可能未被 gate 的 canonical URLs

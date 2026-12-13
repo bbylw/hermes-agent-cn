@@ -12,15 +12,15 @@ description: "提交前审查：安全扫描、质量门控、自动修复"
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
-| 路径 | `skills/software-development/requesting-code-review` |
-| 版本 | `2.0.0` |
-| 作者 | Hermes Agent（改编自 obra/superpowers + MorAlekss） |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `code-review`, `security`, `verification`, `quality`, `pre-commit`, `auto-fix` |
+|            |                                                                                                                                                                                                                                                                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 来源       | 内置（默认安装）                                                                                                                                                                                                                                                                                                                                       |
+| 路径       | `skills/software-development/requesting-code-review`                                                                                                                                                                                                                                                                                                   |
+| 版本       | `2.0.0`                                                                                                                                                                                                                                                                                                                                                |
+| 作者       | Hermes Agent（改编自 obra/superpowers + MorAlekss）                                                                                                                                                                                                                                                                                                    |
+| 许可证     | MIT                                                                                                                                                                                                                                                                                                                                                    |
+| 平台       | linux, macos, windows                                                                                                                                                                                                                                                                                                                                  |
+| 标签       | `code-review`, `security`, `verification`, `quality`, `pre-commit`, `auto-fix`                                                                                                                                                                                                                                                                         |
 | 相关 skill | [`subagent-driven-development`](/user-guide/skills/optional/software-development/software-development-subagent-driven-development), [`test-driven-development`](/user-guide/skills/bundled/software-development/software-development-test-driven-development), [`github`](/user-guide/skills/bundled/software-development/software-development-github) |
 
 ## 参考：完整 SKILL.md
@@ -57,6 +57,7 @@ git diff --cached
 若 `git diff --cached` 为空但 `git diff` 显示有变更，告知用户先执行 `git add <files>`。若仍为空，运行 `git status` — 无内容可验证。
 
 若 diff 超过 15,000 个字符，按文件拆分：
+
 ```bash
 git diff --name-only
 git diff HEAD -- specific_file.py
@@ -88,6 +89,7 @@ git diff --cached | grep "^+" | grep -E "execute\(f\"|\.format\(.*SELECT|\.forma
 检测项目语言并运行相应工具。将你的变更作为 **baseline_failures**（暂存变更、运行、弹出）捕获变更**前**的失败数量。只有你的变更引入的**新**失败才会阻止提交。
 
 **测试框架**（根据项目文件自动检测）：
+
 ```bash
 # Python (pytest)
 python -m pytest --tb=no -q 2>&1 | tail -5
@@ -103,6 +105,7 @@ go test ./... 2>&1 | tail -5
 ```
 
 **Lint 检查与类型检查**（仅在已安装时运行）：
+
 ```bash
 # Python
 which ruff && ruff check . 2>&1 | tail -10
@@ -230,6 +233,7 @@ Fix each issue precisely. Describe what you changed and why.""",
 ```
 
 修复 agent 完成后，重新运行第 1-6 步（完整验证循环）。
+
 - 通过：进入第 8 步
 - 失败且尝试次数 &lt; 2：重复第 7 步
 - 2 次尝试后仍失败：将剩余问题上报给用户，并建议执行 `git stash` 或 `git reset` 撤销变更
@@ -247,6 +251,7 @@ git add -A && git commit -m "[verified] <description>"
 ## 参考：常见需标记的模式
 
 ### Python
+
 ```python
 # Bad: SQL injection
 cursor.execute(f"SELECT * FROM users WHERE id = {user_id}")
@@ -260,6 +265,7 @@ subprocess.run(["ls", user_input], check=True)
 ```
 
 ### JavaScript
+
 ```javascript
 // Bad: XSS
 element.innerHTML = userInput;

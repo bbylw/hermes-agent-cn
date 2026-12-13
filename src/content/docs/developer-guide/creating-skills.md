@@ -11,12 +11,14 @@ Skill 是为 Hermes Agent 添加新能力的首选方式。与 tool 相比，ski
 ## 应该创建 Skill 还是 Tool？
 
 以下情况创建 **Skill**：
+
 - 该能力可通过指令 + shell 命令 + 现有 tool 来实现
 - 封装了 agent 可通过 `terminal` 或 `web_extract` 调用的外部 CLI 或 API
 - 不需要将自定义 Python 集成或 API key 管理内置到 agent 中
 - 示例：arXiv 搜索、git 工作流、Docker 管理、PDF 处理、通过 CLI 工具发送邮件
 
 以下情况创建 **Tool**：
+
 - 需要与 API key、认证流程或多组件配置进行端到端集成
 - 需要每次精确执行的自定义处理逻辑
 - 处理二进制数据、流式传输或实时事件
@@ -50,23 +52,23 @@ description: Brief description (shown in skill search results)
 version: 1.0.0
 author: Your Name
 license: MIT
-platforms: [macos, linux]          # Optional — restrict to specific OS platforms
-                                   #   Valid: macos, linux, windows
-                                   #   Omit to load on all platforms (default)
+platforms: [macos, linux] # Optional — restrict to specific OS platforms
+  #   Valid: macos, linux, windows
+  #   Omit to load on all platforms (default)
 metadata:
   hermes:
     tags: [Category, Subcategory, Keywords]
     related_skills: [other-skill-name]
-    requires_toolsets: [web]            # Optional — only show when these toolsets are active
-    requires_tools: [web_search]        # Optional — only show when these tools are available
-    fallback_for_toolsets: [browser]    # Optional — hide when these toolsets are active
-    fallback_for_tools: [browser_exec]  # Optional — hide when these tools exist
-    config:                              # Optional — config.yaml settings the skill needs
+    requires_toolsets: [web] # Optional — only show when these toolsets are active
+    requires_tools: [web_search] # Optional — only show when these tools are available
+    fallback_for_toolsets: [browser] # Optional — hide when these toolsets are active
+    fallback_for_tools: [browser_exec] # Optional — hide when these tools exist
+    config: # Optional — config.yaml settings the skill needs
       - key: my.setting
         description: "What this setting controls"
         default: "sensible-default"
         prompt: "Display prompt for setup"
-required_environment_variables:          # Optional — env vars the skill needs
+required_environment_variables: # Optional — env vars the skill needs
   - name: MY_API_KEY
     prompt: "Enter your API key"
     help: "Get one at https://example.com"
@@ -78,18 +80,23 @@ required_environment_variables:          # Optional — env vars the skill needs
 Brief intro.
 
 ## When to Use
+
 Trigger conditions — when should the agent load this skill?
 
 ## Quick Reference
+
 Table of common commands or API calls.
 
 ## Procedure
+
 Step-by-step instructions the agent follows.
 
 ## Pitfalls
+
 Known failure modes and how to handle them.
 
 ## Verification
+
 How the agent confirms it worked.
 ```
 
@@ -98,9 +105,9 @@ How the agent confirms it worked.
 Skill 可通过 `platforms` 字段将自身限制在特定操作系统上：
 
 ```yaml
-platforms: [macos]            # 仅 macOS（例如 iMessage、Apple Reminders）
-platforms: [macos, linux]     # macOS 和 Linux
-platforms: [windows]          # 仅 Windows
+platforms: [macos] # 仅 macOS（例如 iMessage、Apple Reminders）
+platforms: [macos, linux] # macOS 和 Linux
+platforms: [windows] # 仅 Windows
 ```
 
 设置后，该 skill 会在不兼容的平台上自动从系统 prompt（提示词）、`skills_list()` 和斜杠命令中隐藏。若省略或留空，则在所有平台上加载（向后兼容）。
@@ -112,18 +119,18 @@ Skill 可声明对特定 tool 或 toolset 的依赖，以控制该 skill 是否�
 ```yaml
 metadata:
   hermes:
-    requires_toolsets: [web]           # 若 web toolset 未激活则隐藏
-    requires_tools: [web_search]       # 若 web_search tool 不可用则隐藏
-    fallback_for_toolsets: [browser]   # 若 browser toolset 已激活则隐藏
-    fallback_for_tools: [browser_exec]  # 若 browser_exec 可用则隐藏
+    requires_toolsets: [web] # 若 web toolset 未激活则隐藏
+    requires_tools: [web_search] # 若 web_search tool 不可用则隐藏
+    fallback_for_toolsets: [browser] # 若 browser toolset 已激活则隐藏
+    fallback_for_tools: [browser_exec] # 若 browser_exec 可用则隐藏
 ```
 
-| 字段 | 行为 |
-|-------|----------|
-| `requires_toolsets` | 当列出的**任意** toolset **不**可用时，skill **隐藏** |
-| `requires_tools` | 当列出的**任意** tool **不**可用时，skill **隐藏** |
+| 字段                    | 行为                                                  |
+| ----------------------- | ----------------------------------------------------- |
+| `requires_toolsets`     | 当列出的**任意** toolset **不**可用时，skill **隐藏** |
+| `requires_tools`        | 当列出的**任意** tool **不**可用时，skill **隐藏**    |
 | `fallback_for_toolsets` | 当列出的**任意** toolset **已**可用时，skill **隐藏** |
-| `fallback_for_tools` | 当列出的**任意** tool **已**可用时，skill **隐藏** |
+| `fallback_for_tools`    | 当列出的**任意** tool **已**可用时，skill **隐藏**    |
 
 **`fallback_for_*` 使用场景：** 创建一个在主要 tool 不可用时作为替代方案的 skill。例如，带有 `fallback_for_tools: [web_search]` 的基于 curl 的搜索 skill 仅在 `web_search` 工具被禁用时显示。
 
@@ -136,12 +143,13 @@ Skill 可声明所需的环境变量。当通过 `skill_view` 加载 skill 时�
 ```yaml
 required_environment_variables:
   - name: TENOR_API_KEY
-    prompt: "Tenor API key"               # 提示用户时显示
-    help: "Get your key at https://tenor.com"  # 帮助文本或 URL
-    required_for: "GIF search functionality"   # 哪个功能需要此变量
+    prompt: "Tenor API key" # 提示用户时显示
+    help: "Get your key at https://tenor.com" # 帮助文本或 URL
+    required_for: "GIF search functionality" # 哪个功能需要此变量
 ```
 
 每个条目支持：
+
 - `name`（必需）——环境变量名称
 - `prompt`（可选）——向用户询问值时的提示文本
 - `help`（可选）——获取该值的帮助文本或 URL
@@ -197,6 +205,7 @@ metadata:
 ```
 
 每个条目支持：
+
 - `key`（必需）——配置项的点路径（例如 `myplugin.path`）
 - `description`（必需）——说明该配置项的作用
 - `default`（可选）——用户未配置时的默认值
@@ -205,6 +214,7 @@ metadata:
 **工作原理：**
 
 1. **存储：** 值写入 `config.yaml` 的 `skills.config.<key>` 下：
+
    ```yaml
    skills:
      config:
@@ -215,11 +225,13 @@ metadata:
 2. **发现：** `hermes config migrate` 扫描所有已启用的 skill，找出未配置的项并提示用户。配置项也会在 `hermes config show` 的"Skill Settings"部分显示。
 
 3. **运行时注入：** Skill 加载时，其 config 值会被解析并追加到 skill 消息中：
+
    ```
    [Skill config (from ~/.hermes/config.yaml):
      myplugin.path = /home/user/my-data
    ]
    ```
+
    Agent 无需自行读取 `config.yaml` 即可看到已配置的值。
 
 4. **手动配置：** 用户也可直接设置值：
@@ -244,10 +256,12 @@ required_credential_files:
 ```
 
 每个条目支持：
+
 - `path`（必需）——相对于 `~/.hermes/` 的文件路径
 - `description`（可选）——说明该文件的用途及创建方式
 
 加载时，Hermes 会检查这些文件是否存在。缺少文件会触发 `setup_needed`。已存在的文件会自动：
+
 - **挂载到 Docker** 容器中作为只读绑定挂载
 - **同步到 Modal** 沙箱（在创建时及每次命令前同步，因此会话中途的 OAuth 也能正常工作）
 - 在**本地**后端无需任何特殊处理即可使用
@@ -280,9 +294,9 @@ required_credential_files:
 
 Skill 加载时，激活消息会将 skill 目录的绝对路径以 `[Skill directory: /abs/path]` 的形式暴露，同时在 SKILL.md 正文中替换两个模板 token：
 
-| Token | 替换为 |
-|---|---|
-| `${HERMES_SKILL_DIR}` | skill 目录的绝对路径 |
+| Token                  | 替换为                            |
+| ---------------------- | --------------------------------- |
+| `${HERMES_SKILL_DIR}`  | skill 目录的绝对路径              |
 | `${HERMES_SESSION_ID}` | 当前会话 ID（若无会话则保留原样） |
 
 因此，SKILL.md 可以直接告知 agent 运行内置脚本：
@@ -310,7 +324,7 @@ Git branch: !`git -C ${HERMES_SKILL_DIR} rev-parse --abbrev-ref HEAD`
 # config.yaml
 skills:
   inline_shell: true
-  inline_shell_timeout: 10   # 每个片段的超时秒数
+  inline_shell_timeout: 10 # 每个片段的超时秒数
 ```
 
 片段以 skill 目录为工作目录运行，输出上限为 4000 个字符。失败（超时、非零退出）会显示为简短的 `[inline-shell error: ...]` 标记，而不会导致整个 skill 中断。
@@ -362,12 +376,14 @@ hermes skills tap add owner/repo
 - Shell 注入
 
 信任级别：
+
 - `builtin`——随 Hermes 一起发布（始终受信任）
 - `official`——来自仓库中的 `optional-skills/`（内置信任，无第三方警告）
 - `trusted`——来自 openai/skills、anthropics/skills、huggingface/skills
 - `community`——非危险发现可通过 `--force` 覆盖；`dangerous` 判定仍会被阻止
 
 Hermes 现在可以通过多种外部发现模型使用第三方 skill：
+
 - 直接 GitHub 标识符（例如 `openai/skills/k8s`）
 - `skills.sh` 标识符（例如 `skills-sh/vercel-labs/json-render/json-render-react`）
 - 从 `/.well-known/skills/index.json` 提供的知名端点

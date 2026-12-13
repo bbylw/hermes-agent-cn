@@ -12,15 +12,15 @@ description: "通过 xurl CLI 使用 X/Twitter：发帖、搜索、私信、媒�
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
-| 路径 | `skills/social-media/xurl` |
-| 版本 | `1.1.1` |
-| 作者 | xdevplatform + openclaw + Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos |
-| 标签 | `twitter`, `x`, `social-media`, `xurl`, `official-api` |
+|        |                                                        |
+| ------ | ------------------------------------------------------ |
+| 来源   | 内置（默认安装）                                       |
+| 路径   | `skills/social-media/xurl`                             |
+| 版本   | `1.1.1`                                                |
+| 作者   | xdevplatform + openclaw + Hermes Agent                 |
+| 许可证 | MIT                                                    |
+| 平台   | linux, macos                                           |
+| 标签   | `twitter`, `x`, `social-media`, `xurl`, `official-api` |
 
 ## 参考：完整 SKILL.md
 
@@ -33,6 +33,7 @@ description: "通过 xurl CLI 使用 X/Twitter：发帖、搜索、私信、媒�
 `xurl` 是 X 开发者平台官方提供的 X API CLI 工具。它支持常用操作的快捷命令，以及对任意 v2 端点的原始 curl 风格访问。所有命令均将 JSON 输出到 stdout。
 
 适用场景：
+
 - 发帖、回复、引用、删除帖子
 - 搜索帖子及读取时间线/提及
 - 点赞、转发、书签
@@ -105,16 +106,21 @@ xurl auth status
    xurl auth apps add my-app --client-id YOUR_CLIENT_ID --client-secret YOUR_CLIENT_SECRET
    ```
 5. 进行认证（指定 `--app` 将 token 绑定到你的应用）：
+
    ```bash
    xurl auth oauth2 --app my-app
    ```
+
    （这将打开浏览器进行 OAuth 2.0 PKCE 流程。）
 
    如果 X 在 OAuth 后的 `/2/users/me` 查询中返回 `UsernameNotFound` 错误或 403，请显式传入你的用户名（xurl v1.1.0+）：
+
    ```bash
    xurl auth oauth2 --app my-app YOUR_USERNAME
    ```
+
    这会将 token 绑定到你的用户名，并跳过有问题的 `/2/users/me` 调用。
+
 6. 将该应用设为默认，使所有命令都使用它：
    ```bash
    xurl auth default my-app
@@ -133,37 +139,38 @@ xurl auth status
 
 ## 快速参考
 
-| 操作 | 命令 |
-| --- | --- |
-| 发帖 | `xurl post "Hello world!"` |
-| 回复 | `xurl reply POST_ID "Nice post!"` |
-| 引用 | `xurl quote POST_ID "My take"` |
-| 删除帖子 | `xurl delete POST_ID` |
-| 读取帖子 | `xurl read POST_ID` |
-| 搜索帖子 | `xurl search "QUERY" -n 10` |
-| 查看自己 | `xurl whoami` |
-| 查找用户 | `xurl user @handle` |
-| 主页时间线 | `xurl timeline -n 20` |
-| 提及 | `xurl mentions -n 10` |
-| 点赞 / 取消点赞 | `xurl like POST_ID` / `xurl unlike POST_ID` |
-| 转发 / 撤销转发 | `xurl repost POST_ID` / `xurl unrepost POST_ID` |
-| 书签 / 移除书签 | `xurl bookmark POST_ID` / `xurl unbookmark POST_ID` |
-| 列出书签 / 点赞 | `xurl bookmarks -n 10` / `xurl likes -n 10` |
-| 关注 / 取消关注 | `xurl follow @handle` / `xurl unfollow @handle` |
-| 正在关注 / 粉丝 | `xurl following -n 20` / `xurl followers -n 20` |
-| 拉黑 / 取消拉黑 | `xurl block @handle` / `xurl unblock @handle` |
-| 静音 / 取消静音 | `xurl mute @handle` / `xurl unmute @handle` |
-| 发送私信 | `xurl dm @handle "message"` |
-| 列出私信 | `xurl dms -n 10` |
-| 上传媒体 | `xurl media upload path/to/file.mp4` |
-| 媒体状态 | `xurl media status MEDIA_ID` |
-| 列出应用 | `xurl auth apps list` |
-| 移除应用 | `xurl auth apps remove NAME` |
-| 设置默认应用 | `xurl auth default APP_NAME [USERNAME]` |
-| 单次请求指定应用 | `xurl --app NAME /2/users/me` |
-| 认证状态 | `xurl auth status` |
+| 操作             | 命令                                                |
+| ---------------- | --------------------------------------------------- |
+| 发帖             | `xurl post "Hello world!"`                          |
+| 回复             | `xurl reply POST_ID "Nice post!"`                   |
+| 引用             | `xurl quote POST_ID "My take"`                      |
+| 删除帖子         | `xurl delete POST_ID`                               |
+| 读取帖子         | `xurl read POST_ID`                                 |
+| 搜索帖子         | `xurl search "QUERY" -n 10`                         |
+| 查看自己         | `xurl whoami`                                       |
+| 查找用户         | `xurl user @handle`                                 |
+| 主页时间线       | `xurl timeline -n 20`                               |
+| 提及             | `xurl mentions -n 10`                               |
+| 点赞 / 取消点赞  | `xurl like POST_ID` / `xurl unlike POST_ID`         |
+| 转发 / 撤销转发  | `xurl repost POST_ID` / `xurl unrepost POST_ID`     |
+| 书签 / 移除书签  | `xurl bookmark POST_ID` / `xurl unbookmark POST_ID` |
+| 列出书签 / 点赞  | `xurl bookmarks -n 10` / `xurl likes -n 10`         |
+| 关注 / 取消关注  | `xurl follow @handle` / `xurl unfollow @handle`     |
+| 正在关注 / 粉丝  | `xurl following -n 20` / `xurl followers -n 20`     |
+| 拉黑 / 取消拉黑  | `xurl block @handle` / `xurl unblock @handle`       |
+| 静音 / 取消静音  | `xurl mute @handle` / `xurl unmute @handle`         |
+| 发送私信         | `xurl dm @handle "message"`                         |
+| 列出私信         | `xurl dms -n 10`                                    |
+| 上传媒体         | `xurl media upload path/to/file.mp4`                |
+| 媒体状态         | `xurl media status MEDIA_ID`                        |
+| 列出应用         | `xurl auth apps list`                               |
+| 移除应用         | `xurl auth apps remove NAME`                        |
+| 设置默认应用     | `xurl auth default APP_NAME [USERNAME]`             |
+| 单次请求指定应用 | `xurl --app NAME /2/users/me`                       |
+| 认证状态         | `xurl auth status`                                  |
 
 注意：
+
 - `POST_ID` 也接受完整 URL（如 `https://x.com/user/status/1234567890`）——xurl 会自动提取 ID。
 - 用户名可带或不带前缀 `@`。
 
@@ -299,13 +306,13 @@ xurl https://api.x.com/2/users/me
 
 ## 全局 Flag
 
-| Flag | 简写 | 说明 |
-| --- | --- | --- |
-| `--app` | | 使用指定的已注册应用（覆盖默认值） |
-| `--auth` | | 强制指定认证类型：`oauth1`、`oauth2` 或 `app` |
-| `--username` | `-u` | 指定使用哪个 OAuth2 账号（存在多个时） |
-| `--verbose` | `-v` | **agent 会话中禁止使用**——会泄露认证头 |
-| `--trace` | `-t` | 添加 `X-B3-Flags: 1` 追踪请求头 |
+| Flag         | 简写 | 说明                                          |
+| ------------ | ---- | --------------------------------------------- |
+| `--app`      |      | 使用指定的已注册应用（覆盖默认值）            |
+| `--auth`     |      | 强制指定认证类型：`oauth1`、`oauth2` 或 `app` |
+| `--username` | `-u` | 指定使用哪个 OAuth2 账号（存在多个时）        |
+| `--verbose`  | `-v` | **agent 会话中禁止使用**——会泄露认证头        |
+| `--trace`    | `-t` | 添加 `X-B3-Flags: 1` 追踪请求头               |
 
 ---
 
@@ -332,7 +339,7 @@ xurl https://api.x.com/2/users/me
 错误同样以 JSON 形式输出：
 
 ```json
-{ "errors": [ { "message": "Not authorized", "code": 403 } ] }
+{ "errors": [{ "message": "Not authorized", "code": 403 }] }
 ```
 
 ---
@@ -340,18 +347,21 @@ xurl https://api.x.com/2/users/me
 ## 常见工作流
 
 ### 发布带图片的帖子
+
 ```bash
 xurl media upload photo.jpg
 xurl post "Check out this photo!" --media-id MEDIA_ID
 ```
 
 ### 回复某个对话
+
 ```bash
 xurl read https://x.com/user/status/1234567890
 xurl reply 1234567890 "Here are my thoughts..."
 ```
 
 ### 搜索并互动
+
 ```bash
 xurl search "topic of interest" -n 10
 xurl like POST_ID_FROM_RESULTS
@@ -359,6 +369,7 @@ xurl reply POST_ID_FROM_RESULTS "Great point!"
 ```
 
 ### 查看自己的动态
+
 ```bash
 xurl whoami
 xurl mentions -n 20
@@ -366,6 +377,7 @@ xurl timeline -n 20
 ```
 
 ### 多应用（凭据已手动预配置）
+
 ```bash
 xurl auth default prod alice               # prod 应用，alice 用户
 xurl --app staging /2/users/me             # 单次请求使用 staging
@@ -396,16 +408,16 @@ xurl --app staging /2/users/me             # 单次请求使用 staging
 
 ## 故障排查
 
-| 现象 | 原因 | 解决方法 |
-| --- | --- | --- |
-| OAuth 流程成功后仍出现认证错误 | Token 保存到了 `default` 应用（无 client-id/secret）而非命名应用 | 执行 `xurl auth oauth2 --app my-app`，然后 `xurl auth default my-app` |
-| OAuth 期间出现 `unauthorized_client` | X 控制台中应用类型设置为"Native App" | 在用户认证设置中改为"Web app, automated app or bot" |
-| OAuth 后 `/2/users/me` 返回 `UsernameNotFound` 或 403 | X 的 `/2/users/me` 返回用户名不稳定 | 重新运行 `xurl auth oauth2 --app my-app YOUR_USERNAME`（xurl v1.1.0+）显式传入用户名 |
-| 每次请求均返回 401 | Token 已过期或默认应用错误 | 检查 `xurl auth status`——确认 `▸` 指向有 oauth2 token 的应用 |
-| `client-forbidden` / `client-not-enrolled` | X 平台注册问题 | 控制台 → 应用 → 管理 → 切换到"Pay-per-use"套餐 → 生产环境 |
-| `CreditsDepleted` | X API 余额为 $0 | 在开发者控制台 → 账单中充值（最低 $5） |
-| 图片上传时 `media processing failed` | 默认分类为 `amplify_video` | 添加 `--category tweet_image --media-type image/png` |
-| X 控制台中出现两个"Client Secret"值 | UI 问题——第一个实际上是 Client ID | 在"Keys and tokens"页面确认；ID 以 `MTpjaQ` 结尾 |
+| 现象                                                  | 原因                                                             | 解决方法                                                                             |
+| ----------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| OAuth 流程成功后仍出现认证错误                        | Token 保存到了 `default` 应用（无 client-id/secret）而非命名应用 | 执行 `xurl auth oauth2 --app my-app`，然后 `xurl auth default my-app`                |
+| OAuth 期间出现 `unauthorized_client`                  | X 控制台中应用类型设置为"Native App"                             | 在用户认证设置中改为"Web app, automated app or bot"                                  |
+| OAuth 后 `/2/users/me` 返回 `UsernameNotFound` 或 403 | X 的 `/2/users/me` 返回用户名不稳定                              | 重新运行 `xurl auth oauth2 --app my-app YOUR_USERNAME`（xurl v1.1.0+）显式传入用户名 |
+| 每次请求均返回 401                                    | Token 已过期或默认应用错误                                       | 检查 `xurl auth status`——确认 `▸` 指向有 oauth2 token 的应用                         |
+| `client-forbidden` / `client-not-enrolled`            | X 平台注册问题                                                   | 控制台 → 应用 → 管理 → 切换到"Pay-per-use"套餐 → 生产环境                            |
+| `CreditsDepleted`                                     | X API 余额为 $0                                                  | 在开发者控制台 → 账单中充值（最低 $5）                                               |
+| 图片上传时 `media processing failed`                  | 默认分类为 `amplify_video`                                       | 添加 `--category tweet_image --media-type image/png`                                 |
+| X 控制台中出现两个"Client Secret"值                   | UI 问题——第一个实际上是 Client ID                                | 在"Keys and tokens"页面确认；ID 以 `MTpjaQ` 结尾                                     |
 
 ---
 

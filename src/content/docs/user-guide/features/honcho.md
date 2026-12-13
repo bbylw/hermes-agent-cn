@@ -14,15 +14,15 @@ Honcho 已集成到 [Memory Providers](./memory-providers.md) 系统中。以下
 
 ## Honcho 新增了什么
 
-| 能力 | 内置记忆 | Honcho |
-|-----------|----------------|--------|
-| 跨会话持久化 | ✔ 基于文件的 MEMORY.md/USER.md | ✔ 服务端 API |
-| 用户画像 | ✔ 手动 agent 维护 | ✔ 自动辩证推理 |
-| 会话摘要 | — | ✔ 会话级上下文注入 |
-| 多 agent 隔离 | — | ✔ 按 peer 分离画像 |
-| 观察模式 | — | ✔ 统一或定向观察 |
-| 结论（派生洞察） | — | ✔ 服务端模式推理 |
-| 历史搜索 | ✔ FTS5 会话搜索 | ✔ 基于结论的语义搜索 |
+| 能力             | 内置记忆                       | Honcho               |
+| ---------------- | ------------------------------ | -------------------- |
+| 跨会话持久化     | ✔ 基于文件的 MEMORY.md/USER.md | ✔ 服务端 API         |
+| 用户画像         | ✔ 手动 agent 维护              | ✔ 自动辩证推理       |
+| 会话摘要         | —                              | ✔ 会话级上下文注入   |
+| 多 agent 隔离    | —                              | ✔ 按 peer 分离画像   |
+| 观察模式         | —                              | ✔ 统一或定向观察     |
+| 结论（派生洞察） | —                              | ✔ 服务端模式推理     |
+| 历史搜索         | ✔ FTS5 会话搜索                | ✔ 基于结论的语义搜索 |
 
 **辩证推理**：每轮对话后（由 `dialecticCadence` 控制频率），Honcho 分析交流内容，推导出关于用户偏好、习惯和目标的洞察。这些洞察随时间积累，使 agent 对用户的理解不断加深，超越用户明确表述的内容。辩证过程支持多轮深度（1–3 轮），并自动选择冷启动/热启动 prompt——冷启动查询聚焦于通用用户事实，热启动查询优先处理会话级上下文。
 
@@ -74,11 +74,11 @@ echo 'HONCHO_API_KEY=***' >> ~/.hermes/.env
 
 成本和深度由三个独立旋钮控制：
 
-| 旋钮 | 控制内容 | 默认值 |
-|------|----------|---------|
-| `contextCadence` | `context()` API 调用之间的最小轮数（基础层刷新） | `1` |
+| 旋钮               | 控制内容                                           | 默认值          |
+| ------------------ | -------------------------------------------------- | --------------- |
+| `contextCadence`   | `context()` API 调用之间的最小轮数（基础层刷新）   | `1`             |
 | `dialecticCadence` | `peer.chat()` LLM 调用之间的最小轮数（辩证层刷新） | `2`（推荐 1–5） |
-| `dialecticDepth` | 每次辩证调用的 `.chat()` 轮数（1–3） | `1` |
+| `dialecticDepth`   | 每次辩证调用的 `.chat()` 轮数（1–3）               | `1`             |
 
 三者相互独立——可以频繁刷新上下文而不频繁运行辩证，也可以低频运行深度多轮辩证。示例：`contextCadence: 1, dialecticCadence: 5, dialecticDepth: 2` 表示每轮刷新基础上下文，每 5 轮运行一次辩证，每次辩证运行 2 轮。
 
@@ -108,45 +108,47 @@ Honcho 在 `~/.honcho/config.json`（全局）或 `$HERMES_HOME/honcho.json`（�
 
 ### 完整配置参考
 
-| 键 | 默认值 | 说明 |
-|-----|---------|-------------|
-| `contextTokens` | `null`（不限制） | 每轮自动注入上下文的 token 预算。设为整数（如 1200）以限制上限，按词边界截断 |
-| `contextCadence` | `1` | `context()` API 调用之间的最小轮数（基础层刷新） |
-| `dialecticCadence` | `2` | `peer.chat()` LLM 调用之间的最小轮数（辩证层）。推荐 1–5。在 `tools` 模式下无关——由模型显式调用 |
-| `dialecticDepth` | `1` | 每次辩证调用的 `.chat()` 轮数，限制在 1–3 |
-| `dialecticDepthLevels` | `null` | 可选的每轮推理级别数组，如 `["minimal", "low", "medium"]`，覆盖按比例分配的默认值 |
-| `dialecticReasoningLevel` | `'low'` | 基础推理级别：`minimal`、`low`、`medium`、`high`、`max` |
-| `dialecticDynamic` | `true` | 为 `true` 时，模型可通过 tool 参数逐次覆盖推理级别 |
-| `dialecticMaxChars` | `600` | 注入系统 prompt 的辩证结果最大字符数 |
-| `recallMode` | `'hybrid'` | `hybrid`（自动注入 + tools）、`context`（仅注入）、`tools`（仅 tools） |
-| `writeFrequency` | `'async'` | 消息刷新时机：`async`（后台线程）、`turn`（同步）、`session`（会话结束时批量）或整数 N |
-| `saveMessages` | `true` | 是否将消息持久化到 Honcho API |
-| `observationMode` | `'directional'` | `directional`（全部开启）或 `unified`（共享池）。可用 `observation` 对象进行精细控制 |
-| `messageMaxChars` | `25000` | 通过 `add_messages()` 发送的每条消息最大字符数，超出时分块 |
-| `dialecticMaxInputChars` | `10000` | 传入 `peer.chat()` 的辩证查询输入最大字符数 |
-| `sessionStrategy` | `'per-directory'` | `per-directory`、`per-repo`、`per-session` 或 `global` |
+| 键                        | 默认值            | 说明                                                                                            |
+| ------------------------- | ----------------- | ----------------------------------------------------------------------------------------------- |
+| `contextTokens`           | `null`（不限制）  | 每轮自动注入上下文的 token 预算。设为整数（如 1200）以限制上限，按词边界截断                    |
+| `contextCadence`          | `1`               | `context()` API 调用之间的最小轮数（基础层刷新）                                                |
+| `dialecticCadence`        | `2`               | `peer.chat()` LLM 调用之间的最小轮数（辩证层）。推荐 1–5。在 `tools` 模式下无关——由模型显式调用 |
+| `dialecticDepth`          | `1`               | 每次辩证调用的 `.chat()` 轮数，限制在 1–3                                                       |
+| `dialecticDepthLevels`    | `null`            | 可选的每轮推理级别数组，如 `["minimal", "low", "medium"]`，覆盖按比例分配的默认值               |
+| `dialecticReasoningLevel` | `'low'`           | 基础推理级别：`minimal`、`low`、`medium`、`high`、`max`                                         |
+| `dialecticDynamic`        | `true`            | 为 `true` 时，模型可通过 tool 参数逐次覆盖推理级别                                              |
+| `dialecticMaxChars`       | `600`             | 注入系统 prompt 的辩证结果最大字符数                                                            |
+| `recallMode`              | `'hybrid'`        | `hybrid`（自动注入 + tools）、`context`（仅注入）、`tools`（仅 tools）                          |
+| `writeFrequency`          | `'async'`         | 消息刷新时机：`async`（后台线程）、`turn`（同步）、`session`（会话结束时批量）或整数 N          |
+| `saveMessages`            | `true`            | 是否将消息持久化到 Honcho API                                                                   |
+| `observationMode`         | `'directional'`   | `directional`（全部开启）或 `unified`（共享池）。可用 `observation` 对象进行精细控制            |
+| `messageMaxChars`         | `25000`           | 通过 `add_messages()` 发送的每条消息最大字符数，超出时分块                                      |
+| `dialecticMaxInputChars`  | `10000`           | 传入 `peer.chat()` 的辩证查询输入最大字符数                                                     |
+| `sessionStrategy`         | `'per-directory'` | `per-directory`、`per-repo`、`per-session` 或 `global`                                          |
 
 **会话策略**控制 Honcho 会话与工作内容的映射方式：
+
 - `per-session` — 每次 `hermes` 运行获得一个新会话。干净启动，通过 tools 访问记忆。推荐新用户使用。
 - `per-directory` — 每个工作目录对应一个 Honcho 会话，上下文跨运行积累。
 - `per-repo` — 每个 git 仓库对应一个会话。
 - `global` — 所有目录共用一个会话。
 
 **Recall 模式**控制记忆如何流入对话：
+
 - `hybrid` — 上下文自动注入系统 prompt，同时提供 tools（由模型决定何时查询）。
 - `context` — 仅自动注入，隐藏 tools。
 - `tools` — 仅 tools，不自动注入。agent 必须显式调用 `honcho_reasoning`、`honcho_search` 等。
 
 **各 recall 模式下的设置行为：**
 
-| 设置 | `hybrid` | `context` | `tools` |
-|---------|----------|-----------|---------|
-| `writeFrequency` | 刷新消息 | 刷新消息 | 刷新消息 |
-| `contextCadence` | 控制基础上下文刷新 | 控制基础上下文刷新 | 无关——不注入 |
-| `dialecticCadence` | 控制自动 LLM 调用 | 控制自动 LLM 调用 | 无关——由模型显式调用 |
-| `dialecticDepth` | 每次调用的多轮数 | 每次调用的多轮数 | 无关——由模型显式调用 |
-| `contextTokens` | 限制注入量 | 限制注入量 | 无关——不注入 |
-| `dialecticDynamic` | 控制模型覆盖 | 不适用（无 tools） | 控制模型覆盖 |
+| 设置               | `hybrid`           | `context`          | `tools`              |
+| ------------------ | ------------------ | ------------------ | -------------------- |
+| `writeFrequency`   | 刷新消息           | 刷新消息           | 刷新消息             |
+| `contextCadence`   | 控制基础上下文刷新 | 控制基础上下文刷新 | 无关——不注入         |
+| `dialecticCadence` | 控制自动 LLM 调用  | 控制自动 LLM 调用  | 无关——由模型显式调用 |
+| `dialecticDepth`   | 每次调用的多轮数   | 每次调用的多轮数   | 无关——由模型显式调用 |
+| `contextTokens`    | 限制注入量         | 限制注入量         | 无关——不注入         |
+| `dialecticDynamic` | 控制模型覆盖       | 不适用（无 tools） | 控制模型覆盖         |
 
 在 `tools` 模式下，模型完全自主——它在需要时调用 `honcho_reasoning`，并自行选择 `reasoning_level`。Cadence 和预算设置仅适用于有自动注入的模式（`hybrid` 和 `context`）。
 
@@ -154,17 +156,17 @@ Honcho 在 `~/.honcho/config.json`（全局）或 `$HERMES_HOME/honcho.json`（�
 
 Honcho 将对话建模为 peer 之间的消息交换。每个 peer 有两个观察开关，与 Honcho 的 `SessionPeerConfig` 一一对应：
 
-| 开关 | 效果 |
-|--------|--------|
-| `observeMe` | Honcho 根据该 peer 自身的消息构建其表示 |
+| 开关            | 效果                                             |
+| --------------- | ------------------------------------------------ |
+| `observeMe`     | Honcho 根据该 peer 自身的消息构建其表示          |
 | `observeOthers` | 该 peer 观察另一 peer 的消息（用于跨 peer 推理） |
 
 两个 peer × 两个开关 = 四个标志。`observationMode` 是快捷预设：
 
-| 预设 | 用户标志 | AI 标志 | 语义 |
-|--------|-----------|----------|-----------|
+| 预设                    | 用户标志           | AI 标志            | 语义                                                                          |
+| ----------------------- | ------------------ | ------------------ | ----------------------------------------------------------------------------- |
 | `"directional"`（默认） | me: 开，others: 开 | me: 开，others: 开 | 完全互相观察。启用跨 peer 辩证——"AI 根据用户所说和 AI 回复，对用户了解多少。" |
-| `"unified"` | me: 开，others: 关 | me: 关，others: 开 | 共享池语义——AI 仅观察用户消息，用户 peer 仅自我建模。单观察者池。 |
+| `"unified"`             | me: 开，others: 关 | me: 关，others: 开 | 共享池语义——AI 仅观察用户消息，用户 peer 仅自我建模。单观察者池。             |
 
 使用显式 `observation` 块覆盖预设，实现逐 peer 精细控制：
 
@@ -177,10 +179,10 @@ Honcho 将对话建模为 peer 之间的消息交换。每个 peer 有两个观�
 
 常见配置模式：
 
-| 意图 | 配置 |
-|--------|--------|
-| 完全观察（大多数用户） | `"observationMode": "directional"` |
-| AI 不应根据自身回复重新建模用户 | `"ai": {"observeMe": true, "observeOthers": false}` |
+| 意图                                 | 配置                                                |
+| ------------------------------------ | --------------------------------------------------- |
+| 完全观察（大多数用户）               | `"observationMode": "directional"`                  |
+| AI 不应根据自身回复重新建模用户      | `"ai": {"observeMe": true, "observeOthers": false}` |
 | AI peer 不应通过自我观察更新的强人设 | `"ai": {"observeMe": false, "observeOthers": true}` |
 
 通过 [Honcho 控制台](https://app.honcho.dev) 设置的服务端开关优先于本地默认值——Hermes 在会话初始化时同步回本地。
@@ -189,13 +191,13 @@ Honcho 将对话建模为 peer 之间的消息交换。每个 peer 有两个观�
 
 当 Honcho 作为 memory provider 激活时，以下五个 tools 可用：
 
-| Tool | 用途 |
-|------|---------|
-| `honcho_profile` | 读取或更新 peer 卡片——传入 `card`（事实列表）以更新，省略则读取 |
-| `honcho_search` | 对上下文进行语义搜索——返回原始摘录，不经 LLM 合成 |
-| `honcho_context` | 完整会话上下文——摘要、表示、卡片、近期消息 |
+| Tool               | 用途                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------ |
+| `honcho_profile`   | 读取或更新 peer 卡片——传入 `card`（事实列表）以更新，省略则读取                      |
+| `honcho_search`    | 对上下文进行语义搜索——返回原始摘录，不经 LLM 合成                                    |
+| `honcho_context`   | 完整会话上下文——摘要、表示、卡片、近期消息                                           |
 | `honcho_reasoning` | Honcho LLM 合成的答案——传入 `reasoning_level`（minimal/low/medium/high/max）控制深度 |
-| `honcho_conclude` | 创建或删除结论——传入 `conclusion` 创建，传入 `delete_id` 删除（仅限 PII） |
+| `honcho_conclude`  | 创建或删除结论——传入 `conclusion` 创建，传入 `delete_id` 删除（仅限 PII）            |
 
 ## CLI 命令
 

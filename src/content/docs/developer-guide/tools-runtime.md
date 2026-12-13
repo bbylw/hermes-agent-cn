@@ -89,6 +89,7 @@ if entry.check_fn:
 ```
 
 关键行为：
+
 - 检查结果**按调用缓存**——若多个工具共享同一个 `check_fn`，只运行一次。
 - `check_fn()` 中的异常被视为"不可用"（故障安全）。
 - `is_toolset_available()` 方法检查某个 toolset 的 `check_fn` 是否通过，用于 UI 显示和 toolset 解析。

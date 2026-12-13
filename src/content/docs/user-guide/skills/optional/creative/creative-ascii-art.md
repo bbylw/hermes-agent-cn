@@ -12,16 +12,16 @@ ASCII 艺术：pyfiglet、cowsay、boxes、image-to-ascii。
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/creative/ascii-art` 安装 |
-| 路径 | `optional-skills/creative/ascii-art` |
-| 版本 | `4.0.0` |
-| 作者 | 0xbyt4, Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `ASCII`、`Art`、`Banners`、`Creative`、`Unicode`、`Text-Art`、`pyfiglet`、`figlet`、`cowsay`、`boxes` |
-| 相关技能 | [`excalidraw`](../../optional/creative/creative-excalidraw.md) |
+|          |                                                                                                       |
+| -------- | ----------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 —— 通过 `hermes skills install official/creative/ascii-art` 安装                                 |
+| 路径     | `optional-skills/creative/ascii-art`                                                                  |
+| 版本     | `4.0.0`                                                                                               |
+| 作者     | 0xbyt4, Hermes Agent                                                                                  |
+| 许可证   | MIT                                                                                                   |
+| 平台     | linux, macos, windows                                                                                 |
+| 标签     | `ASCII`、`Art`、`Banners`、`Creative`、`Unicode`、`Text-Art`、`pyfiglet`、`figlet`、`cowsay`、`boxes` |
+| 相关技能 | [`excalidraw`](../../optional/creative/creative-excalidraw.md)                                        |
 
 ## 参考：完整 SKILL.md
 
@@ -53,16 +53,16 @@ python -m pyfiglet --list_fonts             # 列出全部 571 种字体
 
 ### 推荐字体
 
-| 风格 | 字体 | 最适合 |
-|-------|------|----------|
-| 清爽现代 | `slant` | 项目名、标题 |
-| 粗犷块状 | `doom` | 标题、标志 |
-| 大而可读 | `big` | 横幅 |
-| 经典横幅 | `banner3` | 宽屏显示 |
-| 紧凑 | `small` | 副标题 |
-| 赛博朋克 | `cyberlarge` | 技术主题 |
-| 3D 效果 | `3-d` | 启动画面 |
-| 哥特 | `gothic` | 戏剧化文本 |
+| 风格     | 字体         | 最适合       |
+| -------- | ------------ | ------------ |
+| 清爽现代 | `slant`      | 项目名、标题 |
+| 粗犷块状 | `doom`       | 标题、标志   |
+| 大而可读 | `big`        | 横幅         |
+| 经典横幅 | `banner3`    | 宽屏显示     |
+| 紧凑     | `small`      | 副标题       |
+| 赛博朋克 | `cyberlarge` | 技术主题     |
+| 3D 效果  | `3-d`        | 启动画面     |
+| 哥特     | `gothic`     | 戏剧化文本   |
 
 ### 提示
 
@@ -264,6 +264,7 @@ for art in arts:
 ```
 
 **可用主题**（用作 URL 路径）：
+
 - 动物：`cat`、`dog`、`horse`、`bird`、`fish`、`dragon`、`snake`、`rabbit`、`elephant`、`dolphin`、`butterfly`、`owl`、`wolf`、`bear`、`penguin`、`turtle`
 - 物体：`car`、`ship`、`airplane`、`rocket`、`guitar`、`computer`、`coffee`、`beer`、`cake`、`house`、`castle`、`sword`、`crown`、`key`
 - 自然：`tree`、`flower`、`sun`、`moon`、`star`、`mountain`、`ocean`、`rainbow`
@@ -271,6 +272,7 @@ for art in arts:
 - 节日：`christmas`、`halloween`、`valentine`
 
 **提示：**
+
 - 保留艺术家签名/首字母——重要礼仪
 - 每页多件艺术——为用户选最好的
 - 通过 curl 可靠工作，无需 JavaScript

@@ -67,7 +67,7 @@ and a full turn is always bounded by user messages on both sides.
 
 ## Your messages are never compacted
 
-An exchange deliberately starts at the *assistant* message. Micro-compaction
+An exchange deliberately starts at the _assistant_ message. Micro-compaction
 walks straight past user messages to get there, so **what you typed is never
 summarized** — your prompts stay verbatim for the entire session, no matter how
 long it runs or how many times compaction fires.
@@ -139,7 +139,7 @@ skips the join, so a resumed session shows each input exactly once.
 Merge into a summary often enough and it gets baggy — repetitive, and larger
 than the material justifies. When the running summary crosses a token threshold
 (2000 by default), the next pass **defrags**: one auxiliary call re-summarizes
-the running summary *itself* into a fresh compact version, and the summary
+the running summary _itself_ into a fresh compact version, and the summary
 marker in the transcript is rewritten in place.
 
 Defrag never touches the transcript's structure — no messages are absorbed or
@@ -151,7 +151,7 @@ only the accumulated summary text, never conversation messages, so the
 
 The in-memory splice alone isn't enough. Hermes's normal session flush is
 append-only, so the original rows would stay marked active and a resume would
-load *both* the summary and the messages it replaced — putting the session
+load _both_ the summary and the messages it replaced — putting the session
 straight over the context limit.
 
 So each pass also calls `archive_and_compact`, which atomically soft-archives the
@@ -166,7 +166,7 @@ A summarization call can fail — the auxiliary model is unreachable, out of quo
 or the exchange itself is somehow unsummarizable. The transcript is left
 untouched and the failure is counted.
 
-If the *same* exchange fails three times in a row, the cursor is advanced past it
+If the _same_ exchange fails three times in a row, the cursor is advanced past it
 anyway. Without that, one bad exchange would be retried on every single turn
 forever. Those skipped messages stay in the transcript and get picked up by the
 next batch compaction.
@@ -185,8 +185,8 @@ Micro-compaction is **off by default**. Turn it on explicitly:
 
 ```yaml
 compression:
-  micro_compact: true             # default: false
-  micro_compact_every_n_turns: 1  # cadence — how often a pass runs
+  micro_compact: true # default: false
+  micro_compact_every_n_turns: 1 # cadence — how often a pass runs
   micro_compact_defrag_threshold_tokens: 2000
 ```
 
@@ -218,7 +218,7 @@ A long-lived conversation reuses a cached prompt prefix every turn, and cached
 input tokens are billed at a fraction of uncached ones. That discount survives
 only as long as the prefix does not change. **A micro-compaction pass rewrites
 already-sent history**, which invalidates the prefix from the rewrite point
-onward — so with micro-compaction on, you break the cache *every turn* instead
+onward — so with micro-compaction on, you break the cache _every turn_ instead
 of once per batch compaction.
 
 This is the same cost the proactive prune deliberately avoids. That path gates
@@ -226,9 +226,9 @@ itself behind `compression.proactive_prune_min_reclaim_tokens` (4096 by
 default) precisely so its rewrites stay, in the words of the config comment,
 "one big episodic break instead of a tiny break every tool iteration."
 
-Micro-compaction has no equivalent *reclaim-size* gate — a pass commits
+Micro-compaction has no equivalent _reclaim-size_ gate — a pass commits
 whatever the one absorbed exchange happened to save, large or small. What it
-has instead is a *frequency* dial, `micro_compact_every_n_turns`. Raising it
+has instead is a _frequency_ dial, `micro_compact_every_n_turns`. Raising it
 makes the breaks rarer and more episodic, which is the same end the prune's
 gate serves by a different route, though it gets there by absorbing less rather
 than by waiting for a bigger win. If you want the prune's exact semantics here,
@@ -237,11 +237,11 @@ exist yet.
 
 So the honest framing is a trade of one cost for another, not a saving:
 
-| | Batch-only (default) | Micro-compaction on |
-|---|---|---|
+|                    | Batch-only (default)            | Micro-compaction on |
+| ------------------ | ------------------------------- | ------------------- |
 | Compression stalls | One long stall at the threshold | Spread across turns |
-| Context occupancy | Sawtooths up to the threshold | Stays low and flat |
-| Cache prefix | Intact between compactions | Broken every turn |
+| Context occupancy  | Sawtooths up to the threshold   | Stays low and flat  |
+| Cache prefix       | Intact between compactions      | Broken every turn   |
 
 Which side wins depends on numbers specific to you: how much your provider
 discounts cached input, how large your prefix is, how long your sessions run,
@@ -280,10 +280,10 @@ turn. Two properties matter:
 Some measured points, on one particular setup — treat them as illustrations of
 the shape, not as recommendations:
 
-| model | observed |
-|---|---|
-| 7B 4-bit instruct, local (MLX, Apple Silicon) | ~31s per pass; box also serving other work |
-| large MoE reasoning model, remote GPU | noticeably slower still — thinking tokens on a summarisation task |
+| model                                         | observed                                                          |
+| --------------------------------------------- | ----------------------------------------------------------------- |
+| 7B 4-bit instruct, local (MLX, Apple Silicon) | ~31s per pass; box also serving other work                        |
+| large MoE reasoning model, remote GPU         | noticeably slower still — thinking tokens on a summarisation task |
 
 The pattern is that a small, fast, non-reasoning instruct model is usually the
 right shape, and that a bigger or "smarter" model is often worse here rather
@@ -348,13 +348,13 @@ tokens saved, mean absorbed-exchange size and pass durations.
 One real session — a 3.5 hour whole-project code review, ~75K tokens of
 transcript, 400K window, compaction threshold at 320K:
 
-| pass | messages | tokens | delta | occupancy | duration |
-|---|---|---|---|---|---|
-| 1 | 40 -> 39 | 27,479 -> 27,778 | +299 | 8.7% | 2.2s |
-| 2 | 61 -> 59 | 48,676 -> 48,128 | -548 | 15.0% | 4.5s |
-| 3 | 70 -> 67 | 58,309 -> 55,915 | -2,394 | 17.5% | 9.1s |
-| 4 | 84 -> 80 | 75,251 -> 69,818 | -5,433 | 21.8% | 36.2s |
-| 5 | 84 -> 80 | 74,659 -> 70,264 | -4,395 | 22.0% | 31.2s |
+| pass | messages | tokens           | delta  | occupancy | duration |
+| ---- | -------- | ---------------- | ------ | --------- | -------- |
+| 1    | 40 -> 39 | 27,479 -> 27,778 | +299   | 8.7%      | 2.2s     |
+| 2    | 61 -> 59 | 48,676 -> 48,128 | -548   | 15.0%     | 4.5s     |
+| 3    | 70 -> 67 | 58,309 -> 55,915 | -2,394 | 17.5%     | 9.1s     |
+| 4    | 84 -> 80 | 75,251 -> 69,818 | -5,433 | 21.8%     | 36.2s    |
+| 5    | 84 -> 80 | 74,659 -> 70,264 | -4,395 | 22.0%     | 31.2s    |
 
 Three things to read off it.
 
@@ -386,7 +386,7 @@ compaction preamble, the historical heading, the end marker — and on pass one
 that is paid against a single absorbed exchange. A first pass showing
 `tokens_delta: +330` is not a malfunction.
 
-From the second pass on, the marker is *replaced* rather than added, so the
+From the second pass on, the marker is _replaced_ rather than added, so the
 scaffolding is already paid for and each absorbed exchange is close to pure
 saving. The break-even is normally the second or third pass. This is why the
 per-session view matters more than any single line: judge the feature on a

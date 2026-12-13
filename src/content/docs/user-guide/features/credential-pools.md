@@ -56,6 +56,7 @@ hermes auth list
 ```
 
 输出：
+
 ```
 openrouter (2 credentials):
   #1  OPENROUTER_API_KEY   api_key env:OPENROUTER_API_KEY ←
@@ -99,16 +100,16 @@ Type [1/2]:
 
 ## CLI 命令
 
-| 命令 | 说明 |
-|---------|-------------|
-| `hermes auth` | 交互式池管理向导 |
-| `hermes auth list` | 显示所有池和凭证 |
-| `hermes auth list <provider>` | 显示指定提供商的池 |
-| `hermes auth add <provider>` | 添加凭证（提示选择类型和密钥） |
-| `hermes auth add <provider> --type api-key --api-key <key>` | 非交互式添加 API 密钥 |
-| `hermes auth add <provider> --type oauth` | 通过浏览器登录添加 OAuth 凭证 |
-| `hermes auth remove <provider> <index>` | 按从 1 开始的索引删除凭证 |
-| `hermes auth reset <provider>` | 清除所有冷却时间/耗尽状态 |
+| 命令                                                        | 说明                           |
+| ----------------------------------------------------------- | ------------------------------ |
+| `hermes auth`                                               | 交互式池管理向导               |
+| `hermes auth list`                                          | 显示所有池和凭证               |
+| `hermes auth list <provider>`                               | 显示指定提供商的池             |
+| `hermes auth add <provider>`                                | 添加凭证（提示选择类型和密钥） |
+| `hermes auth add <provider> --type api-key --api-key <key>` | 非交互式添加 API 密钥          |
+| `hermes auth add <provider> --type oauth`                   | 通过浏览器登录添加 OAuth 凭证  |
+| `hermes auth remove <provider> <index>`                     | 按从 1 开始的索引删除凭证      |
+| `hermes auth reset <provider>`                              | 清除所有冷却时间/耗尽状态      |
 
 ## 轮换策略
 
@@ -120,23 +121,23 @@ credential_pool_strategies:
   anthropic: least_used
 ```
 
-| 策略 | 行为 |
-|----------|----------|
+| 策略                 | 行为                                             |
+| -------------------- | ------------------------------------------------ |
 | `fill_first`（默认） | 持续使用第一个健康密钥直至耗尽，然后切换到下一个 |
-| `round_robin` | 均匀循环遍历所有密钥，每次选择后轮换 |
-| `least_used` | 始终选择请求次数最少的密钥 |
-| `random` | 在健康密钥中随机选择 |
+| `round_robin`        | 均匀循环遍历所有密钥，每次选择后轮换             |
+| `least_used`         | 始终选择请求次数最少的密钥                       |
+| `random`             | 在健康密钥中随机选择                             |
 
 ## 错误恢复
 
 池对不同错误的处理方式不同：
 
-| 错误 | 行为 | 冷却时间 |
-|-------|----------|----------|
-| **429 速率限制** | 对同一密钥重试一次（瞬时错误）。连续第二次 429 则轮换到下一个密钥；用量上限或被拒绝的 Claude 套餐窗口 429 会立即轮换（见下文） | 1 小时，或提供方给出的重置时间 |
-| **402 计费/配额** | 立即轮换到下一个密钥 | 24 小时 |
-| **401 认证过期** | 先尝试刷新 OAuth 令牌。仅在刷新失败时才轮换 | — |
-| **所有密钥耗尽** | 若已配置则转入 `fallback_model` | — |
+| 错误              | 行为                                                                                                                           | 冷却时间                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| **429 速率限制**  | 对同一密钥重试一次（瞬时错误）。连续第二次 429 则轮换到下一个密钥；用量上限或被拒绝的 Claude 套餐窗口 429 会立即轮换（见下文） | 1 小时，或提供方给出的重置时间 |
+| **402 计费/配额** | 立即轮换到下一个密钥                                                                                                           | 24 小时                        |
+| **401 认证过期**  | 先尝试刷新 OAuth 令牌。仅在刷新失败时才轮换                                                                                    | —                              |
+| **所有密钥耗尽**  | 若已配置则转入 `fallback_model`                                                                                                | —                              |
 
 `has_retried_429` 标志在每次成功的 API 调用后重置，因此单次瞬时 429 不会触发轮换。
 
@@ -174,14 +175,14 @@ hermes auth add Together.ai --api-key sk-together-second-key
 
 Hermes 在启动时自动从多个来源发现凭证并初始化池：
 
-| 来源 | 示例 | 自动初始化？ |
-|--------|---------|-------------|
-| 环境变量 | `OPENROUTER_API_KEY`、`ANTHROPIC_API_KEY` | 是 |
-| OAuth 令牌（auth.json） | Codex device code、Nous device code | 是 |
-| Claude Code 凭证 | `~/.claude/.credentials.json` | 是（Anthropic） |
-| Hermes PKCE OAuth | `~/.hermes/auth.json` | 是（Anthropic） |
-| 自定义端点配置 | `config.yaml` 中的 `model.api_key` | 是（自定义端点） |
-| 手动条目 | 通过 `hermes auth add` 添加 | 持久化至 auth.json |
+| 来源                    | 示例                                      | 自动初始化？       |
+| ----------------------- | ----------------------------------------- | ------------------ |
+| 环境变量                | `OPENROUTER_API_KEY`、`ANTHROPIC_API_KEY` | 是                 |
+| OAuth 令牌（auth.json） | Codex device code、Nous device code       | 是                 |
+| Claude Code 凭证        | `~/.claude/.credentials.json`             | 是（Anthropic）    |
+| Hermes PKCE OAuth       | `~/.hermes/auth.json`                     | 是（Anthropic）    |
+| 自定义端点配置          | `config.yaml` 中的 `model.api_key`        | 是（自定义端点）   |
+| 手动条目                | 通过 `hermes auth add` 添加               | 持久化至 auth.json |
 
 自动初始化的条目在每次池加载时更新——如果你删除了某个环境变量，其池条目会自动清除。通过 `hermes auth add` 添加的手动条目永远不会被自动清除。
 
@@ -230,7 +231,7 @@ Hermes 在启动时自动从多个来源发现凭证并初始化池：
         "request_count": 142
       }
     ]
-  },
+  }
 }
 ```
 

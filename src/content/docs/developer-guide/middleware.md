@@ -36,12 +36,12 @@ Every middleware callback receives：
 
 Supported middleware kinds：
 
-| Kind | Payload | Return shape | Purpose |
-| --- | --- | --- | --- |
-| `llm_request` | `request`, `original_request` | `{"request": {...}}` | Replace effective provider kwargs before provider execution。 |
-| `tool_request` | `tool_name`, `args`, `original_args` | `{"args": {...}}` | Replace effective tool args before hooks、guardrails、approvals 与 execution。 |
-| `llm_execution` | `request`, `original_request`, `next_call` | Any provider response | Wrap or replace actual provider call。 |
-| `tool_execution` | `tool_name`, `args`, `original_args`, `next_call` | Any tool result | Wrap or replace actual tool call。 |
+| Kind             | Payload                                           | Return shape          | Purpose                                                                        |
+| ---------------- | ------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------ |
+| `llm_request`    | `request`, `original_request`                     | `{"request": {...}}`  | Replace effective provider kwargs before provider execution。                  |
+| `tool_request`   | `tool_name`, `args`, `original_args`              | `{"args": {...}}`     | Replace effective tool args before hooks、guardrails、approvals 与 execution。 |
+| `llm_execution`  | `request`, `original_request`, `next_call`        | Any provider response | Wrap or replace actual provider call。                                         |
+| `tool_execution` | `tool_name`, `args`, `original_args`, `next_call` | Any tool result       | Wrap or replace actual tool call。                                             |
 
 Request middleware can return optional trace fields：
 

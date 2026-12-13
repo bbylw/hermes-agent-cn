@@ -46,7 +46,7 @@ If the reverse proxy or tunnel connects from **another container or host** (not 
 ```yaml
 dashboard:
   trusted_proxies:
-    - "172.20.0.5"        # exact proxy IP, or a bounded CIDR such as "172.20.0.0/24"
+    - "172.20.0.5" # exact proxy IP, or a bounded CIDR such as "172.20.0.0/24"
 ```
 
 See [Public URL and trusted proxies](#public-url-and-trusted-proxies) and [Docker → Behind a tunnel or reverse proxy](../docker.md#webapp-behind-a-proxy) for details.
@@ -99,23 +99,23 @@ To give several people Hermes, give each person their own:
 
 Which sign-in providers can admit more than one account:
 
-| Provider | Accounts it admits |
-|----------|--------------------|
-| Username/password (`basic`) | One: the configured username |
-| Nous Portal (`nous`) | One: the Nous account that registered this Webapp |
-| Deployment session token (`session-token`) | One provisioned token |
-| Self-hosted OIDC (`self-hosted`) | **Every account your IdP lets into the app**; Hermes cannot tell how many |
-| Third-party provider plugin | Unknown, unless the plugin sets `single_account = True` |
+| Provider                                   | Accounts it admits                                                        |
+| ------------------------------------------ | ------------------------------------------------------------------------- |
+| Username/password (`basic`)                | One: the configured username                                              |
+| Nous Portal (`nous`)                       | One: the Nous account that registered this Webapp                         |
+| Deployment session token (`session-token`) | One provisioned token                                                     |
+| Self-hosted OIDC (`self-hosted`)           | **Every account your IdP lets into the app**; Hermes cannot tell how many |
+| Third-party provider plugin                | Unknown, unless the plugin sets `single_account = True`                   |
 
 When the sign-in gate engages with a provider that can admit more than one account, the gateway logs a warning once at startup, `hermes doctor` shows it under **Dashboard Sign-in**, and Desktop's **Web Access** pane shows it while the Webapp is served. The warning stays even when your IdP app is limited to one account, because Hermes cannot see that setting. Restrict the app to yourself in the IdP, or give each person their own profile or instance.
 
 ## When the sign-in gate engages
 
-| Configuration | Sign-in gate | How you open it |
-|---------------|--------------|-----------------|
-| `webapp.host: 127.0.0.1` / `::1` / `localhost` and no `webapp.public_url` | **OFF** | `hermes webapp` opens a private one-use link |
-| `webapp.host: 0.0.0.0`, `::`, or a LAN/Tailscale IP | **ON** | Open the Webapp URL and sign in with a configured provider |
-| `webapp.public_url` set to a non-loopback origin (even with `webapp.host: 127.0.0.1`) | **ON** | Open `webapp.public_url` through your proxy/tunnel and sign in |
+| Configuration                                                                         | Sign-in gate | How you open it                                                |
+| ------------------------------------------------------------------------------------- | ------------ | -------------------------------------------------------------- |
+| `webapp.host: 127.0.0.1` / `::1` / `localhost` and no `webapp.public_url`             | **OFF**      | `hermes webapp` opens a private one-use link                   |
+| `webapp.host: 0.0.0.0`, `::`, or a LAN/Tailscale IP                                   | **ON**       | Open the Webapp URL and sign in with a configured provider     |
+| `webapp.public_url` set to a non-loopback origin (even with `webapp.host: 127.0.0.1`) | **ON**       | Open `webapp.public_url` through your proxy/tunnel and sign in |
 
 There is **no `--insecure` or unauthenticated public-bind mode**. Any non-loopback bind or non-loopback `webapp.public_url` always requires at least one configured sign-in provider. If you want auth-free access from another machine, keep `webapp.host: 127.0.0.1` with no `webapp.public_url` and connect over an SSH tunnel.
 
@@ -137,14 +137,14 @@ The bundled `plugins/dashboard_auth/nous` plugin is **always installed** and aut
 
 Run `hermes webapp register` on the host where the gateway runs (make sure you are logged into Nous Portal first with `hermes auth add nous` or `hermes setup --portal`). It creates or updates the Webapp's own OAuth client with Nous Portal and stores the registration in `<gateway_home>/webapp/sign-in-registration.json` — it never touches `HERMES_DASHBOARD_OAUTH_CLIENT_ID` in `.env`.
 
-| Flag | Description |
-|------|-------------|
-| `--lan` | Register for LAN / Tailscale access (`http://<ip>:<port>/auth/callback`). Sets `webapp.enabled: true` and `webapp.host: 0.0.0.0` (preserving an existing specific IP), and clears `webapp.public_url`. |
-| `--public-url URL` | Register `<public_url>/auth/callback` for a reverse proxy or tunnel. Sets `webapp.enabled: true` and `webapp.public_url`. |
-| `--redirect-uri URI` | Register an explicit `http(s)://.../auth/callback` callback URL. Also sets `webapp.public_url` for non-loopback `https://` callbacks. |
-| `--name NAME` | Optional human-readable label in Nous Portal. |
-| `--portal-url URL` | Optional Nous Portal base URL override. |
-| *(no target flag)* | Auto-detects the callback from `webapp.public_url`, else a specific `webapp.host`, else this machine's LAN IPv4 address + `webapp.port`. |
+| Flag                 | Description                                                                                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--lan`              | Register for LAN / Tailscale access (`http://<ip>:<port>/auth/callback`). Sets `webapp.enabled: true` and `webapp.host: 0.0.0.0` (preserving an existing specific IP), and clears `webapp.public_url`. |
+| `--public-url URL`   | Register `<public_url>/auth/callback` for a reverse proxy or tunnel. Sets `webapp.enabled: true` and `webapp.public_url`.                                                                              |
+| `--redirect-uri URI` | Register an explicit `http(s)://.../auth/callback` callback URL. Also sets `webapp.public_url` for non-loopback `https://` callbacks.                                                                  |
+| `--name NAME`        | Optional human-readable label in Nous Portal.                                                                                                                                                          |
+| `--portal-url URL`   | Optional Nous Portal base URL override.                                                                                                                                                                |
+| _(no target flag)_   | Auto-detects the callback from `webapp.public_url`, else a specific `webapp.host`, else this machine's LAN IPv4 address + `webapp.port`.                                                               |
 
 Examples:
 
@@ -174,15 +174,15 @@ For hosted, container, Fly, Docker, or Nix provisioning — where you inject cre
 ```yaml
 dashboard:
   oauth:
-    client_id: "agent:01HXYZ..."         # optional when registered via `hermes webapp register`
-    portal_url: ""                       # blank -> default production Portal
-    token_leeway: 60                     # optional; seconds of JWT clock-skew tolerance
+    client_id: "agent:01HXYZ..." # optional when registered via `hermes webapp register`
+    portal_url: "" # blank -> default production Portal
+    token_leeway: 60 # optional; seconds of JWT clock-skew tolerance
 ```
 
-| Env var | Overrides | Format |
-|---------|-----------|--------|
-| `HERMES_DASHBOARD_OAUTH_CLIENT_ID` | `dashboard.oauth.client_id` | `agent:{instance_id}` |
-| `HERMES_DASHBOARD_PORTAL_URL` | `dashboard.oauth.portal_url` | Portal base URL (optional; defaults to production Portal) |
+| Env var                            | Overrides                    | Format                                                    |
+| ---------------------------------- | ---------------------------- | --------------------------------------------------------- |
+| `HERMES_DASHBOARD_OAUTH_CLIENT_ID` | `dashboard.oauth.client_id`  | `agent:{instance_id}`                                     |
+| `HERMES_DASHBOARD_PORTAL_URL`      | `dashboard.oauth.portal_url` | Portal base URL (optional; defaults to production Portal) |
 
 `dashboard.oauth.token_leeway` (`config.yaml` only) sets the clock-skew tolerance in seconds applied to the Portal access token's `exp`/`nbf`/`iat` claims during JWT verification (default `60` per RFC 7519 §4.1.4–4.1.6; `0` enforces strict verification; invalid values fail closed to `0`).
 
@@ -227,17 +227,17 @@ dashboard:
     password_hash: "scrypt$16384$8$1$...$..."
     # Or plaintext (hashed in-memory at load; less safe at rest):
     # password: "s3cret"
-    secret: "<32+ random bytes, base64 or hex>"  # token-signing key
-    session_ttl_seconds: 43200                    # optional; access-token lifetime (default 12h)
+    secret: "<32+ random bytes, base64 or hex>" # token-signing key
+    session_ttl_seconds: 43200 # optional; access-token lifetime (default 12h)
 ```
 
-| Env var | Overrides | Notes |
-|---------|-----------|-------|
-| `HERMES_DASHBOARD_BASIC_AUTH_USERNAME` | `dashboard.basic_auth.username` | Required to activate |
-| `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH` | `dashboard.basic_auth.password_hash` | Preferred (no plaintext at rest) |
-| `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD` | `dashboard.basic_auth.password` | Plaintext; **wins over a config `password_hash`** for env rotation |
-| `HERMES_DASHBOARD_BASIC_AUTH_SECRET` | `dashboard.basic_auth.secret` | Token-signing key (32+ random bytes) |
-| `HERMES_DASHBOARD_BASIC_AUTH_TTL_SECONDS` | `dashboard.basic_auth.session_ttl_seconds` | Access-token lifetime in seconds |
+| Env var                                     | Overrides                                  | Notes                                                              |
+| ------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------ |
+| `HERMES_DASHBOARD_BASIC_AUTH_USERNAME`      | `dashboard.basic_auth.username`            | Required to activate                                               |
+| `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH` | `dashboard.basic_auth.password_hash`       | Preferred (no plaintext at rest)                                   |
+| `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD`      | `dashboard.basic_auth.password`            | Plaintext; **wins over a config `password_hash`** for env rotation |
+| `HERMES_DASHBOARD_BASIC_AUTH_SECRET`        | `dashboard.basic_auth.secret`              | Token-signing key (32+ random bytes)                               |
+| `HERMES_DASHBOARD_BASIC_AUTH_TTL_SECONDS`   | `dashboard.basic_auth.session_ttl_seconds` | Access-token lifetime in seconds                                   |
 
 :::caution[Set an explicit `secret` for stable sessions]
 When `secret` is empty, a random per-process key is generated, so **every session is logged out on restart**. `hermes webapp password` generates and saves a persistent `secret` automatically; if configuring via env vars in Docker or systemd, set `HERMES_DASHBOARD_BASIC_AUTH_SECRET` to a real random value (e.g. `openssl rand -base64 32`) — never a literal unexpanded shell string.
@@ -298,21 +298,21 @@ dashboard:
   oauth:
     provider: self-hosted
     self_hosted:
-      issuer: "https://auth.example.com/application/o/hermes/"   # required
-      client_id: "hermes-webapp"                                 # required
-      scopes: "openid profile email"                             # optional (default)
+      issuer: "https://auth.example.com/application/o/hermes/" # required
+      client_id: "hermes-webapp" # required
+      scopes: "openid profile email" # optional (default)
       # client_secret: ""                                        # optional; prefer HERMES_DASHBOARD_OIDC_CLIENT_SECRET in .env
-      id_token_leeway: 60                                        # optional; seconds of clock-skew tolerance
+      id_token_leeway: 60 # optional; seconds of clock-skew tolerance
 ```
 
 **Environment overrides** (non-empty env wins over `config.yaml`):
 
-| Env var | Overrides | Notes |
-|---------|-----------|-------|
-| `HERMES_DASHBOARD_OIDC_ISSUER` | `dashboard.oauth.self_hosted.issuer` | OIDC issuer URL (required) |
-| `HERMES_DASHBOARD_OIDC_CLIENT_ID` | `dashboard.oauth.self_hosted.client_id` | OIDC client ID (required) |
+| Env var                               | Overrides                                   | Notes                                                                                                                              |
+| ------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `HERMES_DASHBOARD_OIDC_ISSUER`        | `dashboard.oauth.self_hosted.issuer`        | OIDC issuer URL (required)                                                                                                         |
+| `HERMES_DASHBOARD_OIDC_CLIENT_ID`     | `dashboard.oauth.self_hosted.client_id`     | OIDC client ID (required)                                                                                                          |
 | `HERMES_DASHBOARD_OIDC_CLIENT_SECRET` | `dashboard.oauth.self_hosted.client_secret` | Optional secret for confidential clients (always layered on top of PKCE; keep in `.env` or secret store rather than `config.yaml`) |
-| `HERMES_DASHBOARD_OIDC_SCOPES` | `dashboard.oauth.self_hosted.scopes` | Default: `openid profile email` |
+| `HERMES_DASHBOARD_OIDC_SCOPES`        | `dashboard.oauth.self_hosted.scopes`        | Default: `openid profile email`                                                                                                    |
 
 In your IdP, register an Authorization Code + PKCE (`S256`) client and add `<webapp.public_url>/auth/callback` (or `http://<host>:<port>/auth/callback`) as an allowed redirect URI. Leave `client_secret` blank for a public client; when set, Hermes authenticates at the token endpoint using `client_secret_post` if the IdP advertises it exclusively, otherwise HTTP Basic (RFC 6749 §2.3.1), while still sending PKCE.
 
@@ -322,12 +322,12 @@ Every account your IdP admits acts as the machine owner ([one owner per Hermes](
 
 The plugin verifies the OIDC **ID token** (`RS256` / `ES256`) against the discovered `jwks_uri`, pinning `iss` and `aud` to your configured `issuer` and `client_id`. Time claims (`exp`/`nbf`/`iat`) allow `id_token_leeway` seconds of clock skew (default `60`; `0` for strict verification; invalid values fail closed to `0`). Claims map onto the session as:
 
-| Session field | OIDC claim(s) |
-|---------------|---------------|
-| `user_id` | `sub` (required) |
-| `email` | `email` |
+| Session field  | OIDC claim(s)                                        |
+| -------------- | ---------------------------------------------------- |
+| `user_id`      | `sub` (required)                                     |
+| `email`        | `email`                                              |
 | `display_name` | `name` → `preferred_username` → `nickname` → `email` |
-| `org_id` | `org_id` / `organization`, else joined `groups` |
+| `org_id`       | `org_id` / `organization`, else joined `groups`      |
 
 The access token is treated as opaque. Endpoint URLs must be HTTPS (loopback `http://` is permitted for local development IdPs), and the discovery document's `issuer` must match your configured issuer (a trailing-slash difference is tolerated). Refresh tokens, when issued by the IdP, drive silent re-auth via `refresh_token`, and logout calls RFC 7009 `revocation_endpoint` when advertised.
 
@@ -362,9 +362,7 @@ The access token is treated as opaque. Endpoint URLs must be HTTPS (loopback `ht
       "email": "testuser@example.com",
       "firstName": "Test",
       "lastName": "User",
-      "credentials": [
-        { "type": "password", "value": "testpassword", "temporary": false }
-      ]
+      "credentials": [{ "type": "password", "value": "testpassword", "temporary": false }]
     }
   ]
 }
@@ -426,7 +424,7 @@ webapp:
 
 dashboard:
   trusted_proxies:
-    - "172.20.0.5"        # exact proxy IP
+    - "172.20.0.5" # exact proxy IP
     # Or a bounded CIDR for a dedicated proxy-only network:
     # - "172.20.0.0/24"
 ```
@@ -462,11 +460,11 @@ Access tokens have a 15-minute TTL. When a token expires (and no refresh token i
 
 ## Cookies set
 
-| Name | Lifetime | Notes |
-|------|----------|-------|
-| `hermes_session_at` | Token TTL (15 min for Nous, 12h default for basic) | `HttpOnly`, `SameSite=Lax`, `Secure` when HTTPS |
-| `hermes_session_pkce` | 10 min | `HttpOnly`; holds PKCE verifier and provider hint during login round trip. `SameSite=None; Secure` over HTTPS (required to survive cross-site IdP redirects in Chromium); `SameSite=Lax` on loopback HTTP |
-| `hermes_session_rt` | Refresh token TTL | `HttpOnly`, `SameSite=Lax`, `Secure` when HTTPS; omitted when the provider does not issue a refresh token |
+| Name                  | Lifetime                                           | Notes                                                                                                                                                                                                     |
+| --------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hermes_session_at`   | Token TTL (15 min for Nous, 12h default for basic) | `HttpOnly`, `SameSite=Lax`, `Secure` when HTTPS                                                                                                                                                           |
+| `hermes_session_pkce` | 10 min                                             | `HttpOnly`; holds PKCE verifier and provider hint during login round trip. `SameSite=None; Secure` over HTTPS (required to survive cross-site IdP redirects in Chromium); `SameSite=Lax` on loopback HTTP |
+| `hermes_session_rt`   | Refresh token TTL                                  | `HttpOnly`, `SameSite=Lax`, `Secure` when HTTPS; omitted when the provider does not issue a refresh token                                                                                                 |
 
 All cookies use `Path=/`. The `Secure` flag is enabled whenever the Webapp is reached over HTTPS (including `X-Forwarded-Proto: https` from a loopback or `trusted_proxies` TLS terminator).
 

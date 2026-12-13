@@ -129,7 +129,7 @@ Routines 把周期性任务挂载到负责它的智能体上——“每天早�
 智能体之间发消息会带有署名，你也可以从任意对话中把工作转交出去：
 
 - **@提及**——在任意对话中输入 `@researcher have a look at this`，输入框的 `@` 自动补全会帮你选中正确的智能体；发送时，这个提及会与当前花名册进行解析，当前活跃的智能体会被准确告知你指的是谁（智能体、友好名称，以及跨连接智能体的设备信息）。随后该智能体会自己撰写消息，并通过 `message_agent` 发送出去——你的原文永远不会被原样转发，回复会带着那个 agent 的署名返回。一个邮箱地址或未知的 `@` 会原样透传。运行在其他已连接机器上的智能体同样可以这样触达（见下方*跨机器的智能体*）：Desktop 会通过那个连接自己的 socket 转发消息。
-- **重命名的智能体会同步保留标签**——给一个智能体起一个友好名字（它对话头部的铅笔图标，或 `hermes profile rename`），它就可以用这个名字被 @标记：一个标题为 *Research Buddy* 的智能体会响应 `@research-buddy`（以及 `@researchbuddy`），无论是在普通对话还是群聊中都是如此。输入框的 `@` 自动补全会提供重命名后的标签，同时输入旧的智能体名称依然能匹配并继续生效。
+- **重命名的智能体会同步保留标签**——给一个智能体起一个友好名字（它对话头部的铅笔图标，或 `hermes profile rename`），它就可以用这个名字被 @标记：一个标题为 _Research Buddy_ 的智能体会响应 `@research-buddy`（以及 `@researchbuddy`），无论是在普通对话还是群聊中都是如此。输入框的 `@` 自动补全会提供重命名后的标签，同时输入旧的智能体名称依然能匹配并继续生效。
 - **私信**——每个 Bot Chat 都携带 `message_agent` 工具：一个智能体通过调用 `message_agent(target="researcher", message="…")` 给队友发消息。这个工具会根据当前花名册校验目标，自动加上发送方的 `Message from 🤖 <sender> (@<sender>):` 署名前缀，并投递到队友的规范 Bot Chat 中。投递是**发后即忘**的：发送方会收到一个确认，完成自己的这一轮，而回复会作为一条后台完成通知稍后到达。这条消息作为真正的参数传递（不经过 shell 解释——引号、`$(...)` 和反引号都会原样到达），而且智能体会自己撰写消息，而不是转发你的原话。队友花名册——每个智能体的名称**和角色**（来自标题/描述）——是每个 Bot Chat 系统提示的一部分，因此智能体在选择接收方之前就知道谁负责什么。这个工具**只**存在于智能体视图管理的安装上的规范 Bot Chat 会话中；普通对话、群聊成员会话和 CLI 会话都看不到它。
 
 本地消息同样能送达一个在 Desktop 或 TUI 中保持打开的 Bot Chat。接收方后端保留所有权：它在现有的通知轮询器上读取持久化的入站消息，空闲时立即接纳，否则等到正在运行的轮次和已排队的人类提示完成后再处理。`queued` 确认表示消息已被持久接纳，**而不是**回复已完成。目标智能体会在 `runtime/bot_live_delivery/` 下保留投递 ID 和回执；`settled` 表示已完成。崩溃或被取消的导入轮次不会被自动重放，绑定到已离开的所有者的待处理工作会保留下来供检查，而不是被悄悄重新运行。不要重发结果未知的投递。不具备实时投递能力的较旧后端仍会返回原有的所有权拒绝；升级后请重启那个后端。
@@ -140,7 +140,7 @@ Routines 把周期性任务挂载到负责它的智能体上——“每天早�
 
 ```yaml
 agent:
-  bot_mode_protocol: true   # 向规范 Bot Chat 注入 Bot 间消息协议
+  bot_mode_protocol: true # 向规范 Bot Chat 注入 Bot 间消息协议
 ```
 
 :::note
@@ -169,7 +169,7 @@ agent:
 
 ### 智能体发起的跨机器私信（`hermes peer`） [#bot-发起的跨机器私信hermes-peer]
 
-一台机器上的智能体可以在没有任何 Desktop 参与的情况下，给**另一台机器的 gateway** 上的智能体发消息。把对方的 gateway 注册为一个 *peer*（它的 API server URL + `API_SERVER_KEY`）：
+一台机器上的智能体可以在没有任何 Desktop 参与的情况下，给**另一台机器的 gateway** 上的智能体发消息。把对方的 gateway 注册为一个 _peer_（它的 API server URL + `API_SERVER_KEY`）：
 
 ```bash
 hermes peer add spark --url http://spark.lan:8377 --key <API_SERVER_KEY>
@@ -205,17 +205,33 @@ hermes peer stop spark run_abc123
 2. **只在旧写入方已被隔离时提升。** 在替代方上：
 
    ```json
-   {"jsonrpc":"2.0","id":1,"method":"groups.promote","params":{"room_id":"ROOM_ID","confirm":true,"reason":"planned-handover"}}
+   {
+     "jsonrpc": "2.0",
+     "id": 1,
+     "method": "groups.promote",
+     "params": { "room_id": "ROOM_ID", "confirm": true, "reason": "planned-handover" }
+   }
    ```
 
    `room_id` 和 `confirm: true` 是必需的；`reason` 可选，默认为 `authority-unreachable`。确认是你对"之前的权威无法再提交"这一事实的断言，**而不是**请求自动隔离它。缺少确认时该调用会返回错误 `4118`。成功的结果会报告 `authority_gateway_id` 和 `authority_epoch`（已复制的 epoch 加一）。
+
 3. **在旧权威恢复服务之前先将其降级。** 在旧 gateway 上通过受控的恢复连接应用这个 RPC，同时保持其常规房间写入方处于隔离状态。把示例中的 gateway ID 和 epoch 替换为成功提升时返回的确切值：
 
    ```json
-   {"jsonrpc":"2.0","id":2,"method":"groups.demote","params":{"room_id":"ROOM_ID","observed_gateway_id":"NEW_GATEWAY_ID","observed_epoch":2}}
+   {
+     "jsonrpc": "2.0",
+     "id": 2,
+     "method": "groups.demote",
+     "params": {
+       "room_id": "ROOM_ID",
+       "observed_gateway_id": "NEW_GATEWAY_ID",
+       "observed_epoch": 2
+     }
+   }
    ```
 
    三个参数都是必需的。不要猜测未来的 epoch：降级需要的是存在更新权威的证据，而不是编造的值。它会记录 `authority.lost` 并采用观察到的谱系；重复相同的谱系是幂等的。如果旧主机不可用，请保持隔离，并在恢复其常规写入方之前完成这一步。
+
 4. **验证并重新连接。** 在两个 gateway 上读取 `groups.state`，将 `room.authority_gateway_id` 和 `room.authority_epoch` 与提升结果进行比较。旧权威的发送必须被拒绝；把客户端指向替代方。降级只隔离写入；它不会合并历史，也不会自动把旧的权威存储变成同步副本。
 
 在旧 gateway 仍可写入时进行提升，会让两个独立的 `state.db` 存储都接受消息并产生分叉的历史。替代方上更高的 epoch 并不会远程禁用旧的写入方；出现脑裂并不要求 epoch 相等。如果历史已经分叉，请隔离写入方并保留两份历史以供恢复，而不要假设提升、降级或重放会把它们合并。
@@ -246,11 +262,11 @@ gateway 的生命周期与 Desktop 窗口无关。关闭窗口或退出 Desktop 
 
 因为每个智能体本质上都是一个 Hermes profile，所以每个操作都有对应的终端命令：
 
-| 在智能体视图中 | 在终端中 |
-| --- | --- |
-| 与一个智能体对话 | `hermes -p <bot> chat` |
-| 一个智能体的文件、技能、记忆 | `~/.hermes/profiles/<bot>/` |
-| 例行任务 | `hermes cron list`（任务名为 `[bot:<name>] …`） |
-| 创建 / 查看智能体 | `hermes profile create`、`hermes profile list` |
+| 在智能体视图中               | 在终端中                                        |
+| ---------------------------- | ----------------------------------------------- |
+| 与一个智能体对话             | `hermes -p <bot> chat`                          |
+| 一个智能体的文件、技能、记忆 | `~/.hermes/profiles/<bot>/`                     |
+| 例行任务                     | `hermes cron list`（任务名为 `[bot:<name>] …`） |
+| 创建 / 查看智能体            | `hermes profile create`、`hermes profile list`  |
 
 底层原理请参阅 [智能体](./profiles.md)，完整 CLI 参考请参阅 [智能体命令](../reference/profile-commands.md)。

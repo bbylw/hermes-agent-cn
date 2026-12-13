@@ -12,16 +12,16 @@ description: "只读 EVM 客户端：跨 8 条链的钱包、代币、Gas"
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 可选 — 通过 `hermes skills install official/blockchain/evm` 安装 |
-| 路径 | `optional-skills/blockchain/evm` |
-| 版本 | `1.0.0` |
-| 作者 | Mibayy (@Mibayy), youssefea (@youssefea), ethernet8023 (@ethernet8023), Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `EVM`, `Ethereum`, `BNB`, `BSC`, `Base`, `Arbitrum`, `Polygon`, `Optimism`, `Avalanche`, `zkSync`, `Blockchain`, `Crypto`, `Web3`, `DeFi`, `NFT`, `ENS`, `Whale`, `Security` |
-| 相关 skill | [`solana`](/user-guide/skills/optional/blockchain/blockchain-solana) |
+|            |                                                                                                                                                                              |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源       | 可选 — 通过 `hermes skills install official/blockchain/evm` 安装                                                                                                             |
+| 路径       | `optional-skills/blockchain/evm`                                                                                                                                             |
+| 版本       | `1.0.0`                                                                                                                                                                      |
+| 作者       | Mibayy (@Mibayy), youssefea (@youssefea), ethernet8023 (@ethernet8023), Hermes Agent                                                                                         |
+| 许可证     | MIT                                                                                                                                                                          |
+| 平台       | linux, macos, windows                                                                                                                                                        |
+| 标签       | `EVM`, `Ethereum`, `BNB`, `BSC`, `Base`, `Arbitrum`, `Polygon`, `Optimism`, `Avalanche`, `zkSync`, `Blockchain`, `Crypto`, `Web3`, `DeFi`, `NFT`, `ENS`, `Whale`, `Security` |
+| 相关 skill | [`solana`](/user-guide/skills/optional/blockchain/blockchain-solana)                                                                                                         |
 
 ## 参考：完整 SKILL.md
 
@@ -50,6 +50,7 @@ Optimism、Avalanche (C-Chain)、zkSync Era。
 ---
 
 ## 使用场景
+
 - 用户查询任意 EVM 链上的钱包余额或投资组合
 - 用户希望同时检查同一钱包在所有链上的情况
 - 用户想通过交易哈希检查某笔交易（或解码其操作内容）
@@ -65,6 +66,7 @@ Optimism、Avalanche (C-Chain)、zkSync Era。
 ---
 
 ## 前置条件
+
 仅需 Python 3.8+ 标准库，无需 pip 安装。
 定价：CoinGecko 免费 API（有速率限制，约 10-30 次请求/分钟）。
 ENS：ensideas.com 公共 API。
@@ -123,88 +125,109 @@ python3 $SCRIPT whale --blocks 50 --min-usd 100000 --chain arbitrum
 ## 操作流程
 
 ### 0. 环境检查
+
 ```bash
 python3 --version   # 需要 3.8+
 python3 ~/.hermes/skills/blockchain/evm/scripts/evm_client.py stats
 ```
 
 ### 1. 钱包投资组合
+
 原生余额 + 已知 ERC-20 代币，按 USD 价值排序。
+
 ```bash
 python3 $SCRIPT wallet 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045
 python3 $SCRIPT wallet 0xd8dA... --chain bsc --no-prices   # 更快
 ```
 
 ### 2. 多链扫描
+
 使用多线程同时扫描同一地址在全部 8 条链上的情况。
+
 ```bash
 python3 $SCRIPT multichain 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045
 ```
+
 输出：每条链的原生余额 + 代币持仓 + USD 总计。
 
 ### 3. 比较（Gas + 价格）
+
 并行查询全部 8 条链，显示最便宜/最贵的链。
+
 ```bash
 python3 $SCRIPT compare
 ```
 
 ### 4. 交易详情与解码
+
 ```bash
 python3 $SCRIPT tx 0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060
 python3 $SCRIPT decode 0x5c504ed...   # 显示人类可读的函数签名
 ```
+
 解码使用 4byte.directory 将 0xa9059cbb 转换为 transfer(address,uint256)。
 
 ### 5. ENS 解析
+
 ```bash
 python3 $SCRIPT ens vitalik.eth          # -> 0xd8dA... + 头像 + 社交链接
 python3 $SCRIPT ens 0xd8dA...96045       # -> vitalik.eth
 ```
 
 ### 6. 授权检查器（安全）
+
 检查已授予已知 DEX/跨链桥合约的 ERC-20 授权。
+
 ```bash
 python3 $SCRIPT allowance 0xYourWallet
 ```
+
 将无限额授权标记为高风险。
 
 ### 7. 合约检查器
+
 ```bash
 python3 $SCRIPT contract 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48   # USDC（代理合约）
 python3 $SCRIPT contract 0xdAC17F958D2ee523a2206206994597C13D831ec7   # USDT（ERC-20）
 ```
+
 检测：代理合约（EIP-1967/EIP-1167）、ERC-20、ERC-721、ERC-165。显示字节码大小及代理合约的实现地址。
 
 ### 8. 巨鲸检测
+
 ```bash
 python3 $SCRIPT whale                                    # ETH，最近 20 个区块，>$10k
 python3 $SCRIPT whale --blocks 50 --min-usd 50000 --chain bsc
 ```
 
 ### 9. Gas 追踪器
+
 ```bash
 python3 $SCRIPT gas
 python3 $SCRIPT gas --chain polygon
 ```
+
 显示 gwei 价格 + 以下操作的 USD 费用：转账、ERC-20 转账、授权、兑换、NFT 铸造、NFT 转账。
 
 ---
 
 ## 支持的链
-| 键        | 名称           | 原生代币 | Chain ID |
-|-----------|----------------|--------|----------|
-| ethereum  | Ethereum       | ETH    | 1        |
-| bsc       | BNB Chain      | BNB    | 56       |
-| base      | Base           | ETH    | 8453     |
-| arbitrum  | Arbitrum One   | ETH    | 42161    |
-| polygon   | Polygon        | POL    | 137      |
-| optimism  | Optimism       | ETH    | 10       |
-| avalanche | Avalanche C    | AVAX   | 43114    |
-| zksync    | zkSync Era     | ETH    | 324      |
+
+| 键        | 名称         | 原生代币 | Chain ID |
+| --------- | ------------ | -------- | -------- |
+| ethereum  | Ethereum     | ETH      | 1        |
+| bsc       | BNB Chain    | BNB      | 56       |
+| base      | Base         | ETH      | 8453     |
+| arbitrum  | Arbitrum One | ETH      | 42161    |
+| polygon   | Polygon      | POL      | 137      |
+| optimism  | Optimism     | ETH      | 10       |
+| avalanche | Avalanche C  | AVAX     | 43114    |
+| zksync    | zkSync Era   | ETH      | 324      |
 
 ---
 
 ## 注意事项
+
 - CoinGecko 免费套餐：约 10-30 次请求/分钟。使用 `--no-prices` 可加快钱包扫描速度。
 - 公共 RPC 可能限速。生产环境请将 EVM_RPC_URL 设置为私有端点。
 - `wallet` 和 `allowance` 仅检查已知代币列表（每条链约 30 个代币）。如需完整代币发现，请使用区块浏览器。
@@ -218,6 +241,7 @@ python3 $SCRIPT gas --chain polygon
 ---
 
 ## 验证
+
 ```bash
 # 应输出当前区块、Gas 价格、ETH 价格
 python3 ~/.hermes/skills/blockchain/evm/scripts/evm_client.py stats

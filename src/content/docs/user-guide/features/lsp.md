@@ -44,7 +44,7 @@ agent 看到的输出如下：
 
 `lint` 字段承载语法检查结果（通过 `ast.parse`、`json.loads` 等进行微秒级进程内解析）；
 `lsp_diagnostics` 字段承载来自真实语言服务器的语义诊断。两个通道，独立信号——
-agent 对于语法正确但存在语义问题的文件，会看到 ``lint: ok`` 加上已填充的 ``lsp_diagnostics``。
+agent 对于语法正确但存在语义问题的文件，会看到 `lint: ok` 加上已填充的 `lsp_diagnostics`。
 
 ### 工作区信任
 
@@ -79,13 +79,13 @@ prisma、astro、vue-language-server（它会加载项目 `tsconfig.json` 中
 `skipped: untrusted workspace …; add it to lsp.trusted_workspaces`，
 `hermes lsp status` 会把这些服务器标记为 `[trusted workspaces only]`。
 
-| 服务器 | 不受信任的工作区 |
-|---|---|
-| pyright | 使用 `VIRTUAL_ENV` 或 Hermes 管理的 Python，绝不使用项目的 `.venv`/`venv` |
-| typescript-language-server | `tsserver.path` 固定为服务器旁边的 TypeScript；若没有则跳过 |
-| svelte-language-server | `isTrusted: false`（不加载 `svelte.config.js`，不加载项目的 `svelte`/`prettier`） |
+| 服务器                                                                  | 不受信任的工作区                                                                  |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| pyright                                                                 | 使用 `VIRTUAL_ENV` 或 Hermes 管理的 Python，绝不使用项目的 `.venv`/`venv`         |
+| typescript-language-server                                              | `tsserver.path` 固定为服务器旁边的 TypeScript；若没有则跳过                       |
+| svelte-language-server                                                  | `isTrusted: false`（不加载 `svelte.config.js`，不加载项目的 `svelte`/`prettier`） |
 | bash-language-server、yaml-language-server、dockerfile-ls、intelephense | 不变：它们不运行项目代码（yaml-language-server 可能会下载文件指定的 JSON schema） |
-| clangd | 不变：Hermes 从不传入 `--query-driver`，因此不会运行项目的编译器 |
+| clangd                                                                  | 不变：Hermes 从不传入 `--query-driver`，因此不会运行项目的编译器                  |
 
 在本地后端上，当终端的当前目录不受信任时，会使用检出自带工具链的写入后 shell 检查器也会以同样方式跳过：
 `npx tsc`（它会运行仓库的 `node_modules/.bin/tsc`，或从仓库 `.npmrc` 指定的
@@ -102,34 +102,34 @@ lsp:
 
 ## 支持的语言
 
-| 语言 | 服务器 | 自动安装 |
-|----------|--------|--------------|
-| Python | `pyright-langserver` | npm |
-| TypeScript / JavaScript / JSX / TSX | `typescript-language-server` | npm |
-| Vue | `@vue/language-server` | npm |
-| Svelte | `svelte-language-server` | npm |
-| Astro | `@astrojs/language-server` | npm |
-| Go | `gopls` | `go install` |
-| Rust | `rust-analyzer` | 手动（rustup） |
-| C / C++ | `clangd` | 手动（LLVM） |
-| Bash / Zsh | `bash-language-server` | npm |
-| YAML | `yaml-language-server` | npm |
-| Lua | `lua-language-server` | 手动（GitHub releases） |
-| PHP | `intelephense` | npm |
-| OCaml | `ocaml-lsp` | 手动（opam） |
-| Dockerfile | `dockerfile-language-server-nodejs` | npm |
-| Terraform | `terraform-ls` | 手动 |
-| Dart | `dart language-server` | 手动（dart sdk） |
-| Haskell | `haskell-language-server` | 手动（ghcup） |
-| Julia | `julia` + LanguageServer.jl | 手动 |
-| Clojure | `clojure-lsp` | 手动 |
-| Nix | `nixd` | 手动 |
-| Zig | `zls` | 手动 |
-| Gleam | `gleam lsp` | 手动（gleam install） |
-| Elixir | `elixir-ls` | 手动 |
-| Prisma | `prisma language-server` | 手动 |
-| Kotlin | `kotlin-language-server` | 手动 |
-| Java | `jdtls` | 手动 |
+| 语言                                | 服务器                              | 自动安装                |
+| ----------------------------------- | ----------------------------------- | ----------------------- |
+| Python                              | `pyright-langserver`                | npm                     |
+| TypeScript / JavaScript / JSX / TSX | `typescript-language-server`        | npm                     |
+| Vue                                 | `@vue/language-server`              | npm                     |
+| Svelte                              | `svelte-language-server`            | npm                     |
+| Astro                               | `@astrojs/language-server`          | npm                     |
+| Go                                  | `gopls`                             | `go install`            |
+| Rust                                | `rust-analyzer`                     | 手动（rustup）          |
+| C / C++                             | `clangd`                            | 手动（LLVM）            |
+| Bash / Zsh                          | `bash-language-server`              | npm                     |
+| YAML                                | `yaml-language-server`              | npm                     |
+| Lua                                 | `lua-language-server`               | 手动（GitHub releases） |
+| PHP                                 | `intelephense`                      | npm                     |
+| OCaml                               | `ocaml-lsp`                         | 手动（opam）            |
+| Dockerfile                          | `dockerfile-language-server-nodejs` | npm                     |
+| Terraform                           | `terraform-ls`                      | 手动                    |
+| Dart                                | `dart language-server`              | 手动（dart sdk）        |
+| Haskell                             | `haskell-language-server`           | 手动（ghcup）           |
+| Julia                               | `julia` + LanguageServer.jl         | 手动                    |
+| Clojure                             | `clojure-lsp`                       | 手动                    |
+| Nix                                 | `nixd`                              | 手动                    |
+| Zig                                 | `zls`                               | 手动                    |
+| Gleam                               | `gleam lsp`                         | 手动（gleam install）   |
+| Elixir                              | `elixir-ls`                         | 手动                    |
+| Prisma                              | `prisma language-server`            | 手动                    |
+| Kotlin                              | `kotlin-language-server`            | 手动                    |
+| Java                                | `jdtls`                             | 手动                    |
 
 对于"手动"条目，请通过该语言对应的工具链管理器安装服务器（rustup、ghcup、opam、brew 等）。
 Hermes 会自动检测 PATH 上或 `<HERMES_HOME>/lsp/bin/` 中的二进制文件。
@@ -164,7 +164,7 @@ lsp:
   enabled: true
 
   # 每次写入后等待诊断结果的方式。
-  wait_mode: document      # "document" 或 "full"
+  wait_mode: document # "document" 或 "full"
   wait_timeout: 5.0
 
   # 处理缺失服务器二进制文件的策略。
@@ -189,17 +189,17 @@ lsp:
           analysis:
             typeCheckingMode: "strict"
     typescript:
-      disabled: true       # 即使扩展名匹配也跳过 TS
+      disabled: true # 即使扩展名匹配也跳过 TS
 ```
 
 ### 各服务器配置键
 
-* `disabled: true` — 即使扩展名与文件匹配，也完全跳过该服务器。
-* `command: [bin, ...args]` — 指定自定义二进制路径，绕过自动安装。
-* `env: {KEY: value}` — 传递给启动进程的额外环境变量。
+- `disabled: true` — 即使扩展名与文件匹配，也完全跳过该服务器。
+- `command: [bin, ...args]` — 指定自定义二进制路径，绕过自动安装。
+- `env: {KEY: value}` — 传递给启动进程的额外环境变量。
   服务器以及 npm / `go install` 自动安装程序都从 Hermes 清理过的子进程环境启动
   （不含网关令牌或模型提供商 API 密钥），因此需要这类变量的服务器只能通过此键获得。
-* `initialization_options: {...}` — 合并到 LSP `initialize` 握手时发送的
+- `initialization_options: {...}` — 合并到 LSP `initialize` 握手时发送的
   `initializationOptions` 载荷中。具体内容因服务器而异，请参阅对应语言服务器的文档。
 
 ## 安装位置

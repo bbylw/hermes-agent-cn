@@ -11,15 +11,15 @@ description: "用于将文件、文件夹、git diff 及 URL 直接附加到消�
 
 ## 支持的引用类型
 
-| 语法 | 说明 |
-|--------|-------------|
-| `@file:path/to/file.py` | 注入文件内容 |
-| `@file:path/to/file.py:10-25` | 注入指定行范围（从 1 开始，含首尾） |
-| `@folder:path/to/dir` | 注入目录树列表及文件元数据 |
-| `@diff` | 注入 `git diff`（未暂存的工作区变更） |
-| `@staged` | 注入 `git diff --staged`（已暂存的变更） |
-| `@git:5` | 注入最近 N 次提交及补丁（最多 10 次） |
-| `@url:https://example.com` | 抓取并注入网页内容 |
+| 语法                          | 说明                                     |
+| ----------------------------- | ---------------------------------------- |
+| `@file:path/to/file.py`       | 注入文件内容                             |
+| `@file:path/to/file.py:10-25` | 注入指定行范围（从 1 开始，含首尾）      |
+| `@folder:path/to/dir`         | 注入目录树列表及文件元数据               |
+| `@diff`                       | 注入 `git diff`（未暂存的工作区变更）    |
+| `@staged`                     | 注入 `git diff --staged`（已暂存的变更） |
+| `@git:5`                      | 注入最近 N 次提交及补丁（最多 10 次）    |
+| `@url:https://example.com`    | 抓取并注入网页内容                       |
 
 ## 使用示例
 
@@ -66,12 +66,12 @@ Check @file:main.py, and also @file:test.py.
 
 Context references 受大小限制，以防止超出模型的 context window（上下文窗口）：
 
-| 阈值 | 值 | 行为 |
-|-----------|-------|----------|
-| 软限制 | 上下文长度的 25% | 追加警告，继续展开 |
-| 硬限制 | 上下文长度的 50% | 拒绝展开，返回原始消息不变 |
-| 文件夹条目 | 最多 200 个文件 | 超出部分替换为 `- ...` |
-| Git 提交数 | 最多 10 次 | `@git:N` 限制在 [1, 10] 范围内 |
+| 阈值       | 值               | 行为                           |
+| ---------- | ---------------- | ------------------------------ |
+| 软限制     | 上下文长度的 25% | 追加警告，继续展开             |
+| 硬限制     | 上下文长度的 50% | 拒绝展开，返回原始消息不变     |
+| 文件夹条目 | 最多 200 个文件  | 超出部分替换为 `- ...`         |
+| Git 提交数 | 最多 10 次       | `@git:N` 限制在 [1, 10] 范围内 |
 
 ## 安全性
 
@@ -85,6 +85,7 @@ Context references 受大小限制，以防止超出模型的 context window（�
 - Hermes 环境文件：`$HERMES_HOME/.env`
 
 以下目录被完全拦截（目录内的任意文件均不可访问）：
+
 - `~/.ssh/`、`~/.aws/`、`~/.gnupg/`、`~/.kube/`、`$HERMES_HOME/skills/.hub/`
 
 ### 路径遍历防护
@@ -131,12 +132,12 @@ and @url:https://arxiv.org/abs/2301.00002
 
 无效引用会产生内联警告而非直接报错：
 
-| 条件 | 行为 |
-|-----------|----------|
-| 文件未找到 | 警告："file not found" |
-| 二进制文件 | 警告："binary files are not supported" |
-| 文件夹未找到 | 警告："folder not found" |
-| Git 命令失败 | 警告附带 git stderr 输出 |
-| URL 无内容返回 | 警告："no content extracted" |
-| 敏感路径 | 警告："path is a sensitive credential file" |
+| 条件           | 行为                                          |
+| -------------- | --------------------------------------------- |
+| 文件未找到     | 警告："file not found"                        |
+| 二进制文件     | 警告："binary files are not supported"        |
+| 文件夹未找到   | 警告："folder not found"                      |
+| Git 命令失败   | 警告附带 git stderr 输出                      |
+| URL 无内容返回 | 警告："no content extracted"                  |
+| 敏感路径       | 警告："path is a sensitive credential file"   |
 | 路径超出工作区 | 警告："path is outside the allowed workspace" |

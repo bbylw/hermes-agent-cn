@@ -11,16 +11,16 @@ Hermes Agent 通过 FAL.ai 根据文字提示生成图像。默认内置 8 个�
 
 ## 支持的模型
 
-| 模型 | 速度 | 特点 | 参考价格 |
-|------|------|------|----------|
-| `fal-ai/flux-2/klein/9b` *（默认）* | `<1s` | 快、文字清晰 | $0.006/MP |
-| `fal-ai/flux-2-pro` | ~6s | 棚拍级写实 | $0.03/MP |
-| `fal-ai/z-image/turbo` | ~2s | 中英双语，6B | $0.005/MP |
-| `fal-ai/nano-banana-pro` | ~8s | Gemini 3 Pro、推理与文字渲染 | $0.15/张（1K） |
-| `fal-ai/gpt-image-1.5` | ~15s | 强指令遵循 | $0.034/张 |
-| `fal-ai/ideogram/v3` | ~5s | 排版最佳 | $0.03–0.09/张 |
-| `fal-ai/recraft/v4/pro/text-to-image` | ~8s | 设计 / 品牌系统 / 可交付生产 | $0.25/张 |
-| `fal-ai/qwen-image` | ~12s | 偏 LLM 式、复杂文字 | $0.02/MP |
+| 模型                                  | 速度  | 特点                         | 参考价格       |
+| ------------------------------------- | ----- | ---------------------------- | -------------- |
+| `fal-ai/flux-2/klein/9b` _（默认）_   | `<1s` | 快、文字清晰                 | $0.006/MP      |
+| `fal-ai/flux-2-pro`                   | ~6s   | 棚拍级写实                   | $0.03/MP       |
+| `fal-ai/z-image/turbo`                | ~2s   | 中英双语，6B                 | $0.005/MP      |
+| `fal-ai/nano-banana-pro`              | ~8s   | Gemini 3 Pro、推理与文字渲染 | $0.15/张（1K） |
+| `fal-ai/gpt-image-1.5`                | ~15s  | 强指令遵循                   | $0.034/张      |
+| `fal-ai/ideogram/v3`                  | ~5s   | 排版最佳                     | $0.03–0.09/张  |
+| `fal-ai/recraft/v4/pro/text-to-image` | ~8s   | 设计 / 品牌系统 / 可交付生产 | $0.25/张       |
+| `fal-ai/qwen-image`                   | ~12s  | 偏 LLM 式、复杂文字          | $0.02/MP       |
 
 价格为撰写时的 FAL 官方口径；最新计费请以 [fal.ai](https://fal.ai/) 为准。
 
@@ -34,8 +34,8 @@ Hermes Agent 通过 FAL.ai 根据文字提示生成图像。默认内置 8 个�
 
 ### 获取 FAL API Key
 
-1. 在 [fal.ai](https://fal.ai/) 注册  
-2. 在控制台生成 API Key  
+1. 在 [fal.ai](https://fal.ai/) 注册
+2. 在控制台生成 API Key
 
 ### 配置并选择模型
 
@@ -59,7 +59,7 @@ hermes tools
 
 ```yaml
 image_gen:
-  provider: fal                 # 选 Nous Subscription 时为 `nous`
+  provider: fal # 选 Nous Subscription 时为 `nous`
   model: fal-ai/flux-2/klein/9b
 ```
 
@@ -89,11 +89,11 @@ Make me a futuristic cityscape, landscape orientation
 
 从智能体视角，三个宽高比词对所有模型通用；内部会映射到各模型原生参数：
 
-| 智能体输入 | image_size（flux/z-image/qwen/recraft/ideogram） | aspect_ratio（nano-banana-pro） | image_size（gpt-image） |
-|---|---|---|---|
-| `landscape` | `landscape_16_9` | `16:9` | `1536x1024` |
-| `square` | `square_hd` | `1:1` | `1024x1024` |
-| `portrait` | `portrait_16_9` | `9:16` | `1024x1536` |
+| 智能体输入  | image_size（flux/z-image/qwen/recraft/ideogram） | aspect_ratio（nano-banana-pro） | image_size（gpt-image） |
+| ----------- | ------------------------------------------------ | ------------------------------- | ----------------------- |
+| `landscape` | `landscape_16_9`                                 | `16:9`                          | `1536x1024`             |
+| `square`    | `square_hd`                                      | `1:1`                           | `1024x1024`             |
+| `portrait`  | `portrait_16_9`                                  | `9:16`                          | `1024x1536`             |
 
 该映射在 `_build_fal_payload()` 中完成，智能体代码无需了解各模型 schema 差异。
 
@@ -103,23 +103,23 @@ Make me a futuristic cityscape, landscape orientation
 
 超分启用时的主要参数：
 
-| 项 | 值 |
-|---|---|
-| 放大倍数 | 2× |
-| Creativity | 0.35 |
-| Resemblance | 0.6 |
-| Guidance scale | 4 |
-| Inference steps | 18 |
+| 项              | 值   |
+| --------------- | ---- |
+| 放大倍数        | 2×   |
+| Creativity      | 0.35 |
+| Resemblance     | 0.6  |
+| Guidance scale  | 4    |
+| Inference steps | 18   |
 
 若超分失败（网络、限流等），会自动回退为返回原始图像。
 
 ## 内部流程概要
 
-1. **模型解析** — `_resolve_fal_model()` 读取 `config.yaml` 的 `image_gen.model`，否则看 `FAL_IMAGE_MODEL` 环境变量，再否则默认 `fal-ai/flux-2/klein/9b`。  
-2. **构造请求体** — `_build_fal_payload()` 将 `aspect_ratio` 转为各模型枚举或字面量，合并默认参数与调用方覆盖，并按 `supports` 白名单过滤非法字段。  
-3. **提交** — `_submit_fal_request()` 根据凭据走直连 FAL 或 Nous 托管网关。  
-4. **超分** — 仅当调用显式传入 `upscale: true` 时执行；所有模型目录默认关闭。  
-5. **交付** — 最终图像 URL 返回给智能体，并发出 `MEDIA:<url>`，由各平台适配器转为原生媒体消息。  
+1. **模型解析** — `_resolve_fal_model()` 读取 `config.yaml` 的 `image_gen.model`，否则看 `FAL_IMAGE_MODEL` 环境变量，再否则默认 `fal-ai/flux-2/klein/9b`。
+2. **构造请求体** — `_build_fal_payload()` 将 `aspect_ratio` 转为各模型枚举或字面量，合并默认参数与调用方覆盖，并按 `supports` 白名单过滤非法字段。
+3. **提交** — `_submit_fal_request()` 根据凭据走直连 FAL 或 Nous 托管网关。
+4. **超分** — 仅当调用显式传入 `upscale: true` 时执行；所有模型目录默认关闭。
+5. **交付** — 最终图像 URL 返回给智能体，并发出 `MEDIA:<url>`，由各平台适配器转为原生媒体消息。
 
 ## 调试
 
@@ -133,18 +133,18 @@ export IMAGE_TOOLS_DEBUG=true
 
 ## 各平台展示
 
-| 平台 | 行为 |
-|---|---|
-| **CLI** | 图像 URL 以 Markdown `![](url)` 打印，可点击打开 |
-| **Telegram** | 以图片消息发送，附提示词为说明 |
-| **Discord** | 嵌入消息 |
-| **Slack** | URL 由 Slack 展开预览 |
-| **WhatsApp** | 媒体消息 |
-| **其他** | 纯文本中的 URL |
+| 平台         | 行为                                             |
+| ------------ | ------------------------------------------------ |
+| **CLI**      | 图像 URL 以 Markdown `![](url)` 打印，可点击打开 |
+| **Telegram** | 以图片消息发送，附提示词为说明                   |
+| **Discord**  | 嵌入消息                                         |
+| **Slack**    | URL 由 Slack 展开预览                            |
+| **WhatsApp** | 媒体消息                                         |
+| **其他**     | 纯文本中的 URL                                   |
 
 ## 限制
 
-- **需要 FAL 凭据**（直连 `FAL_KEY` 或 Nous 订阅网关）  
-- **仅文生图** — 不支持局部重绘、图生图或编辑类工作流  
-- **临时 URL** — FAL 托管链接会在数小时至数天后过期；请自行落盘保存  
-- **按模型能力裁剪** — 部分模型不支持 `seed`、`num_inference_steps` 等；`supports` 会静默丢弃不支持的参数，属预期行为  
+- **需要 FAL 凭据**（直连 `FAL_KEY` 或 Nous 订阅网关）
+- **仅文生图** — 不支持局部重绘、图生图或编辑类工作流
+- **临时 URL** — FAL 托管链接会在数小时至数天后过期；请自行落盘保存
+- **按模型能力裁剪** — 部分模型不支持 `seed`、`num_inference_steps` 等；`supports` 会静默丢弃不支持的参数，属预期行为

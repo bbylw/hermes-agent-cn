@@ -101,6 +101,7 @@ hermes skills install https://sharethis.chat/SKILL.md
 ```
 
 安装过程：
+
 1. skill 目录被复制到 `~/.hermes/skills/`
 2. 出现在 `skills_list` 输出中
 3. 成为可用的斜杠命令
@@ -193,18 +194,22 @@ metadata:
 # My Skill
 
 ## When to Use
+
 Use this skill when the user asks about [specific topic] or needs to [specific task].
 
 ## Procedure
+
 1. First, check if [prerequisite] is available
 2. Run `command --with-flags`
 3. Parse the output and present results
 
 ## Pitfalls
+
 - Common failure: [description]. Fix: [solution]
 - Watch out for [edge case]
 
 ## Verification
+
 Run `check-command` to confirm the result is correct.
 ```
 
@@ -262,14 +267,14 @@ hermes skills
 
 两者都跨会话持久化，但用途不同：
 
-| | Skills | Memory |
-|---|---|---|
-| **内容** | 程序性知识——如何做事 | 事实性知识——事物是什么 |
-| **时机** | 按需加载，仅在相关时加载 | 自动注入每个会话 |
-| **大小** | 可以较大（数百行） | 应保持紧凑（仅关键事实） |
-| **开销** | 加载前零 tokens | 少量但持续的 token 开销 |
-| **示例** | "如何部署到 Kubernetes" | "用户偏好深色模式，位于 PST 时区" |
-| **创建者** | 你、agent 或从 Hub 安装 | Agent，基于对话内容 |
+|            | Skills                   | Memory                            |
+| ---------- | ------------------------ | --------------------------------- |
+| **内容**   | 程序性知识——如何做事     | 事实性知识——事物是什么            |
+| **时机**   | 按需加载，仅在相关时加载 | 自动注入每个会话                  |
+| **大小**   | 可以较大（数百行）       | 应保持紧凑（仅关键事实）          |
+| **开销**   | 加载前零 tokens          | 少量但持续的 token 开销           |
+| **示例**   | "如何部署到 Kubernetes"  | "用户偏好深色模式，位于 PST 时区" |
+| **创建者** | 你、agent 或从 Hub 安装  | Agent，基于对话内容               |
 
 **经验法则：** 如果你会把它写进参考文档，它就是 skill；如果你会把它写在便利贴上，它就是 memory。
 
@@ -287,4 +292,4 @@ hermes skills
 
 ---
 
-*完整的 skills 参考——frontmatter 字段、条件激活、外部目录等——请见 [Skills 系统](../user-guide/features/skills.md)。*
+_完整的 skills 参考——frontmatter 字段、条件激活、外部目录等——请见 [Skills 系统](../user-guide/features/skills.md)。_

@@ -68,28 +68,28 @@ app:
       - { kind: snap, name: vendor }
 ```
 
-| location kind | OS | key | where it looks |
-|---|---|---|---|
-| (a path string) | any | — | that path; a `*` stands for a versioned folder, highest version first |
-| `command` | any | `name` | `PATH` (`executable` only) |
-| `uninstall_registry` | `win32` | `display_name_prefix`, `file` | `InstallLocation` of each matching uninstall entry, joined with `file` |
-| `app_bundle` | `darwin` | `name` | `/Applications`, then `~/Applications` (`bundle` only) |
-| `flatpak` | `linux` | `app_id` | the system, then the per-user flatpak `exports/bin` |
-| `snap` | `linux` | `name` | `/snap/bin` |
+| location kind        | OS       | key                           | where it looks                                                         |
+| -------------------- | -------- | ----------------------------- | ---------------------------------------------------------------------- |
+| (a path string)      | any      | —                             | that path; a `*` stands for a versioned folder, highest version first  |
+| `command`            | any      | `name`                        | `PATH` (`executable` only)                                             |
+| `uninstall_registry` | `win32`  | `display_name_prefix`, `file` | `InstallLocation` of each matching uninstall entry, joined with `file` |
+| `app_bundle`         | `darwin` | `name`                        | `/Applications`, then `~/Applications` (`bundle` only)                 |
+| `flatpak`            | `linux`  | `app_id`                      | the system, then the per-user flatpak `exports/bin`                    |
+| `snap`               | `linux`  | `name`                        | `/snap/bin`                                                            |
 
 Each kind's OS, key, presence and locator are one `LOCATION_KINDS` entry in `hermes_platform/resolver/app.py`; the parser validates against that table, so a new kind is one entry there. The directories behind each kind live in `hermes_platform/resolver/known_dirs.py`.
 
-| field | type | rule | maps to `AppDef` |
-|---|---|---|---|
-| `<os>` | `win32` \| `darwin` \| `linux` | at least one; unknown key is an error | `AppDef.os_family` |
-| `presence` | `executable` \| `bundle` | required per OS | `.presence` |
-| `location` | str \| list | required; a path is drive-rooted (`C:\\...`) on Windows, or starts with `~` / `%VAR%` / `$VAR`; UNC paths are rejected so a presence check never touches the network; no `..` segment, `**` or URL scheme; expansion at lookup. A list holds paths and location-kind mappings (above) | `.locations` |
-| `version.kind` | `pe_resource` \| `plist` \| `uninstall_registry` \| `none` | default `none`; `pe_resource`/`uninstall_registry` only under `win32`, `plist` only under `darwin` | `.version_kind` |
-| `version.display_name_prefix` | str | required when `uninstall_registry` | `.version_arg` |
-| `liveness.kind` | `server_json` \| `none` | default `none` | `.liveness_kind` |
-| `liveness.path` | str | required when `server_json`; same rule as `location` (rooted or `~` / `%VAR%` / `$VAR` prefix; no `..` segment or URL scheme) | `.liveness_path` |
-| `liveness.pid_key` / `url_key` / `token_key` | str | defaults `pid` / `http` / `token`; simple key names only (`[A-Za-z0-9_.-]+`) | `.liveness_*_key` |
-| `liveness.endpoint_path` | str | default `/mcp`; a plain path starting with `/`, charset `[A-Za-z0-9._~/-]`; no `@`, `?`, `#`, whitespace, or scheme. It is appended to the loopback URL from the runtime file, never the one in the file | `.endpoint_path` |
+| field                                        | type                                                       | rule                                                                                                                                                                                                                                                                                  | maps to `AppDef`   |
+| -------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| `<os>`                                       | `win32` \| `darwin` \| `linux`                             | at least one; unknown key is an error                                                                                                                                                                                                                                                 | `AppDef.os_family` |
+| `presence`                                   | `executable` \| `bundle`                                   | required per OS                                                                                                                                                                                                                                                                       | `.presence`        |
+| `location`                                   | str \| list                                                | required; a path is drive-rooted (`C:\\...`) on Windows, or starts with `~` / `%VAR%` / `$VAR`; UNC paths are rejected so a presence check never touches the network; no `..` segment, `**` or URL scheme; expansion at lookup. A list holds paths and location-kind mappings (above) | `.locations`       |
+| `version.kind`                               | `pe_resource` \| `plist` \| `uninstall_registry` \| `none` | default `none`; `pe_resource`/`uninstall_registry` only under `win32`, `plist` only under `darwin`                                                                                                                                                                                    | `.version_kind`    |
+| `version.display_name_prefix`                | str                                                        | required when `uninstall_registry`                                                                                                                                                                                                                                                    | `.version_arg`     |
+| `liveness.kind`                              | `server_json` \| `none`                                    | default `none`                                                                                                                                                                                                                                                                        | `.liveness_kind`   |
+| `liveness.path`                              | str                                                        | required when `server_json`; same rule as `location` (rooted or `~` / `%VAR%` / `$VAR` prefix; no `..` segment or URL scheme)                                                                                                                                                         | `.liveness_path`   |
+| `liveness.pid_key` / `url_key` / `token_key` | str                                                        | defaults `pid` / `http` / `token`; simple key names only (`[A-Za-z0-9_.-]+`)                                                                                                                                                                                                          | `.liveness_*_key`  |
+| `liveness.endpoint_path`                     | str                                                        | default `/mcp`; a plain path starting with `/`, charset `[A-Za-z0-9._~/-]`; no `@`, `?`, `#`, whitespace, or scheme. It is appended to the loopback URL from the runtime file, never the one in the file                                                                              | `.endpoint_path`   |
 
 When `requires.app` is true, an OS missing from `app:` gives `unsupported_os`.
 
@@ -101,11 +101,11 @@ requires:
   min_version: "2.3.0"
 ```
 
-| field | type | rule |
-|---|---|---|
-| `app` | bool | when true, `app:` must exist and the server is gated on presence |
-| `min_version` | str | requires `app: true`; dotted numeric; every `app.win32` and `app.darwin` must declare a real `version.kind`; `app.linux` may omit it (Linux has no version source) and is then gated on presence only, but a Linux-only declaration cannot set a minimum; compared numerically per segment, non-numeric characters in a segment are dropped (`2.3.0.12594` ≥ `2.3.0`; prerelease suffixes are not ordered) |
-| `gpu` | str | `nvidia`; the server is offered only on a host where `hermes_platform.host.facts.gpu_class()` reports that vendor. Independent of `app`: a server with no `app:` block can require a GPU. |
+| field         | type | rule                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app`         | bool | when true, `app:` must exist and the server is gated on presence                                                                                                                                                                                                                                                                                                                                           |
+| `min_version` | str  | requires `app: true`; dotted numeric; every `app.win32` and `app.darwin` must declare a real `version.kind`; `app.linux` may omit it (Linux has no version source) and is then gated on presence only, but a Linux-only declaration cannot set a minimum; compared numerically per segment, non-numeric characters in a segment are dropped (`2.3.0.12594` ≥ `2.3.0`; prerelease suffixes are not ordered) |
+| `gpu`         | str  | `nvidia`; the server is offered only on a host where `hermes_platform.host.facts.gpu_class()` reports that vendor. Independent of `app`: a server with no `app:` block can require a GPU.                                                                                                                                                                                                                  |
 
 `requires.app: true` with no `app:` block is a `DeclarationError`.
 

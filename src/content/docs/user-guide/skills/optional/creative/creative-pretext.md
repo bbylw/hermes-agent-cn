@@ -12,15 +12,15 @@ Build creative browser demos with DOM-free text layout.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/creative/pretext` |
-| Path | `optional-skills/creative/pretext` |
-| Version | `1.0.0` |
-| Author | Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `creative-coding`, `typography`, `pretext`, `ascii-art`, `canvas`, `generative`, `text-layout`, `kinetic-typography` |
+|                |                                                                                                                                                                                                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/creative/pretext`                                                                                                                                                                                                 |
+| Path           | `optional-skills/creative/pretext`                                                                                                                                                                                                                                        |
+| Version        | `1.0.0`                                                                                                                                                                                                                                                                   |
+| Author         | Hermes Agent                                                                                                                                                                                                                                                              |
+| License        | MIT                                                                                                                                                                                                                                                                       |
+| Platforms      | linux, macos, windows                                                                                                                                                                                                                                                     |
+| Tags           | `creative-coding`, `typography`, `pretext`, `ascii-art`, `canvas`, `generative`, `text-layout`, `kinetic-typography`                                                                                                                                                      |
 | Related skills | [`p5js`](../../bundled/creative/creative-p5js.md), [`claude-design`](../../bundled/creative/creative-claude-design.md), [`excalidraw`](../../optional/creative/creative-excalidraw.md), [`architecture-diagram`](../../bundled/creative/creative-architecture-diagram.md) |
 
 ## Reference: full SKILL.md
@@ -42,6 +42,7 @@ The following is the complete skill definition that Hermes loads when this skill
 ## When to Use
 
 当用户要求：
+
 - "pretext demo" / "cool pretext thing" / "text-as-X"
 - 文本围绕移动 shape 流动（hero sections、editorial layouts、animated long-form pages）
 - 使用 **real words or prose** 的 ASCII-art effects，不是 monospace rasters
@@ -52,6 +53,7 @@ The following is the complete skill definition that Hermes loads when this skill
 - 任何需要在渲染前就知道 line breaks 的东西
 
 不要用于：
+
 - CSS 已经解决 layout 的 static SVG/HTML 页面 —— 直接用 CSS
 - rich text editors、通用 inline formatting engines（pretext 故意很窄）
 - image → text（使用 `ascii-art` / `ascii-video` skills）
@@ -61,7 +63,7 @@ The following is the complete skill definition that Hermes loads when this skill
 
 这是在 browser 中渲染的 visual art。Pretext 返回 numbers；**你** 来 draw the thing。
 
-- **不要 ship "hello world" demo。** `hello-orb-flow.html` template 是 *starting point*。每个 delivered demo 必须添加 intentional color、motion、composition，以及一个用户没要求但会欣赏的 visual detail。
+- **不要 ship "hello world" demo。** `hello-orb-flow.html` template 是 _starting point_。每个 delivered demo 必须添加 intentional color、motion、composition，以及一个用户没要求但会欣赏的 visual detail。
 - **Dark backgrounds, warm cores, considered palette。** Classic amber-on-black (CRT / terminal) works，但 cold-white-on-charcoal (editorial) 和 desaturated pastels (risograph) 也可以。选一个并 commit。
 - **Proportional fonts are the point。** Pretext 的 whole vibe 是 "not monospaced" —— lean into it。使用 Iowan Old Style、Inter、JetBrains Mono、Helvetica Neue 或 variable font。永远不要 default sans。
 - **Real source/text，not lorem ipsum。** corpus 应该 meaning something。Short manifestos、poetry、real source code、found text、library 自己的 README —— 绝不是 `lorem ipsum`。
@@ -71,21 +73,25 @@ The following is the complete skill definition that Hermes loads when this skill
 
 每个 demo 一个 self-contained HTML file。没有 build step。
 
-| Layer | Tool | Purpose |
-|-------|------|---------|
-| Core | `@chenglou/pretext` via `esm.sh` CDN | Text measurement + line layout |
-| Render | HTML5 Canvas 2D | Glyph rendering、per-frame composition |
-| Segmentation | `Intl.Segmenter` (built-in) | Grapheme splitting for emoji / CJK / combining marks |
-| Interaction | Raw DOM events | Mouse / touch / wheel — no framework |
+| Layer        | Tool                                 | Purpose                                              |
+| ------------ | ------------------------------------ | ---------------------------------------------------- |
+| Core         | `@chenglou/pretext` via `esm.sh` CDN | Text measurement + line layout                       |
+| Render       | HTML5 Canvas 2D                      | Glyph rendering、per-frame composition               |
+| Segmentation | `Intl.Segmenter` (built-in)          | Grapheme splitting for emoji / CJK / combining marks |
+| Interaction  | Raw DOM events                       | Mouse / touch / wheel — no framework                 |
 
 ```html
 <script type="module">
-import {
-  prepare, layout,                   // use-case 1: simple height
-  prepareWithSegments, layoutWithLines,  // use-case 2a: fixed-width lines
-  layoutNextLineRange, materializeLineRange, // use-case 2b: streaming / variable width
-  measureLineStats, walkLineRanges,  // stats without string allocation
-} from "https://esm.sh/@chenglou/pretext@0.0.6";
+  import {
+    prepare,
+    layout, // use-case 1: simple height
+    prepareWithSegments,
+    layoutWithLines, // use-case 2a: fixed-width lines
+    layoutNextLineRange,
+    materializeLineRange, // use-case 2b: streaming / variable width
+    measureLineStats,
+    walkLineRanges, // stats without string allocation
+  } from "https://esm.sh/@chenglou/pretext@0.0.6";
 </script>
 ```
 
@@ -103,6 +109,7 @@ const { height, lineCount } = layout(prepared, 320, 20);
 ```
 
 你仍然让 browser draw text。Pretext 只告诉你 box 在给定 width 下有多 tall，**without** DOM read。用于：
+
 - Virtualized lists where rows contain wrapping text
 - Masonry with precise card heights
 - "Does this label fit?" dev-time checks
@@ -110,7 +117,7 @@ const { height, lineCount } = layout(prepared, 320, 20);
 
 **Keep `font` and `letterSpacing` exactly in sync with your CSS。** canvas `ctx.font` format（如 `"16px Inter"`、`"500 17px 'JetBrains Mono'"`）必须 match rendered CSS，否则 measurements drift。
 
-### Use-case 2 — measure *and* render yourself
+### Use-case 2 — measure _and_ render yourself
 
 ```js
 const prepared = prepareWithSegments(text, FONT);
@@ -121,6 +128,7 @@ for (let i = 0; i < lines.length; i++) {
 ```
 
 这是 creative work lives 的地方。You own drawing，所以你可以：
+
 - Render to canvas、SVG、WebGL 或任何 coordinate system
 - Substitute per-glyph transforms（rotation、jitter、scale、opacity）
 - Use line metadata（width、grapheme positions）as geometry
@@ -131,7 +139,7 @@ For **variable-width-per-line** flow（text around a shape、text in a donut ban
 let cursor = { segmentIndex: 0, graphemeIndex: 0 };
 let y = 0;
 while (true) {
-  const lineWidth = widthAtY(y);  // your function: how wide is the corridor at this y?
+  const lineWidth = widthAtY(y); // your function: how wide is the corridor at this y?
   const range = layoutNextLineRange(prepared, cursor, lineWidth);
   if (!range) break;
   const line = materializeLineRange(prepared, range);
@@ -153,15 +161,15 @@ while (true) {
 
 community corpus（see `references/patterns.md`）clusters into a handful of strong patterns。Pick one and riff — don't invent a new category unless asked。
 
-| Pattern | Key API | Example idea |
-|---|---|---|
-| **Reflow around obstacle** | `layoutNextLineRange` + per-row width function | Editorial paragraph that parts around a dragged cursor sprite |
-| **Text-as-geometry game** | `layoutWithLines` + per-line collision rects | Breakout where each brick is a measured word |
-| **Shatter / particles** | `walkLineRanges` → per-grapheme (x,y) → physics | Sentence that explodes into letters on click |
+| Pattern                       | Key API                                                 | Example idea                                                                                                 |
+| ----------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Reflow around obstacle**    | `layoutNextLineRange` + per-row width function          | Editorial paragraph that parts around a dragged cursor sprite                                                |
+| **Text-as-geometry game**     | `layoutWithLines` + per-line collision rects            | Breakout where each brick is a measured word                                                                 |
+| **Shatter / particles**       | `walkLineRanges` → per-grapheme (x,y) → physics         | Sentence that explodes into letters on click                                                                 |
 | **ASCII obstacle typography** | `layoutNextLineRange` + measured per-row obstacle spans | Bitmap ASCII logo, shape morphs, and draggable wire objects that make text open around their actual geometry |
-| **Editorial multi-column** | `layoutNextLineRange` per column + shared cursor | Animated magazine spread with pull quotes |
-| **Kinetic type** | `layoutWithLines` + per-line transform over time | Star Wars crawl, wave, bounce, glitch |
-| **Multiline shrink-wrap** | `measureLineStats` | Quote card that auto-sizes to its tightest container |
+| **Editorial multi-column**    | `layoutNextLineRange` per column + shared cursor        | Animated magazine spread with pull quotes                                                                    |
+| **Kinetic type**              | `layoutWithLines` + per-line transform over time        | Star Wars crawl, wave, bounce, glitch                                                                        |
+| **Multiline shrink-wrap**     | `measureLineStats`                                      | Quote card that auto-sizes to its tightest container                                                         |
 
 See `templates/donut-orbit.html` and `templates/hello-orb-flow.html` for working single-file starters。
 
@@ -194,7 +202,7 @@ See `templates/donut-orbit.html` and `templates/hello-orb-flow.html` for working
 
 ## Common Pitfalls
 
-1. **Drifting CSS/canvas font strings。** `ctx.font = "16px Inter"` measured，but CSS says `font-family: Inter, sans-serif; font-size: 16px`。Fine *if* Inter loads。If Inter 404s，CSS falls back to sans-serif and measurements drift by 5-20%。Always `preload` the font or use a web-safe family。
+1. **Drifting CSS/canvas font strings。** `ctx.font = "16px Inter"` measured，but CSS says `font-family: Inter, sans-serif; font-size: 16px`。Fine _if_ Inter loads。If Inter 404s，CSS falls back to sans-serif and measurements drift by 5-20%。Always `preload` the font or use a web-safe family。
 
 2. **Re-preparing inside the animation loop。** Only `layout*` is cheap。Re-calling `prepare` every frame will tank perf。Keep the prepared handle in module scope。
 
@@ -206,7 +214,7 @@ See `templates/donut-orbit.html` and `templates/hello-orb-flow.html` for working
 
 6. **Monospace fallbacks silently erasing the whole point。** Users seeing monospace-looking output often have a CSS `font-family` that fell through to `monospace`。Verify the actual rendered font via DevTools。
 
-7. **Skipping rows vs adjusting width** when flowing around a shape。If the corridor on this row is too narrow to fit a line，*skip the row*（`y += lineHeight; continue;`）rather than passing a tiny maxWidth to `layoutNextLineRange` — pretext will return one-grapheme lines that look broken。
+7. **Skipping rows vs adjusting width** when flowing around a shape。If the corridor on this row is too narrow to fit a line，_skip the row_（`y += lineHeight; continue;`）rather than passing a tiny maxWidth to `layoutNextLineRange` — pretext will return one-grapheme lines that look broken。
 
 8. **Shipping a cold demo。** The default first-paint looks tutorial-grade。Add: vignette、subtle scanline、idle auto-motion、one carefully chosen interactive response (drag、hover、scroll、click)。Without these，"cool pretext demo" lands as "intern repro of the README。"
 

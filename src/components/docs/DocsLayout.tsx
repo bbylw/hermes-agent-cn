@@ -18,7 +18,9 @@ function buildTree(nodes: any[]): any {
         return {
           type: "page",
           name: node.title ?? node.id,
-          url: node.zh ? `/docs/${node.id}` : `https://hermes-agent.nousresearch.com/docs/zh-Hans/${node.id}`,
+          url: node.zh
+            ? `/docs/${node.id}`
+            : `https://hermes-agent.nousresearch.com/docs/zh-Hans/${node.id}`,
           external: !node.zh,
         };
       }
@@ -37,7 +39,10 @@ export default function DocsLayout() {
   const tree = useMemo(() => buildTree(docsNav), []);
 
   return (
-    <RootProvider search={{ enabled: false }} theme={{ enabled: true, defaultTheme: "dark", forcedTheme: "dark", enableSystem: false }}>
+    <RootProvider
+      search={{ enabled: false }}
+      theme={{ enabled: true, defaultTheme: "dark", forcedTheme: "dark", enableSystem: false }}
+    >
       <div className="hidden md:block">
         <Nav />
       </div>

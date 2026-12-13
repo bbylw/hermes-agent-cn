@@ -16,15 +16,15 @@ description: "Connect Hermes Agent to the Nous Portal MCP server so your local a
 
 一旦连接，model 可 on your Hermes Cloud org 调用这些：
 
-| Ask for… | Under the hood |
-|----------|----------------|
-| "List my cloud agents" | `agents` (list) |
-| "What's the status of `<name>`?" | `agents` (get / status) |
-| "Roughly what is this instance costing?" | `agents` (cost_estimate) |
-| "Start / stop / restart `<name>`" | `agent` (start / stop / restart) |
-| "Spin up a new instance called `<name>`" | `agent` (create) |
-| "Destroy `<name>`" | `agent` (destroy) |
-| "Update the env / image on `<name>`" | `agent` (update_env / update_image) |
+| Ask for…                                 | Under the hood                      |
+| ---------------------------------------- | ----------------------------------- |
+| "List my cloud agents"                   | `agents` (list)                     |
+| "What's the status of `<name>`?"         | `agents` (get / status)             |
+| "Roughly what is this instance costing?" | `agents` (cost_estimate)            |
+| "Start / stop / restart `<name>`"        | `agent` (start / stop / restart)    |
+| "Spin up a new instance called `<name>`" | `agent` (create)                    |
+| "Destroy `<name>`"                       | `agent` (destroy)                   |
+| "Update the env / image on `<name>`"     | `agent` (update_env / update_image) |
 
 Every call runs against **your** org with your Portal identity，且 membership re-checked on each call——connection 只能 touch instances 你 already control from web UI。
 

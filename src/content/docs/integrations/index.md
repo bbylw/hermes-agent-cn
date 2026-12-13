@@ -24,18 +24,18 @@ Hermes 开箱即支持多个 AI 推理提供商。使用 `hermes model` 进行�
 
 `web_search` 和 `web_extract` 工具支持四个后端提供商，通过 `config.yaml` 或 `hermes tools` 配置：
 
-| 后端 | 环境变量 | 搜索 | 提取 | 爬取 |
-|---------|---------|--------|---------|-------|
-| **Firecrawl**（默认） | `FIRECRAWL_API_KEY` | ✔ | ✔ | ✔ |
-| **Parallel** | `PARALLEL_API_KEY` | ✔ | ✔ | — |
-| **Tavily** | `TAVILY_API_KEY` | ✔ | ✔ | ✔ |
-| **Exa** | `EXA_API_KEY` | ✔ | ✔ | — |
+| 后端                  | 环境变量            | 搜索 | 提取 | 爬取 |
+| --------------------- | ------------------- | ---- | ---- | ---- |
+| **Firecrawl**（默认） | `FIRECRAWL_API_KEY` | ✔    | ✔    | ✔    |
+| **Parallel**          | `PARALLEL_API_KEY`  | ✔    | ✔    | —    |
+| **Tavily**            | `TAVILY_API_KEY`    | ✔    | ✔    | ✔    |
+| **Exa**               | `EXA_API_KEY`       | ✔    | ✔    | —    |
 
 快速配置示例：
 
 ```yaml
 web:
-  backend: firecrawl    # firecrawl | searxng | brave-free | ddgs | tavily | exa | parallel | xai
+  backend: firecrawl # firecrawl | searxng | brave-free | ddgs | tavily | exa | parallel | xai
 ```
 
 若未设置 `web.backend`，后端将根据可用的 API key 自动检测。也支持通过 `FIRECRAWL_API_URL` 使用自托管的 Firecrawl。
@@ -57,13 +57,13 @@ Camofox 反检测浏览器以目录插件形式提供：`hermes plugins install 
 
 跨所有消息平台的文字转语音与语音转文字：
 
-| 提供商 | 质量 | 费用 | API Key |
-|----------|---------|------|---------|
-| **Edge TTS**（默认） | 良好 | 免费 | 无需 |
-| **ElevenLabs** | 优秀 | 付费 | `ELEVENLABS_API_KEY` |
-| **OpenAI TTS** | 良好 | 付费 | `VOICE_TOOLS_OPENAI_KEY` |
-| **MiniMax** | 良好 | 付费 | `MINIMAX_API_KEY` |
-| **NeuTTS** | 良好 | 免费 | 无需 |
+| 提供商               | 质量 | 费用 | API Key                  |
+| -------------------- | ---- | ---- | ------------------------ |
+| **Edge TTS**（默认） | 良好 | 免费 | 无需                     |
+| **ElevenLabs**       | 优秀 | 付费 | `ELEVENLABS_API_KEY`     |
+| **OpenAI TTS**       | 良好 | 付费 | `VOICE_TOOLS_OPENAI_KEY` |
+| **MiniMax**          | 良好 | 付费 | `MINIMAX_API_KEY`        |
+| **NeuTTS**           | 良好 | 免费 | 无需                     |
 
 语音转文字支持六个提供商：本地 faster-whisper（免费，设备端运行）、本地命令封装器、Groq、OpenAI Whisper API、Mistral 和 xAI。语音消息转录支持 Telegram、Discord、WhatsApp 及其他消息平台。详见[语音与 TTS](../user-guide/features/tts.md) 和[语音模式](../user-guide/features/voice-mode.md)。
 

@@ -12,13 +12,13 @@ Hermes Agent 以机器人形式与 Discord 集成，让你可以通过私信或�
 
 ## Hermes 的行为方式
 
-| 上下文 | 行为 |
-|---------|----------|
-| **私信（DM）** | Hermes 响应每条消息，无需 `@提及`。每个私信有独立的会话。 |
-| **服务器频道** | 默认情况下，Hermes 仅在被 `@提及` 时响应。如果你在频道中发帖但未提及它，Hermes 会忽略该消息。 |
-| **自由响应频道** | 你可以通过 `DISCORD_FREE_RESPONSE_CHANNELS` 将特定频道设为无需提及，或通过 `DISCORD_REQUIRE_MENTION=false` 全局禁用提及要求。这些频道中的消息会直接回复——自动创建线程功能会被跳过，使频道保持轻量级聊天状态。 |
-| **线程（Thread）** | Hermes 在同一线程中回复。提及规则仍然适用，除非该线程或其父频道被配置为自由响应。线程的会话历史与父频道相互隔离。 |
-| **多用户共享频道** | 默认情况下，Hermes 为安全和清晰起见，在频道内按用户隔离会话历史。在同一频道中交谈的两个人不会共享同一份对话记录，除非你明确禁用该功能。 |
+| 上下文                 | 行为                                                                                                                                                                                                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **私信（DM）**         | Hermes 响应每条消息，无需 `@提及`。每个私信有独立的会话。                                                                                                                                                                                                     |
+| **服务器频道**         | 默认情况下，Hermes 仅在被 `@提及` 时响应。如果你在频道中发帖但未提及它，Hermes 会忽略该消息。                                                                                                                                                                 |
+| **自由响应频道**       | 你可以通过 `DISCORD_FREE_RESPONSE_CHANNELS` 将特定频道设为无需提及，或通过 `DISCORD_REQUIRE_MENTION=false` 全局禁用提及要求。这些频道中的消息会直接回复——自动创建线程功能会被跳过，使频道保持轻量级聊天状态。                                                 |
+| **线程（Thread）**     | Hermes 在同一线程中回复。提及规则仍然适用，除非该线程或其父频道被配置为自由响应。线程的会话历史与父频道相互隔离。                                                                                                                                             |
+| **多用户共享频道**     | 默认情况下，Hermes 为安全和清晰起见，在频道内按用户隔离会话历史。在同一频道中交谈的两个人不会共享同一份对话记录，除非你明确禁用该功能。                                                                                                                       |
 | **提及其他用户的消息** | 当 `DISCORD_IGNORE_NO_MENTION` 为 `true`（默认值）时，如果消息 @提及了其他用户但**未**提及机器人，Hermes 保持沉默。这可防止机器人介入针对其他人的对话。如果你希望机器人响应所有消息而不管提及了谁，请设置为 `false`。此设置仅适用于服务器频道，不适用于私信。 |
 
 :::tip
@@ -132,11 +132,11 @@ discord:
 
 在 **Bot** 页面，向下滚动到 **Privileged Gateway Intents**。你会看到三个开关：
 
-| Intent | 用途 | 是否必需？ |
-|--------|---------|-----------|
-| **Presence Intent** | 查看用户在线/离线状态 | 可选 |
-| **Server Members Intent** | 访问成员列表、解析用户名 | **必需** |
-| **Message Content Intent** | 读取消息的文本内容 | **必需** |
+| Intent                     | 用途                     | 是否必需？ |
+| -------------------------- | ------------------------ | ---------- |
+| **Presence Intent**        | 查看用户在线/离线状态    | 可选       |
+| **Server Members Intent**  | 访问成员列表、解析用户名 | **必需**   |
+| **Message Content Intent** | 读取消息的文本内容       | **必需**   |
 
 **将 Server Members Intent 和 Message Content Intent 都切换为 ON。**
 
@@ -148,6 +148,7 @@ discord:
 :::
 
 **关于服务器数量：**
+
 - 如果你的机器人在**少于 100 个服务器**中，可以自由切换 intent。
 - 如果你的机器人在 **100 个或更多服务器**中，Discord 要求你提交验证申请才能使用特权 intent。对于个人使用，这不是问题。
 
@@ -212,9 +213,9 @@ https://discord.com/oauth2/authorize?client_id=YOUR_APP_ID&scope=bot+application
 
 ### 权限整数
 
-| 级别 | 权限整数 | 包含内容 |
-|-------|-------------------|-----------------|
-| 最低 | `117760` | View Channels、Send Messages、Embed Links、Attach Files、Read Message History |
+| 级别 | 权限整数       | 包含内容                                                                          |
+| ---- | -------------- | --------------------------------------------------------------------------------- |
+| 最低 | `117760`       | View Channels、Send Messages、Embed Links、Attach Files、Read Message History     |
 | 推荐 | `309237763136` | 以上所有权限，加上 Create Public Threads、Send Messages in Threads、Add Reactions |
 
 ## 第六步：邀请到你的服务器
@@ -288,36 +289,36 @@ Discord 行为通过两个文件控制：**`~/.hermes/.env`** 用于凭据和环
 
 ### 环境变量（`.env`）
 
-| 变量 | 是否必填 | 默认值 | 描述 |
-|----------|----------|---------|-------------|
-| `DISCORD_BOT_TOKEN` | **是** | — | 来自 [Discord 开发者门户](https://discord.com/developers/applications) 的机器人 token。 |
-| `DISCORD_ALLOWED_USERS` | 视情况而定 | — | 允许与机器人交互的 Discord 用户 ID，逗号分隔。没有用户或角色允许列表、已批准的 Hermes 配对时，网关拒绝访问，除非设置了 `DISCORD_ALLOW_ALL_USERS=true`、`GATEWAY_ALLOW_ALL_USERS=true` 或通过 `DISCORD_ALLOWED_CHANNELS` 明确授予服务器频道访问权限。 |
-| `DISCORD_ALLOWED_ROLES` | 否 | — | Discord 角色 ID，逗号分隔。仅检查消息或斜杠命令所属服务器中的角色，与 `DISCORD_ALLOWED_USERS` 为 OR 语义。连接时自动启用 **Server Members Intent**。私信中的角色授权需在 `config.yaml` 中设置 `discord.dm_role_auth_guild`。 |
-| `DISCORD_HOME_CHANNEL` | 否 | — | 机器人发送主动消息（cron 输出、提醒、通知）的频道 ID。 |
-| `DISCORD_HOME_CHANNEL_NAME` | 否 | `"Home"` | 主频道在日志和状态输出中的显示名称。 |
-| `DISCORD_COMMAND_SYNC_POLICY` | 否 | `"safe"` | 控制原生斜杠命令启动同步。`"safe"` 对现有全局命令进行差异比较，仅更新已更改的内容，当 Discord 元数据更改无法通过补丁应用时重新创建命令。`"bulk"` 保留旧的 `tree.sync()` 行为。`"off"` 完全跳过启动同步。 |
-| `DISCORD_REQUIRE_MENTION` | 否 | `true` | 为 `true` 时，机器人仅在服务器频道中被 `@提及` 时响应。设置为 `false` 可响应每个频道中的所有消息。 |
-| `DISCORD_THREAD_REQUIRE_MENTION` | 否 | `false` | 为 `true` 时，禁用线程内的提及快捷方式——线程与频道的门控方式相同，即使机器人已经参与其中，也需要 `@提及`。当多个机器人共享一个线程且你希望每个机器人仅在明确 `@提及` 时触发时使用此设置。 |
-| `DISCORD_FREE_RESPONSE_CHANNELS` | 否 | — | 机器人无需 `@提及` 即可响应的频道 ID，逗号分隔，即使 `DISCORD_REQUIRE_MENTION` 为 `true` 也适用。 |
-| `DISCORD_IGNORE_NO_MENTION` | 否 | `true` | 为 `true` 时，如果消息 `@提及` 了其他用户但**未**提及机器人，机器人保持沉默。防止机器人介入针对其他人的对话。仅适用于服务器频道，不适用于私信。 |
-| `DISCORD_AUTO_THREAD` | 否 | `true` | 为 `true` 时，自动为文本频道中的每次 `@提及` 创建新线程，使每个对话相互隔离（类似 Slack 行为）。已在线程或私信中的消息不受影响。 |
-| `DISCORD_ALLOW_BOTS` | 否 | `"none"` | 控制机器人如何处理来自其他 Discord 机器人的消息。`"none"` — 忽略所有其他机器人。`"mentions"` — 仅接受 `@提及` Hermes 的机器人消息。`"all"` — 接受所有机器人消息。 |
-| `DISCORD_REACTIONS` | 否 | `true` | 为 `true` 时，机器人在处理过程中为消息添加 emoji 反应（开始时 👀，成功时 ✅，出错时 ❌）。设置为 `false` 可完全禁用反应。 |
-| `DISCORD_IGNORED_CHANNELS` | 否 | — | 机器人**永不**响应的频道 ID，逗号分隔，即使被 `@提及` 也不响应。优先于所有其他频道设置。 |
-| `DISCORD_ALLOWED_CHANNELS` | 否 | — | 频道 ID，逗号分隔。设置后，机器人**仅**在这些频道（以及允许的私信）中响应。覆盖 `config.yaml` 中的 `discord.allowed_channels`。与 `DISCORD_IGNORED_CHANNELS` 结合使用可表达允许/拒绝规则。 |
-| `DISCORD_NO_THREAD_CHANNELS` | 否 | — | 机器人直接在频道中响应而不创建线程的频道 ID，逗号分隔。仅在 `DISCORD_AUTO_THREAD` 为 `true` 时有效。 |
-| `DISCORD_HISTORY_BACKFILL` | 否 | `true` | 为 `true` 时，当机器人被提及时，将最近的频道滚动历史（自机器人上次响应以来）前置到用户消息中。恢复机器人在 `require_mention` 模式下会错过的上下文。在私信和自由响应频道中跳过。设置为 `false` 可禁用。 |
-| `DISCORD_HISTORY_BACKFILL_LIMIT` | 否 | `50` | 组装回填块时向后扫描的最大消息数。实际上扫描通常会更早停止——在机器人自己在频道中的最后一条消息处。 |
-| `DISCORD_REPLY_TO_MODE` | 否 | `"first"` | 控制回复引用行为：`"off"` — 从不回复原始消息，`"first"` — 仅在第一个消息块上添加回复引用（默认），`"all"` — 在每个块上都添加回复引用。 |
-| `DISCORD_ALLOW_MENTION_EVERYONE` | 否 | `false` | 为 `false`（默认）时，即使响应中包含这些 token，机器人也无法 ping `@everyone` 或 `@here`。设置为 `true` 可重新启用。参见下方[提及控制](#mention-control)。 |
-| `DISCORD_ALLOW_MENTION_ROLES` | 否 | `false` | 为 `false`（默认）时，机器人无法 ping `@role` 提及。设置为 `true` 可允许。 |
-| `DISCORD_ALLOW_MENTION_USERS` | 否 | `true` | 为 `true`（默认）时，机器人可以通过 ID ping 单个用户。 |
-| `DISCORD_ALLOW_MENTION_REPLIED_USER` | 否 | `true` | 为 `true`（默认）时，回复消息会 ping 原始作者。 |
-| `DISCORD_PROXY` | 否 | — | Discord 连接的代理 URL（HTTP、WebSocket、REST）。覆盖 `HTTPS_PROXY`/`ALL_PROXY`。支持 `http://`、`https://` 和 `socks5://` 协议。 |
-| `DISCORD_ALLOW_ANY_ATTACHMENT` | 否 | `false` | 为 `true` 时，机器人接受任何文件类型的附件（不仅限于内置的 PDF/文本/zip/office 允许列表）。未知类型会被缓存到磁盘，并以 `application/octet-stream` MIME 类型作为本地路径提供给 agent，以便它可以使用 `terminal` / `read_file` / `ffprobe` 等工具检查。 |
-| `DISCORD_MAX_ATTACHMENT_BYTES` | 否 | `33554432` | 网关将下载并缓存的每个附件的最大字节数。默认 32 MiB。设置为 `0` 表示无上限（附件在写入时保存在内存中，因此无限制会带来真实的内存成本）。 |
-| `HERMES_DISCORD_TEXT_BATCH_DELAY_SECONDS` | 否 | `0.6` | 适配器在刷新排队文本块之前等待的宽限窗口。用于平滑流式输出。 |
-| `HERMES_DISCORD_TEXT_BATCH_SPLIT_DELAY_SECONDS` | 否 | `2.0` | 当单条消息超过 Discord 长度限制时，分割块之间的延迟。 |
+| 变量                                            | 是否必填   | 默认值     | 描述                                                                                                                                                                                                                                                   |
+| ----------------------------------------------- | ---------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DISCORD_BOT_TOKEN`                             | **是**     | —          | 来自 [Discord 开发者门户](https://discord.com/developers/applications) 的机器人 token。                                                                                                                                                                |
+| `DISCORD_ALLOWED_USERS`                         | 视情况而定 | —          | 允许与机器人交互的 Discord 用户 ID，逗号分隔。没有用户或角色允许列表、已批准的 Hermes 配对时，网关拒绝访问，除非设置了 `DISCORD_ALLOW_ALL_USERS=true`、`GATEWAY_ALLOW_ALL_USERS=true` 或通过 `DISCORD_ALLOWED_CHANNELS` 明确授予服务器频道访问权限。   |
+| `DISCORD_ALLOWED_ROLES`                         | 否         | —          | Discord 角色 ID，逗号分隔。仅检查消息或斜杠命令所属服务器中的角色，与 `DISCORD_ALLOWED_USERS` 为 OR 语义。连接时自动启用 **Server Members Intent**。私信中的角色授权需在 `config.yaml` 中设置 `discord.dm_role_auth_guild`。                           |
+| `DISCORD_HOME_CHANNEL`                          | 否         | —          | 机器人发送主动消息（cron 输出、提醒、通知）的频道 ID。                                                                                                                                                                                                 |
+| `DISCORD_HOME_CHANNEL_NAME`                     | 否         | `"Home"`   | 主频道在日志和状态输出中的显示名称。                                                                                                                                                                                                                   |
+| `DISCORD_COMMAND_SYNC_POLICY`                   | 否         | `"safe"`   | 控制原生斜杠命令启动同步。`"safe"` 对现有全局命令进行差异比较，仅更新已更改的内容，当 Discord 元数据更改无法通过补丁应用时重新创建命令。`"bulk"` 保留旧的 `tree.sync()` 行为。`"off"` 完全跳过启动同步。                                               |
+| `DISCORD_REQUIRE_MENTION`                       | 否         | `true`     | 为 `true` 时，机器人仅在服务器频道中被 `@提及` 时响应。设置为 `false` 可响应每个频道中的所有消息。                                                                                                                                                     |
+| `DISCORD_THREAD_REQUIRE_MENTION`                | 否         | `false`    | 为 `true` 时，禁用线程内的提及快捷方式——线程与频道的门控方式相同，即使机器人已经参与其中，也需要 `@提及`。当多个机器人共享一个线程且你希望每个机器人仅在明确 `@提及` 时触发时使用此设置。                                                              |
+| `DISCORD_FREE_RESPONSE_CHANNELS`                | 否         | —          | 机器人无需 `@提及` 即可响应的频道 ID，逗号分隔，即使 `DISCORD_REQUIRE_MENTION` 为 `true` 也适用。                                                                                                                                                      |
+| `DISCORD_IGNORE_NO_MENTION`                     | 否         | `true`     | 为 `true` 时，如果消息 `@提及` 了其他用户但**未**提及机器人，机器人保持沉默。防止机器人介入针对其他人的对话。仅适用于服务器频道，不适用于私信。                                                                                                        |
+| `DISCORD_AUTO_THREAD`                           | 否         | `true`     | 为 `true` 时，自动为文本频道中的每次 `@提及` 创建新线程，使每个对话相互隔离（类似 Slack 行为）。已在线程或私信中的消息不受影响。                                                                                                                       |
+| `DISCORD_ALLOW_BOTS`                            | 否         | `"none"`   | 控制机器人如何处理来自其他 Discord 机器人的消息。`"none"` — 忽略所有其他机器人。`"mentions"` — 仅接受 `@提及` Hermes 的机器人消息。`"all"` — 接受所有机器人消息。                                                                                      |
+| `DISCORD_REACTIONS`                             | 否         | `true`     | 为 `true` 时，机器人在处理过程中为消息添加 emoji 反应（开始时 👀，成功时 ✅，出错时 ❌）。设置为 `false` 可完全禁用反应。                                                                                                                              |
+| `DISCORD_IGNORED_CHANNELS`                      | 否         | —          | 机器人**永不**响应的频道 ID，逗号分隔，即使被 `@提及` 也不响应。优先于所有其他频道设置。                                                                                                                                                               |
+| `DISCORD_ALLOWED_CHANNELS`                      | 否         | —          | 频道 ID，逗号分隔。设置后，机器人**仅**在这些频道（以及允许的私信）中响应。覆盖 `config.yaml` 中的 `discord.allowed_channels`。与 `DISCORD_IGNORED_CHANNELS` 结合使用可表达允许/拒绝规则。                                                             |
+| `DISCORD_NO_THREAD_CHANNELS`                    | 否         | —          | 机器人直接在频道中响应而不创建线程的频道 ID，逗号分隔。仅在 `DISCORD_AUTO_THREAD` 为 `true` 时有效。                                                                                                                                                   |
+| `DISCORD_HISTORY_BACKFILL`                      | 否         | `true`     | 为 `true` 时，当机器人被提及时，将最近的频道滚动历史（自机器人上次响应以来）前置到用户消息中。恢复机器人在 `require_mention` 模式下会错过的上下文。在私信和自由响应频道中跳过。设置为 `false` 可禁用。                                                 |
+| `DISCORD_HISTORY_BACKFILL_LIMIT`                | 否         | `50`       | 组装回填块时向后扫描的最大消息数。实际上扫描通常会更早停止——在机器人自己在频道中的最后一条消息处。                                                                                                                                                     |
+| `DISCORD_REPLY_TO_MODE`                         | 否         | `"first"`  | 控制回复引用行为：`"off"` — 从不回复原始消息，`"first"` — 仅在第一个消息块上添加回复引用（默认），`"all"` — 在每个块上都添加回复引用。                                                                                                                 |
+| `DISCORD_ALLOW_MENTION_EVERYONE`                | 否         | `false`    | 为 `false`（默认）时，即使响应中包含这些 token，机器人也无法 ping `@everyone` 或 `@here`。设置为 `true` 可重新启用。参见下方[提及控制](#mention-control)。                                                                                             |
+| `DISCORD_ALLOW_MENTION_ROLES`                   | 否         | `false`    | 为 `false`（默认）时，机器人无法 ping `@role` 提及。设置为 `true` 可允许。                                                                                                                                                                             |
+| `DISCORD_ALLOW_MENTION_USERS`                   | 否         | `true`     | 为 `true`（默认）时，机器人可以通过 ID ping 单个用户。                                                                                                                                                                                                 |
+| `DISCORD_ALLOW_MENTION_REPLIED_USER`            | 否         | `true`     | 为 `true`（默认）时，回复消息会 ping 原始作者。                                                                                                                                                                                                        |
+| `DISCORD_PROXY`                                 | 否         | —          | Discord 连接的代理 URL（HTTP、WebSocket、REST）。覆盖 `HTTPS_PROXY`/`ALL_PROXY`。支持 `http://`、`https://` 和 `socks5://` 协议。                                                                                                                      |
+| `DISCORD_ALLOW_ANY_ATTACHMENT`                  | 否         | `false`    | 为 `true` 时，机器人接受任何文件类型的附件（不仅限于内置的 PDF/文本/zip/office 允许列表）。未知类型会被缓存到磁盘，并以 `application/octet-stream` MIME 类型作为本地路径提供给 agent，以便它可以使用 `terminal` / `read_file` / `ffprobe` 等工具检查。 |
+| `DISCORD_MAX_ATTACHMENT_BYTES`                  | 否         | `33554432` | 网关将下载并缓存的每个附件的最大字节数。默认 32 MiB。设置为 `0` 表示无上限（附件在写入时保存在内存中，因此无限制会带来真实的内存成本）。                                                                                                               |
+| `HERMES_DISCORD_TEXT_BATCH_DELAY_SECONDS`       | 否         | `0.6`      | 适配器在刷新排队文本块之前等待的宽限窗口。用于平滑流式输出。                                                                                                                                                                                           |
+| `HERMES_DISCORD_TEXT_BATCH_SPLIT_DELAY_SECONDS` | 否         | `2.0`      | 当单条消息超过 Discord 长度限制时，分割块之间的延迟。                                                                                                                                                                                                  |
 
 ### 配置文件（`config.yaml`）
 
@@ -326,31 +327,31 @@ Discord 行为通过两个文件控制：**`~/.hermes/.env`** 用于凭据和环
 ```yaml
 # Discord 特定设置
 discord:
-  require_mention: true           # 在服务器频道中需要 @提及
-  thread_require_mention: false   # 为 true 时，线程中也需要 @提及（多机器人线程）
-  free_response_channels: ""      # 逗号分隔的频道 ID（或 YAML 列表）
-  auto_thread: true               # 在 @提及 时自动创建线程
-  reactions: true                 # 处理过程中添加 emoji 反应
-  ignored_channels: []            # 机器人永不响应的频道 ID
-  no_thread_channels: []          # 机器人不创建线程直接响应的频道 ID
-  history_backfill: true          # 在提及时前置最近的频道滚动历史（默认：true）
-  history_backfill_limit: 50      # 向后扫描的最大消息数（默认：50）
-  missed_message_backfill:        # 重新处理断线期间遗漏的消息（需主动启用）
+  require_mention: true # 在服务器频道中需要 @提及
+  thread_require_mention: false # 为 true 时，线程中也需要 @提及（多机器人线程）
+  free_response_channels: "" # 逗号分隔的频道 ID（或 YAML 列表）
+  auto_thread: true # 在 @提及 时自动创建线程
+  reactions: true # 处理过程中添加 emoji 反应
+  ignored_channels: [] # 机器人永不响应的频道 ID
+  no_thread_channels: [] # 机器人不创建线程直接响应的频道 ID
+  history_backfill: true # 在提及时前置最近的频道滚动历史（默认：true）
+  history_backfill_limit: 50 # 向后扫描的最大消息数（默认：50）
+  missed_message_backfill: # 重新处理断线期间遗漏的消息（需主动启用）
     enabled: false
-    channels: []                  # 留空时使用 free_response_channels
-    window_seconds: 21600         # 最多回溯 6 小时
-    limit: 100                    # 每次重连的全局扫描上限
-    max_dispatches: 10            # 每次重连的恢复分发上限
-  channel_prompts: {}             # 每个频道的临时系统 prompt（提示词）
-  dm_role_auth_guild: ""          # 可选：用于私信角色授权的受信任服务器 ID
-  allow_mentions:                 # 机器人允许 ping 的内容（安全默认值）
-    everyone: false               # @everyone / @here ping（默认：false）
-    roles: false                  # @role ping（默认：false）
-    users: true                   # @user ping（默认：true）
-    replied_user: true            # 回复引用会 ping 作者（默认：true）
+    channels: [] # 留空时使用 free_response_channels
+    window_seconds: 21600 # 最多回溯 6 小时
+    limit: 100 # 每次重连的全局扫描上限
+    max_dispatches: 10 # 每次重连的恢复分发上限
+  channel_prompts: {} # 每个频道的临时系统 prompt（提示词）
+  dm_role_auth_guild: "" # 可选：用于私信角色授权的受信任服务器 ID
+  allow_mentions: # 机器人允许 ping 的内容（安全默认值）
+    everyone: false # @everyone / @here ping（默认：false）
+    roles: false # @role ping（默认：false）
+    users: true # @user ping（默认：true）
+    replied_user: true # 回复引用会 ping 作者（默认：true）
 
 # 会话隔离（适用于所有网关平台，不仅限于 Discord）
-group_sessions_per_user: true     # 在共享频道中按用户隔离会话
+group_sessions_per_user: true # 在共享频道中按用户隔离会话
 ```
 
 #### `discord.require_mention`
@@ -370,7 +371,7 @@ group_sessions_per_user: true     # 在共享频道中按用户隔离会话
 ```yaml
 discord:
   require_mention: true
-  thread_require_mention: true    # 多机器人设置
+  thread_require_mention: true # 多机器人设置
 ```
 
 #### `discord.free_response_channels`
@@ -408,6 +409,7 @@ discord:
 **类型：** 布尔值 — **默认值：** `true`
 
 控制机器人是否为消息添加 emoji 反应作为视觉反馈：
+
 - 👀 机器人开始处理你的消息时添加
 - ✅ 响应成功发送时添加
 - ❌ 处理过程中发生错误时添加
@@ -443,7 +445,7 @@ discord:
 ```yaml
 discord:
   no_thread_channels:
-    - 1234567890  # 机器人在此处直接回复
+    - 1234567890 # 机器人在此处直接回复
 ```
 
 适用于专门用于机器人交互的频道，在这些频道中线程会增加不必要的噪音。
@@ -466,6 +468,7 @@ discord:
 ```
 
 行为：
+
 - 精确的线程/频道 ID 匹配优先。
 - 如果消息到达线程或论坛帖子内，且该线程没有明确条目，Hermes 会回退到父频道/论坛 ID。
 - Prompt 在运行时临时应用，因此更改后立即影响后续轮次，无需重写过去的会话历史。
@@ -487,7 +490,7 @@ discord:
 
 ```yaml
 discord:
-  history_backfill: true   # 默认
+  history_backfill: true # 默认
 ```
 
 关闭方式：
@@ -551,7 +554,7 @@ group_sessions_per_user: true
 
 ```yaml
 display:
-  tool_progress: "all"    # off | new | all | verbose
+  tool_progress: "all" # off | new | all | verbose
 ```
 
 - `off` — 不发送进度消息
@@ -581,8 +584,8 @@ gateway:
       extra:
         # 现有用户允许列表（不变）
         allow_from:
-          - "123456789012345678"  # 管理员用户 ID
-          - "999888777666555444"  # 普通用户 ID
+          - "123456789012345678" # 管理员用户 ID
+          - "999888777666555444" # 普通用户 ID
 
         # 新增 — 管理员可访问所有斜杠命令（内置 + 插件）
         allow_admin_from:
@@ -641,7 +644,7 @@ gateway:
   platforms:
     discord:
       extra:
-        slash_commands: false   # 默认：true
+        slash_commands: false # 默认：true
 ```
 
 在"主"网关上保持 `true` 可维持正常行为——为内置命令和已安装技能提供全局 `/` 菜单命令。
@@ -650,13 +653,13 @@ gateway:
 
 Discord 适配器通过 `send_message` 工具和 agent 发出的内联 `MEDIA:/path/to/file` 标签，支持所有常见媒体类型的原生文件上传：
 
-| 类型 | 发送方式 |
-|---|---|
-| 图片（PNG/JPG/WebP） | 原生 Discord 图片附件，带内联预览 |
-| 动态 GIF | `send_animation` 以 `animation.gif` 上传，使 Discord 内联播放（而非静态缩略图） |
-| 视频（MP4/MOV） | `send_video` — 原生视频播放器 |
-| 音频 / 语音 | `send_voice` — 尽可能使用原生语音消息，否则使用文件附件 |
-| 文档（PDF/ZIP/docx 等） | `send_document` — 带下载按钮的原生附件 |
+| 类型                    | 发送方式                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| 图片（PNG/JPG/WebP）    | 原生 Discord 图片附件，带内联预览                                               |
+| 动态 GIF                | `send_animation` 以 `animation.gif` 上传，使 Discord 内联播放（而非静态缩略图） |
+| 视频（MP4/MOV）         | `send_video` — 原生视频播放器                                                   |
+| 音频 / 语音             | `send_voice` — 尽可能使用原生语音消息，否则使用文件附件                         |
+| 文档（PDF/ZIP/docx 等） | `send_document` — 带下载按钮的原生附件                                          |
 
 Discord 的每次上传大小限制取决于服务器的加成等级（免费 25 MB，最高 500 MB）。如果 Hermes 收到 HTTP 413，适配器会回退到指向本地缓存路径的链接，而不是静默失败。
 
@@ -672,7 +675,7 @@ discord:
   # 可选 — 提高/禁用每文件大小上限。默认为 32 MiB。
   # 整个文件在缓存时保存在内存中，因此无限制
   # 上传会带来真实的内存成本。
-  max_attachment_bytes: 33554432   # 字节；0 = 无限制
+  max_attachment_bytes: 33554432 # 字节；0 = 无限制
 ```
 
 启用该标志后，任何上传的文件都会被下载、缓存到 `~/.hermes/cache/documents/` 下，并以 `application/octet-stream` MIME 类型的 `DOCUMENT` 类型消息事件提供给 agent。Agent 收到指向本地路径的上下文说明（通过 `to_agent_visible_cache_path` 为 Docker/Modal 沙盒终端自动转换），可以使用 `terminal`（`ffprobe`、`unzip`、`file`、`strings` 等）或 `read_file` 检查文件。文件内容**不会**内联到 prompt 中——只有路径——因此二进制上传不会撑爆上下文窗口。
@@ -727,6 +730,7 @@ Hermes Agent 支持 Discord 语音消息：
 - **Discord 语音频道**：Hermes 还可以加入语音频道，聆听用户说话，并在频道中回话。
 
 完整的设置和操作指南，请参阅：
+
 - [语音模式](../features/voice-mode.md)
 - [与 Hermes 使用语音模式](../../guides/use-voice-mode-with-hermes.md)
 
@@ -831,10 +835,10 @@ discord:
 # ~/.hermes/config.yaml
 discord:
   allow_mentions:
-    everyone: false      # 允许机器人 ping @everyone / @here
-    roles: false         # 允许机器人 ping @role 提及
-    users: true          # 允许机器人 ping 个人 @user
-    replied_user: true   # 回复消息时 ping 原始作者
+    everyone: false # 允许机器人 ping @everyone / @here
+    roles: false # 允许机器人 ping @role 提及
+    users: true # 允许机器人 ping 个人 @user
+    replied_user: true # 回复消息时 ping 原始作者
 ```
 
 ```bash

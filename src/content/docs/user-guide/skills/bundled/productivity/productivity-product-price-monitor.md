@@ -12,15 +12,15 @@ description: "Watch product, flight, or listing prices; alert on target"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 捆绑（默认安装） |
-| 路径 | `skills/productivity/product-price-monitor` |
-| 版本 | `0.1.0` |
-| 作者 | Ben Barclay (benbarclay), Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `Prices`、`Availability`、`Shopping`、`Travel`、`Alerts` |
+|          |                                                           |
+| -------- | --------------------------------------------------------- |
+| 来源     | 捆绑（默认安装）                                          |
+| 路径     | `skills/productivity/product-price-monitor`               |
+| 版本     | `0.1.0`                                                   |
+| 作者     | Ben Barclay (benbarclay), Hermes Agent                    |
+| 许可证   | MIT                                                       |
+| 平台     | linux, macos, windows                                     |
+| 标签     | `Prices`、`Availability`、`Shopping`、`Travel`、`Alerts`  |
 | 相关技能 | [`maps`](../../bundled/productivity/productivity-maps.md) |
 
 ## 参考：完整 SKILL.md

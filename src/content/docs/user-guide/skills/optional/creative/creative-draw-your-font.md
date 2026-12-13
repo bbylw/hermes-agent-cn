@@ -12,16 +12,16 @@ Turn a handwriting photo into an installable TTF font.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/creative/draw-your-font` |
-| Path | `optional-skills/creative/draw-your-font` |
-| Version | `0.1.0` |
-| Author | Danilo Znamerovszkij (https://github.com/danilo-znamerovszkij/draw-your-font), ported by Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `font`, `handwriting`, `typography`, `ttf`, `woff`, `vision`, `creative` |
-| Related skills | [`pixel-art`](../../optional/creative/creative-pixel-art.md) |
+|                |                                                                                                       |
+| -------------- | ----------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/creative/draw-your-font`                      |
+| Path           | `optional-skills/creative/draw-your-font`                                                             |
+| Version        | `0.1.0`                                                                                               |
+| Author         | Danilo Znamerovszkij (https://github.com/danilo-znamerovszkij/draw-your-font), ported by Hermes Agent |
+| License        | MIT                                                                                                   |
+| Platforms      | linux, macos, windows                                                                                 |
+| Tags           | `font`, `handwriting`, `typography`, `ttf`, `woff`, `vision`, `creative`                              |
+| Related skills | [`pixel-art`](../../optional/creative/creative-pixel-art.md)                                          |
 
 ## Reference: full SKILL.md
 
@@ -108,15 +108,15 @@ Rebuilds are cheap and safe to iterate. Fix what you can yourself first; only bo
 
 ## Refine (conversational iteration)
 
-| User says | Do |
-|---|---|
-| "smoother / rounder" | `build … --smooth 1.5` (max 2) |
-| "thicker / bolder" | `build … --weight 1` (max 2) |
-| "thinner / lighter" | `build … --weight=-1` (negative needs the `=` form) |
-| "the g looks bad" | show them `work/crops/<id>.png` for that letter; offer re-shoot or smooth |
-| "wrong letter" / swap | edit labels.json, rebuild |
-| "give me woff2 / web" | `build … --formats ttf,woff,woff2,css` |
-| custom preview text | `$DYF preview -d work --text "…"` (after a build) |
+| User says             | Do                                                                        |
+| --------------------- | ------------------------------------------------------------------------- |
+| "smoother / rounder"  | `build … --smooth 1.5` (max 2)                                            |
+| "thicker / bolder"    | `build … --weight 1` (max 2)                                              |
+| "thinner / lighter"   | `build … --weight=-1` (negative needs the `=` form)                       |
+| "the g looks bad"     | show them `work/crops/<id>.png` for that letter; offer re-shoot or smooth |
+| "wrong letter" / swap | edit labels.json, rebuild                                                 |
+| "give me woff2 / web" | `build … --formats ttf,woff,woff2,css`                                    |
+| custom preview text   | `$DYF preview -d work --text "…"` (after a build)                         |
 
 All refine commands rebuild from the stored crops - no re-photographing needed unless the ink itself is the problem.
 

@@ -12,16 +12,16 @@ description: "使用 torchtitan 提供 PyTorch 原生分布式 LLM 预训练，�
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 可选 — 通过 `hermes skills install official/mlops/torchtitan` 安装 |
-| 路径 | `optional-skills/mlops/torchtitan` |
-| 版本 | `1.0.0` |
-| 作者 | Orchestra Research |
-| 许可证 | MIT |
-| 依赖 | `torch>=2.6.0`, `torchtitan>=0.2.0`, `torchao>=0.5.0` |
-| 平台 | linux, macos |
-| 标签 | `Model Architecture`, `Distributed Training`, `TorchTitan`, `FSDP2`, `Tensor Parallel`, `Pipeline Parallel`, `Context Parallel`, `Float8`, `Llama`, `Pretraining` |
+|        |                                                                                                                                                                   |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源   | 可选 — 通过 `hermes skills install official/mlops/torchtitan` 安装                                                                                                |
+| 路径   | `optional-skills/mlops/torchtitan`                                                                                                                                |
+| 版本   | `1.0.0`                                                                                                                                                           |
+| 作者   | Orchestra Research                                                                                                                                                |
+| 许可证 | MIT                                                                                                                                                               |
+| 依赖   | `torch>=2.6.0`, `torchtitan>=0.2.0`, `torchao>=0.5.0`                                                                                                             |
+| 平台   | linux, macos                                                                                                                                                      |
+| 标签   | `Model Architecture`, `Distributed Training`, `TorchTitan`, `FSDP2`, `Tensor Parallel`, `Pipeline Parallel`, `Context Parallel`, `Float8`, `Llama`, `Pretraining` |
 
 ## 参考：完整 SKILL.md
 
@@ -36,6 +36,7 @@ description: "使用 torchtitan 提供 PyTorch 原生分布式 LLM 预训练，�
 TorchTitan 是 PyTorch 官方的大规模 LLM 预训练平台，支持可组合的 4D 并行（FSDP2、TP、PP、CP），在 H100 GPU 上相比基线可实现 65%+ 的加速。
 
 **安装**：
+
 ```bash
 # 从 PyPI 安装（稳定版）
 pip install torchtitan
@@ -47,12 +48,14 @@ pip install -r requirements.txt
 ```
 
 **下载 tokenizer**：
+
 ```bash
 # 从 https://huggingface.co/settings/tokens 获取 HF token
 python scripts/download_hf_assets.py --repo_id meta-llama/Llama-3.1-8B --assets tokenizer --hf_token=...
 ```
 
 **在 8 个 GPU 上启动训练**：
+
 ```bash
 CONFIG_FILE="./torchtitan/models/llama3/train_configs/llama3_8b.toml" ./run_train.sh
 ```
@@ -110,7 +113,7 @@ steps = 1000
 dataset = "c4"
 
 [parallelism]
-data_parallel_shard_degree = -1  # Use all GPUs for FSDP
+data_parallel_shard_degree = -1 # Use all GPUs for FSDP
 
 [activation_checkpoint]
 mode = "selective"
@@ -137,6 +140,7 @@ torchrun --nproc_per_node=8 \
 **步骤 4：监控与检查点**
 
 TensorBoard 日志保存至 `./outputs/tb/`：
+
 ```bash
 tensorboard --logdir ./outputs/tb
 ```
@@ -154,12 +158,13 @@ tensorboard --logdir ./outputs/tb
 **步骤 1：为规模配置并行度**
 
 在 256 个 GPU（32 个节点）上训练 70B 模型：
+
 ```toml
 [parallelism]
-data_parallel_shard_degree = 32  # FSDP across 32 ranks
-tensor_parallel_degree = 8        # TP within node
-pipeline_parallel_degree = 1      # No PP for 70B
-context_parallel_degree = 1       # Increase for long sequences
+data_parallel_shard_degree = 32 # FSDP across 32 ranks
+tensor_parallel_degree = 8 # TP within node
+pipeline_parallel_degree = 1 # No PP for 70B
+context_parallel_degree = 1 # Increase for long sequences
 ```
 
 **步骤 2：设置 SLURM 脚本**
@@ -210,6 +215,7 @@ USE_CPP=0 pip install git+https://github.com/pytorch/ao.git
 **步骤 2：配置 Float8**
 
 在 TOML 配置中添加：
+
 ```toml
 [model]
 converters = ["quantize.linear.float8"]
@@ -217,7 +223,7 @@ converters = ["quantize.linear.float8"]
 [quantize.linear.float8]
 enable_fsdp_float8_all_gather = true
 precompute_float8_dynamic_scale_for_fsdp = true
-filter_fqns = ["output"]  # Exclude output layer
+filter_fqns = ["output"] # Exclude output layer
 
 [compile]
 enable = true
@@ -245,6 +251,7 @@ CONFIG_FILE="./llama3_8b.toml" ./run_train.sh \
 **步骤 1：创建种子检查点**
 
 跨 PP 阶段一致初始化所必需：
+
 ```bash
 NGPU=1 CONFIG_FILE=./llama3_405b.toml ./run_train.sh \
   --checkpoint.enable \
@@ -258,10 +265,10 @@ NGPU=1 CONFIG_FILE=./llama3_405b.toml ./run_train.sh \
 
 ```toml
 [parallelism]
-data_parallel_shard_degree = 8   # FSDP
-tensor_parallel_degree = 8       # TP within node
-pipeline_parallel_degree = 8     # PP across nodes
-context_parallel_degree = 1      # CP for long sequences
+data_parallel_shard_degree = 8 # FSDP
+tensor_parallel_degree = 8 # TP within node
+pipeline_parallel_degree = 8 # PP across nodes
+context_parallel_degree = 1 # CP for long sequences
 
 [training]
 local_batch_size = 32
@@ -280,6 +287,7 @@ srun torchrun --nnodes=64 --nproc_per_node=8 \
 ## 何时使用 vs 替代方案
 
 **使用 TorchTitan 的场景：**
+
 - 从头预训练 LLM（8B 到 405B+）
 - 需要无第三方依赖的 PyTorch 原生方案
 - 需要可组合的 4D 并行（FSDP2、TP、PP、CP）
@@ -287,6 +295,7 @@ srun torchrun --nnodes=64 --nproc_per_node=8 \
 - 需要与 torchtune/HuggingFace 互操作的检查点
 
 **使用替代方案的场景：**
+
 - **Megatron-LM**：仅限 NVIDIA 部署时追求最高性能
 - **DeepSpeed**：更广泛的 ZeRO 优化生态，支持推理
 - **Axolotl/TRL**：微调而非预训练
@@ -297,24 +306,27 @@ srun torchrun --nnodes=64 --nproc_per_node=8 \
 **问题：大模型内存不足**
 
 启用激活检查点并减小批次大小：
+
 ```toml
 [activation_checkpoint]
-mode = "full"  # Instead of "selective"
+mode = "full" # Instead of "selective"
 
 [training]
 local_batch_size = 1
 ```
 
 或使用梯度累积：
+
 ```toml
 [training]
 local_batch_size = 1
-global_batch_size = 32  # Accumulates gradients
+global_batch_size = 32 # Accumulates gradients
 ```
 
 **问题：TP 异步集合通信导致内存占用过高**
 
 设置环境变量：
+
 ```bash
 export TORCH_NCCL_AVOID_RECORD_STREAMS=1
 ```
@@ -322,6 +334,7 @@ export TORCH_NCCL_AVOID_RECORD_STREAMS=1
 **问题：Float8 训练未见加速**
 
 Float8 仅对大型 GEMM 有效。过滤小层：
+
 ```toml
 [quantize.linear.float8]
 filter_fqns = ["attention.wk", "attention.wv", "output", "auto_filter_small_kn"]
@@ -330,6 +343,7 @@ filter_fqns = ["attention.wk", "attention.wv", "output", "auto_filter_small_kn"]
 **问题：更改并行度后检查点加载失败**
 
 使用 DCP 的重分片功能：
+
 ```bash
 # 将分片检查点转换为单文件
 python -m torch.distributed.checkpoint.format_utils \
@@ -342,23 +356,23 @@ python -m torch.distributed.checkpoint.format_utils \
 
 ## 支持的模型
 
-| 模型 | 规模 | 状态 |
-|-------|-------|--------|
-| Llama 3.1 | 8B, 70B, 405B | 生产可用 |
-| Llama 4 | 多种 | 实验性 |
-| DeepSeek V3 | 16B, 236B, 671B (MoE) | 实验性 |
-| GPT-OSS | 20B, 120B (MoE) | 实验性 |
-| Qwen 3 | 多种 | 实验性 |
-| Flux | 扩散模型 | 实验性 |
+| 模型        | 规模                  | 状态     |
+| ----------- | --------------------- | -------- |
+| Llama 3.1   | 8B, 70B, 405B         | 生产可用 |
+| Llama 4     | 多种                  | 实验性   |
+| DeepSeek V3 | 16B, 236B, 671B (MoE) | 实验性   |
+| GPT-OSS     | 20B, 120B (MoE)       | 实验性   |
+| Qwen 3      | 多种                  | 实验性   |
+| Flux        | 扩散模型              | 实验性   |
 
 ## 性能基准（H100）
 
-| 模型 | GPU 数 | 并行策略 | TPS/GPU | 技术 |
-|-------|------|-------------|---------|------------|
-| Llama 8B | 8 | FSDP | 5,762 | 基线 |
-| Llama 8B | 8 | FSDP+compile+FP8 | 8,532 | +48% |
-| Llama 70B | 256 | FSDP+TP+AsyncTP | 876 | 2D 并行 |
-| Llama 405B | 512 | FSDP+TP+PP | 128 | 3D 并行 |
+| 模型       | GPU 数 | 并行策略         | TPS/GPU | 技术    |
+| ---------- | ------ | ---------------- | ------- | ------- |
+| Llama 8B   | 8      | FSDP             | 5,762   | 基线    |
+| Llama 8B   | 8      | FSDP+compile+FP8 | 8,532   | +48%    |
+| Llama 70B  | 256    | FSDP+TP+AsyncTP  | 876     | 2D 并行 |
+| Llama 405B | 512    | FSDP+TP+PP       | 128     | 3D 并行 |
 
 ## 进阶主题
 

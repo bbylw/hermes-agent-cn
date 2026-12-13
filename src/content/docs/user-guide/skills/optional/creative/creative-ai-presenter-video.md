@@ -12,15 +12,15 @@ Make a verified AI presenter video from script + image.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/creative/ai-presenter-video` |
-| Path | `optional-skills/creative/ai-presenter-video` |
-| Version | `1.0.0` |
-| Author | cclank (https://github.com/cclank/lanshu-create-ai-presenter-video), ported by Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos |
-| Tags | `video`, `presenter`, `avatar`, `lipsync`, `tts`, `captions`, `creative` |
+|                |                                                                                                                                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Source         | Optional — install with `hermes skills install official/creative/ai-presenter-video`                                                                                                                                     |
+| Path           | `optional-skills/creative/ai-presenter-video`                                                                                                                                                                            |
+| Version        | `1.0.0`                                                                                                                                                                                                                  |
+| Author         | cclank (https://github.com/cclank/lanshu-create-ai-presenter-video), ported by Hermes Agent                                                                                                                              |
+| License        | MIT                                                                                                                                                                                                                      |
+| Platforms      | linux, macos                                                                                                                                                                                                             |
+| Tags           | `video`, `presenter`, `avatar`, `lipsync`, `tts`, `captions`, `creative`                                                                                                                                                 |
 | Related skills | [`hyperframes`](../../optional/creative/creative-hyperframes.md), [`kanban-video-orchestrator`](../../optional/creative/creative-kanban-video-orchestrator.md), [`comfyui`](../../optional/creative/creative-comfyui.md) |
 
 ## Reference: full SKILL.md
@@ -46,6 +46,7 @@ Use this skill for new presenter videos AND for continuing, revising, captioning
   ```
 
   Shell variables do not persist between tool calls — re-paste the assignment (or the expanded path) in each terminal call that uses it.
+
 - **Capability mapping** — where the references say "a voice generation capability", use `text_to_speech` (OpenAI/Edge/ElevenLabs per user config); "presenter/avatar generation" → FAL image-to-video families (Kling, Wan, MiniMax H3 etc.) through the configured video tooling, or an avatar/lipsync endpoint the user has access to; "word-timestamp ASR" → whisper via the STT tooling or `faster-whisper` in a venv; "deterministic compositor" → ffmpeg filtergraphs, or the `hyperframes` skill when installed (the editing reference has a HyperFrames section that maps directly onto it).
 - **Visual QA** — do the "normal-speed visual review" steps with `vision_analyze` on the generated contact sheet plus sampled frames (identity, mouth timing, hands, blinking, continuity). Numeric checks come from the scripts' ffprobe output.
 - **Paid-generation consent** — remote avatar/TTS generation is billable. Follow the upstream operating rules: before the first paid call state the uploaded assets, requested seconds, known cost, pilot size, and retry ceiling, and get the user's explicit go-ahead. Never upload the presenter image to a remote provider before `remote_upload_approved` is true in `job.json`.

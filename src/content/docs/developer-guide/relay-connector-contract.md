@@ -42,24 +42,24 @@ fields from defaults.
 
 JSON object. Source of truth: `gateway/relay/descriptor.py`.
 
-| Field | Type | Required | Meaning |
-| --- | --- | --- | --- |
-| `contract_version` | int | yes | Contract version (additive-only within a version). |
-| `platform` | string | yes | Platform name (e.g. `"discord"`, `"telegram"`). |
-| `label` | string | yes | Human-readable label. |
-| `max_message_length` | int | yes | Char limit; gateway exposes as `MAX_MESSAGE_LENGTH`. 0 → treat as 4096. |
-| `supports_draft_streaming` | bool | yes | Native draft-streaming preview support. |
-| `supports_edit` | bool | yes | Edit-based streaming possible; if false, consumer degrades to one-message-per-segment. |
-| `supports_threads` | bool | yes | `create_handoff_thread` capability. |
-| `markdown_dialect` | string | yes | `"plain"`, `"markdown_v2"`, `"discord"`, … (drives `supports_code_blocks`). |
-| `len_unit` | string | yes | `"chars"` (builtin len) or `"utf16"` (Telegram UTF-16 code units). |
-| `emoji` | string | no | Display emoji (default 🔌). |
-| `platform_hint` | string | no | System-prompt platform hint. |
-| `pii_safe` | bool | no | Redact PII in session descriptions. |
-| `supports_context` | bool | no | Whether the connector can supply surrounding channel/group **context** for an addressed turn on this platform (Model A on-demand history fetch — Discord/Slack/Matrix; Model B passive buffer — Telegram/Signal/WhatsApp). Default false ⇒ no `context` is attached to inbound events. See §3. |
-| `supports_inchannel_continuable` | bool | no | Whether the platform can host a **flat continuable cron surface** (native Slack's `cron_continuable_surface: in_channel`): the brief posts top-level in the channel/DM and a plain reply continues the job via the flat `(platform, chat_id, None)` session. Default false ⇒ the gateway's scheduler fails safe to thread mode (D6 gate), so an older connector keeps today's thread behavior. |
-| `supports_block_formatting` | bool | no | Whether this platform's sender renders **block-level formatting** from raw markdown when the gateway stamps `metadata.format_hints` on `send`/`edit` frames (Slack: native `markdown` block for tables/lists/code, mrkdwn text kept as fallback). Default false ⇒ the gateway never stamps hints, so an older connector never receives the metadata. |
-| `supported_ops` | string[] | no | Op-level capability discovery: the outbound op names the connector's sender for this platform actually implements (e.g. `["send", "edit", "typing", "follow_up", "get_chat_info"]`). Absent/empty ⇒ the connector predates the field and the gateway assumes the legacy op set (`send`/`edit`/`typing`/`follow_up`); a NEW op is used only when explicitly advertised. |
+| Field                            | Type     | Required | Meaning                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------------- | -------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contract_version`               | int      | yes      | Contract version (additive-only within a version).                                                                                                                                                                                                                                                                                                                                             |
+| `platform`                       | string   | yes      | Platform name (e.g. `"discord"`, `"telegram"`).                                                                                                                                                                                                                                                                                                                                                |
+| `label`                          | string   | yes      | Human-readable label.                                                                                                                                                                                                                                                                                                                                                                          |
+| `max_message_length`             | int      | yes      | Char limit; gateway exposes as `MAX_MESSAGE_LENGTH`. 0 → treat as 4096.                                                                                                                                                                                                                                                                                                                        |
+| `supports_draft_streaming`       | bool     | yes      | Native draft-streaming preview support.                                                                                                                                                                                                                                                                                                                                                        |
+| `supports_edit`                  | bool     | yes      | Edit-based streaming possible; if false, consumer degrades to one-message-per-segment.                                                                                                                                                                                                                                                                                                         |
+| `supports_threads`               | bool     | yes      | `create_handoff_thread` capability.                                                                                                                                                                                                                                                                                                                                                            |
+| `markdown_dialect`               | string   | yes      | `"plain"`, `"markdown_v2"`, `"discord"`, … (drives `supports_code_blocks`).                                                                                                                                                                                                                                                                                                                    |
+| `len_unit`                       | string   | yes      | `"chars"` (builtin len) or `"utf16"` (Telegram UTF-16 code units).                                                                                                                                                                                                                                                                                                                             |
+| `emoji`                          | string   | no       | Display emoji (default 🔌).                                                                                                                                                                                                                                                                                                                                                                    |
+| `platform_hint`                  | string   | no       | System-prompt platform hint.                                                                                                                                                                                                                                                                                                                                                                   |
+| `pii_safe`                       | bool     | no       | Redact PII in session descriptions.                                                                                                                                                                                                                                                                                                                                                            |
+| `supports_context`               | bool     | no       | Whether the connector can supply surrounding channel/group **context** for an addressed turn on this platform (Model A on-demand history fetch — Discord/Slack/Matrix; Model B passive buffer — Telegram/Signal/WhatsApp). Default false ⇒ no `context` is attached to inbound events. See §3.                                                                                                 |
+| `supports_inchannel_continuable` | bool     | no       | Whether the platform can host a **flat continuable cron surface** (native Slack's `cron_continuable_surface: in_channel`): the brief posts top-level in the channel/DM and a plain reply continues the job via the flat `(platform, chat_id, None)` session. Default false ⇒ the gateway's scheduler fails safe to thread mode (D6 gate), so an older connector keeps today's thread behavior. |
+| `supports_block_formatting`      | bool     | no       | Whether this platform's sender renders **block-level formatting** from raw markdown when the gateway stamps `metadata.format_hints` on `send`/`edit` frames (Slack: native `markdown` block for tables/lists/code, mrkdwn text kept as fallback). Default false ⇒ the gateway never stamps hints, so an older connector never receives the metadata.                                           |
+| `supported_ops`                  | string[] | no       | Op-level capability discovery: the outbound op names the connector's sender for this platform actually implements (e.g. `["send", "edit", "typing", "follow_up", "get_chat_info"]`). Absent/empty ⇒ the connector predates the field and the gateway assumes the legacy op set (`send`/`edit`/`typing`/`follow_up`); a NEW op is used only when explicitly advertised.                         |
 
 Most fields are a projection of the gateway's existing `PlatformEntry`; the
 runtime-only fields (`len_unit`, `supports_*`, `markdown_dialect`) come from the
@@ -176,8 +176,6 @@ same way, or the two lanes name one user differently. `bufferId` is
 present when the forward was buffered (Phase 5 §5.3 buffered-only flip) and the
 gateway acks it after durable handoff.
 
-
-
 ### SessionSource fields (the wire surface)
 
 Source of truth: `SessionSource.to_dict()` in `gateway/session.py`. These are
@@ -185,22 +183,22 @@ every key the gateway accepts on the wire. `platform`, `chat_id`, `chat_type`,
 `user_id`, `user_name`, `thread_id`, `chat_name`, and `chat_topic` are always
 present (may be `null`); the rest are included only when set.
 
-| Field | Type | Always sent | Meaning |
-| --- | --- | --- | --- |
-| `platform` | string | yes | Platform name (matches the descriptor's `platform`). |
-| `chat_id` | string | yes | Primary conversation id (channel/chat). Session-key discriminator. |
-| `chat_type` | string | yes | `dm` / `group` / `channel` / `thread` / `forum`. |
-| `chat_name` | string\|null | yes | Human-readable chat name. |
-| `user_id` | string\|null | yes | Message author id. Session-key discriminator. |
-| `user_name` | string\|null | yes | Author display name. |
-| `thread_id` | string\|null | yes | Thread/forum-topic id when in a thread. Session-key discriminator. |
-| `chat_topic` | string\|null | yes | Channel topic/description (Discord, Slack). |
-| `user_id_alt` | string | no | Platform-specific stable alt id (Signal UUID, Feishu union_id). |
-| `chat_id_alt` | string | no | Alternate chat id (e.g. Signal group internal id). |
-| `scope_id` | string | no | Platform-neutral **scope** discriminator: Discord guild / Slack workspace / Matrix server. **REQUIRED for Discord/Slack scope isolation.** Session-key discriminator. (Canonical name as of the D-Q2.5 wire migration.) |
-| `guild_id` | string | no | **Legacy alias, no longer read by the connector.** As of D-Q2.5c the connector reads and writes only `scope_id`; the gateway's agent-wide `SessionSource.to_dict()` still emits `guild_id` (mirrored to `scope_id`) for non-relay session persistence, so it may still appear on the wire but the connector ignores it. Do not depend on it. |
-| `parent_chat_id` | string | no | Parent channel when `chat_id` refers to a thread. |
-| `message_id` | string | no | Id of the triggering message (for pin/reply/react). |
+| Field            | Type         | Always sent | Meaning                                                                                                                                                                                                                                                                                                                                      |
+| ---------------- | ------------ | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `platform`       | string       | yes         | Platform name (matches the descriptor's `platform`).                                                                                                                                                                                                                                                                                         |
+| `chat_id`        | string       | yes         | Primary conversation id (channel/chat). Session-key discriminator.                                                                                                                                                                                                                                                                           |
+| `chat_type`      | string       | yes         | `dm` / `group` / `channel` / `thread` / `forum`.                                                                                                                                                                                                                                                                                             |
+| `chat_name`      | string\|null | yes         | Human-readable chat name.                                                                                                                                                                                                                                                                                                                    |
+| `user_id`        | string\|null | yes         | Message author id. Session-key discriminator.                                                                                                                                                                                                                                                                                                |
+| `user_name`      | string\|null | yes         | Author display name.                                                                                                                                                                                                                                                                                                                         |
+| `thread_id`      | string\|null | yes         | Thread/forum-topic id when in a thread. Session-key discriminator.                                                                                                                                                                                                                                                                           |
+| `chat_topic`     | string\|null | yes         | Channel topic/description (Discord, Slack).                                                                                                                                                                                                                                                                                                  |
+| `user_id_alt`    | string       | no          | Platform-specific stable alt id (Signal UUID, Feishu union_id).                                                                                                                                                                                                                                                                              |
+| `chat_id_alt`    | string       | no          | Alternate chat id (e.g. Signal group internal id).                                                                                                                                                                                                                                                                                           |
+| `scope_id`       | string       | no          | Platform-neutral **scope** discriminator: Discord guild / Slack workspace / Matrix server. **REQUIRED for Discord/Slack scope isolation.** Session-key discriminator. (Canonical name as of the D-Q2.5 wire migration.)                                                                                                                      |
+| `guild_id`       | string       | no          | **Legacy alias, no longer read by the connector.** As of D-Q2.5c the connector reads and writes only `scope_id`; the gateway's agent-wide `SessionSource.to_dict()` still emits `guild_id` (mirrored to `scope_id`) for non-relay session persistence, so it may still appear on the wire but the connector ignores it. Do not depend on it. |
+| `parent_chat_id` | string       | no          | Parent channel when `chat_id` refers to a thread.                                                                                                                                                                                                                                                                                            |
+| `message_id`     | string       | no          | Id of the triggering message (for pin/reply/react).                                                                                                                                                                                                                                                                                          |
 
 > `is_bot` (author-is-a-bot/webhook classification) exists on the gateway-side
 > dataclass but is **intentionally NOT on the wire** in v1 — it is not part of
@@ -209,10 +207,10 @@ present (may be `null`); the rest are included only when set.
 
 ### SessionSource discriminators per platform
 
-| Platform | chat_id | chat_type | user_id | thread_id | scope_id |
-| --- | --- | --- | --- | --- | --- |
-| **Discord** | channel id | `dm`/`group`/`thread` | author id | thread channel id (threads) | **guild id** (REQUIRED for server isolation) |
-| **Telegram** | chat id | `dm`/`group`/`forum` | from id | forum topic id (forums) | — |
+| Platform     | chat_id    | chat_type             | user_id   | thread_id                   | scope_id                                     |
+| ------------ | ---------- | --------------------- | --------- | --------------------------- | -------------------------------------------- |
+| **Discord**  | channel id | `dm`/`group`/`thread` | author id | thread channel id (threads) | **guild id** (REQUIRED for server isolation) |
+| **Telegram** | chat id    | `dm`/`group`/`forum`  | from id   | forum topic id (forums)     | —                                            |
 
 **Get Discord's `guild_id` wrong and two servers collide into one session.**
 This is the #1 High-severity risk. The gateway's `build_session_key()` is the
@@ -231,7 +229,7 @@ tenants (Phase 6) without overloading an existing field.
 ### Author-first resolution + the account-link (DM) path (Phase 7)
 
 Phase 7 adds **self-serve, per-user onboarding to a shared bot**, which changes
-*which* discriminator resolves the instance for a routed inbound message — and
+_which_ discriminator resolves the instance for a routed inbound message — and
 adds a management path for users to bind their own account.
 
 **Author-first resolution (the multi-tenant-guild rule, D-7.2).** A single
@@ -275,7 +273,7 @@ resolving to it) **and** revokes its per-gateway secret (so its socket can no
 longer authenticate — the next WS upgrade is closed **4401**). A gateway that
 sees a **4401 close after a previously-successful handshake** treats it as a
 terminal revocation: it stops reconnecting and reports the relay platform as
-**disabled** (not a retryable error). A 4401 *before* any successful handshake
+**disabled** (not a retryable error). A 4401 _before_ any successful handshake
 stays retryable (a cold-start / not-yet-provisioned race, not a revocation).
 
 ### 3.2 Going-idle / buffered-flip primitive (§5.3)
@@ -355,7 +353,7 @@ the wake SIGNAL so a future scale-to-zero behaviour layer can rely on "buffered
 
 §3.2 and §3.3 ship the **primitives**; this section is the **contract a separate
 scale-to-zero behaviour workstream must honour to consume them safely.** It owns
-the *decision* to suspend, the actual machine suspend, and the platform/health
+the _decision_ to suspend, the actual machine suspend, and the platform/health
 model — none of which live here — but it MUST hold these guarantees, which the
 primitives assume:
 
@@ -372,7 +370,7 @@ primitives assume:
    ack is the connector's confirmation that delivery for this instance is now
    buffered-only; a machine that suspends after sending `going_idle` but before
    the ack can drop the inbound that races the flip. The gateway already gates
-   socket teardown on the ack (Q-5.3c); the suspend step MUST sit *after* a
+   socket teardown on the ack (Q-5.3c); the suspend step MUST sit _after_ a
    clean drain completes, not race it.
 3. **Keep the NET-NEW reconnect loop live as a precondition of suspend.** The
    wake→drain contract is "poke ⇒ the gateway re-dials ⇒ the connector drains on
@@ -418,17 +416,17 @@ first buffered event for a flipped instance).
 The gateway calls the transport with action dicts. Source of truth:
 `gateway/relay/transport.py` + `gateway/relay/adapter.py`.
 
-| `op` | Fields | Result |
-| --- | --- | --- |
-| `send` | `chat_id`, `content`, `reply_to?`, `metadata?` | `{success: bool, message_id?, error?}` |
-| `edit` | `chat_id`, `message_id`, `content`, `metadata?` | `{success: bool, error?}` |
-| `typing` | `chat_id`, `content?`, `metadata?` | `{success: bool}` |
-| `follow_up` | `session_key`, `kind`, `content`, `metadata?` | `{success: bool, message_id?, error?}` |
-| `send_media` | `chat_id`, `media_kind`, `source_url`, `content?` (caption), `filename?`, `reply_to?`, `metadata?` | `{success: bool, message_id?, error?}` |
-| `prompt` | `chat_id`, `prompt_kind`, `prompt_id`, `content` (the question), `options[]{id,label,style?}`, `timeout_s?`, `reply_to?`, `metadata?` | `{success: bool, message_id?, error?}` |
-| `react` | `chat_id`, `message_id`, `emoji`, `remove?`, `metadata?` | `{success: bool, error?}` |
-| `thread_create` | `chat_id` (parent), `thread_name`, `message_id?` (anchor), `metadata?` | `{success: bool, thread_id?, error?}` |
-| `thread_rename` | `chat_id` (parent), `message_id` (the THREAD id), `thread_name`, `only_if_current_name?`, `metadata?` | `{success: bool, error?}` |
+| `op`            | Fields                                                                                                                                | Result                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `send`          | `chat_id`, `content`, `reply_to?`, `metadata?`                                                                                        | `{success: bool, message_id?, error?}` |
+| `edit`          | `chat_id`, `message_id`, `content`, `metadata?`                                                                                       | `{success: bool, error?}`              |
+| `typing`        | `chat_id`, `content?`, `metadata?`                                                                                                    | `{success: bool}`                      |
+| `follow_up`     | `session_key`, `kind`, `content`, `metadata?`                                                                                         | `{success: bool, message_id?, error?}` |
+| `send_media`    | `chat_id`, `media_kind`, `source_url`, `content?` (caption), `filename?`, `reply_to?`, `metadata?`                                    | `{success: bool, message_id?, error?}` |
+| `prompt`        | `chat_id`, `prompt_kind`, `prompt_id`, `content` (the question), `options[]{id,label,style?}`, `timeout_s?`, `reply_to?`, `metadata?` | `{success: bool, message_id?, error?}` |
+| `react`         | `chat_id`, `message_id`, `emoji`, `remove?`, `metadata?`                                                                              | `{success: bool, error?}`              |
+| `thread_create` | `chat_id` (parent), `thread_name`, `message_id?` (anchor), `metadata?`                                                                | `{success: bool, thread_id?, error?}`  |
+| `thread_rename` | `chat_id` (parent), `message_id` (the THREAD id), `thread_name`, `only_if_current_name?`, `metadata?`                                 | `{success: bool, error?}`              |
 
 `get_chat_info(chat_id)` is a separate proxied call returning at least
 `{name, type}`.
@@ -579,11 +577,11 @@ MessageEvent reply-context fields native adapters populate.
 **`typing` `content?` (Slack status clear).** A `typing` frame normally omits
 `content` — the connector renders its platform's active indicator ("is
 typing…" Assistant status on Slack, one-shot typing elsewhere). An **empty
-string** `content` is an explicit *clear* request: on Slack the connector sets
+string** `content` is an explicit _clear_ request: on Slack the connector sets
 the Assistant thread status to `""`, dismissing it. The gateway emits the
 clear only for Slack (persistent status); one-shot platforms never receive it.
 Additive within `contract_version` 1, but note the deploy order: a connector
-predating gateway-gateway #154 ignores `content` and would *set* "is typing…"
+predating gateway-gateway #154 ignores `content` and would _set_ "is typing…"
 on a clear frame — deploy the connector first.
 
 **`follow_up` (A2 capability action).** Some inbound payloads carry a credential
@@ -625,7 +623,7 @@ back-channel as a normalized event.
 nothing.**
 
 Webhook signatures (Discord ed25519, Twilio HMAC, WeCom BizMsgCrypt) are
-computed over exact raw bytes, and some payloads are *encrypted* with a shared
+computed over exact raw bytes, and some payloads are _encrypted_ with a shared
 secret. The connector fronts a **shared** bot for many tenants and holds every
 tenant's platform secrets, so it:
 
@@ -645,7 +643,7 @@ That earlier model is incoherent under an untrusted, disposable tenant gateway:
 
 - Re-validating Twilio HMAC / WeCom crypto would require handing the gateway the
   **shared signing secret** — which is itself the leak, and on a shared bot it's
-  a *cross-tenant* leak.
+  a _cross-tenant_ leak.
 - WeCom payloads are encrypted with the shared secret; the connector must decrypt
   at the edge just to route, so forwarding ciphertext would again require giving
   the gateway the secret.
@@ -669,10 +667,10 @@ upgrade. It is an HMAC-SHA256 scheme with a multi-secret rotation verify list
 (gateway side: `gateway/relay/auth.py`; connector side:
 `src/core/relayAuthToken.ts`).
 
-| Leg | Credential | Mechanism |
-|-----|-----------|-----------|
-| Gateway → connector WS upgrade | per-gateway secret | An `Authorization` bearer header on the `/relay` upgrade. The token is `base64url(payload:exp:sig)` where `payload = gatewayId` and `sig = HMAC(payload:exp, secret)`. Connector verifies and rejects the upgrade (**close 4401**) on mismatch/absence/revocation. The authenticated tenant comes from the connector's store, never the `hello` frame. |
-| Connector → gateway inbound (`inbound` / `interrupt_inbound` frames) | — (rides the authenticated WS) | Inbound is pushed down the gateway's already-authenticated outbound socket (§3), so no per-message signature is needed. A **per-tenant delivery key** is still issued at enroll/provision and retained for forward-compat, but is no longer used to sign inbound. |
+| Leg                                                                  | Credential                     | Mechanism                                                                                                                                                                                                                                                                                                                                              |
+| -------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Gateway → connector WS upgrade                                       | per-gateway secret             | An `Authorization` bearer header on the `/relay` upgrade. The token is `base64url(payload:exp:sig)` where `payload = gatewayId` and `sig = HMAC(payload:exp, secret)`. Connector verifies and rejects the upgrade (**close 4401**) on mismatch/absence/revocation. The authenticated tenant comes from the connector's store, never the `hello` frame. |
+| Connector → gateway inbound (`inbound` / `interrupt_inbound` frames) | — (rides the authenticated WS) | Inbound is pushed down the gateway's already-authenticated outbound socket (§3), so no per-message signature is needed. A **per-tenant delivery key** is still issued at enroll/provision and retained for forward-compat, but is no longer used to sign inbound.                                                                                      |
 
 This is the **channel** authenticator — distinct from platform crypto, which the
 relay path still sheds entirely (§6). The gateway holds zero platform secrets;
@@ -698,11 +696,11 @@ For each inbound event the connector decides which instances receive it by
 composing three AND-ed filters. The gateway does not implement these — they run
 in the connector — but they define the delivery semantics the gateway relies on:
 
-| Layer | Question | Source of truth |
-| --- | --- | --- |
-| **owner / scope ∧ principal** | May this instance *see* this author here? | per-user `user_id → instance` bindings (the owner floor) + per-instance `(guild, channel)` scope grants + an `owner-only` / `allow-list` / `any` principal policy. |
-| **visibility floor** | Can the instance's bound owner actually `VIEW_CHANNEL` this in Discord? | live Discord ACL (effective permissions), fail-closed. Narrows an over-broad scope grant downward. |
-| **relevance** | *Given* it may see it, should the agent engage? | the relevance policy declared in §7.3 (address-gating / free-response / allow-bots). |
+| Layer                         | Question                                                                | Source of truth                                                                                                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **owner / scope ∧ principal** | May this instance _see_ this author here?                               | per-user `user_id → instance` bindings (the owner floor) + per-instance `(guild, channel)` scope grants + an `owner-only` / `allow-list` / `any` principal policy. |
+| **visibility floor**          | Can the instance's bound owner actually `VIEW_CHANNEL` this in Discord? | live Discord ACL (effective permissions), fail-closed. Narrows an over-broad scope grant downward.                                                                 |
+| **relevance**                 | _Given_ it may see it, should the agent engage?                         | the relevance policy declared in §7.3 (address-gating / free-response / allow-bots).                                                                               |
 
 The composition only ever **narrows** delivery (`deliver ⇔ authorized ∧ visible
 ∧ relevant`); the **owner floor bypasses the relevance layer** (an author's own
@@ -720,13 +718,13 @@ RS256 JWT, **or** the gateway's own per-gateway secret bearer (§6.1
 `{tenant, instanceId}` from its **stored** record — **never** from the request
 body (a body-asserted `instanceId` is ignored).
 
-| Route | Purpose |
-| --- | --- |
-| `POST /manage/link` | Issue a short-lived code to bind a platform account to the authenticated instance (the `/link <code>` flow; the connector reads the authentic `user_id` off the inbound event). |
-| `POST /manage/scope`, `/manage/scope/release` | Claim / release a `(guild, channel)` scope for the authenticated instance. A channel is owned by at most one instance (non-overlap is a PK constraint). |
-| `POST /manage/principal` | Set the instance's principal policy (`owner-only` \| `allow-list` \| `any`). |
-| `POST /manage/dm-default` | Set the user's DM-default instance (DM tie-break when a user linked more than one). |
-| `POST /relay/policy` | Declare the instance's **relevance policy** (§7.3). |
+| Route                                         | Purpose                                                                                                                                                                         |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /manage/link`                           | Issue a short-lived code to bind a platform account to the authenticated instance (the `/link <code>` flow; the connector reads the authentic `user_id` off the inbound event). |
+| `POST /manage/scope`, `/manage/scope/release` | Claim / release a `(guild, channel)` scope for the authenticated instance. A channel is owned by at most one instance (non-overlap is a PK constraint).                         |
+| `POST /manage/principal`                      | Set the instance's principal policy (`owner-only` \| `allow-list` \| `any`).                                                                                                    |
+| `POST /manage/dm-default`                     | Set the user's DM-default instance (DM tie-break when a user linked more than one).                                                                                             |
+| `POST /relay/policy`                          | Declare the instance's **relevance policy** (§7.3).                                                                                                                             |
 
 These are connector-owned (the management plane is not part of the gateway's
 agent path); the gateway only calls `POST /relay/policy` (§7.3). The others are
@@ -742,12 +740,12 @@ gateway projects those knobs into a **platform-agnostic** policy and POSTs it to
 
 Body (`gateway/relay/__init__.py` `relay_relevance_policy()` → `send_relay_policy()`):
 
-| Field | Type | Projected from | Meaning |
-| --- | --- | --- | --- |
-| `platform` | string | the fronted platform (`relay_platform_identity`) | which platform this policy applies to. |
-| `requireAddress` | bool | `require_mention` | a non-owner message must @mention / reply-to the bot to be relevant. |
-| `freeResponseScopes` | string[] | `free_response_channels` | scope (channel) ids where `requireAddress` is waived. Same scope vocabulary as §7.1's scope grants. |
-| `allowOtherBots` | bool | `{PLATFORM}_ALLOW_BOTS ∈ {mentions, all}` | admit bot-authored messages (default off). |
+| Field                | Type     | Projected from                                   | Meaning                                                                                             |
+| -------------------- | -------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `platform`           | string   | the fronted platform (`relay_platform_identity`) | which platform this policy applies to.                                                              |
+| `requireAddress`     | bool     | `require_mention`                                | a non-owner message must @mention / reply-to the bot to be relevant.                                |
+| `freeResponseScopes` | string[] | `free_response_channels`                         | scope (channel) ids where `requireAddress` is waived. Same scope vocabulary as §7.1's scope grants. |
+| `allowOtherBots`     | bool     | `{PLATFORM}_ALLOW_BOTS ∈ {mentions, all}`        | admit bot-authored messages (default off).                                                          |
 
 Auth is the per-gateway upgrade token (§6.1), so the connector attaches the
 policy to the authenticated instance. The gateway is the **source of truth** and
@@ -770,7 +768,7 @@ per-gateway secret and the same host as `/relay/provision`.
 Enterprise deployments configure fronted-platform behavior on the GATEWAY
 side, under `platforms.relay.extra.<platform>` — a supported subset of that
 platform's native options. The native platform block (e.g. `platforms.slack`)
-is not read on the relay lane; the connector receives the *outcome* of these
+is not read on the relay lane; the connector receives the _outcome_ of these
 controls as frame metadata (§4) and executes mechanically — it holds no
 platform behavior policy of its own.
 
@@ -779,7 +777,7 @@ platforms:
   relay:
     extra:
       slack:
-        reply_in_thread: true   # default
+        reply_in_thread: true # default
 ```
 
 Resolution: nested `extra.<platform>` object wins → legacy flat key on
@@ -792,10 +790,10 @@ string.
 
 Current controls (Slack):
 
-| Key | Default | Effect |
-| --- | --- | --- |
-| `reply_in_thread` | `true` | `true`: thread-per-message — each top-level DM message anchors its own thread (status, progress, prompts, final reply all carry that `metadata.thread_id`). `false`: flat rolling DM — send-lane frames carry NO thread anchor (stripped, not omitted), one shared session per DM. |
-| `dm_top_level_threads_as_sessions` | `true` | Native-parity escape hatch (mirrors `platforms.slack.extra.dm_top_level_threads_as_sessions`). `true`: in thread-per-message mode each top-level DM message keys its own session, so concurrent messages run in parallel. `false`: threaded reply placement is kept but the session stamp is skipped — one rolling DM session (legacy steer/queue posture). No effect in flat mode, which always keeps the single rolling session. |
+| Key                                | Default | Effect                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ---------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `reply_in_thread`                  | `true`  | `true`: thread-per-message — each top-level DM message anchors its own thread (status, progress, prompts, final reply all carry that `metadata.thread_id`). `false`: flat rolling DM — send-lane frames carry NO thread anchor (stripped, not omitted), one shared session per DM.                                                                                                                                                 |
+| `dm_top_level_threads_as_sessions` | `true`  | Native-parity escape hatch (mirrors `platforms.slack.extra.dm_top_level_threads_as_sessions`). `true`: in thread-per-message mode each top-level DM message keys its own session, so concurrent messages run in parallel. `false`: threaded reply placement is kept but the session stamp is skipped — one rolling DM session (legacy steer/queue posture). No effect in flat mode, which always keeps the single rolling session. |
 
 Typing/status frames always carry the triggering-ts anchor when one is known
 (liveliness is unconditional, both modes): Slack's status line is

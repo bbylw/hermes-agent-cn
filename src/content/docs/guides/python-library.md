@@ -71,6 +71,7 @@ print(f"Messages exchanged: {len(result['messages'])}")
 ```
 
 返回的字典包含：
+
 - **`final_response`** — agent 的最终文本回复
 - **`messages`** — 完整的消息历史（系统消息、用户消息、助手消息、工具调用）
 
@@ -301,20 +302,20 @@ print(review)
 
 ## 关键构造函数参数
 
-| 参数 | 类型 | 默认值 | 描述 |
-|-----------|------|---------|-------------|
-| `model` | `str` | `"anthropic/claude-opus-4.6"` | OpenRouter 格式的模型名称 |
-| `quiet_mode` | `bool` | `False` | 抑制 CLI 输出 |
-| `enabled_toolsets` | `List[str]` | `None` | 白名单指定工具集 |
-| `disabled_toolsets` | `List[str]` | `None` | 黑名单指定工具集 |
-| `save_trajectories` | `bool` | `False` | 将对话保存为 JSONL |
-| `ephemeral_system_prompt` | `str` | `None` | 自定义系统 prompt（不保存到轨迹文件） |
-| `max_iterations` | `int` | `500` | 每次对话的最大工具调用迭代次数 |
-| `skip_context_files` | `bool` | `False` | 跳过加载 AGENTS.md 文件 |
-| `skip_memory` | `bool` | `False` | 禁用持久化内存的读写 |
-| `api_key` | `str` | `None` | API 密钥（回退到环境变量） |
-| `base_url` | `str` | `None` | 自定义 API 端点 URL |
-| `platform` | `str` | `None` | 平台提示（`"discord"`、`"telegram"` 等） |
+| 参数                      | 类型        | 默认值                        | 描述                                     |
+| ------------------------- | ----------- | ----------------------------- | ---------------------------------------- |
+| `model`                   | `str`       | `"anthropic/claude-opus-4.6"` | OpenRouter 格式的模型名称                |
+| `quiet_mode`              | `bool`      | `False`                       | 抑制 CLI 输出                            |
+| `enabled_toolsets`        | `List[str]` | `None`                        | 白名单指定工具集                         |
+| `disabled_toolsets`       | `List[str]` | `None`                        | 黑名单指定工具集                         |
+| `save_trajectories`       | `bool`      | `False`                       | 将对话保存为 JSONL                       |
+| `ephemeral_system_prompt` | `str`       | `None`                        | 自定义系统 prompt（不保存到轨迹文件）    |
+| `max_iterations`          | `int`       | `500`                         | 每次对话的最大工具调用迭代次数           |
+| `skip_context_files`      | `bool`      | `False`                       | 跳过加载 AGENTS.md 文件                  |
+| `skip_memory`             | `bool`      | `False`                       | 禁用持久化内存的读写                     |
+| `api_key`                 | `str`       | `None`                        | API 密钥（回退到环境变量）               |
+| `base_url`                | `str`       | `None`                        | 自定义 API 端点 URL                      |
+| `platform`                | `str`       | `None`                        | 平台提示（`"discord"`、`"telegram"` 等） |
 
 ---
 

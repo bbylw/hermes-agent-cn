@@ -12,15 +12,15 @@ description: "通过 ast-grep 进行 AST 感知的结构化代码搜索与重写
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/software-development/ast-grep` |
-| Path | `optional-skills/software-development/ast-grep` |
-| Version | `1.0.0` |
-| Author | Yeongyu Kim (code-yeongyu), adapted by Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `ast`, `codemod`, `refactoring`, `structural-search`, `code-search`, `rewrite`, `tree-sitter` |
+|                |                                                                                                                                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Source         | Optional — install with `hermes skills install official/software-development/ast-grep`                                                                                                                 |
+| Path           | `optional-skills/software-development/ast-grep`                                                                                                                                                        |
+| Version        | `1.0.0`                                                                                                                                                                                                |
+| Author         | Yeongyu Kim (code-yeongyu), adapted by Hermes Agent                                                                                                                                                    |
+| License        | MIT                                                                                                                                                                                                    |
+| Platforms      | linux, macos, windows                                                                                                                                                                                  |
+| Tags           | `ast`, `codemod`, `refactoring`, `structural-search`, `code-search`, `rewrite`, `tree-sitter`                                                                                                          |
 | Related skills | [`simplify-code`](../../bundled/software-development/software-development-simplify-code.md), [`systematic-debugging`](../../bundled/software-development/software-development-systematic-debugging.md) |
 
 ## Reference: full SKILL.md
@@ -55,6 +55,7 @@ The following is the complete skill definition that Hermes loads when this skill
 当问题是文本形状（字符串字面量内容、注释、license 头、文件名、跨语言 regex）时切换到 `search_files`。有疑问时问："答案依赖语言的语法树，还是仅文件字节？"前者 ast-grep，后者 search_files。
 
 Hermes 集成说明：
+
 - 通过 `terminal` 工具运行包装器和 `sg`。单引号所有模式，以便 shell 永远不展开 `$VAR`。
 - 对匹配周围的 find→read 链，使用 `--json-out` 并用 `execute_code` 处理，而不是通过解释器管道。
 - 这是对 Hermes `patch` 工具的补充（不替代）：`patch` 用于你编写的针对性编辑；ast-grep 用于跨多站点的模式驱动批量重写。
@@ -67,12 +68,12 @@ Hermes 集成说明：
 
 通配符是 `$VAR`（一个 AST 节点）和 `$$$`（零个或多个节点）。Regex 语法会静默失败：
 
-| 你写的 | ast-grep 看到的 | 你想要的 |
-|---|---|---|
-| `foo\|bar` | `foo` 和 `bar` 的按位或 | 运行两次单独搜索 |
-| `.*foo` | 不可解析 | `$$$ foo`（如果 `$$$` 是节点列表）或使用 rg |
-| `\w+` | 不可解析 | `$VAR` 捕获任何标识符 |
-| `[a-z]` | 字符类，不可解析 | 切换到 rg |
+| 你写的     | ast-grep 看到的         | 你想要的                                    |
+| ---------- | ----------------------- | ------------------------------------------- |
+| `foo\|bar` | `foo` 和 `bar` 的按位或 | 运行两次单独搜索                            |
+| `.*foo`    | 不可解析                | `$$$ foo`（如果 `$$$` 是节点列表）或使用 rg |
+| `\w+`      | 不可解析                | `$VAR` 捕获任何标识符                       |
+| `[a-z]`    | 字符类，不可解析        | 切换到 rg                                   |
 
 完整反模式表在 `references/pitfalls.md` §1。包装器的 `validate` 子命令机械地捕获这些 — 在手动调试 "no matches" 前调用它。
 
@@ -106,6 +107,7 @@ python scripts/ast_grep_helper.py search 'console.log($MSG)' --lang ts src/
 先离线验证模式。如果模式看起来像 regex（`\w`、`.*`、`|` 等），包装器以提示退出且从不调用 `sg` — 节省往返。传 `--force` 跳过验证。
 
 标志：
+
 - `--lang ts`（或 25 种语言之一；接受别名如 `js`、`py`、`rs`、`kt`）
 - `--globs '!**/*.test.ts'`（可重复；前缀 `!` 排除）
 - `-C 3`（上下文行）
@@ -122,6 +124,7 @@ python scripts/ast_grep_helper.py replace 'console.log($MSG)' 'logger.info($MSG)
 ```
 
 包装器：
+
 1. 验证 `pattern` 和 `rewrite` 的可提示错误。
 2. 用 `--json=compact` 运行 pass 1 收集匹配并显示预览。
 3. 如果设置了 `--apply`，运行 pass 2 带 `--update-all` 修改文件。
@@ -207,6 +210,7 @@ rule: { pattern: TODO }' src/
 ## Decision tree — what to use, when
 
 <!-- ascii-guard-ignore -->
+
 ```
 USER asks for "find/rewrite/codemod"
 │
@@ -222,6 +226,7 @@ USER asks for "find/rewrite/codemod"
 └─ multiple repos / federated search
    └→ a search engine + then ast-grep / rg / LSP per-repo
 ```
+
 <!-- ascii-guard-ignore-end -->
 
 如果用户说 "find all" 或 "every"，当目标是有形状的（函数、类、调用、导入、语句）时默认 ast-grep。当目标是文本（字符串内容、注释、license 头、文件名、标识符子串）时默认 search_files。
@@ -259,11 +264,13 @@ USER asks for "find/rewrite/codemod"
 ## When to use YAML rules vs inline `-p` patterns
 
 **使用内联 `-p`** 当：
+
 - 一次性 ad-hoc 查询。
 - 模式简单（无约束、无修复模板）。
 - 你在探索。
 
 **使用 YAML 规则**（`rules/` 下的文件，通过 `sg scan` 运行）当：
+
 - 模式被重用（lint 规则、在 CI 运行的 codemod）。
 - 你需要 `constraints`、`transform`、复杂的 `inside`/`has` 或组合逻辑。
 - 你想要自动修复（`fix:` 字段）。

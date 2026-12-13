@@ -12,15 +12,15 @@ description: "通过 gh CLI 使用 GitHub：PR、issue、审查、仓库、认�
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
-| 路径 | `skills/software-development/github` |
-| 版本 | `2.0.0` |
-| 作者 | Ben Barclay (benbarclay), Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `github`、`gh`、`git`、`pull-requests`、`issues`、`code-review`、`repos`、`auth`、`ci` |
+|          |                                                                                                                                                                                                                        |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 内置（默认安装）                                                                                                                                                                                                       |
+| 路径     | `skills/software-development/github`                                                                                                                                                                                   |
+| 版本     | `2.0.0`                                                                                                                                                                                                                |
+| 作者     | Ben Barclay (benbarclay), Hermes Agent                                                                                                                                                                                 |
+| 许可证   | MIT                                                                                                                                                                                                                    |
+| 平台     | linux, macos, windows                                                                                                                                                                                                  |
+| 标签     | `github`、`gh`、`git`、`pull-requests`、`issues`、`code-review`、`repos`、`auth`、`ci`                                                                                                                                 |
 | 相关技能 | [`codebase-inspection`](../../bundled/software-development/software-development-codebase-inspection.md)、[`requesting-code-review`](../../bundled/software-development/software-development-requesting-code-review.md) |
 
 ## 参考：完整 SKILL.md
@@ -35,14 +35,14 @@ description: "通过 gh CLI 使用 GitHub：PR、issue、审查、仓库、认�
 
 ## 路由
 
-| 任务 | 先读 |
-|---|---|
-| 认证损坏 / 新机器 / 令牌或 SSH 设置 / gh 登录 | `references/auth.md` |
-| 创建、分流、打标签、指派、关闭 issue | `references/issues.md` |
-| 分支、提交、打开 PR、查看 CI、合并 | `references/pr-workflow.md` |
-| 把一个 ISSUE 推进到已验证的 PR（完整交付循环） | `references/issue-to-pr.md` |
-| 审查他人 PR：diff、内联评论、结论 | `references/code-review.md` |
-| 克隆/创建/派生仓库、远程、发布 | `references/repo-management.md` |
+| 任务                                           | 先读                            |
+| ---------------------------------------------- | ------------------------------- |
+| 认证损坏 / 新机器 / 令牌或 SSH 设置 / gh 登录  | `references/auth.md`            |
+| 创建、分流、打标签、指派、关闭 issue           | `references/issues.md`          |
+| 分支、提交、打开 PR、查看 CI、合并             | `references/pr-workflow.md`     |
+| 把一个 ISSUE 推进到已验证的 PR（完整交付循环） | `references/issue-to-pr.md`     |
+| 审查他人 PR：diff、内联评论、结论              | `references/code-review.md`     |
+| 克隆/创建/派生仓库、远程、发布                 | `references/repo-management.md` |
 
 辅助资源：`scripts/gh-env.sh` + `scripts/git-credential-token.py`（认证助手）、`templates/`（PR 正文、bug 报告、功能请求）、`references/ci-troubleshooting.md`、`references/conventional-commits.md`、`references/github-api-cheatsheet.md`、`references/review-output-template.md`。
 

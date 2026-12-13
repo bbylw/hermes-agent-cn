@@ -12,15 +12,15 @@ description: "通过 curl + jq 搜索/下载 Tenor 的 GIF"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/media/gif-search` 安装 |
-| 路径 | `optional-skills/media/gif-search` |
-| 版本 | `1.1.0` |
-| 作者 | Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `GIF`、`Media`、`Search`、`Tenor`、`API` |
+|        |                                                                     |
+| ------ | ------------------------------------------------------------------- |
+| 来源   | 可选 —— 通过 `hermes skills install official/media/gif-search` 安装 |
+| 路径   | `optional-skills/media/gif-search`                                  |
+| 版本   | `1.1.0`                                                             |
+| 作者   | Hermes Agent                                                        |
+| 许可证 | MIT                                                                 |
+| 平台   | linux, macos, windows                                               |
+| 标签   | `GIF`、`Media`、`Search`、`Tenor`、`API`                            |
 
 ## 参考：完整 SKILL.md
 
@@ -77,27 +77,27 @@ curl -s "https://tenor.googleapis.com/v2/search?q=cat&limit=3&key=${TENOR_API_KE
 
 ## API 参数
 
-| 参数 | 描述 |
-|-----------|-------------|
-| `q` | 搜索查询（空格 URL 编码为 `+`） |
-| `limit` | 最大结果数（1-50，默认 20） |
-| `key` | API 密钥（来自 `$TENOR_API_KEY` 环境变量） |
-| `media_filter` | 格式过滤：`gif`、`tinygif`、`mp4`、`tinymp4`、`webm` |
-| `contentfilter` | 安全过滤：`off`、`low`、`medium`、`high` |
-| `locale` | 语言：`en_US`、`es`、`fr` 等 |
+| 参数            | 描述                                                 |
+| --------------- | ---------------------------------------------------- |
+| `q`             | 搜索查询（空格 URL 编码为 `+`）                      |
+| `limit`         | 最大结果数（1-50，默认 20）                          |
+| `key`           | API 密钥（来自 `$TENOR_API_KEY` 环境变量）           |
+| `media_filter`  | 格式过滤：`gif`、`tinygif`、`mp4`、`tinymp4`、`webm` |
+| `contentfilter` | 安全过滤：`off`、`low`、`medium`、`high`             |
+| `locale`        | 语言：`en_US`、`es`、`fr` 等                         |
 
 ## 可用的媒体格式
 
 每个结果在 `.media_formats` 下有多种格式：
 
-| 格式 | 用途 |
-|--------|----------|
-| `gif` | 完整质量 GIF |
-| `tinygif` | 小尺寸预览 GIF |
-| `mp4` | 视频版本（文件更小） |
-| `tinymp4` | 小尺寸预览视频 |
-| `webm` | WebM 视频 |
-| `nanogif` | 微型缩略图 |
+| 格式      | 用途                 |
+| --------- | -------------------- |
+| `gif`     | 完整质量 GIF         |
+| `tinygif` | 小尺寸预览 GIF       |
+| `mp4`     | 视频版本（文件更小） |
+| `tinymp4` | 小尺寸预览视频       |
+| `webm`    | WebM 视频            |
+| `nanogif` | 微型缩略图           |
 
 ## 注意事项
 

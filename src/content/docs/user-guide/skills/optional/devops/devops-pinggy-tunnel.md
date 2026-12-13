@@ -12,16 +12,16 @@ description: "通过 Pinggy 实现零安装 SSH localhost 隧道"
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 可选 — 使用 `hermes skills install official/devops/pinggy-tunnel` 安装 |
-| 路径 | `optional-skills/devops/pinggy-tunnel` |
-| 版本 | `0.1.0` |
-| 作者 | Teknium (teknium1), Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `Pinggy`, `Tunnel`, `Networking`, `SSH`, `Webhook`, `Localhost` |
-| 相关 skill | |
+|            |                                                                        |
+| ---------- | ---------------------------------------------------------------------- |
+| 来源       | 可选 — 使用 `hermes skills install official/devops/pinggy-tunnel` 安装 |
+| 路径       | `optional-skills/devops/pinggy-tunnel`                                 |
+| 版本       | `0.1.0`                                                                |
+| 作者       | Teknium (teknium1), Hermes Agent                                       |
+| 许可证     | MIT                                                                    |
+| 平台       | linux, macos, windows                                                  |
+| 标签       | `Pinggy`, `Tunnel`, `Networking`, `SSH`, `Webhook`, `Localhost`        |
+| 相关 skill |                                                                        |
 
 ## 参考：完整 SKILL.md
 
@@ -158,17 +158,17 @@ pkill -f 'ssh -p 443 .* free@a\.pinggy\.io'
 
 Pinggy 将控制标志以 `+` 分隔堆叠到 SSH 用户名中。当 `user@host` 参数包含 `+` 时，始终用引号括起整个参数：
 
-| 关键字 | 效果 |
-|---------|--------|
-| `b:user:pass` | HTTP Basic auth 认证门控 |
-| `k:token` | Bearer token 请求头门控（`Authorization: Bearer <token>`） |
-| `w:CIDR` | IP 白名单（单个 IP 或 CIDR，可重复使用） |
-| `co` | 添加 `Access-Control-Allow-Origin: *`（CORS） |
-| `x:https` | 强制 HTTPS——自动将 HTTP 重定向到 HTTPS |
-| `a:Name:Value` | 添加请求头 |
-| `u:Name:Value` | 更新请求头 |
-| `r:Name` | 删除请求头 |
-| `qr` | 将 URL 的二维码打印到 stdout（便于移动端分享） |
+| 关键字         | 效果                                                       |
+| -------------- | ---------------------------------------------------------- |
+| `b:user:pass`  | HTTP Basic auth 认证门控                                   |
+| `k:token`      | Bearer token 请求头门控（`Authorization: Bearer <token>`） |
+| `w:CIDR`       | IP 白名单（单个 IP 或 CIDR，可重复使用）                   |
+| `co`           | 添加 `Access-Control-Allow-Origin: *`（CORS）              |
+| `x:https`      | 强制 HTTPS——自动将 HTTP 重定向到 HTTPS                     |
+| `a:Name:Value` | 添加请求头                                                 |
+| `u:Name:Value` | 更新请求头                                                 |
+| `r:Name`       | 删除请求头                                                 |
+| `qr`           | 将 URL 的二维码打印到 stdout（便于移动端分享）             |
 
 可自由组合：`"b:admin:secret+co+x:https+free@a.pinggy.io"`。
 

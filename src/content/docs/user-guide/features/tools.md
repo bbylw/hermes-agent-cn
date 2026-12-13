@@ -21,17 +21,17 @@ Hermes 内置了丰富的工具注册表，涵盖网页搜索、浏览器自动�
 
 高层分类：
 
-| 分类 | 示例 | 描述 |
-|----------|----------|-------------|
-| **Web** | `web_search`, `web_extract` | 搜索网页并提取页面内容。 |
-| **X 搜索** | `x_search` | 通过 xAI 内置的 `x_search` Responses 工具搜索 X（Twitter）帖子和话题——需要 xAI 凭据（SuperGrok OAuth 或 `XAI_API_KEY`）；默认关闭，可通过 `hermes tools` → 🐦 X (Twitter) Search 启用。 |
-| **终端与文件** | `terminal`, `process`, `read_file`, `patch` | 执行命令并操作文件。 |
-| **浏览器** | `browser_exec`, `browser_cdp`, `browser_dialog`, `browser_vault` | 浏览器自动化：`browser_exec` 通过 CDP 用 Python 驱动 Chromium（支持截图）。Camofox 浏览器是独立的目录插件（`hermes plugins install camofox`）。 |
-| **媒体** | `vision_analyze`, `image_generate`, `video_generate`, `video_analyze`, `text_to_speech` | 多模态分析与生成。`video_generate` 和 `video_analyze` 需手动启用（通过 `hermes tools` 或 `--toolsets` 添加 `video_gen` / `video` 工具集）。 |
-| **Agent 编排** | `todo`, `clarify`, `execute_code`, `delegate_task` | 规划、澄清、代码执行及子 Agent 委托。 |
-| **记忆与召回** | `memory`, `session_search` | 持久化记忆与会话搜索。 |
-| **自动化与投递** | `cronjob`, `send_message` | 支持创建/列出/更新/暂停/恢复/运行/删除操作的定时任务，以及出站消息投递。 |
-| **集成** | MCP server 工具、插件工具 | MCP 及插件集成，例如 Home Assistant（`ha_*`，来自[插件目录中的 `homeassistant` 插件](../messaging/homeassistant.md)）。 |
+| 分类             | 示例                                                                                    | 描述                                                                                                                                                                                    |
+| ---------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Web**          | `web_search`, `web_extract`                                                             | 搜索网页并提取页面内容。                                                                                                                                                                |
+| **X 搜索**       | `x_search`                                                                              | 通过 xAI 内置的 `x_search` Responses 工具搜索 X（Twitter）帖子和话题——需要 xAI 凭据（SuperGrok OAuth 或 `XAI_API_KEY`）；默认关闭，可通过 `hermes tools` → 🐦 X (Twitter) Search 启用。 |
+| **终端与文件**   | `terminal`, `process`, `read_file`, `patch`                                             | 执行命令并操作文件。                                                                                                                                                                    |
+| **浏览器**       | `browser_exec`, `browser_cdp`, `browser_dialog`, `browser_vault`                        | 浏览器自动化：`browser_exec` 通过 CDP 用 Python 驱动 Chromium（支持截图）。Camofox 浏览器是独立的目录插件（`hermes plugins install camofox`）。                                         |
+| **媒体**         | `vision_analyze`, `image_generate`, `video_generate`, `video_analyze`, `text_to_speech` | 多模态分析与生成。`video_generate` 和 `video_analyze` 需手动启用（通过 `hermes tools` 或 `--toolsets` 添加 `video_gen` / `video` 工具集）。                                             |
+| **Agent 编排**   | `todo`, `clarify`, `execute_code`, `delegate_task`                                      | 规划、澄清、代码执行及子 Agent 委托。                                                                                                                                                   |
+| **记忆与召回**   | `memory`, `session_search`                                                              | 持久化记忆与会话搜索。                                                                                                                                                                  |
+| **自动化与投递** | `cronjob`, `send_message`                                                               | 支持创建/列出/更新/暂停/恢复/运行/删除操作的定时任务，以及出站消息投递。                                                                                                                |
+| **集成**         | MCP server 工具、插件工具                                                               | MCP 及插件集成，例如 Home Assistant（`ha_*`，来自[插件目录中的 `homeassistant` 插件](../messaging/homeassistant.md)）。                                                                 |
 
 如需查看由代码派生的权威注册表，请参阅 [内置工具参考](../../reference/tools-reference.md) 和 [工具集参考](../../reference/toolsets-reference.md)。
 
@@ -60,24 +60,24 @@ hermes tools
 
 终端工具可在不同环境中执行命令：
 
-| 后端 | 描述 | 适用场景 |
-|---------|-------------|----------|
-| `local` | 在本机运行（默认） | 开发、可信任务 |
-| `docker` | 隔离容器 | 安全性、可复现性 |
-| `ssh` | 远程服务器 | 沙箱隔离，防止 Agent 修改自身代码 |
-| `singularity` | HPC 容器 | 集群计算、无 root 权限 |
-| `modal` | 云端执行 | 无服务器、弹性扩展 |
-| `daytona` | 云端沙箱工作区 | 持久化远程开发环境 |
-| `vercel_sandbox` | Vercel Sandbox 云微虚拟机 | 带快照文件系统持久化的云端执行 |
+| 后端             | 描述                      | 适用场景                          |
+| ---------------- | ------------------------- | --------------------------------- |
+| `local`          | 在本机运行（默认）        | 开发、可信任务                    |
+| `docker`         | 隔离容器                  | 安全性、可复现性                  |
+| `ssh`            | 远程服务器                | 沙箱隔离，防止 Agent 修改自身代码 |
+| `singularity`    | HPC 容器                  | 集群计算、无 root 权限            |
+| `modal`          | 云端执行                  | 无服务器、弹性扩展                |
+| `daytona`        | 云端沙箱工作区            | 持久化远程开发环境                |
+| `vercel_sandbox` | Vercel Sandbox 云微虚拟机 | 带快照文件系统持久化的云端执行    |
 
 ### 配置
 
 ```yaml
 # 在 ~/.hermes/config.yaml 中
 terminal:
-  backend: local    # 或：docker, ssh, singularity, modal, daytona, vercel_sandbox
-  cwd: "."          # 工作目录
-  timeout: 180      # 命令超时时间（秒）
+  backend: local # 或：docker, ssh, singularity, modal, daytona, vercel_sandbox
+  cwd: "." # 工作目录
+  timeout: 180 # 命令超时时间（秒）
 ```
 
 ### Docker 后端
@@ -100,6 +100,7 @@ terminal:
 terminal:
   backend: ssh
 ```
+
 ```bash
 # 在 ~/.hermes/.env 中设置凭据
 TERMINAL_SSH_HOST=my-server.example.com
@@ -162,11 +163,11 @@ Vercel 沙箱的规格由 `container_cpu` 决定（每个 vCPU 2048 MB 内存）
 
 ```yaml
 terminal:
-  backend: docker  # 或 singularity, modal, daytona, vercel_sandbox
-  container_cpu: 1              # CPU 核心数（默认：1）
-  container_memory: 5120        # 内存（MB，默认：5GB）
-  container_disk: 51200         # 磁盘（MB，默认：50GB）
-  container_persistent: true    # 跨会话持久化文件系统（默认：true）
+  backend: docker # 或 singularity, modal, daytona, vercel_sandbox
+  container_cpu: 1 # CPU 核心数（默认：1）
+  container_memory: 5120 # 内存（MB，默认：5GB）
+  container_disk: 51200 # 磁盘（MB，默认：50GB）
+  container_persistent: true # 跨会话持久化文件系统（默认：true）
 ```
 
 启用 `container_persistent: true` 后，已安装的包、文件和配置将跨会话保留。

@@ -12,16 +12,16 @@ description: "面向 AI 应用的开源 embedding 数据库"
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 可选 — 通过 `hermes skills install official/mlops/chroma` 安装 |
-| 路径 | `optional-skills/mlops/chroma` |
-| 版本 | `1.0.0` |
-| 作者 | Orchestra Research |
-| 许可证 | MIT |
-| 依赖 | `chromadb`, `sentence-transformers` |
-| 平台 | linux, macos, windows |
-| 标签 | `RAG`, `Chroma`, `Vector Database`, `Embeddings`, `Semantic Search`, `Open Source`, `Self-Hosted`, `Document Retrieval`, `Metadata Filtering` |
+|        |                                                                                                                                               |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源   | 可选 — 通过 `hermes skills install official/mlops/chroma` 安装                                                                                |
+| 路径   | `optional-skills/mlops/chroma`                                                                                                                |
+| 版本   | `1.0.0`                                                                                                                                       |
+| 作者   | Orchestra Research                                                                                                                            |
+| 许可证 | MIT                                                                                                                                           |
+| 依赖   | `chromadb`, `sentence-transformers`                                                                                                           |
+| 平台   | linux, macos, windows                                                                                                                         |
+| 标签   | `RAG`, `Chroma`, `Vector Database`, `Embeddings`, `Semantic Search`, `Open Source`, `Self-Hosted`, `Document Retrieval`, `Metadata Filtering` |
 
 ## 参考：完整 SKILL.md
 
@@ -36,6 +36,7 @@ description: "面向 AI 应用的开源 embedding 数据库"
 ## 何时使用 Chroma
 
 **适用场景：**
+
 - 构建 RAG（检索增强生成）应用
 - 需要本地/自托管向量数据库
 - 希望使用开源方案（Apache 2.0）
@@ -44,12 +45,14 @@ description: "面向 AI 应用的开源 embedding 数据库"
 - 存储带元数据的 embedding
 
 **指标**：
+
 - **24,300+ GitHub stars**
 - **1,900+ forks**
 - **v1.3.3**（稳定版，每周发布）
 - **Apache 2.0 许可证**
 
 **以下场景请使用替代方案**：
+
 - **Pinecone**：托管云服务，自动扩缩容
 - **FAISS**：纯相似度搜索，不支持元数据
 - **Weaviate**：面向生产的 ML 原生数据库
@@ -410,11 +413,11 @@ collection = client.get_or_create_collection("my_docs")
 
 ## 性能
 
-| 操作 | 延迟 | 备注 |
-|-----------|---------|-------|
-| 添加 100 个文档 | ~1-3s | 含 embedding 生成 |
-| 查询（top 10） | ~50-200ms | 取决于集合大小 |
-| 元数据过滤 | ~10-50ms | 正确索引下速度较快 |
+| 操作            | 延迟      | 备注               |
+| --------------- | --------- | ------------------ |
+| 添加 100 个文档 | ~1-3s     | 含 embedding 生成  |
+| 查询（top 10）  | ~50-200ms | 取决于集合大小     |
+| 元数据过滤      | ~10-50ms  | 正确索引下速度较快 |
 
 ## 资源
 

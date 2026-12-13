@@ -12,15 +12,15 @@ description: "深色主题 SVG 架构/云/基础设施图表（HTML 格式）"
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
-| 路径 | `skills/creative/architecture-diagram` |
-| 版本 | `1.0.0` |
-| 作者 | Cocoon AI (hello@cocoon-ai.com)，由 Hermes Agent 移植 |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `architecture`, `diagrams`, `SVG`, `HTML`, `visualization`, `infrastructure`, `cloud` |
+|            |                                                                                                                                                                |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源       | 内置（默认安装）                                                                                                                                               |
+| 路径       | `skills/creative/architecture-diagram`                                                                                                                         |
+| 版本       | `1.0.0`                                                                                                                                                        |
+| 作者       | Cocoon AI (hello@cocoon-ai.com)，由 Hermes Agent 移植                                                                                                          |
+| 许可证     | MIT                                                                                                                                                            |
+| 平台       | linux, macos, windows                                                                                                                                          |
+| 标签       | `architecture`, `diagrams`, `SVG`, `HTML`, `visualization`, `infrastructure`, `cloud`                                                                          |
 | 相关 skill | [`concept-diagrams`](/user-guide/skills/optional/creative/creative-concept-diagrams), [`excalidraw`](/user-guide/skills/optional/creative/creative-excalidraw) |
 
 ## 参考：完整 SKILL.md
@@ -36,6 +36,7 @@ description: "深色主题 SVG 架构/云/基础设施图表（HTML 格式）"
 ## 适用范围
 
 **最适合：**
+
 - 软件系统架构（前端/后端/数据库层）
 - 云基础设施（VPC、区域、子网、托管服务）
 - 微服务/服务网格拓扑
@@ -43,6 +44,7 @@ description: "深色主题 SVG 架构/云/基础设施图表（HTML 格式）"
 - 任何具有技术基础设施主题、适合深色网格背景风格的内容
 
 **以下场景请优先考虑其他工具：**
+
 - 物理、化学、数学、生物或其他科学学科
 - 实物对象（车辆、硬件、解剖结构、截面图）
 - 平面图、叙事流程、教育/教科书风格的视觉内容
@@ -63,6 +65,7 @@ description: "深色主题 SVG 架构/云/基础设施图表（HTML 格式）"
 ### 输出位置
 
 将图表保存到用户指定路径，或默认保存至当前工作目录：
+
 ```
 ./[project-name]-architecture.html
 ```
@@ -70,6 +73,7 @@ description: "深色主题 SVG 架构/云/基础设施图表（HTML 格式）"
 ### 预览
 
 保存后，建议用户通过以下命令打开：
+
 ```bash
 # macOS
 open ./my-architecture.html
@@ -83,17 +87,18 @@ xdg-open ./my-architecture.html
 
 使用特定的 `rgba` 填充色和十六进制描边色对组件进行分类：
 
-| 组件类型 | 填充色（rgba） | 描边色（Hex） |
-| :--- | :--- | :--- |
-| **前端** | `rgba(8, 51, 68, 0.4)` | `#22d3ee`（cyan-400） |
-| **后端** | `rgba(6, 78, 59, 0.4)` | `#34d399`（emerald-400） |
-| **数据库** | `rgba(76, 29, 149, 0.4)` | `#a78bfa`（violet-400） |
-| **AWS/云** | `rgba(120, 53, 15, 0.3)` | `#fbbf24`（amber-400） |
-| **安全** | `rgba(136, 19, 55, 0.4)` | `#fb7185`（rose-400） |
-| **消息总线** | `rgba(251, 146, 60, 0.3)` | `#fb923c`（orange-400） |
-| **外部** | `rgba(30, 41, 59, 0.5)` | `#94a3b8`（slate-400） |
+| 组件类型     | 填充色（rgba）            | 描边色（Hex）            |
+| :----------- | :------------------------ | :----------------------- |
+| **前端**     | `rgba(8, 51, 68, 0.4)`    | `#22d3ee`（cyan-400）    |
+| **后端**     | `rgba(6, 78, 59, 0.4)`    | `#34d399`（emerald-400） |
+| **数据库**   | `rgba(76, 29, 149, 0.4)`  | `#a78bfa`（violet-400）  |
+| **AWS/云**   | `rgba(120, 53, 15, 0.3)`  | `#fbbf24`（amber-400）   |
+| **安全**     | `rgba(136, 19, 55, 0.4)`  | `#fb7185`（rose-400）    |
+| **消息总线** | `rgba(251, 146, 60, 0.3)` | `#fb923c`（orange-400）  |
+| **外部**     | `rgba(30, 41, 59, 0.5)`   | `#94a3b8`（slate-400）   |
 
 ### 字体与背景
+
 - **字体：** JetBrains Mono（等宽字体），从 Google Fonts 加载
 - **字号：** 12px（名称）、9px（副标签）、8px（注释）、7px（极小标签）
 - **背景：** Slate-950（`#020617`），带有细腻的 40px 网格图案
@@ -108,19 +113,23 @@ xdg-open ./my-architecture.html
 ## 技术实现细节
 
 ### 组件渲染
+
 组件为圆角矩形（`rx="6"`），描边宽度 1.5px。为防止箭头透过半透明填充色显现，使用**双矩形遮罩技术**：
+
 1. 绘制不透明背景矩形（`#0f172a`）
 2. 在其上方绘制半透明样式矩形
 
 ### 连接规则
+
 - **Z 轴顺序：** 在 SVG 早期绘制箭头（在网格之后），使其渲染在组件框的下方
 - **箭头头部：** 通过 SVG marker 定义
 - **安全流：** 使用 rose 色（`#fb7185`）虚线
 - **边界：**
-  - *安全组：* 虚线（`4,4`），rose 色
-  - *区域：* 大虚线（`8,4`），amber 色，`rx="12"`
+  - _安全组：_ 虚线（`4,4`），rose 色
+  - _区域：_ 大虚线（`8,4`），amber 色，`rx="12"`
 
 ### 间距与布局规则
+
 - **标准高度：** 60px（服务）；80–120px（大型组件）
 - **垂直间距：** 组件之间最小 40px
 - **消息总线：** 必须放置在服务之间的间隙中，不得与其重叠
@@ -129,12 +138,14 @@ xdg-open ./my-architecture.html
 ## 文档结构
 
 生成的 HTML 文件遵循四段式布局：
+
 1. **页眉：** 带有脉冲点指示器的标题和副标题
 2. **主 SVG：** 包含在圆角边框卡片中的图表
 3. **摘要卡片：** 图表下方的三张卡片网格，用于展示高层次详情
 4. **页脚：** 简洁的元数据信息
 
 ### 信息卡片模式
+
 ```html
 <div class="card">
   <div class="card-header">
@@ -149,6 +160,7 @@ xdg-open ./my-architecture.html
 ```
 
 ## 输出要求
+
 - **单文件：** 一个自包含的 `.html` 文件
 - **无外部依赖：** 所有 CSS 和 SVG 必须内联（Google Fonts 除外）
 - **无 JavaScript：** 所有动画（如脉冲点）使用纯 CSS 实现

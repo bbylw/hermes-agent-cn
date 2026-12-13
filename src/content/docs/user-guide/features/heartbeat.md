@@ -14,12 +14,12 @@ description: "/heartbeat 已并入 /loop：/heartbeat every 10m X 现为 /loop 1
 
 心跳就是一种循环：首次运行会等待一个间隔，且没有运行次数限制：
 
-| 旧写法 | 新写法 |
-|---|---|
+| 旧写法                                      | 新写法                                             |
+| ------------------------------------------- | -------------------------------------------------- |
 | `/heartbeat every 10m Check the deployment` | `/loop 10m Check the deployment --later --forever` |
-| `/heartbeat` 或 `/heartbeat status` | `/loop status` |
-| `/heartbeat pause` / `/heartbeat resume` | `/loop pause` / `/loop resume` |
-| `/heartbeat clear` | `/loop stop`（或 `/loop off`） |
+| `/heartbeat` 或 `/heartbeat status`         | `/loop status`                                     |
+| `/heartbeat pause` / `/heartbeat resume`    | `/loop pause` / `/loop resume`                     |
+| `/heartbeat clear`                          | `/loop stop`（或 `/loop off`）                     |
 
 `/heartbeat` 接受的间隔写法（`90s`、`10min`、`1.5h`、`2hours`、`1d`）在 `/loop` 中同样可用。如果一个固定间隔的 `/loop` tick 赶上还有回复正在运行，它会像心跳一样排队等待，不会打断当前回复。
 

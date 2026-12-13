@@ -12,15 +12,15 @@ description: "Present property and rental listings as desktop cards"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/productivity/property-listings` 安装 |
-| 路径 | `optional-skills/productivity/property-listings` |
-| 版本 | `0.1.0` |
-| 作者 | Teknium (teknium1), Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `property`、`rental`、`real-estate`、`listings`、`desktop`、`cards` |
+|        |                                                                                   |
+| ------ | --------------------------------------------------------------------------------- |
+| 来源   | 可选 —— 通过 `hermes skills install official/productivity/property-listings` 安装 |
+| 路径   | `optional-skills/productivity/property-listings`                                  |
+| 版本   | `0.1.0`                                                                           |
+| 作者   | Teknium (teknium1), Hermes Agent                                                  |
+| 许可证 | MIT                                                                               |
+| 平台   | linux, macos, windows                                                             |
+| 标签   | `property`、`rental`、`real-estate`、`listings`、`desktop`、`cards`               |
 
 ## 参考：完整 SKILL.md
 
@@ -58,17 +58,17 @@ hermes skills install official/productivity/property-listings
 
 发出 fenced code block，语言为 `listing`，body 为有效 JSON。用一个对象、对象数组，或 `{ "listings": [...] }` 做对比。
 
-| 字段 | 形状与含义 |
-|---|---|
-| `address` | 必填的非空街道地址或房源 headline。 |
-| `price` | 含货币与租赁周期（如适用）的格式化字符串。 |
-| `beds`, `baths` | 正数计数；未知值省略。 |
-| `size` | 含单位的格式化面积。 |
-| `note` | 为什么值得看。 |
-| `facts` | 简短的已验证 spec 或 amenities 数组。 |
-| `catches` | 看房前要验证的风险或问题数组。 |
-| `images` | listing 顺序的直接 HTTPS 照片 URL；第一张为 hero。 |
-| `links` | `{ "label": "Source", "url": "https://..." }` 详情页链接数组，不是搜索结果 URL。 |
+| 字段            | 形状与含义                                                                       |
+| --------------- | -------------------------------------------------------------------------------- |
+| `address`       | 必填的非空街道地址或房源 headline。                                              |
+| `price`         | 含货币与租赁周期（如适用）的格式化字符串。                                       |
+| `beds`, `baths` | 正数计数；未知值省略。                                                           |
+| `size`          | 含单位的格式化面积。                                                             |
+| `note`          | 为什么值得看。                                                                   |
+| `facts`         | 简短的已验证 spec 或 amenities 数组。                                            |
+| `catches`       | 看房前要验证的风险或问题数组。                                                   |
+| `images`        | listing 顺序的直接 HTTPS 照片 URL；第一张为 hero。                               |
+| `links`         | `{ "label": "Source", "url": "https://..." }` 详情页链接数组，不是搜索结果 URL。 |
 
 ## 流程
 

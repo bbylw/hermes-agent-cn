@@ -17,14 +17,14 @@ Hermes 兼容任何 Matrix homeserver——Synapse、Conduit、Dendrite 或 matr
 
 ## Hermes 的行为方式
 
-| 场景 | 行为 |
-|---------|----------|
-| **私聊（DM）** | Hermes 响应每条消息，无需 `@提及`。每个 DM 有独立的会话。设置 `MATRIX_DM_MENTION_THREADS=true` 可在 DM 中被 `@提及` 时创建线程。 |
-| **房间** | 默认情况下，Hermes 需要 `@提及` 才会响应。设置 `MATRIX_REQUIRE_MENTION=false` 或将房间 ID 添加到 `MATRIX_FREE_RESPONSE_ROOMS` 可开启自由响应模式。房间邀请会被自动接受。 |
-| **线程** | Hermes 支持 Matrix 线程（MSC3440）。在线程中回复时，Hermes 会将线程上下文与主房间时间线隔离。机器人已参与的线程无需提及即可响应。 |
-| **自动线程** | 默认情况下，Hermes 会为其在房间中响应的每条消息自动创建线程，以保持对话隔离。设置 `MATRIX_AUTO_THREAD=false` 可禁用此功能。设置 `MATRIX_DM_AUTO_THREAD=true`（默认 false）可同时为私聊消息自动创建线程——这与 `MATRIX_DM_MENTION_THREADS` 不同，后者仅在私聊中 @提及 Bot 时才创建线程。 |
-| **多用户共享房间** | 默认情况下，Hermes 在房间内按用户隔离会话历史。同一房间中的两个人不会共享同一对话记录，除非你明确禁用该功能。 |
-| **LaTeX 数学公式** | 回复中的 `$...$`（行内）和 `$$...$$`（独立行）会以 Element 的 `data-mx-maths` 标记发送，启用了 **设置 → 实验室 → 渲染消息中的 LaTeX 数学公式** 的客户端会用 KaTeX 排版。未配对的美元符号（`$5 or $10`）保持原样，纯文本 `body` 仍保留原始 TeX 供其他客户端显示。 |
+| 场景               | 行为                                                                                                                                                                                                                                                                                   |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **私聊（DM）**     | Hermes 响应每条消息，无需 `@提及`。每个 DM 有独立的会话。设置 `MATRIX_DM_MENTION_THREADS=true` 可在 DM 中被 `@提及` 时创建线程。                                                                                                                                                       |
+| **房间**           | 默认情况下，Hermes 需要 `@提及` 才会响应。设置 `MATRIX_REQUIRE_MENTION=false` 或将房间 ID 添加到 `MATRIX_FREE_RESPONSE_ROOMS` 可开启自由响应模式。房间邀请会被自动接受。                                                                                                               |
+| **线程**           | Hermes 支持 Matrix 线程（MSC3440）。在线程中回复时，Hermes 会将线程上下文与主房间时间线隔离。机器人已参与的线程无需提及即可响应。                                                                                                                                                      |
+| **自动线程**       | 默认情况下，Hermes 会为其在房间中响应的每条消息自动创建线程，以保持对话隔离。设置 `MATRIX_AUTO_THREAD=false` 可禁用此功能。设置 `MATRIX_DM_AUTO_THREAD=true`（默认 false）可同时为私聊消息自动创建线程——这与 `MATRIX_DM_MENTION_THREADS` 不同，后者仅在私聊中 @提及 Bot 时才创建线程。 |
+| **多用户共享房间** | 默认情况下，Hermes 在房间内按用户隔离会话历史。同一房间中的两个人不会共享同一对话记录，除非你明确禁用该功能。                                                                                                                                                                          |
+| **LaTeX 数学公式** | 回复中的 `$...$`（行内）和 `$$...$$`（独立行）会以 Element 的 `data-mx-maths` 标记发送，启用了 **设置 → 实验室 → 渲染消息中的 LaTeX 数学公式** 的客户端会用 KaTeX 排版。未配对的美元符号（`$5 or $10`）保持原样，纯文本 `body` 仍保留原始 TeX 供其他客户端显示。                       |
 
 :::tip
 机器人在被邀请时会自动加入房间。只需将机器人的 Matrix 用户邀请到任意房间，它就会加入并开始响应。
@@ -62,11 +62,11 @@ group_sessions_per_user: false
 
 ```yaml
 matrix:
-  require_mention: true           # 在房间中要求 @提及（默认：true）
-  free_response_rooms:            # 免除提及要求的房间
+  require_mention: true # 在房间中要求 @提及（默认：true）
+  free_response_rooms: # 免除提及要求的房间
     - "!abc123:matrix.org"
-  auto_thread: true               # 自动为响应创建线程（默认：true）
-  dm_mention_threads: false       # 在 DM 中被 @提及时创建线程（默认：false）
+  auto_thread: true # 自动为响应创建线程（默认：true）
+  dm_mention_threads: false # 在 DM 中被 @提及时创建线程（默认：false）
 ```
 
 或通过环境变量：
@@ -124,6 +124,7 @@ Hermes 需要访问令牌（access token）来向 homeserver 进行身份验证�
 获取令牌最可靠的方式：
 
 **通过 Element：**
+
 1. 使用机器人账户登录 [Element](https://app.element.io)。
 2. 前往 **设置** → **帮助与关于**。
 3. 向下滚动并展开 **高级**——访问令牌显示在那里。
@@ -306,6 +307,7 @@ Hermes 在启动时会检测到此情况并拒绝启用 E2EE，日志显示：`d
 **手动恢复**（高级——保留相同设备 ID）：
 
 1. 停止 Synapse 并从其数据库中删除旧设备：
+
    ```bash
    sudo systemctl stop matrix-synapse
    sudo sqlite3 /var/lib/matrix-synapse/homeserver.db "
@@ -316,11 +318,14 @@ Hermes 在启动时会检测到此情况并拒绝启用 E2EE，日志显示：`d
    "
    sudo systemctl start matrix-synapse
    ```
+
    或通过 Synapse 管理员 API（注意 URL 编码的用户 ID）：
+
    ```bash
    curl -X DELETE -H "Authorization: Bearer ADMIN_TOKEN" \
      'https://your-server/_synapse/admin/v2/users/%40hermes%3Ayour-server/devices/DEVICE_ID'
    ```
+
    注意：通过管理员 API 删除设备也可能使关联的访问令牌失效。之后你可能需要生成新令牌。
 
 2. 删除本地加密存储并重启 Hermes：
@@ -442,6 +447,7 @@ cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], expl
 **原因**：缺少加密密钥、未安装 `libolm`，或机器人设备未被信任。
 
 **解决方法**：
+
 1. 确认系统上已安装 `libolm`（参见上方 E2EE 章节）。
 2. 确保 `.env` 中设置了 `MATRIX_ENCRYPTION=true`。
 3. 在你的 Matrix 客户端（Element）中，进入机器人的个人资料 → 会话 → 验证/信任机器人的设备。
@@ -596,11 +602,13 @@ services:
 ### 第三步：同时启动
 
 1. 先启动主机 gateway：
+
    ```bash
    hermes gateway
    ```
 
 2. 启动 Docker 容器：
+
    ```bash
    docker compose up -d
    ```
@@ -611,20 +619,20 @@ services:
 
 代理模式在**容器侧**（精简 gateway）配置：
 
-| 设置 | 说明 |
-|---------|-------------|
-| `GATEWAY_PROXY_URL` | 远程 Hermes API 服务器的 URL（例如 `http://192.168.1.100:8642`） |
+| 设置                | 说明                                                                |
+| ------------------- | ------------------------------------------------------------------- |
+| `GATEWAY_PROXY_URL` | 远程 Hermes API 服务器的 URL（例如 `http://192.168.1.100:8642`）    |
 | `GATEWAY_PROXY_KEY` | 用于身份验证的 Bearer token（必须与主机上的 `API_SERVER_KEY` 匹配） |
-| `gateway.proxy_url` | 与 `GATEWAY_PROXY_URL` 相同，但在 `config.yaml` 中配置 |
+| `gateway.proxy_url` | 与 `GATEWAY_PROXY_URL` 相同，但在 `config.yaml` 中配置              |
 
 主机侧需要：
 
-| 设置 | 说明 |
-|---------|-------------|
-| `API_SERVER_ENABLED` | 设置为 `true` |
-| `API_SERVER_KEY` | Bearer token（与容器共享） |
-| `API_SERVER_HOST` | 设置为 `0.0.0.0` 以允许网络访问 |
-| `API_SERVER_PORT` | 端口号（默认：`8642`） |
+| 设置                 | 说明                            |
+| -------------------- | ------------------------------- |
+| `API_SERVER_ENABLED` | 设置为 `true`                   |
+| `API_SERVER_KEY`     | Bearer token（与容器共享）      |
+| `API_SERVER_HOST`    | 设置为 `0.0.0.0` 以允许网络访问 |
+| `API_SERVER_PORT`    | 端口号（默认：`8642`）          |
 
 ### 适用于任何平台
 

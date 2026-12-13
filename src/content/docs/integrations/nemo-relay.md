@@ -22,16 +22,16 @@ NeMo Relay handles agent observability and middleware. [Hermes Relay](../user-gu
 
 Relay records work that passes through Hermes's `AIAgent` conversation path. That includes conversations from the CLI, TUI, Desktop, dashboard, ACP, messaging gateway, API server, scheduled and batch jobs, and the Python library when they use that path.
 
-| Activity | What you can inspect |
-|---|---|
-| Sessions and turns | Start/end times, parent-child relationships, turn outcome, and the working directory when known. |
-| Model requests and responses | Provider and model, retained messages and request fields, model output, timing, and outcome. |
-| Retries and fallbacks | A separate provider attempt under the same logical model call. This helps distinguish one user-facing call from several attempts to complete it. |
-| Token usage and cost | Usage reported by the provider. The optional pricing plugin adds estimates when it has matching model prices and usable usage data. |
-| Tool calls | Tool name, call ID, arguments, returned result, timing, and managed-call outcome. For a terminal command, inspect the returned output and exit status as well: an error returned as data need not mark the span as failed. |
-| Streaming | Stream lifecycle, chunk receipt metadata, available usage and finish information, and a reconstructed final response when the provider format supports it. |
-| Delegated agents | Child Hermes sessions under the turn that started them when Hermes has that relationship. |
-| Skills, memory, and MCP | Calls made through Hermes tools, with their arguments and results. These are ordinary tool records, not a separate trace of everything inside those systems. |
+| Activity                     | What you can inspect                                                                                                                                                                                                       |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sessions and turns           | Start/end times, parent-child relationships, turn outcome, and the working directory when known.                                                                                                                           |
+| Model requests and responses | Provider and model, retained messages and request fields, model output, timing, and outcome.                                                                                                                               |
+| Retries and fallbacks        | A separate provider attempt under the same logical model call. This helps distinguish one user-facing call from several attempts to complete it.                                                                           |
+| Token usage and cost         | Usage reported by the provider. The optional pricing plugin adds estimates when it has matching model prices and usable usage data.                                                                                        |
+| Tool calls                   | Tool name, call ID, arguments, returned result, timing, and managed-call outcome. For a terminal command, inspect the returned output and exit status as well: an error returned as data need not mark the span as failed. |
+| Streaming                    | Stream lifecycle, chunk receipt metadata, available usage and finish information, and a reconstructed final response when the provider format supports it.                                                                 |
+| Delegated agents             | Child Hermes sessions under the turn that started them when Hermes has that relationship.                                                                                                                                  |
+| Skills, memory, and MCP      | Calls made through Hermes tools, with their arguments and results. These are ordinary tool records, not a separate trace of everything inside those systems.                                                               |
 
 The available fields depend on the provider, codec, plugins, and export format. OpenAI Chat Completions, OpenAI Responses, and Anthropic Messages use [provider-aware codecs](https://docs.nvidia.com/nemo/relay/v0.11.1/integrate-into-frameworks/provider-codecs). Other routes use a generic JSON projection and may lack normalized model fields.
 
@@ -56,10 +56,10 @@ Streaming chunk marks contain receipt metadata, not every raw text fragment. Res
 
 You can export the same run in more than one format from one observability component. The formats serve different purposes and do not preserve every detail in the same way.
 
-| Output | What it contains | Choose it for |
-|---|---|---|
-| [ATOF](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/atof) | Individual scope start/end events and marks, written incrementally as JSONL. | Inspecting recorded fields, debugging a run, or sending events to a custom collector. |
-| [ATIF](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/atif) | A completed trajectory in JSON, organized into conversation and tool steps. It is written when the top-level agent scope closes. | Offline analysis and preparing evaluation or training datasets. |
+| Output                                                                                                           | What it contains                                                                                                                              | Choose it for                                                                           |
+| ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [ATOF](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/atof)                          | Individual scope start/end events and marks, written incrementally as JSONL.                                                                  | Inspecting recorded fields, debugging a run, or sending events to a custom collector.   |
+| [ATIF](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/atif)                          | A completed trajectory in JSON, organized into conversation and tool steps. It is written when the top-level agent scope closes.              | Offline analysis and preparing evaluation or training datasets.                         |
 | [OpenTelemetry / OTLP](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/opentelemetry) | Traces sent to an OTLP collector, with separate configuration for logs and metrics. Completed spans can appear before the whole session ends. | Viewing timing, failures, and nested calls in Phoenix or another observability backend. |
 
 **Start with ATOF** if you want to check exactly what Hermes is recording. Use **OpenTelemetry** for a trace dashboard and **ATIF** for a completed trajectory file. ATIF is not a recording that can automatically replay every external tool or model call.
@@ -74,11 +74,11 @@ Complete the normal Hermes setup and confirm that you can run a conversation wit
 
 Hermes uses `nemo-relay>=0.11,<0.12`. Its dependency configuration installs Relay on **Python 3.14** on these platforms:
 
-| Operating system | Architecture |
-|---|---|
-| macOS | Apple silicon |
+| Operating system                              | Architecture    |
+| --------------------------------------------- | --------------- |
+| macOS                                         | Apple silicon   |
 | Linux, including glibc and musl distributions | x86_64 or ARM64 |
-| Windows | x86_64 or ARM64 |
+| Windows                                       | x86_64 or ARM64 |
 
 Intel Macs and Android/Termux are not supported by this integration. A missing Relay binding does not prevent Hermes from running, but Relay recording and middleware are unavailable. Use the normal Hermes install or update process rather than changing packages in its managed environment. See Relay's [support matrix](https://docs.nvidia.com/nemo/relay/v0.11.1/reference/support-matrix).
 
@@ -191,11 +191,11 @@ This example binds Phoenix to your machine and has no authentication. Use your c
 
 Relay offers three OpenTelemetry trace projections. A projection chooses how Relay's events become spans and attributes; it is not another file format.
 
-| Projection | Use it for |
-|---|---|
-| `openinference` | OpenInference-compatible agent, model, and tool spans, including the Phoenix example above. |
-| `gen_ai` | Standard OpenTelemetry GenAI fields for collectors that expect those conventions. It omits Relay-specific attributes and non-metric marks from traces. |
-| `full` | Relay's scope hierarchy, metadata, and non-metric marks when you need its detailed event view in an OTLP backend. |
+| Projection      | Use it for                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `openinference` | OpenInference-compatible agent, model, and tool spans, including the Phoenix example above.                                                            |
+| `gen_ai`        | Standard OpenTelemetry GenAI fields for collectors that expect those conventions. It omits Relay-specific attributes and non-metric marks from traces. |
+| `full`          | Relay's scope hierarchy, metadata, and non-metric marks when you need its detailed event view in an OTLP backend.                                      |
 
 Choose a projection supported by your collector. Different projections must use separate destinations; Relay rejects conflicting projection types at the same endpoint. Configure log and metric pipelines separately if you need those signals.
 
@@ -222,14 +222,14 @@ The filename uses a Relay trajectory identifier, not necessarily the ID shown by
 
 Relay plugins are separate from [Hermes plugins](../user-guide/features/plugins.md). Configure them in Relay's `plugins.toml`, not with `hermes plugins enable`. The following components are included in the Relay Python package used by Hermes:
 
-| Plugin | What it adds | Does it change live calls? |
-|---|---|---|
-| [`observability`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/about) | ATOF and ATIF files, or OpenTelemetry export. | No; it exports recorded activity. |
-| [`pii_redaction`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/pii-redaction/about) | Removes detected sensitive values from observability copies before export. | No; model and tool payloads stay unchanged. |
-| [`pricing`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/model-pricing) | Estimates model-call costs from configured prices and reported usage. | No; an estimate requires matching prices and usable usage data. |
-| [`resource_metrics`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/resource-metrics) | CPU, memory, process, disk, network, and supported GPU measurements through polling or snapshots. Polling is off until enabled. | No call rewriting. Some readings are system/device-wide; availability depends on the platform and drivers. |
-| [`adaptive`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/adaptive/about) | Prompt-cache planning, response caching, and other adaptive features. | It can. A cache hit can skip the real provider or tool call. |
-| [`nemo_guardrails`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/nemo-guardrails/about) | Legacy Guardrails policy checks. **Deprecated; do not choose it for a new setup.** | Yes; policy checks can affect live execution. |
+| Plugin                                                                                                  | What it adds                                                                                                                    | Does it change live calls?                                                                                 |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| [`observability`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/observability/about)     | ATOF and ATIF files, or OpenTelemetry export.                                                                                   | No; it exports recorded activity.                                                                          |
+| [`pii_redaction`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/pii-redaction/about)     | Removes detected sensitive values from observability copies before export.                                                      | No; model and tool payloads stay unchanged.                                                                |
+| [`pricing`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/model-pricing)                 | Estimates model-call costs from configured prices and reported usage.                                                           | No; an estimate requires matching prices and usable usage data.                                            |
+| [`resource_metrics`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/resource-metrics)     | CPU, memory, process, disk, network, and supported GPU measurements through polling or snapshots. Polling is off until enabled. | No call rewriting. Some readings are system/device-wide; availability depends on the platform and drivers. |
+| [`adaptive`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/adaptive/about)               | Prompt-cache planning, response caching, and other adaptive features.                                                           | It can. A cache hit can skip the real provider or tool call.                                               |
+| [`nemo_guardrails`](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/nemo-guardrails/about) | Legacy Guardrails policy checks. **Deprecated; do not choose it for a new setup.**                                              | Yes; policy checks can affect live execution.                                                              |
 
 [NeMo Switchyard](https://docs.nvidia.com/nemo/relay/v0.11.1/configure-plugins/switchyard) is a separately installed NVIDIA plugin for model routing. It is not bundled with Hermes. Use a release compatible with your Relay version and follow its installation instructions.
 
@@ -353,16 +353,16 @@ Remove the former Hermes plugin entry from `plugins.enabled` as well; the export
 
 ## Troubleshooting
 
-| Symptom | Check |
-|---|---|
-| No trace file | Run `hermes doctor`, check Relay initialization warnings, and confirm the output directory is writable. If using the override, check that its file exists. |
-| File is in an unexpected directory | Relative output paths use Hermes's working directory. Use an absolute path for services. |
-| Duplicate records | A start/end pair sharing a UUID is normal. For duplicate starts or ends, check old append-mode output and whether multiple exporters target the same destination. |
-| Hermes works but a Relay plugin does not | Initialization can fail without stopping Hermes. Check validation, plugin compatibility, integrity, trust policy, and startup warnings. |
-| Configuration changes have no effect | Restart the owning Hermes process. Check system configuration and the first agent's process-wide configuration. |
-| Turns appear but the parent session does not | The session scope may still be open. End it normally or configure segmentation. |
-| A model or tool call is missing | Check overlapping turns, nested managed callbacks, work outside an agent turn, and the selected provider's codec support. |
-| Unexpected remote export | Inspect user/system configuration and inherited `OTEL_EXPORTER_OTLP_*ENDPOINT` variables. Explicit Relay endpoints and automatic export can coexist. |
+| Symptom                                      | Check                                                                                                                                                             |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No trace file                                | Run `hermes doctor`, check Relay initialization warnings, and confirm the output directory is writable. If using the override, check that its file exists.        |
+| File is in an unexpected directory           | Relative output paths use Hermes's working directory. Use an absolute path for services.                                                                          |
+| Duplicate records                            | A start/end pair sharing a UUID is normal. For duplicate starts or ends, check old append-mode output and whether multiple exporters target the same destination. |
+| Hermes works but a Relay plugin does not     | Initialization can fail without stopping Hermes. Check validation, plugin compatibility, integrity, trust policy, and startup warnings.                           |
+| Configuration changes have no effect         | Restart the owning Hermes process. Check system configuration and the first agent's process-wide configuration.                                                   |
+| Turns appear but the parent session does not | The session scope may still be open. End it normally or configure segmentation.                                                                                   |
+| A model or tool call is missing              | Check overlapping turns, nested managed callbacks, work outside an agent turn, and the selected provider's codec support.                                         |
+| Unexpected remote export                     | Inspect user/system configuration and inherited `OTEL_EXPORTER_OTLP_*ENDPOINT` variables. Explicit Relay endpoints and automatic export can coexist.              |
 
 For more detail, enable [Relay operational logging](https://docs.nvidia.com/nemo/relay/v0.11.1/reference/operational-logging) before starting a fresh Hermes process. Relay's operational logs are separate from its exported OpenTelemetry logs.
 

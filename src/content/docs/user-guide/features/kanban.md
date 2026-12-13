@@ -33,16 +33,16 @@ Hermes Kanban 是一个持久化任务看板，在所有 Hermes 智能体之间�
 
 两者看起来相似，但并非同一原语。
 
-| | `delegate_task` | Kanban |
-|---|---|---|
-| 形态 | RPC 调用（fork → join） | 持久化消息队列 + 状态机 |
-| 父级 | 阻塞直到子级返回 | `create` 后即发即忘 |
-| 子级身份 | 匿名子 agent | 具有持久记忆的具名智能体 |
-| 可恢复性 | 无 —— 失败即失败 | 阻塞 → 解除阻塞 → 重新运行；崩溃 → 回收 |
-| 人工介入 | 不支持 | 随时可评论 / 解除阻塞 |
-| 每任务 agent 数 | 一次调用 = 一个子 agent | 任务生命周期内 N 个 agent（重试、审查、跟进） |
-| 审计追踪 | 上下文压缩后丢失 | 永久保存在 SQLite 行中 |
-| 协调方式 | 层级式（调用方 → 被调用方） | 对等式 —— 任意智能体可读写任意任务 |
+|                 | `delegate_task`             | Kanban                                        |
+| --------------- | --------------------------- | --------------------------------------------- |
+| 形态            | RPC 调用（fork → join）     | 持久化消息队列 + 状态机                       |
+| 父级            | 阻塞直到子级返回            | `create` 后即发即忘                           |
+| 子级身份        | 匿名子 agent                | 具有持久记忆的具名智能体                      |
+| 可恢复性        | 无 —— 失败即失败            | 阻塞 → 解除阻塞 → 重新运行；崩溃 → 回收       |
+| 人工介入        | 不支持                      | 随时可评论 / 解除阻塞                         |
+| 每任务 agent 数 | 一次调用 = 一个子 agent     | 任务生命周期内 N 个 agent（重试、审查、跟进） |
+| 审计追踪        | 上下文压缩后丢失            | 永久保存在 SQLite 行中                        |
+| 协调方式        | 层级式（调用方 → 被调用方） | 对等式 —— 任意智能体可读写任意任务            |
 
 **一句话区别：** `delegate_task` 是函数调用；Kanban 是工作队列，每次交接都是任意智能体（或人类）可见和编辑的一行记录。
 
@@ -127,7 +127,6 @@ Slug 经过验证：小写字母数字 + 连字符 + 下划线，1-64 个字符�
 
 所有仪表盘 API 端点接受 `?board=<slug>` 进行看板范围限定。事件 WebSocket 在连接时固定到一个看板；在 UI 中切换会针对新看板打开一个新的 WS。
 
-
 ## 快速开始
 
 以下命令是**你**（人类）设置看板和创建任务的操作。一旦任务被分配，调度器就会将分配的智能体作为 worker 启动，从那时起**模型通过 `kanban_*` 工具调用驱动任务，而不是 CLI 命令** —— 详见[Worker 如何与看板交互](#how-workers-interact-with-the-board)。
@@ -159,10 +158,10 @@ hermes kanban stats
 ```yaml
 # config.yaml
 kanban:
-  dispatch_in_gateway: true        # 默认
-  dispatch_interval_seconds: 60    # 默认
-  review_dispatch: true            # 默认：使用内置 sdlc-review skill 自动启动 reviewer。
-                                   # 纯人工审查看板可设为 false。
+  dispatch_in_gateway: true # 默认
+  dispatch_interval_seconds: 60 # 默认
+  review_dispatch: true # 默认：使用内置 sdlc-review skill 自动启动 reviewer。
+    # 纯人工审查看板可设为 false。
 ```
 
 通过 `HERMES_KANBAN_DISPATCH_IN_GATEWAY=0` 在运行时覆盖配置标志以进行调试。标准 gateway 监督适用：直接运行 `hermes gateway start`，或将 gateway 配置为 systemd 用户单元（参见 gateway 文档）。没有运行中的 gateway，`ready` 任务会保持原状，直到 gateway 启动 —— `hermes kanban create` 在创建时会对此发出警告。
@@ -195,19 +194,19 @@ hermes kanban block    t_abc "need input" --ids t_def t_hij
 
 **Worker 不会 shell 执行 `hermes kanban`。** 当调度器启动 worker 时，它在子进程环境中设置 `HERMES_KANBAN_TASK=t_abcd`，该环境变量在模型的 schema 中启用专用的 **kanban 工具集**。同一工具集也可供在工具集配置中启用 `kanban` 的编排器智能体使用。这些工具通过 Python `kanban_db` 层直接读取和修改看板，与 CLI 的做法相同。运行中的 worker 像调用任何其他工具一样调用这些工具；它从不看到或需要 `hermes kanban` CLI。
 
-| 工具 | 用途 | 必需参数 |
-|---|---|---|
-| `kanban_show` | 读取当前任务（标题、正文、先前尝试、父级交接、评论、完整预格式化的 `worker_context`）。默认使用环境变量中的任务 id。 | — |
-| `kanban_list` | 列出带有 `assignee`、`status`、`tenant`、归档可见性和限制过滤器的任务摘要。供编排器发现看板工作使用。 | — |
-| `kanban_complete` | 以 `summary` + `metadata` 结构化交接完成任务。 | `summary` / `result` 至少一个 |
-| `kanban_request_review` | 启动同卡审查，携带 `summary`、可选 `metadata` 和 reviewer 智能体；任务移入 `review`，且不计入 block 循环。 | `summary` |
-| `kanban_request_changes` | reviewer 在活动审查 run 中要求修改：关闭审查 run，重新检查父依赖，并把任务交还原 implementer。 | `reason` |
-| `kanban_block` | 以 `reason` 上报需要人工输入。 | `reason` |
-| `kanban_heartbeat` | 在长时间操作期间发出存活信号。纯副作用。 | — |
-| `kanban_comment` | 向任务线程追加持久化备注。 | `task_id`、`body` |
-| `kanban_create` | （编排器）将任务扇出为带有 `assignee`、可选 `parents`、`skills` 等的子任务。 | `title`、`assignee` |
-| `kanban_link` | （编排器）事后添加 `parent_id → child_id` 依赖边。 | `parent_id`、`child_id` |
-| `kanban_unblock` | （编排器）将阻塞任务恢复到来源阶段（`review` 或 `ready`）；父任务仍开放时进入 `todo`。 | `task_id` |
+| 工具                     | 用途                                                                                                                 | 必需参数                      |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `kanban_show`            | 读取当前任务（标题、正文、先前尝试、父级交接、评论、完整预格式化的 `worker_context`）。默认使用环境变量中的任务 id。 | —                             |
+| `kanban_list`            | 列出带有 `assignee`、`status`、`tenant`、归档可见性和限制过滤器的任务摘要。供编排器发现看板工作使用。                | —                             |
+| `kanban_complete`        | 以 `summary` + `metadata` 结构化交接完成任务。                                                                       | `summary` / `result` 至少一个 |
+| `kanban_request_review`  | 启动同卡审查，携带 `summary`、可选 `metadata` 和 reviewer 智能体；任务移入 `review`，且不计入 block 循环。           | `summary`                     |
+| `kanban_request_changes` | reviewer 在活动审查 run 中要求修改：关闭审查 run，重新检查父依赖，并把任务交还原 implementer。                       | `reason`                      |
+| `kanban_block`           | 以 `reason` 上报需要人工输入。                                                                                       | `reason`                      |
+| `kanban_heartbeat`       | 在长时间操作期间发出存活信号。纯副作用。                                                                             | —                             |
+| `kanban_comment`         | 向任务线程追加持久化备注。                                                                                           | `task_id`、`body`             |
+| `kanban_create`          | （编排器）将任务扇出为带有 `assignee`、可选 `parents`、`skills` 等的子任务。                                         | `title`、`assignee`           |
+| `kanban_link`            | （编排器）事后添加 `parent_id → child_id` 依赖边。                                                                   | `parent_id`、`child_id`       |
+| `kanban_unblock`         | （编排器）将阻塞任务恢复到来源阶段（`review` 或 `ready`）；父任务仍开放时进入 `todo`。                               | `task_id`                     |
 
 典型的 worker 轮次如下所示：
 
@@ -429,26 +428,27 @@ hermes dashboard        # 导航栏中出现 "Kanban" 标签页，位于 "Skills
 
 配置项（均在 `~/.hermes/config.yaml` 的 `kanban:` 下）：
 
-| 键 | 默认值 | 用途 |
-|---|---|---|
-| `auto_decompose` | `true` | 调度器每 tick 为 Triage 任务运行内置分解器；它不会限制智能体驱动的 `kanban_create` 或创建者唤醒回合。 |
-| `auto_decompose_per_tick` | `3` | 每个调度器 tick 的分解上限。超出部分推迟到下一个 tick。 |
-| `orchestrator_profile` | `""` | 拥有分解权的智能体。空 = 回退到活动默认智能体。 |
-| `default_assignee` | `""` | LLM 选择未知智能体时子任务的落地位置。空 = 回退到活动默认智能体。 |
+| 键                         | 默认值 | 用途                                                                                                                                                                                                   |
+| -------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `auto_decompose`           | `true` | 调度器每 tick 为 Triage 任务运行内置分解器；它不会限制智能体驱动的 `kanban_create` 或创建者唤醒回合。                                                                                                  |
+| `auto_decompose_per_tick`  | `3`    | 每个调度器 tick 的分解上限。超出部分推迟到下一个 tick。                                                                                                                                                |
+| `orchestrator_profile`     | `""`   | 拥有分解权的智能体。空 = 回退到活动默认智能体。                                                                                                                                                        |
+| `default_assignee`         | `""`   | LLM 选择未知智能体时子任务的落地位置。空 = 回退到活动默认智能体。                                                                                                                                      |
 | `auto_subscribe_on_create` | `true` | 当 `kanban_create` 在持久 gateway/TUI 会话中运行时，终止事件会通过合成状态回合恢复原始 agent。设为 `false` 可让完成保持被动，或要求显式调用 `kanban_notify-subscribe`。此设置独立于 `auto_decompose`。 |
 
 以及两个辅助 LLM 槽：
 
-| 键 | 用途 |
-|---|---|
+| 键                            | 用途                                                                              |
+| ----------------------------- | --------------------------------------------------------------------------------- |
 | `auxiliary.kanban_decomposer` | 生成任务图的模型（由 Decompose 调用）。设置 `provider`/`model` 以覆盖主聊天模型。 |
-| `auxiliary.profile_describer` | 自动生成智能体描述的模型（由 `hermes profile describe --auto` 调用）。 |
+| `auxiliary.profile_describer` | 自动生成智能体描述的模型（由 `hermes profile describe --auto` 调用）。            |
 
 ### 架构
 
 GUI 严格是一个**通过 DB 读取 + 通过 kanban_db 写入**的层，没有自己的领域逻辑：
 
 <!-- ascii-guard-ignore -->
+
 ```
 ┌────────────────────────┐      WebSocket (tails task_events)
 │   React SPA (plugin)   │ ◀──────────────────────────────────┐
@@ -468,32 +468,33 @@ GUI 严格是一个**通过 DB 读取 + 通过 kanban_db 写入**的层，没有
 │  (WAL, shared)         │
 └────────────────────────┘
 ```
+
 <!-- ascii-guard-ignore-end -->
 
 ### REST 接口
 
 所有路由挂载在 `/api/plugins/kanban/` 下，并受仪表盘的临时会话 token 保护：
 
-| 方法 | 路径 | 用途 |
-|---|---|---|
-| `GET` | `/board?tenant=<name>&include_archived=…` | 按状态列分组的完整看板，加上用于过滤下拉菜单的租户和受让人 |
-| `GET` | `/tasks/:id` | 任务 + 评论 + 事件 + 链接 |
-| `POST` | `/tasks` | 创建（封装 `kanban_db.create_task`，接受 `triage: bool` 和 `parents: [id, …]`） |
-| `PATCH` | `/tasks/:id` | 状态 / 受让人 / 优先级 / 标题 / 正文 / 结果 |
-| `POST` | `/tasks/bulk` | 对 `ids` 中的每个 id 应用相同的补丁（状态 / 归档 / 受让人 / 优先级）。每个 id 的失败不会中止其他操作 |
-| `POST` | `/tasks/:id/comments` | 追加评论 |
-| `POST` | `/tasks/:id/specify` | 运行分诊规格器 —— 辅助 LLM 充实任务正文并将其从 `triage` 推进到 `todo`。返回 `{ok, task_id, reason, new_title}`；"不在分诊中" / 无辅助客户端 / LLM 错误时 `ok=false` 并附人类可读原因，返回 200 而非 4xx |
-| `POST` | `/tasks/:id/decompose` | 运行 kanban 分解器 —— 辅助 LLM 生成任务图，辅助函数原子性创建子任务 + 链接根任务 + 翻转 `triage → todo`。返回 `{ok, task_id, reason, fanout, child_ids, new_title}`。与 `/specify` 相同的 LLM 错误返回 200 约定。 |
-| `GET` | `/profiles` | 列出已安装的智能体及其描述（供仪表盘的智能体描述编辑器和编排器选择器使用）。 |
-| `PATCH` | `/profiles/:name` | 设置或清除智能体的描述（用户编写 —— `description_auto: false`）。返回 `{ok, profile, description}`。 |
-| `POST` | `/profiles/:name/describe-auto` | 通过 `auxiliary.profile_describer` 为智能体生成描述。以 `description_auto: true` 持久化，以便仪表盘可以显示"审查"徽章。 |
-| `GET` | `/orchestration` | 读取 kanban 编排设置（`orchestrator_profile`、`default_assignee`、`auto_decompose`）以及回退后的*解析*有效值。 |
-| `PUT` | `/orchestration` | 在 `config.yaml` 中更新三个编排键中的一个或多个。验证非空智能体名实际存在。 |
-| `POST` | `/links` | 添加依赖关系（`parent_id` → `child_id`） |
-| `DELETE` | `/links?parent_id=…&child_id=…` | 删除依赖关系 |
-| `POST` | `/dispatch?max=…&dry_run=…` | 推动调度器 —— 跳过 60 秒等待 |
-| `GET` | `/config` | 从 `config.yaml` 读取 `dashboard.kanban` 偏好设置 —— `default_tenant`、`lane_by_profile`、`include_archived_by_default`、`render_markdown` |
-| `WS` | `/events?since=<event_id>` | `task_events` 行的实时流 |
+| 方法     | 路径                                      | 用途                                                                                                                                                                                                              |
+| -------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/board?tenant=<name>&include_archived=…` | 按状态列分组的完整看板，加上用于过滤下拉菜单的租户和受让人                                                                                                                                                        |
+| `GET`    | `/tasks/:id`                              | 任务 + 评论 + 事件 + 链接                                                                                                                                                                                         |
+| `POST`   | `/tasks`                                  | 创建（封装 `kanban_db.create_task`，接受 `triage: bool` 和 `parents: [id, …]`）                                                                                                                                   |
+| `PATCH`  | `/tasks/:id`                              | 状态 / 受让人 / 优先级 / 标题 / 正文 / 结果                                                                                                                                                                       |
+| `POST`   | `/tasks/bulk`                             | 对 `ids` 中的每个 id 应用相同的补丁（状态 / 归档 / 受让人 / 优先级）。每个 id 的失败不会中止其他操作                                                                                                              |
+| `POST`   | `/tasks/:id/comments`                     | 追加评论                                                                                                                                                                                                          |
+| `POST`   | `/tasks/:id/specify`                      | 运行分诊规格器 —— 辅助 LLM 充实任务正文并将其从 `triage` 推进到 `todo`。返回 `{ok, task_id, reason, new_title}`；"不在分诊中" / 无辅助客户端 / LLM 错误时 `ok=false` 并附人类可读原因，返回 200 而非 4xx          |
+| `POST`   | `/tasks/:id/decompose`                    | 运行 kanban 分解器 —— 辅助 LLM 生成任务图，辅助函数原子性创建子任务 + 链接根任务 + 翻转 `triage → todo`。返回 `{ok, task_id, reason, fanout, child_ids, new_title}`。与 `/specify` 相同的 LLM 错误返回 200 约定。 |
+| `GET`    | `/profiles`                               | 列出已安装的智能体及其描述（供仪表盘的智能体描述编辑器和编排器选择器使用）。                                                                                                                                      |
+| `PATCH`  | `/profiles/:name`                         | 设置或清除智能体的描述（用户编写 —— `description_auto: false`）。返回 `{ok, profile, description}`。                                                                                                              |
+| `POST`   | `/profiles/:name/describe-auto`           | 通过 `auxiliary.profile_describer` 为智能体生成描述。以 `description_auto: true` 持久化，以便仪表盘可以显示"审查"徽章。                                                                                           |
+| `GET`    | `/orchestration`                          | 读取 kanban 编排设置（`orchestrator_profile`、`default_assignee`、`auto_decompose`）以及回退后的*解析*有效值。                                                                                                    |
+| `PUT`    | `/orchestration`                          | 在 `config.yaml` 中更新三个编排键中的一个或多个。验证非空智能体名实际存在。                                                                                                                                       |
+| `POST`   | `/links`                                  | 添加依赖关系（`parent_id` → `child_id`）                                                                                                                                                                          |
+| `DELETE` | `/links?parent_id=…&child_id=…`           | 删除依赖关系                                                                                                                                                                                                      |
+| `POST`   | `/dispatch?max=…&dry_run=…`               | 推动调度器 —— 跳过 60 秒等待                                                                                                                                                                                      |
+| `GET`    | `/config`                                 | 从 `config.yaml` 读取 `dashboard.kanban` 偏好设置 —— `default_tenant`、`lane_by_profile`、`include_archived_by_default`、`render_markdown`                                                                        |
+| `WS`     | `/events?since=<event_id>`                | `task_events` 行的实时流                                                                                                                                                                                          |
 
 每个处理器都是一个薄封装 —— 插件约 700 行 Python（路由器 + WebSocket 追踪 + 批量处理器 + 配置读取器），不添加任何新的业务逻辑。一个微型 `_conn()` 辅助函数在每次读写时自动初始化 `kanban.db`，因此无论用户是先打开仪表盘、直接访问 REST API，还是运行 `hermes kanban init`，全新安装都能正常工作。
 
@@ -504,10 +505,10 @@ GUI 严格是一个**通过 DB 读取 + 通过 kanban_db 写入**的层，没有
 ```yaml
 dashboard:
   kanban:
-    default_tenant: acme              # 预选租户过滤器
-    lane_by_profile: true             # "按配置文件分组"切换的默认值
+    default_tenant: acme # 预选租户过滤器
+    lane_by_profile: true # "按配置文件分组"切换的默认值
     include_archived_by_default: false
-    render_markdown: true             # 设为 false 则使用纯 <pre> 渲染
+    render_markdown: true # 设为 false 则使用纯 <pre> 渲染
 ```
 
 每个键都是可选的，回退到所示的默认值。
@@ -653,17 +654,17 @@ Gateway 平台有实际的消息长度限制。如果 `/kanban list`、`/kanban 
 
 看板无需任何新原语即可支持以下八种模式：
 
-| 模式 | 形态 | 示例 |
-|---|---|---|
-| **P1 扇出** | N 个同级，相同角色 | "并行研究 5 个角度" |
-| **P2 流水线** | 角色链：侦察 → 编辑 → 写作 | 每日简报组装 |
-| **P3 投票 / 法定人数** | N 个同级 + 1 个聚合器 | 3 个研究员 → 1 个审查者选择 |
-| **P4 长期运行日志** | 相同智能体 + 共享目录 + cron | Obsidian vault |
-| **P5 人工介入** | worker 阻塞 → 用户评论 → 解除阻塞 | 模糊决策 |
-| **P6 `@mention`** | 从文本内联路由 | `@reviewer look at this` |
-| **P7 线程范围工作区** | 线程中的 `/kanban here` | 每项目 gateway 线程 |
-| **P8 批量任务** | 一个智能体，N 个对象 | 50 个社交账号 |
-| **P9 分诊规格器** | 粗略想法 → `triage` → `hermes kanban specify` 扩展正文 → `todo` | "将这个一行描述变成规格化任务" |
+| 模式                   | 形态                                                            | 示例                           |
+| ---------------------- | --------------------------------------------------------------- | ------------------------------ |
+| **P1 扇出**            | N 个同级，相同角色                                              | "并行研究 5 个角度"            |
+| **P2 流水线**          | 角色链：侦察 → 编辑 → 写作                                      | 每日简报组装                   |
+| **P3 投票 / 法定人数** | N 个同级 + 1 个聚合器                                           | 3 个研究员 → 1 个审查者选择    |
+| **P4 长期运行日志**    | 相同智能体 + 共享目录 + cron                                    | Obsidian vault                 |
+| **P5 人工介入**        | worker 阻塞 → 用户评论 → 解除阻塞                               | 模糊决策                       |
+| **P6 `@mention`**      | 从文本内联路由                                                  | `@reviewer look at this`       |
+| **P7 线程范围工作区**  | 线程中的 `/kanban here`                                         | 每项目 gateway 线程            |
+| **P8 批量任务**        | 一个智能体，N 个对象                                            | 50 个社交账号                  |
+| **P9 分诊规格器**      | 粗略想法 → `triage` → `hermes kanban specify` 扩展正文 → `todo` | "将这个一行描述变成规格化任务" |
 
 ## 向后续卡片传递上下文（父任务链接）
 
@@ -822,39 +823,39 @@ hermes kanban runs t_abcd
 
 **生命周期**（关于任务作为逻辑单元发生了什么变化）：
 
-| 类型 | 有效载荷 | 时机 |
-|---|---|---|
-| `created` | `{assignee, status, parents, tenant}` | 任务插入。`run_id` 为 `NULL`。 |
-| `promoted` | — | 因所有父任务达到 `done` 而 `todo → ready`。`run_id` 为 `NULL`。 |
-| `claimed` | `{lock, expires, run_id}` | 调度器原子性认领 `ready` 任务以启动。 |
-| `completed` | `{result_len, summary?}` | Worker 写入 `--result` / `--summary` 且任务达到 `done`。`summary` 是第一行交接（400 字符上限）；完整版本存在于运行行上。如果在从未认领的任务上调用 `complete_task` 并带有交接字段，则合成零持续时间运行，以便 `run_id` 仍然指向某处。 |
-| `blocked` | `{reason}` | Worker 或人类将任务翻转为 `blocked`。在带有 `--reason` 的从未认领任务上调用时合成零持续时间运行。 |
-| `unblocked` | — | `blocked → ready`，手动或通过 `/unblock`。`run_id` 为 `NULL`。 |
-| `archived` | — | 从默认看板中隐藏。如果任务仍在运行，携带作为副作用被回收的运行的 `run_id`。 |
+| 类型        | 有效载荷                              | 时机                                                                                                                                                                                                                                  |
+| ----------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `created`   | `{assignee, status, parents, tenant}` | 任务插入。`run_id` 为 `NULL`。                                                                                                                                                                                                        |
+| `promoted`  | —                                     | 因所有父任务达到 `done` 而 `todo → ready`。`run_id` 为 `NULL`。                                                                                                                                                                       |
+| `claimed`   | `{lock, expires, run_id}`             | 调度器原子性认领 `ready` 任务以启动。                                                                                                                                                                                                 |
+| `completed` | `{result_len, summary?}`              | Worker 写入 `--result` / `--summary` 且任务达到 `done`。`summary` 是第一行交接（400 字符上限）；完整版本存在于运行行上。如果在从未认领的任务上调用 `complete_task` 并带有交接字段，则合成零持续时间运行，以便 `run_id` 仍然指向某处。 |
+| `blocked`   | `{reason}`                            | Worker 或人类将任务翻转为 `blocked`。在带有 `--reason` 的从未认领任务上调用时合成零持续时间运行。                                                                                                                                     |
+| `unblocked` | —                                     | `blocked → ready`，手动或通过 `/unblock`。`run_id` 为 `NULL`。                                                                                                                                                                        |
+| `archived`  | —                                     | 从默认看板中隐藏。如果任务仍在运行，携带作为副作用被回收的运行的 `run_id`。                                                                                                                                                           |
 
 **编辑**（不是转换的人类驱动变更）：
 
-| 类型 | 有效载荷 | 时机 |
-|---|---|---|
-| `assigned` | `{assignee}` | 受让人更改（包括取消分配）。 |
-| `edited` | `{fields}` | 标题或正文更新。 |
-| `reprioritized` | `{priority}` | 优先级更改。 |
-| `status` | `{status}` | 仪表盘拖放直接写入状态（例如 `todo → ready`）。从 `running` 拖走时携带被回收运行的 `run_id`；否则 `run_id` 为 NULL。 |
+| 类型            | 有效载荷     | 时机                                                                                                                 |
+| --------------- | ------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `assigned`      | `{assignee}` | 受让人更改（包括取消分配）。                                                                                         |
+| `edited`        | `{fields}`   | 标题或正文更新。                                                                                                     |
+| `reprioritized` | `{priority}` | 优先级更改。                                                                                                         |
+| `status`        | `{status}`   | 仪表盘拖放直接写入状态（例如 `todo → ready`）。从 `running` 拖走时携带被回收运行的 `run_id`；否则 `run_id` 为 NULL。 |
 
 **Worker 遥测**（关于执行过程，而非逻辑任务）：
 
-| 类型 | 有效载荷 | 时机 |
-|---|---|---|
-| `spawned` | `{pid}` | 调度器成功启动 worker 进程。 |
-| `heartbeat` | `{note?}` | Worker 在长时间操作期间调用 `hermes kanban heartbeat $TASK` 发出存活信号。 |
-| `reclaimed` | `{stale_lock}` | 认领 TTL 在完成前过期；任务返回 `ready`。 |
-| `crashed` | `{pid, claimer}` | Worker PID 不再存活但 TTL 尚未过期。 |
-| `timed_out` | `{pid, elapsed_seconds, limit_seconds, sigkill}` | 超过 `max_runtime_seconds`；调度器发送 SIGTERM（5 秒宽限后发送 SIGKILL）并重新排队。 |
-| `stale` | `{elapsed_seconds, last_heartbeat_at, heartbeat_age_seconds, timeout_seconds, pid, terminated}` | 任务运行时间超过 `kanban.dispatch_stale_timeout_seconds`（默认 4 小时）**且**最近一小时内没有 `kanban_heartbeat`。调度器向本地 worker（如有）发送 SIGTERM，将任务重置为 `ready` 重新调度。**不**增加失败计数器（stale 是调度器端的缺席检测，不是 worker 故障）。运行长时间操作的 Worker 应至少每小时调用一次 `kanban_heartbeat` 以避免此情况。 |
-| `respawn_guarded` | `{reason}` | 调度器拒绝在本 tick 重新启动此就绪或待审查任务。原因：`infrastructure_cooldown`（主机拒绝了上次启动 —— 没有可安全重启的 systemd scope —— 且冷却期未过；从不计入卡片失败）、`rate_limit_cooldown`（上次运行遇到配额墙；同一冷却期，从不计入）、`blocker_auth`（最近一次已结束的运行（若没有，则为卡片的上次失败）记录了配额/认证/429 错误，且尚未被清除；崩溃和速率限制重新排队不计入。该状态不会自动过期：当更新的运行结束且未记录此类错误（错误为 NULL 的启动失败、超时或放弃运行仍会回退到上次失败），或该标记被完成、对已阻塞或已排期卡片执行 `unblock`、手动 reclaim 或改派给其他智能体清除时才会解除）、`recent_success`（仅就绪队列：最近一小时内有完成的运行 —— 在重新运行前等待审查）、`active_pr`（仅就绪队列：最近的评论中出现 GitHub PR URL —— 先前的 worker 已经打开了 PR）。任务保持在原队列；下一个 tick 有另一次启动机会。被拦截的 tick 不算失败：`consecutive_failures` 和 `gave_up` 熔断器只在真实的启动或运行失败时推进。 |
-| `spawn_failed` | `{error, failures}` | 一次启动尝试失败（PATH 缺失、工作区无法挂载等）。计数器递增；任务返回 `ready` 重试。 |
-| `protocol_violation` | `{pid, claimer, exit_code}` | Worker 在任务仍处于 `running` 状态时成功退出，通常是因为它回答了问题而没有调用 `kanban_complete` 或 `kanban_block`。调度器还会立即发出 `gave_up` 并自动阻塞，而不是重试。 |
-| `gave_up` | `{failures, effective_limit, limit_source, error}` | N 次连续不成功尝试后熔断器触发。任务以最后一个错误自动阻塞。有效限制解析为任务 `max_retries`，然后是调度器 `failure_limit` / `kanban.failure_limit`，然后是内置默认值。 |
+| 类型                 | 有效载荷                                                                                        | 时机                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `spawned`            | `{pid}`                                                                                         | 调度器成功启动 worker 进程。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `heartbeat`          | `{note?}`                                                                                       | Worker 在长时间操作期间调用 `hermes kanban heartbeat $TASK` 发出存活信号。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `reclaimed`          | `{stale_lock}`                                                                                  | 认领 TTL 在完成前过期；任务返回 `ready`。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `crashed`            | `{pid, claimer}`                                                                                | Worker PID 不再存活但 TTL 尚未过期。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `timed_out`          | `{pid, elapsed_seconds, limit_seconds, sigkill}`                                                | 超过 `max_runtime_seconds`；调度器发送 SIGTERM（5 秒宽限后发送 SIGKILL）并重新排队。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `stale`              | `{elapsed_seconds, last_heartbeat_at, heartbeat_age_seconds, timeout_seconds, pid, terminated}` | 任务运行时间超过 `kanban.dispatch_stale_timeout_seconds`（默认 4 小时）**且**最近一小时内没有 `kanban_heartbeat`。调度器向本地 worker（如有）发送 SIGTERM，将任务重置为 `ready` 重新调度。**不**增加失败计数器（stale 是调度器端的缺席检测，不是 worker 故障）。运行长时间操作的 Worker 应至少每小时调用一次 `kanban_heartbeat` 以避免此情况。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `respawn_guarded`    | `{reason}`                                                                                      | 调度器拒绝在本 tick 重新启动此就绪或待审查任务。原因：`infrastructure_cooldown`（主机拒绝了上次启动 —— 没有可安全重启的 systemd scope —— 且冷却期未过；从不计入卡片失败）、`rate_limit_cooldown`（上次运行遇到配额墙；同一冷却期，从不计入）、`blocker_auth`（最近一次已结束的运行（若没有，则为卡片的上次失败）记录了配额/认证/429 错误，且尚未被清除；崩溃和速率限制重新排队不计入。该状态不会自动过期：当更新的运行结束且未记录此类错误（错误为 NULL 的启动失败、超时或放弃运行仍会回退到上次失败），或该标记被完成、对已阻塞或已排期卡片执行 `unblock`、手动 reclaim 或改派给其他智能体清除时才会解除）、`recent_success`（仅就绪队列：最近一小时内有完成的运行 —— 在重新运行前等待审查）、`active_pr`（仅就绪队列：最近的评论中出现 GitHub PR URL —— 先前的 worker 已经打开了 PR）。任务保持在原队列；下一个 tick 有另一次启动机会。被拦截的 tick 不算失败：`consecutive_failures` 和 `gave_up` 熔断器只在真实的启动或运行失败时推进。 |
+| `spawn_failed`       | `{error, failures}`                                                                             | 一次启动尝试失败（PATH 缺失、工作区无法挂载等）。计数器递增；任务返回 `ready` 重试。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `protocol_violation` | `{pid, claimer, exit_code}`                                                                     | Worker 在任务仍处于 `running` 状态时成功退出，通常是因为它回答了问题而没有调用 `kanban_complete` 或 `kanban_block`。调度器还会立即发出 `gave_up` 并自动阻塞，而不是重试。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `gave_up`            | `{failures, effective_limit, limit_source, error}`                                              | N 次连续不成功尝试后熔断器触发。任务以最后一个错误自动阻塞。有效限制解析为任务 `max_retries`，然后是调度器 `failure_limit` / `kanban.failure_limit`，然后是内置默认值。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 `hermes kanban tail <id>` 显示单个任务的这些事件。`hermes kanban watch` 在整个看板范围内流式传输它们。
 

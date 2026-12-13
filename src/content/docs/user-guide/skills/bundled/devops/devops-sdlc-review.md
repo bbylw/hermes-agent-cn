@@ -12,15 +12,15 @@ description: "审查 Kanban 交接并路由已验证的结果"
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Bundled (installed by default) |
-| Path | `skills/devops/sdlc-review` |
-| Version | `1.1.0` |
-| Author | Jakub Wolniewicz (@frizikk) + Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `kanban`, `review`, `quality`, `verification` |
+|           |                                               |
+| --------- | --------------------------------------------- |
+| Source    | Bundled (installed by default)                |
+| Path      | `skills/devops/sdlc-review`                   |
+| Version   | `1.1.0`                                       |
+| Author    | Jakub Wolniewicz (@frizikk) + Hermes Agent    |
+| License   | MIT                                           |
+| Platforms | linux, macos, windows                         |
+| Tags      | `kanban`, `review`, `quality`, `verification` |
 
 ## Reference: full SKILL.md
 
@@ -60,11 +60,11 @@ The following is the complete skill definition that Hermes loads when this skill
 
 ## Quick Reference
 
-| 裁决 | 何时 | 最终动作 |
-|---|---|---|
-| 批准 | 验收标准与验证通过 | `kanban_complete` |
-| 要求修改 | 仍有可纠正的实现缺陷 | `kanban_comment`，然后 `kanban_request_changes` |
-| 上报 | 需要人类决策或外部前提 | `kanban_block` |
+| 裁决     | 何时                   | 最终动作                                        |
+| -------- | ---------------------- | ----------------------------------------------- |
+| 批准     | 验收标准与验证通过     | `kanban_complete`                               |
+| 要求修改 | 仍有可纠正的实现缺陷   | `kanban_comment`，然后 `kanban_request_changes` |
+| 上报     | 需要人类决策或外部前提 | `kanban_block`                                  |
 
 要求修改的转移会把任务交还给其原始实现者。当该实现者再次请求审查而未指定审查者时，持久化的审查者来源信息会把复审路由回同一审查者画像。
 
@@ -74,11 +74,11 @@ The following is the complete skill definition that Hermes loads when this skill
 
 根据任务记录已提供的历史确定当前轮次：统计你的工作上下文中 "Prior attempts on this task" 部分的 `changes_requested` 条目数量（也可在 `kanban_show` 中作为先前运行看到）。当前审查轮次是该数量加一。因此第 1 轮显示零个 `changes_requested` 尝试；第 2 轮显示一个；依此类推。
 
-| 轮次 | 视角 | 如何应用 |
-|---|---|---|
-| 1 | 产物 | 在实现者摘要之前冷读 diff 或交付物。形成独立判断，然后与交接叙述对比，并调查每一个不匹配。 |
-| 2 | 执行 | 检出工作并实际运行它，通过 `terminal`：构建、测试并亲自验证报告的行为。用经验验证每个交接声明，而不是重新读取产物。 |
-| 3+ | 契约 | 重新阅读原始任务正文和验收标准，然后严格对照它们审计交付物。同时验证每个先前 `kanban_request_changes` 轮次中的每一项确实落地。 |
+| 轮次 | 视角 | 如何应用                                                                                                                       |
+| ---- | ---- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 1    | 产物 | 在实现者摘要之前冷读 diff 或交付物。形成独立判断，然后与交接叙述对比，并调查每一个不匹配。                                     |
+| 2    | 执行 | 检出工作并实际运行它，通过 `terminal`：构建、测试并亲自验证报告的行为。用经验验证每个交接声明，而不是重新读取产物。            |
+| 3+   | 契约 | 重新阅读原始任务正文和验收标准，然后严格对照它们审计交付物。同时验证每个先前 `kanban_request_changes` 轮次中的每一项确实落地。 |
 
 Procedure 部分的基础职责在每一轮都适用；视角决定你领先并最重视的检查。
 

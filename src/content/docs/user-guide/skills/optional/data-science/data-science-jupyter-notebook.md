@@ -12,15 +12,15 @@ description: "通过实时 Jupyter 内核进行迭代式 Python 开发（hamelnb
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 可选 — 通过 `hermes skills install official/data-science/jupyter-notebook` 安装 |
-| 路径 | `optional-skills/data-science/jupyter-notebook` |
-| 版本 | `1.0.0` |
-| 作者 | Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `jupyter`, `notebook`, `repl`, `data-science`, `exploration`, `iterative` |
+|        |                                                                                 |
+| ------ | ------------------------------------------------------------------------------- |
+| 来源   | 可选 — 通过 `hermes skills install official/data-science/jupyter-notebook` 安装 |
+| 路径   | `optional-skills/data-science/jupyter-notebook`                                 |
+| 版本   | `1.0.0`                                                                         |
+| 作者   | Hermes Agent                                                                    |
+| 许可证 | MIT                                                                             |
+| 平台   | linux, macos, windows                                                           |
+| 标签   | `jupyter`, `notebook`, `repl`, `data-science`, `exploration`, `iterative`       |
 
 ## 参考：完整 SKILL.md
 
@@ -34,11 +34,11 @@ description: "通过实时 Jupyter 内核进行迭代式 Python 开发（hamelnb
 
 ## 何时使用本 Skill 与其他工具
 
-| 工具 | 使用场景 |
-|------|----------|
-| **本 skill** | 迭代式探索、跨步骤保持状态、数据科学、机器学习、"试试看再检查" |
+| 工具           | 使用场景                                                           |
+| -------------- | ------------------------------------------------------------------ |
+| **本 skill**   | 迭代式探索、跨步骤保持状态、数据科学、机器学习、"试试看再检查"     |
 | `execute_code` | 需要访问 Hermes 工具（web_search、文件操作）的一次性脚本。无状态。 |
-| `terminal` | Shell 命令、构建、安装、git、进程管理 |
+| `terminal`     | Shell 命令、构建、安装、git、进程管理                              |
 
 **经验法则：** 如果你会为某个任务打开 Jupyter notebook，就使用本 skill。
 
@@ -51,11 +51,13 @@ description: "通过实时 Jupyter 内核进行迭代式 Python 开发（hamelnb
 ## 设置
 
 hamelnb 脚本位置：
+
 ```
 SCRIPT="$HOME/.agent-skills/hamelnb/skills/jupyter-live-kernel/scripts/jupyter_live_kernel.py"
 ```
 
 如果尚未克隆：
+
 ```
 git clone https://github.com/hamelsmu/hamelnb.git ~/.agent-skills/hamelnb
 ```
@@ -63,11 +65,13 @@ git clone https://github.com/hamelsmu/hamelnb.git ~/.agent-skills/hamelnb
 ### 启动 JupyterLab
 
 检查是否已有服务器在运行：
+
 ```
 uv run "$SCRIPT" servers
 ```
 
 如果未找到服务器，启动一个：
+
 ```
 jupyter-lab --no-browser --port=8888 --notebook-dir=$HOME/notebooks \
   --IdentityProvider.token='' --ServerApp.password='' > /tmp/jupyter.log 2>&1 &
@@ -79,10 +83,13 @@ sleep 3
 ### 为 REPL 使用创建 Notebook
 
 如果你只需要一个 REPL（无需现有 notebook），创建一个最小化的 notebook 文件：
+
 ```
 mkdir -p ~/notebooks
 ```
+
 写入一个包含一个空代码单元格的最小 .ipynb JSON 文件，然后通过 Jupyter REST API 启动一个内核会话：
+
 ```
 curl -s -X POST http://127.0.0.1:8888/api/sessions \
   -H "Content-Type: application/json" \
@@ -109,6 +116,7 @@ uv run "$SCRIPT" execute --path <notebook.ipynb> --code '<python code>' --compac
 状态在多次 execute 调用之间持久保留。变量、导入、对象均会保留。
 
 多行代码可使用 `$'...'` 引号语法：
+
 ```
 uv run "$SCRIPT" execute --path scratch.ipynb --code $'import os\nfiles = os.listdir(".")\nprint(f"Found {len(files)} files")' --compact
 ```

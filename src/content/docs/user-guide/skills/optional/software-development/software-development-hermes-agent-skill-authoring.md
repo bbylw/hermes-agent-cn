@@ -12,15 +12,15 @@ Author in-repo SKILL.md files: frontmatter and structure.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/software-development/hermes-agent-skill-authoring` |
-| Path | `optional-skills/software-development/hermes-agent-skill-authoring` |
-| Version | `2.0.0` |
-| Author | Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `skills`, `authoring`, `hermes-agent`, `conventions`, `skill-md` |
+|                |                                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/software-development/hermes-agent-skill-authoring`    |
+| Path           | `optional-skills/software-development/hermes-agent-skill-authoring`                                           |
+| Version        | `2.0.0`                                                                                                       |
+| Author         | Hermes Agent                                                                                                  |
+| License        | MIT                                                                                                           |
+| Platforms      | linux, macos, windows                                                                                         |
+| Tags           | `skills`, `authoring`, `hermes-agent`, `conventions`, `skill-md`                                              |
 | Related skills | [`requesting-code-review`](../../bundled/software-development/software-development-requesting-code-review.md) |
 
 ## Reference: full SKILL.md
@@ -73,12 +73,12 @@ Repo-standard shape (all fields expected, even where the validator doesn't enfor
 
 ```yaml
 ---
-name: my-skill-name               # lowercase, hyphens, ≤64 chars (MAX_NAME_LENGTH)
+name: my-skill-name # lowercase, hyphens, ≤64 chars (MAX_NAME_LENGTH)
 description: Concise capability statement, under sixty chars.
-version: 0.1.0                    # semver; new skills start at 0.1.0
+version: 0.1.0 # semver; new skills start at 0.1.0
 author: Real Name (github-handle), Hermes Agent
 license: MIT
-platforms: [linux, macos, windows]   # audit, don't guess — see Platform Gating
+platforms: [linux, macos, windows] # audit, don't guess — see Platform Gating
 metadata:
   hermes:
     tags: [Short, Descriptive, Tags]
@@ -112,14 +112,15 @@ Bad: `Use when a user asks to monitor named competitors or companies for product
 
 `platforms:` gates loading by host OS. Set it from what the skill's prose and scripts actually invoke:
 
-| Skill uses only… | `platforms:` |
-|---|---|
-| Hermes tools + stdlib Python + cross-platform CLIs | `[linux, macos, windows]` |
-| bash pipelines, `grep`/`awk`/`sed` chains, heredocs | `[linux, macos]` |
-| `osascript`, `defaults`, `pmset` | `[macos]` |
-| `apt`/`systemctl`/`/proc` | `[linux]` |
+| Skill uses only…                                    | `platforms:`              |
+| --------------------------------------------------- | ------------------------- |
+| Hermes tools + stdlib Python + cross-platform CLIs  | `[linux, macos, windows]` |
+| bash pipelines, `grep`/`awk`/`sed` chains, heredocs | `[linux, macos]`          |
+| `osascript`, `defaults`, `pmset`                    | `[macos]`                 |
+| `apt`/`systemctl`/`/proc`                           | `[linux]`                 |
 
 <!-- no-tmp: ok — names the anti-pattern skill authors must avoid -->
+
 POSIX-only signals to search for in `scripts/`: `fcntl`, `termios`, `pty`, `os.fork`, `os.killpg`, `signal.SIGKILL`, `os.kill(pid, 0)` liveness checks, hardcoded `/tmp` `/proc` `/etc`. Default posture: fix cross-platform first (`tempfile.gettempdir()`, `pathlib.Path`, `psutil.pid_exists`); gate narrower only when the dependency is genuinely platform-bound, and say why in `## Pitfalls`.
 
 ## Size Limits

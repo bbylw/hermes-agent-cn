@@ -14,20 +14,20 @@ hermes profile <subcommand>
 
 管理智能体的顶级命令。不带子命令运行 `hermes profile` 将显示帮助信息。
 
-| 子命令 | 描述 |
-|------------|-------------|
-| `list` | 列出所有智能体。 |
-| `use` | 设置当前活跃（默认）智能体。 |
-| `create` | 创建新智能体。 |
-| `delete` | 删除智能体。 |
-| `show` | 显示智能体详情。 |
-| `alias` | 重新生成智能体的 shell alias。 |
-| `rename` | 重命名智能体。 |
-| `export` | 将智能体导出为 tar.gz 归档文件。 |
-| `import` | 从 tar.gz 归档文件导入智能体。 |
+| 子命令    | 描述                                                                                                 |
+| --------- | ---------------------------------------------------------------------------------------------------- |
+| `list`    | 列出所有智能体。                                                                                     |
+| `use`     | 设置当前活跃（默认）智能体。                                                                         |
+| `create`  | 创建新智能体。                                                                                       |
+| `delete`  | 删除智能体。                                                                                         |
+| `show`    | 显示智能体详情。                                                                                     |
+| `alias`   | 重新生成智能体的 shell alias。                                                                       |
+| `rename`  | 重命名智能体。                                                                                       |
+| `export`  | 将智能体导出为 tar.gz 归档文件。                                                                     |
+| `import`  | 从 tar.gz 归档文件导入智能体。                                                                       |
 | `install` | 从 git URL 或本地目录安装智能体发行版。参见 [智能体发行版](../user-guide/profile-distributions.md)。 |
-| `update` | 重新拉取发行版管理的智能体并重新应用其 bundle。 |
-| `info` | 显示智能体的发行版元数据（来源 URL、commit、最后更新时间）。 |
+| `update`  | 重新拉取发行版管理的智能体并重新应用其 bundle。                                                      |
+| `info`    | 显示智能体的发行版元数据（来源 URL、commit、最后更新时间）。                                         |
 
 ## `hermes profile list`
 
@@ -57,8 +57,8 @@ hermes profile use <name>
 
 将 `<name>` 设为活跃智能体。此后所有 `hermes` 命令（不带 `-p`）都将使用该智能体。
 
-| 参数 | 描述 |
-|----------|-------------|
+| 参数     | 描述                                                  |
+| -------- | ----------------------------------------------------- |
 | `<name>` | 要激活的智能体名称。使用 `default` 可返回基础智能体。 |
 
 **示例：**
@@ -76,15 +76,15 @@ hermes profile create <name> [options]
 
 创建新智能体。
 
-| 参数 / 选项 | 描述 |
-|-------------------|-------------|
-| `<name>` | 新智能体的名称。必须是合法的目录名（字母数字、连字符、下划线）。 |
-| `--clone` | 从当前智能体复制 `config.yaml`、`.env`、`SOUL.md` 和 skills。 |
-| `--clone-all` | 从当前智能体复制所有内容（config、memories、skills、cron、plugins）。会排除每个智能体自己的历史数据：sessions、`state.db`、backups、state-snapshots、checkpoints。 |
-| `--clone-from <profile>` | 从指定智能体克隆 config/skills/SOUL，而非当前智能体。除非与 `--clone-all` 配合使用，否则会隐含 `--clone`。 |
-| `--no-alias` | 跳过 wrapper 脚本创建。 |
-| `--description "<text>"` | 一到两句话描述该智能体的用途。供 kanban 编排器根据角色而非仅凭智能体名称来路由任务。可跳过，稍后通过 `hermes profile describe` 添加。持久化保存在 `<profile_dir>/profile.yaml` 中。 |
-| `--no-skills` | 创建一个**空** 智能体，不启用任何内置 skill。会在智能体目录中写入 `.no-bundled-skills` 标记，使后续 `hermes update` 不再重新植入内置 skill 集，且拒绝与 `--clone`、`--clone-from` 或 `--clone-all` 组合使用（因为这些选项会复制 skill）。适用于不应继承完整 skill 目录的窄化编排器智能体或沙箱智能体。 |
+| 参数 / 选项              | 描述                                                                                                                                                                                                                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `<name>`                 | 新智能体的名称。必须是合法的目录名（字母数字、连字符、下划线）。                                                                                                                                                                                                                                       |
+| `--clone`                | 从当前智能体复制 `config.yaml`、`.env`、`SOUL.md` 和 skills。                                                                                                                                                                                                                                          |
+| `--clone-all`            | 从当前智能体复制所有内容（config、memories、skills、cron、plugins）。会排除每个智能体自己的历史数据：sessions、`state.db`、backups、state-snapshots、checkpoints。                                                                                                                                     |
+| `--clone-from <profile>` | 从指定智能体克隆 config/skills/SOUL，而非当前智能体。除非与 `--clone-all` 配合使用，否则会隐含 `--clone`。                                                                                                                                                                                             |
+| `--no-alias`             | 跳过 wrapper 脚本创建。                                                                                                                                                                                                                                                                                |
+| `--description "<text>"` | 一到两句话描述该智能体的用途。供 kanban 编排器根据角色而非仅凭智能体名称来路由任务。可跳过，稍后通过 `hermes profile describe` 添加。持久化保存在 `<profile_dir>/profile.yaml` 中。                                                                                                                    |
+| `--no-skills`            | 创建一个**空** 智能体，不启用任何内置 skill。会在智能体目录中写入 `.no-bundled-skills` 标记，使后续 `hermes update` 不再重新植入内置 skill 集，且拒绝与 `--clone`、`--clone-from` 或 `--clone-all` 组合使用（因为这些选项会复制 skill）。适用于不应继承完整 skill 目录的窄化编排器智能体或沙箱智能体。 |
 
 创建智能体 **不会**将该智能体目录设为终端命令的默认项目/工作目录。如需让某个智能体从特定项目目录启动，请在该智能体的 `config.yaml` 中设置 `terminal.cwd`。
 
@@ -117,13 +117,13 @@ hermes profile describe [<name>] [options]
 
 不带任何标志时，打印当前描述（若为空则显示 `(no description set for '<name>')`）。
 
-| 参数 / 选项 | 描述 |
-|-------------------|-------------|
-| `<name>` | 要描述的智能体。除非使用 `--all --auto`，否则必填。 |
-| `--text "<text>"` | 将描述设置为此精确文本（用户编写）。覆盖已有描述。 |
-| `--auto` | 通过辅助 LLM 自动生成 1-2 句描述，依据为该智能体已安装的 skill、配置的模型和名称。在 `config.yaml` 的 `auxiliary.profile_describer` 下配置模型。自动生成的描述会标记 `description_auto: true`，以便 dashboard 标记供审查。 |
-| `--overwrite` | 与 `--auto` 配合使用时，也替换用户编写的描述（默认：跳过已明确设置描述的智能体）。 |
-| `--all` | 与 `--auto` 配合使用时，扫描所有缺少描述的智能体。 |
+| 参数 / 选项       | 描述                                                                                                                                                                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<name>`          | 要描述的智能体。除非使用 `--all --auto`，否则必填。                                                                                                                                                                        |
+| `--text "<text>"` | 将描述设置为此精确文本（用户编写）。覆盖已有描述。                                                                                                                                                                         |
+| `--auto`          | 通过辅助 LLM 自动生成 1-2 句描述，依据为该智能体已安装的 skill、配置的模型和名称。在 `config.yaml` 的 `auxiliary.profile_describer` 下配置模型。自动生成的描述会标记 `description_auto: true`，以便 dashboard 标记供审查。 |
+| `--overwrite`     | 与 `--auto` 配合使用时，也替换用户编写的描述（默认：跳过已明确设置描述的智能体）。                                                                                                                                         |
+| `--all`           | 与 `--auto` 配合使用时，扫描所有缺少描述的智能体。                                                                                                                                                                         |
 
 **示例：**
 
@@ -149,10 +149,10 @@ hermes profile delete <name> [options]
 
 删除智能体并移除其 shell alias。
 
-| 参数 / 选项 | 描述 |
-|-------------------|-------------|
-| `<name>` | 要删除的智能体。 |
-| `--yes`, `-y` | 跳过确认提示。 |
+| 参数 / 选项   | 描述             |
+| ------------- | ---------------- |
+| `<name>`      | 要删除的智能体。 |
+| `--yes`, `-y` | 跳过确认提示。   |
 
 **示例：**
 
@@ -175,8 +175,8 @@ hermes profile show <name>
 
 此处显示的是智能体的 Hermes 主目录，而非终端工作目录。终端命令从 `terminal.cwd` 启动（或在本地后端 `cwd: "."` 时从启动目录启动）。
 
-| 参数 | 描述 |
-|----------|-------------|
+| 参数     | 描述             |
+| -------- | ---------------- |
 | `<name>` | 要查看的智能体。 |
 
 **示例：**
@@ -201,10 +201,10 @@ hermes profile alias <name> [options]
 
 重新生成位于 `~/.local/bin/<name>` 的 shell alias 脚本。适用于 alias 被意外删除，或移动 Hermes 安装目录后需要更新的情况。
 
-| 参数 / 选项 | 描述 |
-|-------------------|-------------|
-| `<name>` | 要创建/更新 alias 的智能体。 |
-| `--remove` | 移除 wrapper 脚本而非创建。 |
+| 参数 / 选项      | 描述                                    |
+| ---------------- | --------------------------------------- |
+| `<name>`         | 要创建/更新 alias 的智能体。            |
+| `--remove`       | 移除 wrapper 脚本而非创建。             |
 | `--name <alias>` | 自定义 alias 名称（默认：智能体名称）。 |
 
 **示例：**
@@ -228,10 +228,10 @@ hermes profile rename <old-name> <new-name>
 
 重命名智能体，同时更新目录和 shell alias。以旧名称安装的网关服务（`hermes -p <old-name> gateway install`）无论网关是否在运行都会被移除，因为它会在下次登录时启动旧名称；请用 `hermes -p <new-name> gateway install` 重新安装。在 Docker 镜像内，s6 网关槽位会迁移到新名称。
 
-| 参数 | 描述 |
-|----------|-------------|
+| 参数         | 描述             |
+| ------------ | ---------------- |
 | `<old-name>` | 当前智能体名称。 |
-| `<new-name>` | 新智能体名称。 |
+| `<new-name>` | 新智能体名称。   |
 
 **示例：**
 
@@ -249,9 +249,9 @@ hermes profile export <name> [options]
 
 将智能体导出为压缩的 tar.gz 归档文件。
 
-| 参数 / 选项 | 描述 |
-|-------------------|-------------|
-| `<name>` | 要导出的智能体。 |
+| 参数 / 选项             | 描述                                    |
+| ----------------------- | --------------------------------------- |
+| `<name>`                | 要导出的智能体。                        |
 | `-o`, `--output <path>` | 输出文件路径（默认：`<name>.tar.gz`）。 |
 
 **示例：**
@@ -271,9 +271,9 @@ hermes profile import <archive> [options]
 
 从 tar.gz 归档文件导入智能体。
 
-| 参数 / 选项 | 描述 |
-|-------------------|-------------|
-| `<archive>` | 要导入的 tar.gz 归档文件路径。 |
+| 参数 / 选项     | 描述                                         |
+| --------------- | -------------------------------------------- |
+| `<archive>`     | 要导入的 tar.gz 归档文件路径。               |
 | `--name <name>` | 导入后的智能体名称（默认：从归档文件推断）。 |
 
 **示例：**
@@ -309,13 +309,13 @@ hermes profile install <source> [--name <name>] [--alias] [--force] [--yes]
 
 从 git URL 或本地目录安装智能体发行版。
 
-| 选项 | 描述 |
-|--------|-------------|
-| `<source>` | Git URL（`github.com/user/repo`、`https://...`、`git@...`、`ssh://`、`git://`）或包含 `distribution.yaml` 的本地目录根路径。 |
-| `--name NAME` | 覆盖 manifest 中的智能体名称。 |
-| `--alias` | 同时创建 shell wrapper（例如 `telemetry` → `hermes -p telemetry`）。 |
-| `--force` | 覆盖同名的已有智能体。用户数据仍会保留。 |
-| `-y`, `--yes` | 跳过 manifest 预览确认提示。 |
+| 选项          | 描述                                                                                                                         |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `<source>`    | Git URL（`github.com/user/repo`、`https://...`、`git@...`、`ssh://`、`git://`）或包含 `distribution.yaml` 的本地目录根路径。 |
+| `--name NAME` | 覆盖 manifest 中的智能体名称。                                                                                               |
+| `--alias`     | 同时创建 shell wrapper（例如 `telemetry` → `hermes -p telemetry`）。                                                         |
+| `--force`     | 覆盖同名的已有智能体。用户数据仍会保留。                                                                                     |
+| `-y`, `--yes` | 跳过 manifest 预览确认提示。                                                                                                 |
 
 安装程序会显示 manifest、列出所需的环境变量，并在询问确认前提示 cron 任务信息。所需环境变量会写入 `.env.EXAMPLE` 文件，复制为 `.env` 后填写即可。
 
@@ -388,8 +388,8 @@ env_requires:
     description: "Memory graph URL"
     required: false
     default: "http://127.0.0.1:8000/sse"
-distribution_owned:   # optional; defaults to SOUL.md, config.yaml,
-                      #   mcp.json, skills/, cron/, distribution.yaml
+distribution_owned: # optional; defaults to SOUL.md, config.yaml,
+  #   mcp.json, skills/, cron/, distribution.yaml
   - SOUL.md
   - skills/compliance/
   - cron/
@@ -418,8 +418,8 @@ hermes --profile <name> <command> [options]
 
 全局标志，用于在不更改默认智能体的情况下，在指定智能体下运行任意 Hermes 命令。仅在该命令执行期间覆盖活跃智能体。
 
-| 选项 | 描述 |
-|--------|-------------|
+| 选项                            | 描述                   |
+| ------------------------------- | ---------------------- |
 | `-p <name>`, `--profile <name>` | 本次命令使用的智能体。 |
 
 **示例：**
@@ -439,8 +439,8 @@ hermes completion <shell>
 
 生成 shell 补全脚本。包含对智能体名称和智能体子命令的补全。
 
-| 参数 | 描述 |
-|----------|-------------|
+| 参数      | 描述                                              |
+| --------- | ------------------------------------------------- |
 | `<shell>` | 要生成补全脚本的 shell：`bash`、`zsh` 或 `fish`。 |
 
 **示例：**
@@ -456,6 +456,7 @@ source ~/.bashrc
 ```
 
 安装后，Tab 补全适用于：
+
 - `hermes profile <TAB>` — 子命令（list、use、create 等）
 - `hermes profile use <TAB>` — 智能体名称
 - `hermes -p <TAB>` — 智能体名称

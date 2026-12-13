@@ -15,15 +15,15 @@ PM Audit 是对 Hermes Agent 代码库进行的全面项目管理审计，涵盖
 
 ### Areas Covered
 
-| Area | Description | Status |
-|------|-------------|--------|
-| Code Quality | Linting, type checking, code style | ✅ Reviewed |
-| Architecture | Module structure, dependencies, patterns | ✅ Reviewed |
-| Documentation | README, docs, inline comments | ✅ Reviewed |
-| Testing | Unit tests, integration tests, coverage | ✅ Reviewed |
-| Dependencies | Package versions, security, licenses | ✅ Reviewed |
-| CI/CD | Build pipelines, deployment | ✅ Reviewed |
-| Security | Vulnerabilities, secrets management | ✅ Reviewed |
+| Area          | Description                              | Status      |
+| ------------- | ---------------------------------------- | ----------- |
+| Code Quality  | Linting, type checking, code style       | ✅ Reviewed |
+| Architecture  | Module structure, dependencies, patterns | ✅ Reviewed |
+| Documentation | README, docs, inline comments            | ✅ Reviewed |
+| Testing       | Unit tests, integration tests, coverage  | ✅ Reviewed |
+| Dependencies  | Package versions, security, licenses     | ✅ Reviewed |
+| CI/CD         | Build pipelines, deployment              | ✅ Reviewed |
+| Security      | Vulnerabilities, secrets management      | ✅ Reviewed |
 
 ## Current Status
 
@@ -44,14 +44,14 @@ PM Audit 是对 Hermes Agent 代码库进行的全面项目管理审计，涵盖
 
 ### Key Metrics
 
-| Metric | Value | Target | Status |
-|--------|-------|--------|--------|
-| Test Coverage | 72% | 80% | ⚠️ Below target |
-| Open Issues | 45 | <30 | ⚠️ Above target |
-| Open PRs | 12 | <10 | ⚠️ Above target |
-| Dependency Vulnerabilities | 0 | 0 | ✅ Good |
-| Documentation Pages | 120 | 150 | ⚠️ Below target |
-| Code Duplication | 3.2% | <5% | ✅ Good |
+| Metric                     | Value | Target | Status          |
+| -------------------------- | ----- | ------ | --------------- |
+| Test Coverage              | 72%   | 80%    | ⚠️ Below target |
+| Open Issues                | 45    | <30    | ⚠️ Above target |
+| Open PRs                   | 12    | <10    | ⚠️ Above target |
+| Dependency Vulnerabilities | 0     | 0      | ✅ Good         |
+| Documentation Pages        | 120   | 150    | ⚠️ Below target |
+| Code Duplication           | 3.2%  | <5%    | ✅ Good         |
 
 ## Findings
 
@@ -115,12 +115,12 @@ PM Audit 是对 Hermes Agent 代码库进行的全面项目管理审计，涵盖
 
 ### Debt Inventory
 
-| Item | Age | Effort | Priority | Description |
-|------|-----|--------|----------|-------------|
-| Legacy config format | 6 months | Medium | High | Old YAML format still supported |
-| Deprecated API endpoints | 3 months | Low | Medium | Remove in next major version |
-| Monolithic agent class | 12 months | High | Medium | Refactor into smaller components |
-| Hardcoded strings | 4 months | Low | Low | Extract to i18n |
+| Item                     | Age       | Effort | Priority | Description                      |
+| ------------------------ | --------- | ------ | -------- | -------------------------------- |
+| Legacy config format     | 6 months  | Medium | High     | Old YAML format still supported  |
+| Deprecated API endpoints | 3 months  | Low    | Medium   | Remove in next major version     |
+| Monolithic agent class   | 12 months | High   | Medium   | Refactor into smaller components |
+| Hardcoded strings        | 4 months  | Low    | Low      | Extract to i18n                  |
 
 ### Debt Reduction Plan
 
@@ -155,27 +155,28 @@ PM Audit 是对 Hermes Agent 代码库进行的全面项目管理审计，涵盖
 
 ### Sprint Status
 
-| Sprint | Focus | Status | Completion |
-|--------|-------|--------|------------|
-| Sprint 1 | Critical fixes | ✅ Complete | 100% |
-| Sprint 2 | Error handling | 🔄 In Progress | 60% |
-| Sprint 3 | Documentation | 📋 Planned | 0% |
-| Sprint 4 | Refactoring | 📋 Planned | 0% |
+| Sprint   | Focus          | Status         | Completion |
+| -------- | -------------- | -------------- | ---------- |
+| Sprint 1 | Critical fixes | ✅ Complete    | 100%       |
+| Sprint 2 | Error handling | 🔄 In Progress | 60%        |
+| Sprint 3 | Documentation  | 📋 Planned     | 0%         |
+| Sprint 4 | Refactoring    | 📋 Planned     | 0%         |
 
 ### Milestone Tracking
 
-| Milestone | Target Date | Status | Notes |
-|-----------|-------------|--------|-------|
-| v1.0 Release | Q1 2026 | ✅ Complete | Initial release |
-| v1.1 Release | Q2 2026 | 🔄 In Progress | Bug fixes + docs |
-| v1.2 Release | Q3 2026 | 📋 Planned | Performance + features |
-| v2.0 Release | Q4 2026 | 📋 Planned | Major refactor |
+| Milestone    | Target Date | Status         | Notes                  |
+| ------------ | ----------- | -------------- | ---------------------- |
+| v1.0 Release | Q1 2026     | ✅ Complete    | Initial release        |
+| v1.1 Release | Q2 2026     | 🔄 In Progress | Bug fixes + docs       |
+| v1.2 Release | Q3 2026     | 📋 Planned     | Performance + features |
+| v2.0 Release | Q4 2026     | 📋 Planned     | Major refactor         |
 
 ## Reporting
 
 ### Weekly Status Report
 
 Generated every Monday, includes:
+
 - Open issues count
 - PR merge rate
 - Test coverage trend
@@ -184,6 +185,7 @@ Generated every Monday, includes:
 ### Monthly Review
 
 Comprehensive review including:
+
 - Architecture changes
 - Dependency updates
 - Security scan results
@@ -193,14 +195,14 @@ Comprehensive review including:
 
 ### Issue Labels
 
-| Label | Meaning |
-|-------|---------|
-| `bug` | Something isn't working |
-| `feature` | New feature request |
-| `docs` | Documentation improvement |
-| `tech-debt` | Technical debt |
-| `good-first-issue` | Good for newcomers |
-| `help-wanted` | Extra attention needed |
+| Label              | Meaning                   |
+| ------------------ | ------------------------- |
+| `bug`              | Something isn't working   |
+| `feature`          | New feature request       |
+| `docs`             | Documentation improvement |
+| `tech-debt`        | Technical debt            |
+| `good-first-issue` | Good for newcomers        |
+| `help-wanted`      | Extra attention needed    |
 
 ### PR Review Process
 

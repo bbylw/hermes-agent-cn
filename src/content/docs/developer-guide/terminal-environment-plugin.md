@@ -42,17 +42,17 @@ Base class 定义在 `tools/environments/terminal_environment.py`（或 `tools/t
 ```python
 class TerminalEnvironment(ABC):
     """Abstract base class for terminal execution environments."""
-    
+
     @abstractmethod
     def execute(self, command: str, timeout: int = 30) -> ExecutionResult:
         """Execute a command and return result."""
         pass
-    
+
     @abstractmethod
     def is_available(self) -> bool:
         """Check if environment is available."""
         pass
-    
+
     @abstractmethod
     def get_name(self) -> str:
         """Return environment name."""
@@ -64,27 +64,27 @@ class TerminalEnvironment(ABC):
 ```python
 class TerminalEnvironment(ABC):
     # ... required methods ...
-    
+
     def setup(self) -> bool:
         """Initialize environment. Return True if successful."""
         return True
-    
+
     def teardown(self) -> None:
         """Clean up resources."""
         pass
-    
+
     def get_working_directory(self) -> str:
         """Get current working directory."""
         return os.getcwd()
-    
+
     def set_working_directory(self, path: str) -> bool:
         """Set working directory. Return True if successful."""
         return False
-    
+
     def get_environment_variables(self) -> dict:
         """Get environment variables."""
         return {}
-    
+
     def set_environment_variable(self, key: str, value: str) -> bool:
         """Set environment variable."""
         return False
@@ -118,14 +118,14 @@ class MyCustomEnvironment(TerminalEnvironment):
     def __init__(self, config: dict):
         self.config = config
         self._available = False
-    
+
     def get_name(self) -> str:
         return "my-custom"
-    
+
     def is_available(self) -> bool:
         # Check if your backend is available
         return self._available
-    
+
     def setup(self) -> bool:
         # Initialize your backend
         try:
@@ -134,7 +134,7 @@ class MyCustomEnvironment(TerminalEnvironment):
             return True
         except Exception:
             return False
-    
+
     def execute(self, command: str, timeout: int = 30) -> ExecutionResult:
         start_time = time.time()
         try:
@@ -168,7 +168,7 @@ class MyCustomEnvironment(TerminalEnvironment):
                 duration_ms=int((time.time() - start_time) * 1000),
                 error=str(e)
             )
-    
+
     def teardown(self) -> None:
         # Clean up
         pass
@@ -219,11 +219,11 @@ class DockerEnvironment(TerminalEnvironment):
     def __init__(self, config):
         self.image = config.get("image", "python:3.11")
         self.container = None
-    
+
     def setup(self):
         # Pull image, create container
         pass
-    
+
     def execute(self, command, timeout=30):
         # docker exec ...
         pass
@@ -237,7 +237,7 @@ class SSHEnvironment(TerminalEnvironment):
         self.host = config["host"]
         self.user = config["user"]
         self.key_path = config.get("key_path")
-    
+
     def execute(self, command, timeout=30):
         # ssh user@host command
         pass
@@ -249,7 +249,7 @@ class SSHEnvironment(TerminalEnvironment):
 class SingularityEnvironment(TerminalEnvironment):
     def __init__(self, config):
         self.image = config["image"]
-    
+
     def execute(self, command, timeout=30):
         # singularity exec image command
         pass
@@ -339,7 +339,7 @@ def test_timeout():
 ```python
 def test_with_terminal_tool():
     from tools.terminal_tool import TerminalTool
-    
+
     tool = TerminalTool(backend="my-custom")
     result = tool.run("echo test")
     assert "test" in result

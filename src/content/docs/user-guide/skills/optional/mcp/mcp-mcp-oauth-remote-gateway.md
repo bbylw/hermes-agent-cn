@@ -12,15 +12,15 @@ Manual OAuth for remote MCP servers on headless gateways.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/mcp/mcp-oauth-remote-gateway` |
-| Path | `optional-skills/mcp/mcp-oauth-remote-gateway` |
-| Version | `1.0.0` |
-| Author | Ben Barclay (benbarclay), Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos |
-| Tags | `MCP`, `OAuth`, `PKCE`, `Remote-Deployment` |
+|                |                                                                                                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/mcp/mcp-oauth-remote-gateway`                                                                                                       |
+| Path           | `optional-skills/mcp/mcp-oauth-remote-gateway`                                                                                                                                              |
+| Version        | `1.0.0`                                                                                                                                                                                     |
+| Author         | Ben Barclay (benbarclay), Hermes Agent                                                                                                                                                      |
+| License        | MIT                                                                                                                                                                                         |
+| Platforms      | linux, macos                                                                                                                                                                                |
+| Tags           | `MCP`, `OAuth`, `PKCE`, `Remote-Deployment`                                                                                                                                                 |
 | Related skills | [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md), [`mcporter`](../../optional/mcp/mcp-mcporter.md), [`fastmcp`](../../optional/mcp/mcp-fastmcp.md) |
 
 ## Reference: full SKILL.md
@@ -53,6 +53,7 @@ Use this skill when **all** of the following are true:
 3. The server supports OAuth 2.1 with PKCE and RFC 7591 Dynamic Client Registration (most modern MCP servers do — Better Stack, Linear, Cloudflare, Datadog, etc.). If it doesn't support DCR (GitHub is the notable exception), this skill does not apply — use a pre-registered OAuth App or a Personal Access Token instead.
 
 Do NOT use this for:
+
 - **Local CLI Hermes** — just set `auth: oauth` in `mcp_servers.<name>` and `/reload mcp`. The built-in flow opens a browser and captures the callback on localhost. Works perfectly.
 - **Servers that accept a static Bearer token (API key)** — always prefer `headers.Authorization: "Bearer <token>"` when the user is willing. Simpler, no refresh dance.
 - **GitHub Copilot MCP** (`api.githubcopilot.com/mcp/`) — GitHub does not expose DCR. Use a PAT or a pre-registered OAuth App (see pitfall 12).
@@ -102,7 +103,7 @@ endpoints like `/api/mcp/servers`, `/api/mcp/status`, and `/connectors` (all
 login-gated; a cookieless curl returning 401/302 confirms they exist).
 
 **Why the dashboard solves the core problem:** when the user drives OAuth from
-the dashboard *in their own browser*, the redirect lands in a context the
+the dashboard _in their own browser_, the redirect lands in a context the
 dashboard can capture — sidestepping the `127.0.0.1`-callback failure that breaks
 the CLI/manual flow. So the correct escalation order for "add or re-auth an OAuth
 MCP server on a remote gateway" is:
@@ -216,6 +217,7 @@ returned `client_id`.
 ### 5. Build the authorize URL with PKCE
 
 Generate:
+
 - `code_verifier`: `secrets.token_urlsafe(64)[:128]`
 - `code_challenge`: `base64url(sha256(code_verifier))` (no padding)
 - `state`: `secrets.token_urlsafe(24)`
@@ -264,6 +266,7 @@ When the user pastes the callback URL:
 `$HERMES_HOME/mcp-tokens/` (create dir with `0o700`, files with `0o600`):
 
 **`<server_name>.json`** — the `OAuthToken` pydantic model:
+
 ```json
 {
   "access_token": "...",
@@ -275,6 +278,7 @@ When the user pastes the callback URL:
 ```
 
 **`<server_name>.client.json`** — the `OAuthClientInformationFull` model:
+
 ```json
 {
   "client_id": "...",
@@ -356,7 +360,7 @@ tools. Refresh happens automatically before `expires_in` elapses.
 
 9. **`invalid_grant` on a manual refresh means the refresh token is DEAD — re-auth is the only fix, do not loop.** When the access_token has been expired long enough, the refresh_token can also be revoked/expired server-side. A `grant_type=refresh_token` POST then returns HTTP 400 `{"error":"invalid_grant",...}` (wording varies: "Grant not found", "Token expired", "refresh token is invalid"). There is NO recovery from the gateway side. Hand back to the user with two options: (a) re-run the full manual OAuth dance (steps 3–10), or (b) if the provider offers a static personal API key, switch to that — no refresh/expiry cycle, more durable for an unattended remote gateway. Detect early: before any create/update operation against an OAuth MCP, check `expires_at` vs `time.time()`; if already expired, attempt the refresh first and surface `invalid_grant` immediately rather than failing mid-task.
 
-10. **A successful refresh that STILL yields a rejected token = server-side SESSION revocation; only a fresh authorization_code flow fixes it.** Distinct from pitfall 9. The stored token file can look healthy (`expires_at` well out, refresh_token present), yet a live `initialize` POST returns `401 invalid_token` with a JSON-RPC body like `{"error":{"code":-32002,"message":"Session expired. Please re-authenticate."}}`. The `grant_type=refresh_token` POST may **succeed** (HTTP 200, new access_token) — yet the brand-new token gets the SAME `-32002`. The provider revoked the underlying MCP *session* server-side; the OAuth refresh chain re-mints credentials but cannot re-establish a revoked session. Decision rule when an OAuth MCP reports "not connected": (1) smoke-test the stored access_token with a manual `initialize` POST; (2) if `401 invalid_token`, attempt a refresh and smoke-test the NEW token; (3a) new token works → write it + restart to clear the breaker; (3b) new token STILL gets `-32002`/"Session expired" → stop, this is session revocation, hand the user the authorize URL for a full re-auth. `scripts/diagnose-oauth-mcp.py` automates steps 1–2 and prints which branch you're in. For an unattended gateway whose session keeps getting revoked, prefer a static Personal API key. See `references/stripe-mcp-oauth-revocation.md` for a worked example of a provider that revokes weekly.
+10. **A successful refresh that STILL yields a rejected token = server-side SESSION revocation; only a fresh authorization_code flow fixes it.** Distinct from pitfall 9. The stored token file can look healthy (`expires_at` well out, refresh_token present), yet a live `initialize` POST returns `401 invalid_token` with a JSON-RPC body like `{"error":{"code":-32002,"message":"Session expired. Please re-authenticate."}}`. The `grant_type=refresh_token` POST may **succeed** (HTTP 200, new access_token) — yet the brand-new token gets the SAME `-32002`. The provider revoked the underlying MCP _session_ server-side; the OAuth refresh chain re-mints credentials but cannot re-establish a revoked session. Decision rule when an OAuth MCP reports "not connected": (1) smoke-test the stored access_token with a manual `initialize` POST; (2) if `401 invalid_token`, attempt a refresh and smoke-test the NEW token; (3a) new token works → write it + restart to clear the breaker; (3b) new token STILL gets `-32002`/"Session expired" → stop, this is session revocation, hand the user the authorize URL for a full re-auth. `scripts/diagnose-oauth-mcp.py` automates steps 1–2 and prints which branch you're in. For an unattended gateway whose session keeps getting revoked, prefer a static Personal API key. See `references/stripe-mcp-oauth-revocation.md` for a worked example of a provider that revokes weekly.
 
 11. **Client info file is NOT optional.** Hermes needs `<server>.client.json` to know the `client_id` for refresh grants. Skipping it means the first refresh fails and the user has to re-auth — writing both files is the whole point of this skill.
 

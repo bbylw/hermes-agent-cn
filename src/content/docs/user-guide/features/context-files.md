@@ -10,14 +10,14 @@ Hermes Agent 会自动发现并加载上下文文件，以塑造其行为方式�
 
 ## 支持的上下文文件
 
-| 文件 | 用途 | 发现方式 |
-|------|---------|-----------| 
-| **.hermes.md** / **HERMES.md** | 项目指令（最高优先级） | 向上遍历至 git 根目录 |
-| **AGENTS.md** | 项目指令、规范、架构说明 | 启动时的 CWD 及子目录（渐进式） |
-| **CLAUDE.md** | Claude Code 上下文文件（同样支持检测） | 启动时的 CWD 及子目录（渐进式） |
-| **SOUL.md** | 当前 Hermes 实例的全局个性与语气定制 | 仅 `HERMES_HOME/SOUL.md` |
-| **.cursorrules** | Cursor IDE 编码规范 | 仅 CWD |
-| **.cursor/rules/*.mdc** | Cursor IDE 规则模块 | 仅 CWD |
+| 文件                           | 用途                                   | 发现方式                        |
+| ------------------------------ | -------------------------------------- | ------------------------------- |
+| **.hermes.md** / **HERMES.md** | 项目指令（最高优先级）                 | 向上遍历至 git 根目录           |
+| **AGENTS.md**                  | 项目指令、规范、架构说明               | 启动时的 CWD 及子目录（渐进式） |
+| **CLAUDE.md**                  | Claude Code 上下文文件（同样支持检测） | 启动时的 CWD 及子目录（渐进式） |
+| **SOUL.md**                    | 当前 Hermes 实例的全局个性与语气定制   | 仅 `HERMES_HOME/SOUL.md`        |
+| **.cursorrules**               | Cursor IDE 编码规范                    | 仅 CWD                          |
+| **.cursor/rules/\*.mdc**       | Cursor IDE 规则模块                    | 仅 CWD                          |
 
 :::info[优先级系统]
 每次会话仅加载**一种**项目上下文类型（先匹配先生效）：`.hermes.md` → `AGENTS.md` → `CLAUDE.md` → `.cursorrules`。**SOUL.md** 始终作为 agent 身份独立加载（插槽 #1）。
@@ -43,6 +43,7 @@ my-project/
 ```
 
 与启动时加载所有内容相比，此方式有两个优势：
+
 - **避免系统 prompt 膨胀** — 子目录提示仅在需要时出现
 - **保留 prompt 缓存** — 系统 prompt 在各轮次间保持稳定
 
@@ -60,18 +61,21 @@ my-project/
 This is a Next.js 14 web application with a Python FastAPI backend.
 
 ## Architecture
+
 - Frontend: Next.js 14 with App Router in `/frontend`
 - Backend: FastAPI in `/backend`, uses SQLAlchemy ORM
 - Database: PostgreSQL 16
 - Deployment: Docker Compose on a Hetzner VPS
 
 ## Conventions
+
 - Use TypeScript strict mode for all frontend code
 - Python code follows PEP 8, use type hints everywhere
 - All API endpoints return JSON with `{data, error, meta}` shape
 - Tests go in `__tests__/` directories (frontend) or `tests/` (backend)
 
 ## Important Notes
+
 - Never modify migration files directly — use Alembic commands
 - The `.env.local` file has real API keys, don't commit it
 - Frontend port is 3000, backend is 8000, DB is 5432
@@ -169,12 +173,12 @@ The following project context files have been loaded and should be followed:
 
 ## 大小限制
 
-| 限制 | 值 |
-|-------|-------|
-| 每个文件最大字符数 | 20,000（约 7,000 个 token） |
-| 头部截断比例 | 70% |
-| 尾部截断比例 | 20% |
-| 截断标记 | 10%（显示字符数并建议使用文件工具） |
+| 限制               | 值                                  |
+| ------------------ | ----------------------------------- |
+| 每个文件最大字符数 | 20,000（约 7,000 个 token）         |
+| 头部截断比例       | 70%                                 |
+| 尾部截断比例       | 20%                                 |
+| 截断标记           | 10%（显示字符数并建议使用文件工具） |
 
 当文件超过 20,000 个字符时，截断提示如下：
 
@@ -199,6 +203,7 @@ The following project context files have been loaded and should be followed:
 
 ```markdown
 <!-- frontend/AGENTS.md -->
+
 # Frontend Context
 
 - Use `pnpm` not `npm` for package management
@@ -209,6 +214,7 @@ The following project context files have been loaded and should be followed:
 
 ```markdown
 <!-- backend/AGENTS.md -->
+
 # Backend Context
 
 - Use `poetry` for dependency management

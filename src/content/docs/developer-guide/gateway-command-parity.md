@@ -195,7 +195,7 @@ COMMANDS["memory"] = Command(
 # 2. Implement handler
 def handle_memory(context, action: str = "list", key: str = None, value: str = None):
     memory = context.agent.memory
-    
+
     if action == "list":
         return MemoryResponse(items=memory.list())
     elif action == "get":
@@ -232,36 +232,36 @@ def format_memory_gateway(response):
 
 ### Core Commands
 
-| Command | Description | Platforms |
-|---------|-------------|-----------|
-| `/help` | Show help | All |
-| `/status` | Agent status | All |
-| `/clear` | Clear conversation | All |
-| `/reset` | Reset session | All |
+| Command   | Description        | Platforms |
+| --------- | ------------------ | --------- |
+| `/help`   | Show help          | All       |
+| `/status` | Agent status       | All       |
+| `/clear`  | Clear conversation | All       |
+| `/reset`  | Reset session      | All       |
 
 ### Session Commands
 
-| Command | Description | Platforms |
-|---------|-------------|-----------|
-| `/session` | Session info | All |
-| `/export` | Export conversation | CLI, Telegram |
-| `/import` | Import conversation | CLI |
+| Command    | Description         | Platforms     |
+| ---------- | ------------------- | ------------- |
+| `/session` | Session info        | All           |
+| `/export`  | Export conversation | CLI, Telegram |
+| `/import`  | Import conversation | CLI           |
 
 ### Tool Commands
 
-| Command | Description | Platforms |
-|---------|-------------|-----------|
-| `/tools` | List tools | All |
-| `/skills` | List skills | All |
-| `/memory` | Manage memory | All |
+| Command   | Description   | Platforms |
+| --------- | ------------- | --------- |
+| `/tools`  | List tools    | All       |
+| `/skills` | List skills   | All       |
+| `/memory` | Manage memory | All       |
 
 ### Platform-Specific Commands
 
-| Command | Description | Platforms |
-|---------|-------------|-----------|
-| `/voice` | Voice mode | CLI, Telegram |
-| `/image` | Send image | Telegram, Discord |
-| `/file` | Send file | Telegram, Discord, Slack |
+| Command  | Description | Platforms                |
+| -------- | ----------- | ------------------------ |
+| `/voice` | Voice mode  | CLI, Telegram            |
+| `/image` | Send image  | Telegram, Discord        |
+| `/file`  | Send file   | Telegram, Discord, Slack |
 
 ## Testing Command Parity
 
@@ -294,7 +294,7 @@ def test_cli_gateway_parity():
     """Ensure commands work identically on both platforms."""
     cli_result = run_cli_command("/status")
     gateway_result = run_gateway_command("/status")
-    
+
     # Compare semantic content, not exact format
     assert cli_result.model == gateway_result.model
     assert cli_result.tools == gateway_result.tools

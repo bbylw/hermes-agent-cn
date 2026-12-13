@@ -54,13 +54,13 @@ Windows 的 CLI、TUI、gateway 和桌面应用可原生运行。
 Dashboard 终端使用 `pywinpty`/ConPTY，不再是尚未实现的 POSIX-only 功能。
 部分可选依赖仍受架构限制，请参阅 [Windows 指南](../user-guide/windows-native.md)。
 
-| 安装方式 | 代码 | 命令入口 | 默认数据目录 |
-|---|---|---|---|
-| POSIX 源码脚本 | `~/.hermes/hermes-agent/` | `~/.local/bin/hermes` 包装器 | `~/.hermes/` |
+| 安装方式         | 代码                                  | 命令入口                     | 默认数据目录             |
+| ---------------- | ------------------------------------- | ---------------------------- | ------------------------ |
+| POSIX 源码脚本   | `~/.hermes/hermes-agent/`             | `~/.local/bin/hermes` 包装器 | `~/.hermes/`             |
 | Windows 源码脚本 | `%LOCALAPPDATA%\hermes\hermes-agent\` | `%LOCALAPPDATA%\hermes\bin\` | `%LOCALAPPDATA%\hermes\` |
-| 桌面软件包 | 应用包内部 | 包内启动器；Windows 执行别名 | 平台默认数据目录 |
-| Docker | `/opt/hermes/` | 镜像入口和 `hermes` | 挂载的 `/opt/data/` |
-| Termux APT | `$PREFIX/lib/hermes-agent/` | `$PREFIX/bin/` 符号链接 | `~/.hermes/` |
+| 桌面软件包       | 应用包内部                            | 包内启动器；Windows 执行别名 | 平台默认数据目录         |
+| Docker           | `/opt/hermes/`                        | 镜像入口和 `hermes`          | 挂载的 `/opt/data/`      |
+| Termux APT       | `$PREFIX/lib/hermes-agent/`           | `$PREFIX/bin/` 符号链接      | `~/.hermes/`             |
 
 `HERMES_HOME` 选择数据目录。POSIX 的 `--dir` 单独选择源码目录。
 以 root 身份运行不再自动选择 `/usr/local/lib` 的 FHS 布局。

@@ -17,12 +17,12 @@ OpenRouter 将请求路由到多个 provider（例如 Anthropic、Google、AWS B
 
 ```yaml
 provider_routing:
-  sort: "price"           # 如何对 provider 排序
-  only: []                # 白名单：仅使用这些 provider
-  ignore: []              # 黑名单：永不使用这些 provider
-  order: []               # 显式 provider 优先级顺序
-  require_parameters: false  # 仅使用支持所有参数的 provider
-  data_collection: null   # 控制数据收集（"allow" 或 "deny"）
+  sort: "price" # 如何对 provider 排序
+  only: [] # 白名单：仅使用这些 provider
+  ignore: [] # 黑名单：永不使用这些 provider
+  order: [] # 显式 provider 优先级顺序
+  require_parameters: false # 仅使用支持所有参数的 provider
+  data_collection: null # 控制数据收集（"allow" 或 "deny"）
 ```
 
 :::info
@@ -35,11 +35,11 @@ Provider routing 仅在使用 OpenRouter 时生效。直接连接 provider（例
 
 控制 OpenRouter 如何对可用 provider 排序。
 
-| 值 | 说明 |
-|-------|-------------|
-| `"price"` | 最便宜的 provider 优先 |
+| 值             | 说明                              |
+| -------------- | --------------------------------- |
+| `"price"`      | 最便宜的 provider 优先            |
 | `"throughput"` | 每秒 token 数最高的 provider 优先 |
-| `"latency"` | 首 token 延迟最低的 provider 优先 |
+| `"latency"`    | 首 token 延迟最低的 provider 优先 |
 
 ```yaml
 provider_routing:

@@ -12,15 +12,15 @@ description: "高级 scroll-driven landing pages；scroll = timeline"
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/web-development/scrollcraft` |
-| Path | `optional-skills/web-development/scrollcraft` |
-| Version | `1.0.0` |
-| Author | nateherkai (upstream scroll-craft), ported by Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `web-development`, `landing-page`, `scrollytelling`, `animation`, `design`, `frontend` |
+|           |                                                                                        |
+| --------- | -------------------------------------------------------------------------------------- |
+| Source    | Optional — install with `hermes skills install official/web-development/scrollcraft`   |
+| Path      | `optional-skills/web-development/scrollcraft`                                          |
+| Version   | `1.0.0`                                                                                |
+| Author    | nateherkai (upstream scroll-craft), ported by Hermes Agent                             |
+| License   | MIT                                                                                    |
+| Platforms | linux, macos, windows                                                                  |
+| Tags      | `web-development`, `landing-page`, `scrollytelling`, `animation`, `design`, `frontend` |
 
 ## Reference: full SKILL.md
 
@@ -69,7 +69,7 @@ node <skill>/scripts/doctor.mjs
 node <skill>/scripts/workspace.mjs --ensure   # prints workspace, seeds registry
 ```
 
-Workspace resolution order：`SCROLLCRAFT_HOME` env var；nearest `.scrollcraft.json`（`{ "workspace": "..." }`）walking up from cwd；`<project root>/scrollcraft`。Builds live at `<workspace>/builds/<name>/`，fingerprint registry at `<workspace>/FINGERPRINTS.md`（seeded from [templates/FINGERPRINTS.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/web-development/scrollcraft/templates/FINGERPRINTS.md)，starts empty — gate stops you repeating *yourself*）。
+Workspace resolution order：`SCROLLCRAFT_HOME` env var；nearest `.scrollcraft.json`（`{ "workspace": "..." }`）walking up from cwd；`<project root>/scrollcraft`。Builds live at `<workspace>/builds/<name>/`，fingerprint registry at `<workspace>/FINGERPRINTS.md`（seeded from [templates/FINGERPRINTS.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/web-development/scrollcraft/templates/FINGERPRINTS.md)，starts empty — gate stops you repeating _yourself_）。
 
 Copy `engine/scrollcraft.js` and `engine/scrollcraft.css` into build folder。**Never edit the engine per-project.** Theme with tokens；write your own markup。Bespoke behaviour is bespoke JS in the page，driven off `--sc-p` and your own `data-sc-*` attributes。
 
@@ -114,11 +114,14 @@ Write real HTML — real `<h1>`、real `<p>`、real reading order。Engine reads
 
 ```css
 :root {
-  --sc-canvas: #0A0806;  --sc-surface: #16110E;
-  --sc-ink:    #F5EBDD;  --sc-ink-soft: #A2968A;
-  --sc-accent: #FF5A3D;  --sc-accent-ink: #15110F;
+  --sc-canvas: #0a0806;
+  --sc-surface: #16110e;
+  --sc-ink: #f5ebdd;
+  --sc-ink-soft: #a2968a;
+  --sc-accent: #ff5a3d;
+  --sc-accent-ink: #15110f;
   --sc-font-display: "Archivo", system-ui, sans-serif;
-  --sc-font-text:    "Geist", system-ui, sans-serif;
+  --sc-font-text: "Geist", system-ui, sans-serif;
 }
 ```
 

@@ -12,16 +12,16 @@ DSPy：声明式 LM 程序、自动优化提示、RAG。
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/mlops/dspy` 安装 |
-| 路径 | `optional-skills/mlops/research/dspy` |
-| 版本 | `1.0.0` |
-| 作者 | Orchestra Research |
-| 许可证 | MIT |
-| 依赖 | `dspy`、`openai`、`anthropic` |
-| 平台 | linux, macos, windows |
-| 标签 | `Prompt Engineering`、`DSPy`、`Declarative Programming`、`RAG`、`Agents`、`Prompt Optimization`、`LM Programming`、`Stanford NLP`、`Automatic Optimization`、`Modular AI` |
+|        |                                                                                                                                                                           |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源   | 可选 —— 通过 `hermes skills install official/mlops/dspy` 安装                                                                                                             |
+| 路径   | `optional-skills/mlops/research/dspy`                                                                                                                                     |
+| 版本   | `1.0.0`                                                                                                                                                                   |
+| 作者   | Orchestra Research                                                                                                                                                        |
+| 许可证 | MIT                                                                                                                                                                       |
+| 依赖   | `dspy`、`openai`、`anthropic`                                                                                                                                             |
+| 平台   | linux, macos, windows                                                                                                                                                     |
+| 标签   | `Prompt Engineering`、`DSPy`、`Declarative Programming`、`RAG`、`Agents`、`Prompt Optimization`、`LM Programming`、`Stanford NLP`、`Automatic Optimization`、`Modular AI` |
 
 ## 参考：完整 SKILL.md
 
@@ -126,6 +126,7 @@ summarizer = dspy.ChainOfThought(Summarize)
 ```
 
 **何时用哪种：**
+
 - **内联**：快速原型、简单任务
 - **类**：复杂任务、类型提示、更好的文档
 
@@ -582,22 +583,24 @@ for call in dspy.settings.trace:
 
 ## 与其他方法的比较
 
-| 特性 | 手动 Prompting | LangChain | DSPy |
-|---------|-----------------|-----------|------|
-| Prompt 工程 | 手动 | 手动 | 自动 |
-| 优化 | 试错 | 无 | 数据驱动 |
-| 模块化 | 低 | 中 | 高 |
-| 类型安全 | 无 | 有限 | 是（Signatures） |
-| 可移植性 | 低 | 中 | 高 |
-| 学习曲线 | 低 | 中 | 中-高 |
+| 特性        | 手动 Prompting | LangChain | DSPy             |
+| ----------- | -------------- | --------- | ---------------- |
+| Prompt 工程 | 手动           | 手动      | 自动             |
+| 优化        | 试错           | 无        | 数据驱动         |
+| 模块化      | 低             | 中        | 高               |
+| 类型安全    | 无             | 有限      | 是（Signatures） |
+| 可移植性    | 低             | 中        | 高               |
+| 学习曲线    | 低             | 中        | 中-高            |
 
 **何时选 DSPy：**
+
 - 你有训练数据或能生成
 - 你需要系统性的 prompt 改进
 - 你在构建复杂多阶段系统
 - 你想跨不同 LM 优化
 
 **何时选替代方案：**
+
 - 快速原型（手动 prompting）
 - 带现有工具的简单链（LangChain）
 - 需要自定义优化逻辑

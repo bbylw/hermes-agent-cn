@@ -11,26 +11,26 @@ description: "逐步指南：构建包含工具、钩子、数据文件和技能
 :::info[不确定需要哪份指南？]
 Hermes 有多种不同的可插拔接口——有些使用 Python `register_*` API，另一些是配置驱动或放入指定目录即可生效。请先查阅下表：
 
-| 如果你想添加… | 请阅读 |
-|---|---|
-| 自定义工具、钩子、斜杠命令、技能或 CLI 子命令 | **本指南**（通用插件接口） |
-| **LLM / 推理后端**（新提供商） | [模型提供商插件](../model-provider-plugin.md) |
-| **网关频道**（Discord/Telegram/IRC/Teams 等） | [添加平台适配器](../adding-platform-adapters.md) |
-| **记忆后端**（Honcho/Mem0/Supermemory 等） | [记忆提供商插件](../memory-provider-plugin.md) |
-| **上下文压缩引擎** | [上下文引擎插件](../context-engine-plugin.md) |
-| **图像生成后端** | [图像生成提供商插件](../image-gen-provider-plugin.md) |
-| **视频生成后端** | [视频生成提供商插件](../video-gen-provider-plugin.md) |
-| **网页搜索/提取后端** | [网页搜索提供商插件](../web-search-provider-plugin.md) |
-| **云浏览器后端**（Browserbase 类 CDP 会话提供商） | [浏览器提供商插件](../browser-provider-plugin.md) |
-| **密钥管理器后端**（保险库 / 密码管理器 / 系统钥匙串） | [密钥源插件](../secret-source-plugin.md) |
-| **仪表盘 OIDC/认证提供商** | [Web 仪表盘 — 自定义提供商](https://hermesagent.com/docs/user-guide/features/webapp-auth#custom-providers) — `ctx.register_dashboard_auth_provider()` |
-| **TTS 后端**（任意 CLI——Piper、VoxCPM、Kokoro、声音克隆等） | [TTS 自定义命令提供商](../../user-guide/features/tts.md#自定义命令提供商)——配置驱动，无需 Python |
-| **STT 后端**（自定义 whisper / ASR CLI） | [语音消息转录](../../user-guide/features/tts.md#语音消息转录stt)——将 `HERMES_LOCAL_STT_COMMAND` 设置为 shell 模板 |
-| **通过 MCP 接入外部工具**（文件系统、GitHub、Linear、任意 MCP 服务器） | [MCP](../../user-guide/features/mcp.md)——在 `config.yaml` 中声明 `mcp_servers.<name>` |
-| **网关事件钩子**（在启动、会话事件、命令时触发） | [事件钩子](../../user-guide/features/hooks.md#gateway-event-hooks)——将 `HOOK.yaml` + `handler.py` 放入 `~/.hermes/hooks/<name>/` |
-| **Shell 钩子**（在事件发生时运行 shell 命令） | [Shell 钩子](../../user-guide/features/hooks.md#shell-hooks)——在 `config.yaml` 的 `hooks:` 下声明 |
-| **额外技能来源**（自定义 GitHub 仓库、私有技能索引） | [技能](../../user-guide/features/skills.md)——`hermes skills tap add <repo>` · [发布 tap](../../user-guide/features/skills.md#发布自定义-skill-tap) |
-| 一流的**核心**推理提供商（非插件） | [添加提供商](../adding-providers.md) |
+| 如果你想添加…                                                          | 请阅读                                                                                                                                                |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 自定义工具、钩子、斜杠命令、技能或 CLI 子命令                          | **本指南**（通用插件接口）                                                                                                                            |
+| **LLM / 推理后端**（新提供商）                                         | [模型提供商插件](../model-provider-plugin.md)                                                                                                         |
+| **网关频道**（Discord/Telegram/IRC/Teams 等）                          | [添加平台适配器](../adding-platform-adapters.md)                                                                                                      |
+| **记忆后端**（Honcho/Mem0/Supermemory 等）                             | [记忆提供商插件](../memory-provider-plugin.md)                                                                                                        |
+| **上下文压缩引擎**                                                     | [上下文引擎插件](../context-engine-plugin.md)                                                                                                         |
+| **图像生成后端**                                                       | [图像生成提供商插件](../image-gen-provider-plugin.md)                                                                                                 |
+| **视频生成后端**                                                       | [视频生成提供商插件](../video-gen-provider-plugin.md)                                                                                                 |
+| **网页搜索/提取后端**                                                  | [网页搜索提供商插件](../web-search-provider-plugin.md)                                                                                                |
+| **云浏览器后端**（Browserbase 类 CDP 会话提供商）                      | [浏览器提供商插件](../browser-provider-plugin.md)                                                                                                     |
+| **密钥管理器后端**（保险库 / 密码管理器 / 系统钥匙串）                 | [密钥源插件](../secret-source-plugin.md)                                                                                                              |
+| **仪表盘 OIDC/认证提供商**                                             | [Web 仪表盘 — 自定义提供商](https://hermesagent.com/docs/user-guide/features/webapp-auth#custom-providers) — `ctx.register_dashboard_auth_provider()` |
+| **TTS 后端**（任意 CLI——Piper、VoxCPM、Kokoro、声音克隆等）            | [TTS 自定义命令提供商](../../user-guide/features/tts.md#自定义命令提供商)——配置驱动，无需 Python                                                      |
+| **STT 后端**（自定义 whisper / ASR CLI）                               | [语音消息转录](../../user-guide/features/tts.md#语音消息转录stt)——将 `HERMES_LOCAL_STT_COMMAND` 设置为 shell 模板                                     |
+| **通过 MCP 接入外部工具**（文件系统、GitHub、Linear、任意 MCP 服务器） | [MCP](../../user-guide/features/mcp.md)——在 `config.yaml` 中声明 `mcp_servers.<name>`                                                                 |
+| **网关事件钩子**（在启动、会话事件、命令时触发）                       | [事件钩子](../../user-guide/features/hooks.md#gateway-event-hooks)——将 `HOOK.yaml` + `handler.py` 放入 `~/.hermes/hooks/<name>/`                      |
+| **Shell 钩子**（在事件发生时运行 shell 命令）                          | [Shell 钩子](../../user-guide/features/hooks.md#shell-hooks)——在 `config.yaml` 的 `hooks:` 下声明                                                     |
+| **额外技能来源**（自定义 GitHub 仓库、私有技能索引）                   | [技能](../../user-guide/features/skills.md)——`hermes skills tap add <repo>` · [发布 tap](../../user-guide/features/skills.md#发布自定义-skill-tap)    |
+| 一流的**核心**推理提供商（非插件）                                     | [添加提供商](../adding-providers.md)                                                                                                                  |
 
 查看完整的[可插拔接口表](../../user-guide/features/plugins.md#可插拔接口--各场景对应文档)，获取每种扩展接口的汇总视图，包括配置驱动（TTS、STT、MCP、shell 钩子）和放入目录（网关钩子）两种方式。
 :::
@@ -43,30 +43,30 @@ Hermes 有多种不同的可插拔接口——有些使用 Python `register_*` A
 - 该模块在 v0.24、v0.25 和 v0.26 中继续受支持，最早在 v0.27.0 移除。
 - 表中未列出的名称不再提供；它们是旧存储的内部辅助函数。
 
-| `hermes_state` 名称 | 替代方案 |
-|---|---|
-| `SessionDB()`、`SessionDB(db_path=path)` | `persistence_assembly.open_persistence(profile_scope())`、`open_persistence(profile_scope(home=path.parent))`；用 `close()` 或 `with` 块释放句柄 |
-| `SessionDB(read_only=True)` | `with open_persistence_reader(profile_scope().profile_dir) as store:`（不会创建、迁移或修复存储） |
-| `AsyncSessionDB(db)` | `store.aio`：同样的仓库，可等待，每次调用都在事件循环之外执行 |
-| `DEFAULT_DB_PATH` | `persistence_assembly.store_location(profile_scope())` |
-| `create_session`、`end_session`、`reopen_session` | `store.sessions.create(NewSession(...))`、`store.sessions.end`、`store.sessions.reopen` |
-| `append_message` | `store.messages.append(session_id, NewMessage(...))` |
-| `get_messages` | `store.messages.read_transcript(session_id)`；`as_wire_row()` 返回旧的字典 |
-| `get_messages_as_conversation` | `store.messages.read_conversation(session_id)`；`as_openai_message()` 返回每条旧字典 |
-| `get_session` | `store.sessions.get(session_id)`；`as_session_row()` 返回旧的字典 |
-| `list_sessions_rich`、`session_count` | `store.sessions.list_sessions(SessionQuery(...), SessionWindow(...))`、`store.sessions.count_sessions()` |
-| `set_session_title`、`resolve_session_by_title`、`get_next_title_in_lineage` | `store.sessions.set_title`、`store.sessions.resolve_by_title`、`store.sessions.next_title_in_lineage` |
-| `search_messages` | `store.search.search_messages`，返回 `SearchHit` 记录 |
-| `export_session`、`export_all`、`prune_sessions` | `store.maintenance.export_session`、`store.maintenance.export_all`、`store.maintenance.prune_sessions` |
-| `delete_session`、`clear_messages` | `store.sessions.delete`、`store.messages.replace_transcript(session_id, [], ReplaceMode.DESTRUCTIVE)` |
-| `get_meta`、`set_meta`、`list_meta_prefix` | `store.state_meta.get`、`store.state_meta.set`、`store.state_meta.list_prefix` |
-| `StateDbCorruptError`、`StateDbReplacedError` | `persistence.StoreQuarantined`、`persistence.StoreReplaced` |
-| `SessionCompressionInProgressError`、`DeletedWalGenerationError` | `persistence.CompressionInProgress`、`persistence.DeletedWalGeneration` |
-| `SessionResumeTooLargeError`、`SessionExportTooLargeError` | `persistence.conversation.messages.ResumeTooLarge`、`persistence.ExportTooLarge` |
-| `classify_persistence_error`、`is_sqlite_lock_error`、`is_malformed_db_error` | `storage_errors` 中的同名函数 |
-| `apply_wal_with_fallback`、`apply_database_pragmas` | `sqlite_support` 中的同名函数，用于插件自己的 SQLite 文件 |
-| `storage_state`、`storage_corrupt_reason` | `persistence_assembly.storage_health(profile_scope()).storage_state()` |
-| `get_hermes_home`、`mkdir_under_hermes_home` | `hermes_constants` 中的同名函数 |
+| `hermes_state` 名称                                                           | 替代方案                                                                                                                                         |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `SessionDB()`、`SessionDB(db_path=path)`                                      | `persistence_assembly.open_persistence(profile_scope())`、`open_persistence(profile_scope(home=path.parent))`；用 `close()` 或 `with` 块释放句柄 |
+| `SessionDB(read_only=True)`                                                   | `with open_persistence_reader(profile_scope().profile_dir) as store:`（不会创建、迁移或修复存储）                                                |
+| `AsyncSessionDB(db)`                                                          | `store.aio`：同样的仓库，可等待，每次调用都在事件循环之外执行                                                                                    |
+| `DEFAULT_DB_PATH`                                                             | `persistence_assembly.store_location(profile_scope())`                                                                                           |
+| `create_session`、`end_session`、`reopen_session`                             | `store.sessions.create(NewSession(...))`、`store.sessions.end`、`store.sessions.reopen`                                                          |
+| `append_message`                                                              | `store.messages.append(session_id, NewMessage(...))`                                                                                             |
+| `get_messages`                                                                | `store.messages.read_transcript(session_id)`；`as_wire_row()` 返回旧的字典                                                                       |
+| `get_messages_as_conversation`                                                | `store.messages.read_conversation(session_id)`；`as_openai_message()` 返回每条旧字典                                                             |
+| `get_session`                                                                 | `store.sessions.get(session_id)`；`as_session_row()` 返回旧的字典                                                                                |
+| `list_sessions_rich`、`session_count`                                         | `store.sessions.list_sessions(SessionQuery(...), SessionWindow(...))`、`store.sessions.count_sessions()`                                         |
+| `set_session_title`、`resolve_session_by_title`、`get_next_title_in_lineage`  | `store.sessions.set_title`、`store.sessions.resolve_by_title`、`store.sessions.next_title_in_lineage`                                            |
+| `search_messages`                                                             | `store.search.search_messages`，返回 `SearchHit` 记录                                                                                            |
+| `export_session`、`export_all`、`prune_sessions`                              | `store.maintenance.export_session`、`store.maintenance.export_all`、`store.maintenance.prune_sessions`                                           |
+| `delete_session`、`clear_messages`                                            | `store.sessions.delete`、`store.messages.replace_transcript(session_id, [], ReplaceMode.DESTRUCTIVE)`                                            |
+| `get_meta`、`set_meta`、`list_meta_prefix`                                    | `store.state_meta.get`、`store.state_meta.set`、`store.state_meta.list_prefix`                                                                   |
+| `StateDbCorruptError`、`StateDbReplacedError`                                 | `persistence.StoreQuarantined`、`persistence.StoreReplaced`                                                                                      |
+| `SessionCompressionInProgressError`、`DeletedWalGenerationError`              | `persistence.CompressionInProgress`、`persistence.DeletedWalGeneration`                                                                          |
+| `SessionResumeTooLargeError`、`SessionExportTooLargeError`                    | `persistence.conversation.messages.ResumeTooLarge`、`persistence.ExportTooLarge`                                                                 |
+| `classify_persistence_error`、`is_sqlite_lock_error`、`is_malformed_db_error` | `storage_errors` 中的同名函数                                                                                                                    |
+| `apply_wal_with_fallback`、`apply_database_pragmas`                           | `sqlite_support` 中的同名函数，用于插件自己的 SQLite 文件                                                                                        |
+| `storage_state`、`storage_corrupt_reason`                                     | `persistence_assembly.storage_health(profile_scope()).storage_state()`                                                                           |
+| `get_hermes_home`、`mkdir_under_hermes_home`                                  | `hermes_constants` 中的同名函数                                                                                                                  |
 
 `NewSession`、`SessionQuery`、`SessionWindow` 来自 `persistence.conversation.sessions`；`NewMessage` 和 `ReplaceMode` 来自 `persistence.conversation.messages`。列出会话的仪表盘路由可以这样迁移：
 
@@ -93,6 +93,7 @@ with open_persistence_reader(profile_scope().profile_dir) as store:
 ## 你将构建什么
 
 一个**计算器**插件，包含两个工具：
+
 - `calculate`——计算数学表达式（`2**16`、`sqrt(144)`、`pi * 5**2`）
 - `unit_convert`——在单位之间转换（`100 F → 37.78 C`、`5 km → 3.11 mi`）
 
@@ -130,11 +131,12 @@ provides_hooks:
 - **仅限内置的 `kind: platform` 插件**：该字段决定是否在 CLI/TUI 会话中加载 `tools.py`（适配器本身仍延迟加载）。参见 [添加平台适配器](../adding-platform-adapters.md)。
 
 可选字段示例：
+
 ```yaml
 author: Your Name
-requires_env:          # 根据环境变量决定是否加载；安装时会提示用户
-  - SOME_API_KEY       # 简单格式——缺失时插件禁用
-  - name: OTHER_KEY    # 富格式——安装时显示描述/URL
+requires_env: # 根据环境变量决定是否加载；安装时会提示用户
+  - SOME_API_KEY # 简单格式——缺失时插件禁用
+  - name: OTHER_KEY # 富格式——安装时显示描述/URL
     description: "Key for the Other service"
     url: "https://other.com/keys"
     secret: true
@@ -285,6 +287,7 @@ def unit_convert(args: dict, **kwargs) -> str:
 ```
 
 **处理器的关键规则：**
+
 1. **签名：** `def my_handler(args: dict, **kwargs) -> str`
 2. **返回值：** 始终返回 JSON 字符串。成功和错误均如此。
 3. **不要抛出异常：** 捕获所有异常，改为返回错误 JSON。
@@ -326,6 +329,7 @@ def register(ctx):
 ```
 
 **`register()` 的作用：**
+
 - 在启动时恰好调用一次
 - `ctx.register_tool()` 将你的工具放入注册表——模型立即可见
 - `ctx.register_hook()` 订阅生命周期事件
@@ -359,6 +363,7 @@ hermes
 你应该在启动横幅的工具列表中看到 `calculator: calculate, unit_convert`。
 
 尝试以下提示词（prompt）：
+
 ```
 What's 2 to the power of 16?
 Convert 100 fahrenheit to celsius
@@ -367,11 +372,13 @@ How many gigabytes is 1.5 terabytes?
 ```
 
 检查插件状态：
+
 ```
 /plugins
 ```
 
 输出：
+
 ```
 Plugins (1):
   ✓ calculator v1.0.0 (2 tools, 1 hooks)
@@ -418,6 +425,7 @@ hermes logs --level WARNING | grep -i plugin
 ```
 
 四个文件，职责清晰：
+
 - **清单**声明插件是什么
 - **Schema** 向 LLM 描述工具
 - **处理器**实现实际逻辑
@@ -475,6 +483,7 @@ skill_view("my-workflow")              # → 内置版本（不受影响）
 ```
 
 **关键特性：**
+
 - 插件技能是**只读**的——它们不会进入 `~/.hermes/skills/`，也无法通过 `skill_manage` 编辑。
 - 插件技能**不会**列在系统提示词的 `<available_skills>` 索引中——需要显式加载。
 - 裸技能名称不受影响——命名空间防止与内置技能冲突。
@@ -509,12 +518,12 @@ requires_env:
     secret: true
 ```
 
-| 字段 | 必填 | 描述 |
-|-------|----------|-------------|
-| `name` | 是 | 环境变量名称 |
-| `description` | 否 | 安装提示时显示给用户 |
-| `url` | 否 | 获取凭证的地址 |
-| `secret` | 否 | 若为 `true`，输入时隐藏（类似密码字段） |
+| 字段          | 必填 | 描述                                    |
+| ------------- | ---- | --------------------------------------- |
+| `name`        | 是   | 环境变量名称                            |
+| `description` | 否   | 安装提示时显示给用户                    |
+| `url`         | 否   | 获取凭证的地址                          |
+| `secret`      | 否   | 若为 `true`，输入时隐藏（类似密码字段） |
 
 两种格式可在同一列表中混用。已设置的变量会被静默跳过。
 
@@ -597,17 +606,17 @@ def register(ctx):
 
 每个钩子的完整文档见**[事件钩子参考](../../user-guide/features/hooks.md#plugin-hooks)**——回调签名、参数表、触发时机和示例。以下是摘要：
 
-| 钩子 | 触发时机 | 回调签名 | 返回值 |
-|------|-----------|-------------------|---------|
-| [`pre_tool_call`](../../user-guide/features/hooks.md#pre_tool_call) | 任意工具执行前 | `tool_name: str, args: dict, task_id: str` | 忽略 |
-| [`post_tool_call`](../../user-guide/features/hooks.md#post_tool_call) | 任意工具返回后 | `tool_name: str, args: dict, result: str, task_id: str, duration_ms: int` | 忽略 |
-| [`pre_llm_call`](../../user-guide/features/hooks.md#pre_llm_call) | 每轮一次，工具调用循环前 | `session_id: str, user_message: str, conversation_history: list, is_first_turn: bool, model: str, platform: str` | [上下文注入](#pre_llm_call-上下文注入) |
-| [`post_llm_call`](../../user-guide/features/hooks.md#post_llm_call) | 每轮一次，工具调用循环后（仅成功轮次） | `session_id: str, user_message: str, assistant_response: str, conversation_history: list, model: str, platform: str` | 忽略 |
-| [`on_session_start`](../../user-guide/features/hooks.md#on_session_start) | 新会话创建（仅第一轮） | `session_id: str, model: str, platform: str` | 忽略 |
-| [`on_session_end`](../../user-guide/features/hooks.md#on_session_end) | 每次 `run_conversation` 调用结束 + CLI 退出 | `session_id: str, completed: bool, interrupted: bool, model: str, platform: str` | 忽略 |
-| [`on_session_finalize`](../../user-guide/features/hooks.md#on_session_finalize) | CLI/网关销毁活跃会话 | `session_id: str \| None, platform: str` | 忽略 |
-| [`on_session_reset`](../../user-guide/features/hooks.md#on_session_reset) | 网关切换新会话键（`/new`、`/reset`） | `session_id: str, platform: str` | 忽略 |
-| [`on_session_delete`](../../user-guide/features/hooks.md#on_session_delete) | 会话删除或主动归档提交后（所有入口、sweep、prune） | `session_id: str, reason: str, profile: str \| None`，可选 `deleted_ids: list[str]`、`sessions_dir: str` | 忽略 |
+| 钩子                                                                            | 触发时机                                           | 回调签名                                                                                                             | 返回值                                 |
+| ------------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| [`pre_tool_call`](../../user-guide/features/hooks.md#pre_tool_call)             | 任意工具执行前                                     | `tool_name: str, args: dict, task_id: str`                                                                           | 忽略                                   |
+| [`post_tool_call`](../../user-guide/features/hooks.md#post_tool_call)           | 任意工具返回后                                     | `tool_name: str, args: dict, result: str, task_id: str, duration_ms: int`                                            | 忽略                                   |
+| [`pre_llm_call`](../../user-guide/features/hooks.md#pre_llm_call)               | 每轮一次，工具调用循环前                           | `session_id: str, user_message: str, conversation_history: list, is_first_turn: bool, model: str, platform: str`     | [上下文注入](#pre_llm_call-上下文注入) |
+| [`post_llm_call`](../../user-guide/features/hooks.md#post_llm_call)             | 每轮一次，工具调用循环后（仅成功轮次）             | `session_id: str, user_message: str, assistant_response: str, conversation_history: list, model: str, platform: str` | 忽略                                   |
+| [`on_session_start`](../../user-guide/features/hooks.md#on_session_start)       | 新会话创建（仅第一轮）                             | `session_id: str, model: str, platform: str`                                                                         | 忽略                                   |
+| [`on_session_end`](../../user-guide/features/hooks.md#on_session_end)           | 每次 `run_conversation` 调用结束 + CLI 退出        | `session_id: str, completed: bool, interrupted: bool, model: str, platform: str`                                     | 忽略                                   |
+| [`on_session_finalize`](../../user-guide/features/hooks.md#on_session_finalize) | CLI/网关销毁活跃会话                               | `session_id: str \| None, platform: str`                                                                             | 忽略                                   |
+| [`on_session_reset`](../../user-guide/features/hooks.md#on_session_reset)       | 网关切换新会话键（`/new`、`/reset`）               | `session_id: str, platform: str`                                                                                     | 忽略                                   |
+| [`on_session_delete`](../../user-guide/features/hooks.md#on_session_delete)     | 会话删除或主动归档提交后（所有入口、sweep、prune） | `session_id: str, reason: str, profile: str \| None`，可选 `deleted_ids: list[str]`、`sessions_dir: str`             | 忽略                                   |
 
 大多数钩子是即发即忘的观察者——其返回值被忽略。例外是 `pre_llm_call`，它可以向对话中注入上下文。
 
@@ -771,20 +780,20 @@ def register(ctx):
 
 **签名：** `ctx.register_command(name: str, handler: Callable, description: str = "")`
 
-| 参数 | 类型 | 描述 |
-|-----------|------|-------------|
-| `name` | `str` | 不含前导斜杠的命令名称（例如 `"lcm"`、`"mystatus"`） |
-| `handler` | `Callable[[str], str \| None]` | 以原始参数字符串调用。也可以是 `async`。 |
-| `description` | `str` | 显示在 `/help`、自动补全和 Telegram 机器人菜单中 |
+| 参数          | 类型                           | 描述                                                 |
+| ------------- | ------------------------------ | ---------------------------------------------------- |
+| `name`        | `str`                          | 不含前导斜杠的命令名称（例如 `"lcm"`、`"mystatus"`） |
+| `handler`     | `Callable[[str], str \| None]` | 以原始参数字符串调用。也可以是 `async`。             |
+| `description` | `str`                          | 显示在 `/help`、自动补全和 Telegram 机器人菜单中     |
 
 **与 `register_cli_command()` 的主要区别：**
 
-| | `register_command()` | `register_cli_command()` |
-|---|---|---|
-| 调用方式 | 会话中的 `/name` | 终端中的 `hermes name` |
-| 适用范围 | CLI 会话、Telegram、Discord 等 | 仅终端 |
-| 处理器接收 | 原始参数字符串 | argparse `Namespace` |
-| 使用场景 | 诊断、状态查询、快速操作 | 复杂子命令树、设置向导 |
+|            | `register_command()`           | `register_cli_command()` |
+| ---------- | ------------------------------ | ------------------------ |
+| 调用方式   | 会话中的 `/name`               | 终端中的 `hermes name`   |
+| 适用范围   | CLI 会话、Telegram、Discord 等 | 仅终端                   |
+| 处理器接收 | 原始参数字符串                 | argparse `Namespace`     |
+| 使用场景   | 诊断、状态查询、快速操作       | 复杂子命令树、设置向导   |
 
 **冲突保护：** 如果插件尝试注册与内置命令（`help`、`model`、`new` 等）冲突的名称，注册会被静默拒绝并记录警告日志。内置命令始终优先。
 
@@ -824,11 +833,11 @@ def register(ctx):
 
 **签名：** `ctx.dispatch_tool(name: str, args: dict, *, parent_agent=None) -> str`
 
-| 参数 | 类型 | 描述 |
-|-----------|------|-------------|
-| `name` | `str` | 工具注册表中的工具名称（例如 `"delegate_task"`、`"file_edit"`） |
-| `args` | `dict` | 工具参数，与模型发送的格式相同 |
-| `parent_agent` | `Agent \| None` | 可选覆盖。省略时从当前 CLI 代理解析（网关模式下优雅降级） |
+| 参数           | 类型            | 描述                                                            |
+| -------------- | --------------- | --------------------------------------------------------------- |
+| `name`         | `str`           | 工具注册表中的工具名称（例如 `"delegate_task"`、`"file_edit"`） |
+| `args`         | `dict`          | 工具参数，与模型发送的格式相同                                  |
+| `parent_agent` | `Agent \| None` | 可选覆盖。省略时从当前 CLI 代理解析（网关模式下优雅降级）       |
 
 **运行时行为：**
 
@@ -1144,6 +1153,7 @@ my-plugin = "my_plugin_package"
 如果你提供了带有 entry points 的 `pyproject.toml`，NixOS 用户可以声明式安装你的插件：
 
 **Entry-point 插件**（推荐用于分发）：
+
 ```nix
 # User's configuration.nix
 services.hermes-agent.extraPythonPackages = [
@@ -1163,6 +1173,7 @@ services.hermes-agent.extraPythonPackages = [
 ```
 
 **目录插件**（无需 `pyproject.toml`）：
+
 ```nix
 services.hermes-agent.extraPlugins = [
   (pkgs.fetchFromGitHub {
@@ -1179,6 +1190,7 @@ services.hermes-agent.extraPlugins = [
 ## 常见错误
 
 **处理器未返回 JSON 字符串：**
+
 ```python
 # 错误——返回了字典
 def handler(args, **kwargs):
@@ -1190,6 +1202,7 @@ def handler(args, **kwargs):
 ```
 
 **处理器签名缺少 `**kwargs`：**
+
 ```python
 # 错误——Hermes 传入额外上下文时会报错
 def handler(args):
@@ -1201,6 +1214,7 @@ def handler(args, **kwargs):
 ```
 
 **处理器抛出异常：**
+
 ```python
 # 错误——异常传播，工具调用失败
 def handler(args, **kwargs):
@@ -1217,6 +1231,7 @@ def handler(args, **kwargs):
 ```
 
 **Schema 描述过于模糊：**
+
 ```python
 # 差——模型不知道何时使用
 "description": "Does stuff"

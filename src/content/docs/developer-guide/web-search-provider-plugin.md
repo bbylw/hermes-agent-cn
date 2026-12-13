@@ -22,10 +22,10 @@ Hermes 在三个位置扫描网页搜索后端：
 
 每个插件的 `register(ctx)` 函数调用 `ctx.register_web_search_provider(...)` ——将实例注册到 `agent/web_search_registry.py` 中的注册表。各能力的活跃提供商由配置决定：
 
-| 能力 | 配置键 | 回退至 |
-|---|---|---|
-| `web_search` | `web.search_backend` | `web.backend` |
-| `web_extract` | `web.extract_backend` | `web.backend` |
+| 能力                           | 配置键                | 回退至        |
+| ------------------------------ | --------------------- | ------------- |
+| `web_search`                   | `web.search_backend`  | `web.backend` |
+| `web_extract`                  | `web.extract_backend` | `web.backend` |
 | `web_extract` 内的深度爬取模式 | `web.extract_backend` | `web.backend` |
 
 若两个键均未设置，Hermes 将根据环境中存在的 API key/URL 自动检测后端。`hermes tools` 会引导用户完成选择。
@@ -137,24 +137,24 @@ requires_env:
   - MY_BACKEND_API_KEY
 ```
 
-| 键 | 用途 |
-|---|---|
-| `kind: backend` | 将插件路由至后端加载路径 |
-| `provides_web_providers` | 该插件注册的提供商 `name` 列表——在 `register()` 运行之前，加载器即可通过此字段在 `hermes tools` 中公示插件 |
-| `requires_env` | 在 `hermes plugins install` 期间进行交互式凭据提示（富格式说明参见[构建 Hermes 插件](./plugins/index.md#根据环境变量决定是否启用)） |
+| 键                       | 用途                                                                                                                                |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `kind: backend`          | 将插件路由至后端加载路径                                                                                                            |
+| `provides_web_providers` | 该插件注册的提供商 `name` 列表——在 `register()` 运行之前，加载器即可通过此字段在 `hermes tools` 中公示插件                          |
+| `requires_env`           | 在 `hermes plugins install` 期间进行交互式凭据提示（富格式说明参见[构建 Hermes 插件](./plugins/index.md#根据环境变量决定是否启用)） |
 
 ## ABC 参考
 
 完整契约位于 `agent/web_search_provider.py`。可覆盖的方法如下：
 
-| 成员 | 必须 | 默认值 | 用途 |
-|---|---|---|---|
-| `name` | ✅ | — | 在 `web.*_backend` 配置中使用的稳定 id |
-| `display_name` | — | `name` | 在 `hermes tools` 中显示的标签 |
-| `is_available()` | ✅ | — | 轻量可用性检查——环境变量、可选依赖等 |
-| `supports_search()` | — | `True` | `web_search` 路由的能力标志 |
-| `supports_extract()` | — | `False` | `web_extract` 路由的能力标志 |
-| `search(query, limit)` | 条件必须 | 抛出异常 | 当 `supports_search()` 返回 `True` 时必须实现 |
+| 成员                      | 必须     | 默认值   | 用途                                           |
+| ------------------------- | -------- | -------- | ---------------------------------------------- |
+| `name`                    | ✅       | —        | 在 `web.*_backend` 配置中使用的稳定 id         |
+| `display_name`            | —        | `name`   | 在 `hermes tools` 中显示的标签                 |
+| `is_available()`          | ✅       | —        | 轻量可用性检查——环境变量、可选依赖等           |
+| `supports_search()`       | —        | `True`   | `web_search` 路由的能力标志                    |
+| `supports_extract()`      | —        | `False`  | `web_extract` 路由的能力标志                   |
+| `search(query, limit)`    | 条件必须 | 抛出异常 | 当 `supports_search()` 返回 `True` 时必须实现  |
 | `extract(urls, **kwargs)` | 条件必须 | 抛出异常 | 当 `supports_extract()` 返回 `True` 时必须实现 |
 
 提供商可以在单个类中声明多种能力——Firecrawl、Tavily、Exa 和 Parallel 均实现了搜索和提取两种能力。Brave Search 和 DDGS 仅支持搜索；SearXNG 也仅支持搜索，并有文档说明的"与提取提供商配对使用"工作流。
@@ -211,8 +211,8 @@ Hermes 根据 `supports_*` 标志将调用路由至正确的提供商。一种�
 ```yaml
 # ~/.hermes/config.yaml
 web:
-  search_backend: "brave-free"     # 纯搜索，速度快，每月免费 2k 次
-  extract_backend: "firecrawl"     # 提取 + 爬取，付费配额
+  search_backend: "brave-free" # 纯搜索，速度快，每月免费 2k 次
+  extract_backend: "firecrawl" # 提取 + 爬取，付费配额
 ```
 
 当 `web.search_backend` 或 `web.extract_backend` 未设置时，均回退至 `web.backend`。若该项也未设置，Hermes 将根据环境变量的存在情况，选取第一个支持所请求能力的可用提供商。

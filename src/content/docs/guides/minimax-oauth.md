@@ -12,16 +12,16 @@ Hermes Agent 通过基于浏览器的 OAuth 登录流程支持 **MiniMax**，使
 
 ## 概览
 
-| 项目 | 值 |
-|------|-------|
-| Provider ID | `minimax-oauth` |
-| 显示名称 | MiniMax (OAuth) |
-| 认证类型 | 浏览器 OAuth（PKCE 设备码流程） |
-| 传输层 | 兼容 Anthropic Messages（`anthropic_messages`） |
-| 模型 | `MiniMax-M2.7`、`MiniMax-M2.7-highspeed` |
-| 全球端点 | `https://api.minimax.io/anthropic` |
-| 中国端点 | `https://api.minimaxi.com/anthropic` |
-| 需要环境变量 | 否（`MINIMAX_API_KEY` **不**用于此 provider） |
+| 项目         | 值                                              |
+| ------------ | ----------------------------------------------- |
+| Provider ID  | `minimax-oauth`                                 |
+| 显示名称     | MiniMax (OAuth)                                 |
+| 认证类型     | 浏览器 OAuth（PKCE 设备码流程）                 |
+| 传输层       | 兼容 Anthropic Messages（`anthropic_messages`） |
+| 模型         | `MiniMax-M2.7`、`MiniMax-M2.7-highspeed`        |
+| 全球端点     | `https://api.minimax.io/anthropic`              |
+| 中国端点     | `https://api.minimaxi.com/anthropic`            |
+| 需要环境变量 | 否（`MINIMAX_API_KEY` **不**用于此 provider）   |
 
 ## 前提条件
 
@@ -132,10 +132,10 @@ model:
 
 ### 区域端点
 
-| Provider id | 门户 | 推理端点 |
-|-------------|--------|-------------------|
-| `minimax-oauth`（全球） | `https://api.minimax.io` | `https://api.minimax.io/anthropic` |
-| `minimax-cn`（中国） | `https://api.minimaxi.com` | `https://api.minimaxi.com/anthropic` |
+| Provider id             | 门户                       | 推理端点                             |
+| ----------------------- | -------------------------- | ------------------------------------ |
+| `minimax-oauth`（全球） | `https://api.minimax.io`   | `https://api.minimax.io/anthropic`   |
+| `minimax-cn`（中国）    | `https://api.minimaxi.com` | `https://api.minimaxi.com/anthropic` |
 
 ### Provider 别名
 
@@ -152,9 +152,9 @@ hermes --provider minimax_oauth    # 别名（下划线形式）
 
 `minimax-oauth` provider **不**使用 `MINIMAX_API_KEY` 或 `MINIMAX_BASE_URL`。这些变量仅用于基于 API 密钥的 `minimax` 和 `minimax-cn` provider。
 
-| 变量 | 作用 |
-|----------|--------|
-| `MINIMAX_API_KEY` | 仅用于 `minimax` provider——对 `minimax-oauth` 无效 |
+| 变量                 | 作用                                                  |
+| -------------------- | ----------------------------------------------------- |
+| `MINIMAX_API_KEY`    | 仅用于 `minimax` provider——对 `minimax-oauth` 无效    |
 | `MINIMAX_CN_API_KEY` | 仅用于 `minimax-cn` provider——对 `minimax-oauth` 无效 |
 
 要将 `minimax-oauth` 设为活跃 provider，请在 `config.yaml` 中设置 `model.provider: minimax-oauth`（使用 `hermes setup` 进行引导式配置），或在单次调用时传入 `--provider minimax-oauth`：
@@ -165,9 +165,9 @@ hermes --provider minimax-oauth
 
 ## 模型
 
-| 模型 | 最适合 |
-|-------|----------|
-| `MiniMax-M2.7` | 长上下文推理、复杂工具调用 |
+| 模型                     | 最适合                     |
+| ------------------------ | -------------------------- |
+| `MiniMax-M2.7`           | 长上下文推理、复杂工具调用 |
 | `MiniMax-M2.7-highspeed` | 低延迟、轻量任务、辅助调用 |
 
 两个模型均支持最多 200,000 个 token 的上下文。

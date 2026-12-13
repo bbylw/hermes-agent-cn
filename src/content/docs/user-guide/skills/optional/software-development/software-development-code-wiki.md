@@ -12,15 +12,15 @@ Generate wiki docs + Mermaid diagrams for any codebase.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/software-development/code-wiki` |
-| Path | `optional-skills/software-development/code-wiki` |
-| Version | `0.1.0` |
-| Author | Teknium (teknium1), Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `Documentation`, `Mermaid`, `Architecture`, `Diagrams`, `Wiki`, `Code-Analysis` |
+|                |                                                                                                                                                                                        |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/software-development/code-wiki`                                                                                                |
+| Path           | `optional-skills/software-development/code-wiki`                                                                                                                                       |
+| Version        | `0.1.0`                                                                                                                                                                                |
+| Author         | Teknium (teknium1), Hermes Agent                                                                                                                                                       |
+| License        | MIT                                                                                                                                                                                    |
+| Platforms      | linux, macos, windows                                                                                                                                                                  |
+| Tags           | `Documentation`, `Mermaid`, `Architecture`, `Diagrams`, `Wiki`, `Code-Analysis`                                                                                                        |
 | Related skills | [`codebase-inspection`](../../bundled/software-development/software-development-codebase-inspection.md), [`github`](../../bundled/software-development/software-development-github.md) |
 
 ## Reference: full SKILL.md
@@ -61,20 +61,20 @@ Invoke through the `terminal` tool from the target repo's root, then use `read_f
 
 ## Quick Reference
 
-| Step | Action |
-|---|---|
-| 1 | Resolve target — local cwd, given path, or `git clone --depth 50 <url>` to a temp dir |
-| 2 | Scan structure — `ls`, `find -maxdepth 3`, manifest files, README |
-| 3 | Pick 8–10 modules to document |
-| 4 | Write `README.md` (overview + module map) |
-| 5 | Write `architecture.md` with Mermaid flowchart |
-| 6 | Write per-module docs in `modules/` |
-| 7 | Write `diagrams/class-diagram.md` (Mermaid classDiagram) |
-| 8 | Write `diagrams/sequences.md` (Mermaid sequenceDiagram, 2–4 workflows) |
-| 9 | Write `getting-started.md` |
-| 10 | Write `api.md` if applicable, else skip |
-| 11 | Write `.codewiki-state.json` |
-| 12 | Report paths to user |
+| Step | Action                                                                                |
+| ---- | ------------------------------------------------------------------------------------- |
+| 1    | Resolve target — local cwd, given path, or `git clone --depth 50 <url>` to a temp dir |
+| 2    | Scan structure — `ls`, `find -maxdepth 3`, manifest files, README                     |
+| 3    | Pick 8–10 modules to document                                                         |
+| 4    | Write `README.md` (overview + module map)                                             |
+| 5    | Write `architecture.md` with Mermaid flowchart                                        |
+| 6    | Write per-module docs in `modules/`                                                   |
+| 7    | Write `diagrams/class-diagram.md` (Mermaid classDiagram)                              |
+| 8    | Write `diagrams/sequences.md` (Mermaid sequenceDiagram, 2–4 workflows)                |
+| 9    | Write `getting-started.md`                                                            |
+| 10   | Write `api.md` if applicable, else skip                                               |
+| 11   | Write `.codewiki-state.json`                                                          |
+| 12   | Report paths to user                                                                  |
 
 ## Procedure
 
@@ -140,7 +140,7 @@ State the module list to the user before generating per-module docs on big repos
 
 `read_file` the actual project README plus the top 2–3 entry-point files. Then `write_file`:
 
-````markdown
+```markdown
 # <Project Name>
 
 <One paragraph: what it is and what it's for. Self-contained — don't assume the
@@ -164,14 +164,14 @@ See [architecture.md](https://github.com/NousResearch/hermes-agent/blob/main/opt
 
 ## Module Map
 
-| Module | Purpose |
-|---|---|
+| Module                                                                                                                                  | Purpose            |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
 | [`<module>`](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/software-development/code-wiki/modules/<module>.md) | <one-line purpose> |
 
 ## Getting Started
 
 See [getting-started.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/software-development/code-wiki/getting-started.md).
-````
+```
 
 For link targets in local mode use relative paths. For cloned repos use `https://github.com/<owner>/<repo>/blob/<sha>/<path>` so links survive future commits.
 
@@ -221,7 +221,7 @@ Cap at ~20 nodes per diagram. Split into sub-diagrams if larger.
 
 For each selected module, inspect its layout with `ls`, identify 3–5 most important files (by size, by being named `core.py` / `main.py` / `__init__.py`, by being imported a lot), then `read_file` those files (use `offset` / `limit` to read only what you need; prefer `search_files` for specific symbols).
 
-````markdown
+```markdown
 # Module: `<module>`
 
 <1-2 sentence purpose.>
@@ -252,7 +252,7 @@ signatures, not full implementations.>
 ## Notable Patterns / Gotchas
 
 - <Anything non-obvious>
-````
+```
 
 ### 7. Write `diagrams/class-diagram.md`
 
@@ -344,6 +344,7 @@ Don't invent participants. Every box must correspond to a real component the rea
 ## Common Workflows
 
 ### <Workflow 1>
+
 <commands>
 
 ## Configuration
@@ -436,13 +437,13 @@ Full incremental-regeneration is a future enhancement — for now, regenerating 
 After writing, verify:
 
 1. **Mermaid blocks balance** — opens equal closes per file:
-   ```bash
+   ````bash
    for f in "$OUTPUT_DIR"/diagrams/*.md "$OUTPUT_DIR"/architecture.md; do
      opens=$(grep -c '^```mermaid' "$f")
      total=$(grep -c '^```' "$f")
      echo "$f: $opens mermaid blocks, $total total fences (expect total = opens*2)"
    done
-   ```
+   ````
 2. **All expected files exist** —
    ```bash
    ls "$OUTPUT_DIR"/{README.md,architecture.md,getting-started.md,.codewiki-state.json} \

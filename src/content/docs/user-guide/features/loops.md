@@ -35,11 +35,11 @@ description: "在 session 内按周期重跑 prompt —— Hermes 对 Claude Cod
 
 loop 站立期间，每个 surface 用 live countdown to next wakeup 保持 visible：
 
-| Surface | Where |
-|---|---|
+| Surface     | Where                                                                                                                                                                                                                        |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Classic CLI | live-work dock above prompt 的 row：`↻ loop · every 5m · 2 runs · next in 4m · <prompt>`（minute steps，last minute seconds；wakeup 期间 `running now`；paused 时 pause reason）。Ctrl+R collapse 缩到 `↻ loop next in 4m`。 |
-| TUI | same row under goal bar。 |
-| Desktop | composer 上的 loop card：`Loop active · 2 runs · next 00:04:12`，每秒 count。 |
+| TUI         | same row under goal bar。                                                                                                                                                                                                    |
+| Desktop     | composer 上的 loop card：`Loop active · 2 runs · next 00:04:12`，每秒 count。                                                                                                                                                |
 
 loop slash command 一样容易：
 
@@ -67,13 +67,13 @@ rule of thumb：**fixed interval when external clock drives work；self-paced wh
 
 loop 在任何 firing 时结束：
 
-| Condition | How |
-|---|---|
-| agent decides done | wakeup prompt 教 agent 当 task finished or moot 时以 `LOOP_COMPLETE` on its own line 结束 reply。 |
-| run cap | `--times N` — stop after N wakeups。 |
+| Condition                | How                                                                                                                                                                                                                                                                     |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| agent decides done       | wakeup prompt 教 agent 当 task finished or moot 时以 `LOOP_COMPLETE` on its own line 结束 reply。                                                                                                                                                                       |
+| run cap                  | `--times N` — stop after N wakeups。                                                                                                                                                                                                                                    |
 | evidence-based condition | `--until <condition>` — 每 wakeup 后，same auxiliary judge powers `/goal` checks reply against your condition。若 judge rules condition unachievable，loop **pauses** with reason instead of re-firing until tick budget（fail-open：broken judge never wedges loop）。 |
-| 你 | `/loop stop`（或 `/loop pause` to keep it around）。 |
-| backstop budget | `loops.max_ticks`（默认 100）pauses loop，so unattended session can't burn tokens forever。`0` = unlimited；`--forever` lifts it for one loop。 |
+| 你                       | `/loop stop`（或 `/loop pause` to keep it around）。                                                                                                                                                                                                                    |
+| backstop budget          | `loops.max_ticks`（默认 100）pauses loop，so unattended session can't burn tokens forever。`0` = unlimited；`--forever` lifts it for one loop。                                                                                                                         |
 
 Examples：
 
@@ -87,13 +87,13 @@ Examples：
 
 ## Commands
 
-| Command | What it does |
-|---|---|
+| Command                                                                        | What it does                                                                                                                                |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/loop [interval] <prompt> [--times N] [--forever] [--later] [--until <cond>]` | Start（or replace）loop for this session。first wakeup fires immediately（with `--later`，after one interval）；later ones follow cadence。 |
-| `/loop` or `/loop status` | Show cadence、ticks fired、time to next wakeup。 |
-| `/loop pause` | Stop firing without losing loop。 |
-| `/loop resume` | Pick it back up。 |
-| `/loop stop`（或 `/loop off`） | End loop。 |
+| `/loop` or `/loop status`                                                      | Show cadence、ticks fired、time to next wakeup。                                                                                            |
+| `/loop pause`                                                                  | Stop firing without losing loop。                                                                                                           |
+| `/loop resume`                                                                 | Pick it back up。                                                                                                                           |
+| `/loop stop`（或 `/loop off`）                                                 | End loop。                                                                                                                                  |
 
 Works on CLI、TUI（`hermes --tui`）、web dashboard chat、desktop app 和 every gateway platform（Telegram、Discord、Slack、WhatsApp、…）。On messaging platforms gateway fires wakeups even between your messages — loop belongs to chat's session，its results arrive as ordinary replies — also when that session open in TUI / Desktop app，which leaves routed wakeup to gateway。
 
@@ -121,12 +121,12 @@ real user message always wins over both — wakeup never interrupts running repl
 
 `/heartbeat`（alias `/hb`）and `/proactive` retired into `/loop`。Typing one runs nothing and answers with new form。
 
-| Old | New |
-|---|---|
-| `/heartbeat every 10m <prompt>` | `/loop 10m <prompt> --later --forever` |
-| `/heartbeat status` / `pause` / `resume` | `/loop status` / `pause` / `resume` |
-| `/heartbeat clear` | `/loop stop`（or `/loop off`） |
-| `/proactive …` | `/loop …` |
+| Old                                      | New                                    |
+| ---------------------------------------- | -------------------------------------- |
+| `/heartbeat every 10m <prompt>`          | `/loop 10m <prompt> --later --forever` |
+| `/heartbeat status` / `pause` / `resume` | `/loop status` / `pause` / `resume`    |
+| `/heartbeat clear`                       | `/loop stop`（or `/loop off`）         |
+| `/proactive …`                           | `/loop …`                              |
 
 `--later --forever` reproduces heartbeat exactly：first run waits one interval，no run limit，each run delivered as quietly as heartbeat was（no typing indicator、tool progress or status notices，only reply）。Other loops keep showing progress。
 
@@ -137,19 +137,19 @@ Heartbeats saved before change keep firing，uncapped，on old schedule。`/loop
 ```yaml
 # ~/.hermes/config.yaml
 loops:
-  min_interval_seconds: 30       # floor for fixed intervals
-  max_ticks: 100                 # backstop budget (0 = unlimited)
-  self_paced_floor_seconds: 60   # self-paced starting cadence
-  self_paced_ceiling_seconds: 900  # self-paced max backoff
+  min_interval_seconds: 30 # floor for fixed intervals
+  max_ticks: 100 # backstop budget (0 = unlimited)
+  self_paced_floor_seconds: 60 # self-paced starting cadence
+  self_paced_ceiling_seconds: 900 # self-paced max backoff
 ```
 
 `--until` judge routes through `goal_judge` auxiliary task，因此 `auxiliary.goal_judge.*` routing overrides（provider、model）apply to loop conditions too。
 
 ## `/loop` vs `/goal` vs cron
 
-| | `/loop` | `/goal` | cron |
-|---|---|---|---|
-| **Trigger** | Timer（or self-paced） | Judge verdict after each turn | Schedule, outside any session |
-| **Lives in** | Your current session | Your current session | Its own session per run |
-| **Ends when** | Stop condition / caps / you | Goal achieved / budget / you | You remove the job |
-| **Best for** | Polling, monitoring, periodic re-runs | One objective, iterate until done | Unattended, long-horizon schedules |
+|               | `/loop`                               | `/goal`                           | cron                               |
+| ------------- | ------------------------------------- | --------------------------------- | ---------------------------------- |
+| **Trigger**   | Timer（or self-paced）                | Judge verdict after each turn     | Schedule, outside any session      |
+| **Lives in**  | Your current session                  | Your current session              | Its own session per run            |
+| **Ends when** | Stop condition / caps / you           | Goal achieved / budget / you      | You remove the job                 |
+| **Best for**  | Polling, monitoring, periodic re-runs | One objective, iterate until done | Unattended, long-horizon schedules |

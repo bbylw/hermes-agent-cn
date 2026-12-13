@@ -7,11 +7,11 @@ description: "SSH 隧道客户端（Desktop 或 mobile SSH 模式）如何通过
 
 本页面向通过 SSH 访问 Hermes 主机的客户端作者：它在主机上运行命令、转发 gateway 的 loopback 端口，然后像本地客户端一样与 gateway 通信。主机上的两个命令给它所需的一切：
 
-| 命令 | 给客户端 |
-|---------|------------------|
-| [`hermes gateway attach --json`](./gateway-internals.md#hermes-gateway-attach) | gateway 的 loopback 端点和一个单次使用的 WebSocket ticket。带 `--start` 时在没有运行的 gateway 时启动一个。 |
-| `hermes gateway tickets --probe --json` | 此主机是否有 `tickets` 命令，它 mint 哪些 ticket purposes，以及此登录是否为 Windows 服务会话。 |
-| `hermes gateway tickets --serve --json` | 通过一个长寿命 SSH 通道的单次使用 tickets：每次 HTTP 请求一个，以及（在列出 `interactive` 的主机上）每个 agent 的 WebSocket ticket。 |
+| 命令                                                                           | 给客户端                                                                                                                             |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| [`hermes gateway attach --json`](./gateway-internals.md#hermes-gateway-attach) | gateway 的 loopback 端点和一个单次使用的 WebSocket ticket。带 `--start` 时在没有运行的 gateway 时启动一个。                          |
+| `hermes gateway tickets --probe --json`                                        | 此主机是否有 `tickets` 命令，它 mint 哪些 ticket purposes，以及此登录是否为 Windows 服务会话。                                       |
+| `hermes gateway tickets --serve --json`                                        | 通过一个长寿命 SSH 通道的单次使用 tickets：每次 HTTP 请求一个，以及（在列出 `interactive` 的主机上）每个 agent 的 WebSocket ticket。 |
 
 两个命令都为命令运行的 agent 工作（`HERMES_HOME`，或 `hermes -p <name>`）。`--serve` 请求可以命名同一 gateway 服务的另一个 agent。非交互式 SSH 命令常常 `PATH` 上没有 `hermes`；客户端必须定位二进制。
 
@@ -20,8 +20,11 @@ description: "SSH 隧道客户端（Desktop 或 mobile SSH 模式）如何通过
 不启动任何东西，也不联系 gateway。以 `0` 退出并打印一行 JSON：
 
 ```json
-{"protocol": 1, "purposes": ["native-http", "native-profile-create", "native-profile-registry", "interactive"],
- "windows_service_session": false}
+{
+  "protocol": 1,
+  "purposes": ["native-http", "native-profile-create", "native-profile-registry", "interactive"],
+  "windows_service_session": false
+}
 ```
 
 （这里换行显示；在线上是单行。）`protocol` 是下面 `--serve` 行协议的版本。`purposes` 列出 `--serve` mint 的 ticket purposes。读取它们并忽略你不认识的键：后续版本会加键。
@@ -43,10 +46,21 @@ Hermes 早于此命令的主机以非零退出且 stdout 不打印 JSON。那是
 **第一行。** gateway 就绪时：
 
 ```json
-{"type": "hello", "protocol": 1,
- "endpoint": {"api_origin": "http://127.0.0.1:<port>", "profile_id": "...", "instance_id": "...",
-              "authority_epoch": 1, "runtime_protocol": 1, "supervisor": "none",
-              "capabilities": ["..."], "control_home": null, "code_sha": "..."}}
+{
+  "type": "hello",
+  "protocol": 1,
+  "endpoint": {
+    "api_origin": "http://127.0.0.1:<port>",
+    "profile_id": "...",
+    "instance_id": "...",
+    "authority_epoch": 1,
+    "runtime_protocol": 1,
+    "supervisor": "none",
+    "capabilities": ["..."],
+    "control_home": null,
+    "code_sha": "..."
+  }
+}
 ```
 
 （这里换行显示；在线上是单行。）`endpoint` 与 `attach --json` 在其 `endpoint` 字段返回的相同对象。检查其 `instance_id` 等于你的 `attach` 返回的：如果不同，gateway 在期间被替换，因此重新 attach。
@@ -54,7 +68,10 @@ Hermes 早于此命令的主机以非零退出且 stdout 不打印 JSON。那是
 没有可用 gateway 时，第一行是错误，命令以非零退出，退出码是 `hermes gateway ensure` 给出该裁决时的（ absent 时为 `5`）：
 
 ```json
-{"type": "error", "error": {"code": "absent", "reason_code": null, "message": "gateway absent: not ready"}}
+{
+  "type": "error",
+  "error": { "code": "absent", "reason_code": null, "message": "gateway absent: not ready" }
+}
 ```
 
 `code` 是发现状态（`absent`、`starting`、`draining`、`incompatible`、`inaccessible`、`conflict`），`reason_code` 是 `attach` 对它的原因（例如 `gateway_other_session`）或 `null`，`message` 是 `attach` 对相同裁决显示的文本。
@@ -62,7 +79,7 @@ Hermes 早于此命令的主机以非零退出且 stdout 不打印 JSON。那是
 **请求。** hello 之后，每需要一个 ticket 写一行：
 
 ```json
-{"id": 7, "purpose": "native-http"}
+{ "id": 7, "purpose": "native-http" }
 ```
 
 `id` 是你选的整数或字符串。`purpose` 是 probe 的 `purposes` 之一。可选的 `"profile": "<name>"` 为同一 gateway 的另一个 agent 请求 ticket（见 [Agents](#profiles)）；没有它 ticket 为命令运行的 agent。把键留出来表示那个：`"profile": null` 被拒绝，不被读作 absent。请求行最多 65536 字节（64 KiB），不计行尾（LF 或 CRLF）；更长的行在读取时被丢弃并得到一个 `invalid_request` 回复。每个请求行得到恰好一个回复行，按顺序，携带你的 `id`：
@@ -72,14 +89,14 @@ Hermes 早于此命令的主机以非零退出且 stdout 不打印 JSON。那是
 {"id": 7, "ok": false, "error": {"code": "ticket_unavailable", "message": "..."}}
 ```
 
-| `error.code` | 含义 |
-|--------------|---------|
-| `invalid_request` | 行不是带整数或字符串 `id` 的 JSON 对象，嵌套过深无法解析，或长于 65536 字节（64 KiB，不含行尾）。回复的 `id` 为 `null`。通道保持打开。 |
-| `invalid_request`（带你的 `id`） | `profile` 存在且不是持有有效 agent 名的字符串（包括 `null`），或 `profile` 在 `interactive` 请求上存在。 |
-| `unsupported_purpose` | `purpose` 缺失或不在 probe 的 `purposes` 中。 |
-| `unknown_profile` | 主机上没有该名称的 agent。 |
-| `profile_not_served` | agent 存在，但运行中的 gateway 不服务它（它有自己 gateway，或被 parked）。仅当同一 gateway 仍 `ready` 列出它服务的 agent 且此 agent 不在其中时回答；否则拒绝是 `ticket_unavailable`。通道仍对其他 agent 好用。 |
-| `ticket_unavailable` | gateway 没有 mint ticket：它停止、被替换或拒绝。关闭通道，重新运行 `attach` 并打开新的。 |
+| `error.code`                     | 含义                                                                                                                                                                                                           |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `invalid_request`                | 行不是带整数或字符串 `id` 的 JSON 对象，嵌套过深无法解析，或长于 65536 字节（64 KiB，不含行尾）。回复的 `id` 为 `null`。通道保持打开。                                                                         |
+| `invalid_request`（带你的 `id`） | `profile` 存在且不是持有有效 agent 名的字符串（包括 `null`），或 `profile` 在 `interactive` 请求上存在。                                                                                                       |
+| `unsupported_purpose`            | `purpose` 缺失或不在 probe 的 `purposes` 中。                                                                                                                                                                  |
+| `unknown_profile`                | 主机上没有该名称的 agent。                                                                                                                                                                                     |
+| `profile_not_served`             | agent 存在，但运行中的 gateway 不服务它（它有自己 gateway，或被 parked）。仅当同一 gateway 仍 `ready` 列出它服务的 agent 且此 agent 不在其中时回答；否则拒绝是 `ticket_unavailable`。通道仍对其他 agent 好用。 |
+| `ticket_unavailable`             | gateway 没有 mint ticket：它停止、被替换或拒绝。关闭通道，重新运行 `attach` 并打开新的。                                                                                                                       |
 
 关闭 stdin 结束命令；它以 `0` 退出。
 
@@ -87,12 +104,12 @@ Hermes 早于此命令的主机以非零退出且 stdout 不打印 JSON。那是
 
 一个 gateway 通常服务主机的每个 agent，每个 ticket 绑定到其中一个。当请求选择的 agent 与其 ticket 的 agent 不同时，gateway 以 `403` 和 `{\"detail\": \"profile_scope_mismatch\"}` 回答。因此在 ticket 请求中命名 HTTP 请求选择的 agent：
 
-| HTTP 请求 | `purpose` | `profile` |
-|--------------|-----------|-----------|
-| 用 `?profile=<name>`、JSON body `\"profile\": \"<name>\"`、`/api/profiles/<name>/...` 路径或 `/api/profiles/sessions/sidebar` 上的 `recents_profile=<name>` 选择 agent | `native-http` | `<name>` |
-| 不选择 | `native-http` | 省略 |
-| `POST /api/profiles`（创建 agent） | `native-profile-create` | 省略 |
-| `PATCH` 或 `DELETE /api/profiles/<name>`（重命名或删除） | `native-profile-registry` | `<name>` |
+| HTTP 请求                                                                                                                                                              | `purpose`                 | `profile` |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | --------- |
+| 用 `?profile=<name>`、JSON body `\"profile\": \"<name>\"`、`/api/profiles/<name>/...` 路径或 `/api/profiles/sessions/sidebar` 上的 `recents_profile=<name>` 选择 agent | `native-http`             | `<name>`  |
+| 不选择                                                                                                                                                                 | `native-http`             | 省略      |
+| `POST /api/profiles`（创建 agent）                                                                                                                                     | `native-profile-create`   | 省略      |
+| `PATCH` 或 `DELETE /api/profiles/<name>`（重命名或删除）                                                                                                               | `native-profile-registry` | `<name>`  |
 
 `profile` 是 `GET /api/profiles` 列出的 agent 名称；root agent 是 `default`。这些是 Desktop 应用在本地连接上用于相同请求的 tickets，以相同方式 mint，相同限制：
 

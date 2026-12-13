@@ -11,14 +11,14 @@ Hermes Agent 的流行吸引了冒充活动：假冒 "Hermes" 网站、大量 @ 
 
 Nous Research 运营 `hermesagent.com`，加上 `nousresearch.com` 及其子域名。Hermes Agent 使用的有：
 
-| 地址 | 是什么 |
-|---|---|
-| [hermesagent.com](https://hermesagent.com/) | Hermes 网站：文档、Desktop 下载与 `install.sh` / `install.ps1` 安装器。文档于 2026 年 12 月从 `hermes-agent.nousresearch.com` 迁到这里 |
-| [hermes-agent.nousresearch.com](https://hermes-agent.nousresearch.com/) | 旧地址。其网站、文档与 Desktop 页面现在重定向到 `hermesagent.com`，仍提供 `install.sh` / `install.ps1` 安装器 |
-| `hermes-assets.nousresearch.com` | 发布工件：Desktop 包与更新、Termux APT 仓库、安装器镜像 |
-| [portal.nousresearch.com](https://portal.nousresearch.com/) | Nous Portal：账号登录、订阅、计费 |
-| `inference-api.nousresearch.com` | Nous 推理 API，使用 Nous 提供商时 Hermes 调用（无网页） |
-| [nousresearch.com](https://nousresearch.com/) | Nous Research 网站 |
+| 地址                                                                    | 是什么                                                                                                                                 |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| [hermesagent.com](https://hermesagent.com/)                             | Hermes 网站：文档、Desktop 下载与 `install.sh` / `install.ps1` 安装器。文档于 2026 年 12 月从 `hermes-agent.nousresearch.com` 迁到这里 |
+| [hermes-agent.nousresearch.com](https://hermes-agent.nousresearch.com/) | 旧地址。其网站、文档与 Desktop 页面现在重定向到 `hermesagent.com`，仍提供 `install.sh` / `install.ps1` 安装器                          |
+| `hermes-assets.nousresearch.com`                                        | 发布工件：Desktop 包与更新、Termux APT 仓库、安装器镜像                                                                                |
+| [portal.nousresearch.com](https://portal.nousresearch.com/)             | Nous Portal：账号登录、订阅、计费                                                                                                      |
+| `inference-api.nousresearch.com`                                        | Nous 推理 API，使用 Nous 提供商时 Hermes 调用（无网页）                                                                                |
+| [nousresearch.com](https://nousresearch.com/)                           | Nous Research 网站                                                                                                                     |
 
 `nousresearch.com` 之外：
 

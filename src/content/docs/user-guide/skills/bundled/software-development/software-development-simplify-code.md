@@ -12,15 +12,15 @@ Parallel 4-agent cleanup of recent code changes.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Bundled (installed by default) |
-| Path | `skills/software-development/simplify-code` |
-| Version | `1.1.0` |
-| Author | Hermes Agent (inspired by Claude Code /simplify) |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `code-review`, `cleanup`, `refactor`, `delegation`, `subagent`, `parallel`, `simplify` |
+|                |                                                                                                                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Source         | Bundled (installed by default)                                                                                                                                                                                                 |
+| Path           | `skills/software-development/simplify-code`                                                                                                                                                                                    |
+| Version        | `1.1.0`                                                                                                                                                                                                                        |
+| Author         | Hermes Agent (inspired by Claude Code /simplify)                                                                                                                                                                               |
+| License        | MIT                                                                                                                                                                                                                            |
+| Platforms      | linux, macos, windows                                                                                                                                                                                                          |
+| Tags           | `code-review`, `cleanup`, `refactor`, `delegation`, `subagent`, `parallel`, `simplify`                                                                                                                                         |
 | Related skills | [`requesting-code-review`](../../bundled/software-development/software-development-requesting-code-review.md), [`test-driven-development`](../../bundled/software-development/software-development-test-driven-development.md) |
 
 ## Reference: full SKILL.md
@@ -118,6 +118,7 @@ wider codebase. Each reviewer gets `terminal`, `file`, and `search`
 toolsets (so they can `git`, `read_file`, and `search_files`).
 
 Tell each reviewer to:
+
 - Search the existing codebase for evidence (don't reason from the diff alone).
 - **Apply Chesterton's Fence:** before flagging anything for removal, run
   `git blame` on the line to understand why it exists. If you can't determine
@@ -142,6 +143,7 @@ Tell each reviewer to:
 Pass these four goals (drop any the user's focus excludes):
 
 **Reviewer 1 — Code Reuse**
+
 > Review this diff for code that duplicates functionality already in the
 > codebase. Search utility modules, shared helpers, and adjacent files
 > (use search_files) for existing functions, constants, or patterns
@@ -152,6 +154,7 @@ Pass these four goals (drop any the user's focus excludes):
 > use and where it lives.
 
 **Reviewer 2 — Code Quality**
+
 > Review this diff for quality problems. Look for: redundant state (values
 > that duplicate or could be derived from existing state; caches that don't
 > need to exist); parameter sprawl (new params bolted on where the function
@@ -168,6 +171,7 @@ Pass these four goals (drop any the user's focus excludes):
 > the file). For each, give the concrete refactor.
 
 **Reviewer 3 — Efficiency**
+
 > Review this diff for efficiency problems. Look for: unnecessary work
 > (redundant computation, repeated file reads, duplicate API calls, N+1
 > access patterns); missed concurrency (independent ops run sequentially);
@@ -185,6 +189,7 @@ Pass these four goals (drop any the user's focus excludes):
 > faster or safer.
 
 **Reviewer 4 — Altitude**
+
 > Review this diff for changes implemented at the wrong depth — band-aids
 > layered on top of shared infrastructure instead of fixes to the
 > infrastructure itself. Signs of a too-shallow fix: a special case added to
@@ -229,7 +234,7 @@ Wait for all four to return (batch mode returns them together).
      usually land here — deepening a fix means touching shared
      infrastructure, so present the deeper fix and let the user decide
      whether to do it now or as a follow-up.
-   If the user opted for a dry run, present all three tiers and apply nothing.
+     If the user opted for a dry run, present all three tiers and apply nothing.
 5. **Verify** you didn't break anything: run the project's targeted tests for
    the touched files (not the full suite), and re-run any linter/type check the
    repo uses. If a fix breaks a test, revert that one fix and report it.
@@ -282,7 +287,7 @@ Wait for all four to return (batch mode returns them together).
 ## Related
 
 If your install has the `subagent-driven-development` skill (optional), it
-covers the complementary case: parallel review *during* implementation, per
-task. This skill is the standalone *after-the-fact* cleanup pass. Use
+covers the complementary case: parallel review _during_ implementation, per
+task. This skill is the standalone _after-the-fact_ cleanup pass. Use
 `requesting-code-review` for the pre-commit security/quality gate — that's
 the bug hunt; this is the cleanup.

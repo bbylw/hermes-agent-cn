@@ -17,7 +17,7 @@ Hermes ships several front ends that all talk to the same agent and share state:
 - **Desktop App** (this page) — a native application (`hermes desktop`) with a graphical workspace for chat, files, previews, terminals, and settings.
 - **Webapp** ([below](#use-the-desktop-workspace-from-a-browser)) — the same Desktop workspace served directly by the gateway to any browser (`hermes webapp`), locally or over the network with [Webapp Authentication](./features/webapp-auth.md).
 - **CLI** (`hermes`) and **[TUI](./tui.mdx)** (`hermes --tui`) — terminal interfaces.
-- **[Web Dashboard](./features/web-dashboard.md)** (`hermes dashboard`, *deprecated*) — the legacy browser admin panel, slated for removal in favor of the Webapp and Desktop app.
+- **[Web Dashboard](./features/web-dashboard.md)** (`hermes dashboard`, _deprecated_) — the legacy browser admin panel, slated for removal in favor of the Webapp and Desktop app.
 
 Pick whichever fits the moment. You can start a session in one and resume it in another.
 :::
@@ -367,18 +367,18 @@ The app is built for working on several things at once:
 
 #### Interface mode
 
-The layout editor (titlebar button, or **Cmd/Ctrl+Shift+\\**) opens with an **Interface mode** choice — also under **Settings → Appearance → Window & layout** and as *Simple mode* in the command palette. It changes what is shown, not what Hermes can do.
+The layout editor (titlebar button, or **Cmd/Ctrl+Shift+\\**) opens with an **Interface mode** choice — also under **Settings → Appearance → Window & layout** and as _Simple mode_ in the command palette. It changes what is shown, not what Hermes can do.
 
 - **Advanced** (default) is the app as you have set it up. Users who have not explicitly selected Simple stay in Advanced.
-- **Simple** is chat-first: the statusbar, agent rail, terminal, file browser and review panes, the technical tool-call view, inline code diffs, and the Artifacts / Scheduled jobs rows rest out of the way (Capabilities and Messaging stay — they are how you set Hermes up); thinking starts collapsed; session rows show the title, a preview and when they were last active. The titlebar keeps Settings and the layout editor. Simple's layout picker offers *Sidebar left* or *Sidebar right*. The templates and saved layouts are Advanced.
+- **Simple** is chat-first: the statusbar, agent rail, terminal, file browser and review panes, the technical tool-call view, inline code diffs, and the Artifacts / Scheduled jobs rows rest out of the way (Capabilities and Messaging stay — they are how you set Hermes up); thinking starts collapsed; session rows show the title, a preview and when they were last active. The titlebar keeps Settings and the layout editor. Simple's layout picker offers _Sidebar left_ or _Sidebar right_. The templates and saved layouts are Advanced.
 
-A layout says what is on screen, not just where things sit: applying one opens every pane it places and closes the ones it leaves *resting*, so **Ctrl+`**, **Cmd/Ctrl+J** and **Cmd/Ctrl+G** always agree with what you see. *Basic* is sessions and chat with the terminal resting as a collapsed rail under the chat and the file browser and review resting in a right column — **Ctrl+`** opens the terminal under the chat, **Cmd/Ctrl+J** opens the tree on the right. *Focus* keeps files and review as tabs behind the chat, with the same terminal rail. *Default*, *Terminal deck* and *Quad* open everything they place. A layout you save remembers which of its panes were closed.
+A layout says what is on screen, not just where things sit: applying one opens every pane it places and closes the ones it leaves _resting_, so **Ctrl+`**, **Cmd/Ctrl+J** and **Cmd/Ctrl+G** always agree with what you see. *Basic* is sessions and chat with the terminal resting as a collapsed rail under the chat and the file browser and review resting in a right column — **Ctrl+`** opens the terminal under the chat, **Cmd/Ctrl+J** opens the tree on the right. _Focus_ keeps files and review as tabs behind the chat, with the same terminal rail. _Default_, _Terminal deck_ and _Quad_ open everything they place. A layout you save remembers which of its panes were closed.
 
 Each mode remembers its own arrangement: pane positions, sizes, active tabs, hidden tabs, dismissals, collapsed sides and floating-card positions. Returning to a mode restores that arrangement rather than reapplying a preset. Simple starts with the sidebar on the left; moving it to the right does not change Advanced. Conversations, drafts, previews and running work stay shared.
 
 Existing layouts are retained on upgrade. Advanced continues using the original storage keys. If you already explicitly selected Simple, its current layout is copied into Simple's separate storage without deleting the originals. An older arrangement that was overwritten before this separation cannot be reconstructed.
 
-Simple shadows your display preferences instead of overwriting them. Every keybind still works in Simple — **Ctrl+`**, **Cmd/Ctrl+J** and **Cmd/Ctrl+G** open the terminal, file browser and review for the current session, and the next launch is quiet again. With more than one agent the agent rail stays, since it is then the only way to switch. First-run onboarding sets the mode from the layout you pick: *Basic* starts in Simple, *Elite* in Advanced; skipping leaves it on Advanced.
+Simple shadows your display preferences instead of overwriting them. Every keybind still works in Simple — **Ctrl+`**, **Cmd/Ctrl+J** and **Cmd/Ctrl+G** open the terminal, file browser and review for the current session, and the next launch is quiet again. With more than one agent the agent rail stays, since it is then the only way to switch. First-run onboarding sets the mode from the layout you pick: _Basic_ starts in Simple, _Elite_ in Advanced; skipping leaves it on Advanced.
 
 #### Minimize to tray
 
@@ -420,7 +420,7 @@ For sessions running inside a Git repository, the app has a built-in source-cont
 
 ### Memory Graph
 
-The **Memory Graph** (command palette → *Memory Graph*, or the status-bar item) is an interactive map of what Hermes has learned for you — skills and memories laid out as a zoomable node graph with a timeline, filterable by **All / Used / Learned**. A share control exports the map layout as a compact code you can paste to someone else (layout only — none of your memory or skill text is included) and imports codes the same way.
+The **Memory Graph** (command palette → _Memory Graph_, or the status-bar item) is an interactive map of what Hermes has learned for you — skills and memories laid out as a zoomable node graph with a timeline, filterable by **All / Used / Learned**. A share control exports the map layout as a compact code you can paste to someone else (layout only — none of your memory or skill text is included) and imports codes the same way.
 
 ### Quick Entry
 
@@ -468,8 +468,8 @@ Two `desktop.*` keys reach Chromium at launch on every path — `hermes desktop`
 
 ```yaml
 desktop:
-  electron_flags: ["--ozone-platform=x11"]   # extra Chromium switches; a single string is split on spaces
-  renderer_max_old_space_mb: 2048            # V8 heap ceiling for the chat renderer; 0 = Chromium default
+  electron_flags: ["--ozone-platform=x11"] # extra Chromium switches; a single string is split on spaces
+  renderer_max_old_space_mb: 2048 # V8 heap ceiling for the chat renderer; 0 = Chromium default
 ```
 
 `renderer_max_old_space_mb` is applied as `--js-flags=--max-old-space-size=N` and merged with any `--js-flags` you already pass, so neither overwrites the other. Set it when a very long, tool-heavy session drives the renderer past what the machine can spare: the renderer then hits its own limit and reloads (bounded to three reloads per minute) instead of freezing the whole machine.
@@ -500,7 +500,7 @@ Manage providers, models, tools, and credentials from a real UI instead of editi
 - **Open-only link** — `hermes://launch` opens Hermes Desktop (or brings a running window to the front) and does nothing else: anything after `launch` is ignored, so it never pre-fills, navigates, or opens a dialog. Use it for an "Open Hermes" button on a page or a shortcut.
 - **Auxiliary-model warning** — if you switch the main model to a new provider while auxiliary tasks (titling, summarization, and similar helpers) are still pinned to another provider, the app warns you so you don't unknowingly split work across two providers.
 - **Per-task reasoning effort** — each row under **Settings → Model → Auxiliary models** has a reasoning selector next to its provider/model pick: a level, **Off**, or **inherit · main model effort** (the default, which removes the task's override). It is saved as `auxiliary.<task>.reasoning_effort` in `config.yaml`, the same key `hermes model` writes, and shows in the row's summary when set. Use it to run frequent helpers such as compression or titling at low or no reasoning while the main agent stays at high.
-- **VS Code Marketplace themes** — beyond the built-in theme presets, the appearance settings include a live VS Code Marketplace search: pick any color theme and the app downloads, converts, and installs it as a desktop theme. The same importer is available from the command palette (*Install theme*), and imported themes can be removed again from the appearance settings.
+- **VS Code Marketplace themes** — beyond the built-in theme presets, the appearance settings include a live VS Code Marketplace search: pick any color theme and the app downloads, converts, and installs it as a desktop theme. The same importer is available from the command palette (_Install theme_), and imported themes can be removed again from the appearance settings.
 - **Keep computer awake** — **Settings → Advanced → Keep computer awake** stops the machine from sleeping so long or overnight agent runs keep going (the display can still dim). **While working** holds the machine awake only while a turn is in flight and lets it sleep normally once the run finishes or fails; **Always** holds it whenever Hermes is open. **While working** is the default on a computer where nobody has picked a mode. If you turned it **Off** and a timed sleep interrupts a turn, Hermes offers **Keep awake while working** once on wake. Closing the lid or choosing Sleep still sleeps the machine, and on battery Windows may still sleep after its own timeout. This is a per-computer setting.
 
 The [setup guide](#setup-guide) can be skipped and resumed without creating a chat. With **Redesigned interface** off, the classic conversational setup remains available.
@@ -519,7 +519,7 @@ in the root/default agent's `config.yaml`, not `ui-preferences.json`.
 When you have two or more [agents](./profiles.md), the config-backed settings pages — **Model, Workspace, Safety, Memory & Context, Voice, Chat, Advanced, and Tools & Keys** — plus **Providers → Custom Endpoints** and the **Messaging** overlay show a shared **Applies to** chip row at the top. It selects which agent your edits target:
 
 - The default selection **follows the active agent**, which behaves exactly as before — edit the agent you're using.
-- Pick another agent to view and edit *its* settings without switching the whole app; the selection persists as you move between settings pages.
+- Pick another agent to view and edit _its_ settings without switching the whole app; the selection persists as you move between settings pages.
 - Switching the app's active agent resets the selector, so edits can't silently keep landing on a previously selected agent.
 - With fewer than two agents the chip row is hidden entirely.
 
@@ -587,6 +587,7 @@ hidden from the global Sessions tab so they live in the Bots pane instead of
 interleaving with your own conversations).
 
 Agents you don't use can be tucked away:
+
 - **Redesigned sidebar:** open the agent's menu (**⋯** or right-click) → **Hide
   from chat list**. Hidden agents collapse into a **Hidden agents** drawer at
   the bottom of the **Agents** section (with an attention dot if an approval,
@@ -685,16 +686,16 @@ A missing entry is still created; the flag only stops `hermes desktop` from rewr
 
 When you start Hermes from the application grid or menu (the launcher sets `DESKTOP_STARTUP_ID`), the entry is written only after the window is on screen. If the app exits before a window appears, nothing is written that time; the next terminal launch, updater relaunch, or grid launch that shows a window installs it. Some GNOME Shell versions lose track of an app whose `.desktop` file changes while it is still starting (they keep it in that state until the startup notification completes or times out, not until the process exits), and that can crash the whole session later; waiting for the window avoids it. Terminal launches and the updater's relaunch still write the entry immediately.
 
-| Flag                 | Description                                                                               |
-| -------------------- | ----------------------------------------------------------------------------------------- |
+| Flag                 | Description                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------ |
 | `--skip-build`       | Skip pnpm install/package and launch the existing unpacked app from `apps/desktop/release` |
-| `--force-build`      | Force a full rebuild even if the content stamp matches                                    |
-| `--build-only`       | Build the desktop app but do not launch it (used by `hermes update`)                      |
-| `--source`           | Launch via `electron .` against `apps/desktop/dist` instead of the packaged app           |
-| `--cwd PATH`         | Initial project directory for desktop chat sessions (sets `HERMES_DESKTOP_CWD`)           |
-| `--hermes-root PATH` | Override the Hermes source root the app uses (sets `HERMES_DESKTOP_HERMES_ROOT`)          |
-| `--ignore-existing`  | Skip the installed Hermes runtime so no local backend starts; offer connect or install    |
-| `--fake-boot`        | Enable deterministic boot delays for validating the startup UI                            |
+| `--force-build`      | Force a full rebuild even if the content stamp matches                                     |
+| `--build-only`       | Build the desktop app but do not launch it (used by `hermes update`)                       |
+| `--source`           | Launch via `electron .` against `apps/desktop/dist` instead of the packaged app            |
+| `--cwd PATH`         | Initial project directory for desktop chat sessions (sets `HERMES_DESKTOP_CWD`)            |
+| `--hermes-root PATH` | Override the Hermes source root the app uses (sets `HERMES_DESKTOP_HERMES_ROOT`)           |
+| `--ignore-existing`  | Skip the installed Hermes runtime so no local backend starts; offer connect or install     |
+| `--fake-boot`        | Enable deterministic boot delays for validating the startup UI                             |
 
 ## How it works
 
@@ -711,7 +712,7 @@ Everything connection-related lives on one settings page: **Settings → Machine
 - **Remote machine** — enter the URL of a `hermes serve` backend you run yourself and sign in. This is the mode the rest of this section walks through.
 - **Hermes Cloud** — sign in once to Hermes Cloud in your default browser and pick from the agents on your account; no URL to paste. If your account spans several organizations you choose one in the browser during sign-in (switching organization means signing in again), the app discovers that organization's agents, and connecting to one switches the session over automatically — see [Desktop Native Sign-In](../guides/desktop-native-signin.md#hermes-cloud). The status bar shows the cloud connection while it's active.
 
-Machine connections are **app-level**: the Machines page manages which machines this desktop can connect to, and agents are discovered *from* the machines you connect. Sessions select one machine at a time, while the adjacent agent rail selects an agent discovered on that machine.
+Machine connections are **app-level**: the Machines page manages which machines this desktop can connect to, and agents are discovered _from_ the machines you connect. Sessions select one machine at a time, while the adjacent agent rail selects an agent discovered on that machine.
 
 ### The multi-connection registry
 
@@ -728,7 +729,6 @@ Under **Settings → Machines → Saved connections**, the registry manages a na
 - The list and its credentials live in your Hermes home, shared by the native app and the [Webapp](#reach-your-other-gateways-from-one-webapp): `gateway-connections.json` (connections, including session tokens and extra headers) and `gateway-connection-tokens.json` (sign-in credentials). Both are owner-only (0600) files holding the secrets as plain text, so the Webapp's server can read them; the OS keychain option does not apply to them. See [Security notes](./multi-connection-desktop.md#security-notes).
 
 Side-by-side routing is live: each registered machine dials its own backends and sockets on demand (keyed per connection + agent), the plugin SDK exposes the union agent roster (`host.agents()` / `host.ensureAgent()`), and **Update all instances** on the Machines page dispatches `hermes update` to every eligible machine that is behind (each Machines row shows its own version and update) — Hermes Cloud entries are skipped (the platform updates them), and each instance reports its own result.
-
 
 :::info[The remote backend is the running Hermes gateway]
 "Remote backend" means the **Hermes gateway** running on the remote machine with the Webapp listener enabled (`hermes webapp --host 0.0.0.0 --no-open`, default port `9120`). The desktop app does not start a remote gateway for you; keep it running under `systemd`, `launchd`, or Docker (`hermes gateway install`), and the app attaches to it. Legacy standalone `hermes serve` processes (port `9119`, deprecated) use the same sign-in settings if you are still migrating off them.
@@ -782,7 +782,7 @@ There are two ways in, both under **Settings → Machines**.
      gets a plain **Sign in** button ("This machine uses a username and
      password"); clicking it opens the backend's `/login` page in an app
      window, where you enter the credentials from step 1. An OAuth backend gets
-     **Sign in with `<provider>`** (e.g. *Sign in with Nous Research*), which
+     **Sign in with `<provider>`** (e.g. _Sign in with Nous Research_), which
      runs that provider's browser sign-in. If the probe fails or returns no
      providers, the label stays **Sign in with your identity provider**.
 3. Complete sign-in when using the **Sign in** option, then click
@@ -1129,11 +1129,11 @@ with Hermes' stable signing identities it survives every update:
 grant, and `hermes setup` shows this tip on macOS when it doesn't.
 
 macOS remembers permission grants (Full Disk Access, Desktop/Downloads/Documents,
-Accessibility, Automation, microphone) against the app's *code-signing identity*,
+Accessibility, Automation, microphone) against the app's _code-signing identity_,
 not its path. Locally built and self-updated apps are signed with a stable
 identifier-pinned ad-hoc signature, so grants persist across updates.
 
-One-time note: grants made to builds *before* the identifier-pinned signing
+One-time note: grants made to builds _before_ the identifier-pinned signing
 fix (PR #73681) carry the old cdhash-pinned requirement. macOS keeps showing the
 toggle as ON for those stale grants but still re-prompts, because the stored
 grant no longer matches the rebuilt binary — and the modern prompt has no Allow
@@ -1160,10 +1160,10 @@ hermes desktop --setup-tcc-identity
 Or do it manually:
 
 1. Keychain Access → Certificate Assistant → **Create a Certificate…**
-2. Name: `Hermes Local Signing`, Identity Type: *Self-Signed Root*,
+2. Name: `Hermes Local Signing`, Identity Type: _Self-Signed Root_,
    Certificate Type: **Code Signing**.
 3. In Keychain Access, double-click the new certificate → **Trust** → set
-   **Code Signing** to *Always Trust* (an imported self-signed certificate is
+   **Code Signing** to _Always Trust_ (an imported self-signed certificate is
    not a valid signing identity until it is trusted for code signing —
    `security find-identity -v -p codesigning` should list it afterwards).
 4. `hermes config set desktop.macos_signing_identity "Hermes Local Signing"`

@@ -20,12 +20,12 @@ secrets:
 
 ## 配置
 
-| 键 | 默认值 | 作用 |
-|---|---|---|
-| `enabled` | `false` | 总开关。 |
-| `command` | `""` | 通过 `/bin/sh -c` 运行的 helper；必须在 stdout 打印 `KEY=VALUE` 行。 |
-| `helper_timeout_seconds` | `3` | 单次 helper 运行的硬超时。刻意收紧——helper 必须快速且**非交互**（无解锁提示、无触摸/PIN）。 |
-| `override_existing` | `false` | helper 值覆盖 `.env`/shell 值。默认关闭（与 Bitwarden/1Password 不同），因为本地 helper 不是集中轮换权威。 |
+| 键                       | 默认值  | 作用                                                                                                       |
+| ------------------------ | ------- | ---------------------------------------------------------------------------------------------------------- |
+| `enabled`                | `false` | 总开关。                                                                                                   |
+| `command`                | `""`    | 通过 `/bin/sh -c` 运行的 helper；必须在 stdout 打印 `KEY=VALUE` 行。                                       |
+| `helper_timeout_seconds` | `3`     | 单次 helper 运行的硬超时。刻意收紧——helper 必须快速且**非交互**（无解锁提示、无触摸/PIN）。                |
+| `override_existing`      | `false` | helper 值覆盖 `.env`/shell 值。默认关闭（与 Bitwarden/1Password 不同），因为本地 helper 不是集中轮换权威。 |
 
 ## 安全模型
 
@@ -39,11 +39,11 @@ secrets:
 
 启动永远不会被阻塞。错误打印一行加 `→` 修复提示：
 
-| 症状 | 原因 | 修复 |
-|---|---|---|
-| `secrets.command.command is empty` | 启用但未设命令 | 在 config.yaml 中设置 `secrets.command.command` |
-| `helper command failed` | 非零退出、超时、启动失败 | 在 shell 中手动运行 helper 查看真实错误（Hermes 故意丢弃其 stderr） |
-| `helper output was not a KEY=VALUE map` | helper 打印了裸值或垃圾 | 让 helper 输出 dotenv 形式的行 |
+| 症状                                    | 原因                     | 修复                                                                |
+| --------------------------------------- | ------------------------ | ------------------------------------------------------------------- |
+| `secrets.command.command is empty`      | 启用但未设命令           | 在 config.yaml 中设置 `secrets.command.command`                     |
+| `helper command failed`                 | 非零退出、超时、启动失败 | 在 shell 中手动运行 helper 查看真实错误（Hermes 故意丢弃其 stderr） |
+| `helper output was not a KEY=VALUE map` | helper 打印了裸值或垃圾  | 让 helper 输出 dotenv 形式的行                                      |
 
 ## 何时用这个而非插件
 

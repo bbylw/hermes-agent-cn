@@ -12,12 +12,12 @@ Manim CE 动画：3Blue1Brown 数学/算法视频。
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
+|      |                               |
+| ---- | ----------------------------- |
+| 来源 | 内置（默认安装）              |
 | 路径 | `skills/creative/manim-video` |
-| 版本 | `1.0.0` |
-| 平台 | linux, macos, windows |
+| 版本 | `1.0.0`                       |
+| 平台 | linux, macos, windows         |
 
 ## 参考：完整 SKILL.md
 
@@ -53,26 +53,26 @@ Manim CE 动画：3Blue1Brown 数学/算法视频。
 
 ## 模式
 
-| 模式 | 输入 | 输出 | 参考 |
-|------|-------|--------|-----------|
-| **概念讲解** | 主题/概念 | 带几何直觉的动画讲解 | `references/scene-planning.md` |
-| **方程推导** | 数学表达式 | 逐步动画证明 | `references/equations.md` |
-| **算法可视化** | 算法描述 | 带数据结构的逐步执行 | `references/graphs-and-data.md` |
-| **数据故事** | 数据/指标 | 动画图表、对比、计数器 | `references/graphs-and-data.md` |
-| **架构图** | 系统描述 | 逐步构建的组件与连接 | `references/mobjects.md` |
-| **论文讲解** | 研究论文 | 关键发现与方法的动画呈现 | `references/scene-planning.md` |
-| **3D 可视化** | 3D 概念 | 旋转曲面、参数曲线、空间几何 | `references/camera-and-3d.md` |
+| 模式           | 输入       | 输出                         | 参考                            |
+| -------------- | ---------- | ---------------------------- | ------------------------------- |
+| **概念讲解**   | 主题/概念  | 带几何直觉的动画讲解         | `references/scene-planning.md`  |
+| **方程推导**   | 数学表达式 | 逐步动画证明                 | `references/equations.md`       |
+| **算法可视化** | 算法描述   | 带数据结构的逐步执行         | `references/graphs-and-data.md` |
+| **数据故事**   | 数据/指标  | 动画图表、对比、计数器       | `references/graphs-and-data.md` |
+| **架构图**     | 系统描述   | 逐步构建的组件与连接         | `references/mobjects.md`        |
+| **论文讲解**   | 研究论文   | 关键发现与方法的动画呈现     | `references/scene-planning.md`  |
+| **3D 可视化**  | 3D 概念    | 旋转曲面、参数曲线、空间几何 | `references/camera-and-3d.md`   |
 
 ## 技术栈
 
 每个项目使用单个 Python 脚本。无需浏览器、Node.js 或 GPU。
 
-| 层级 | 工具 | 用途 |
-|-------|------|---------|
-| 核心 | Manim Community Edition | 场景渲染、动画引擎 |
-| 数学 | LaTeX (texlive/MiKTeX) | 通过 `MathTex` 渲染方程 |
-| 视频 I/O | ffmpeg | 场景拼接、格式转换、音频混合 |
-| TTS | ElevenLabs / Qwen3-TTS（可选） | 旁白配音 |
+| 层级     | 工具                           | 用途                         |
+| -------- | ------------------------------ | ---------------------------- |
+| 核心     | Manim Community Edition        | 场景渲染、动画引擎           |
+| 数学     | LaTeX (texlive/MiKTeX)         | 通过 `MathTex` 渲染方程      |
+| 视频 I/O | ffmpeg                         | 场景拼接、格式转换、音频混合 |
+| TTS      | ElevenLabs / Qwen3-TTS（可选） | 旁白配音                     |
 
 ## 流水线
 
@@ -103,33 +103,33 @@ project-name/
 
 ### 色板
 
-| 色板 | 背景 | 主色 | 次色 | 强调色 | 使用场景 |
-|---------|-----------|---------|-----------|--------|----------|
+| 色板          | 背景      | 主色            | 次色            | 强调色          | 使用场景    |
+| ------------- | --------- | --------------- | --------------- | --------------- | ----------- |
 | **经典 3B1B** | `#1C1C1C` | `#58C4DD`（蓝） | `#83C167`（绿） | `#FFFF00`（黄） | 通用数学/CS |
-| **暖色学术** | `#2D2B55` | `#FF6B6B` | `#FFD93D` | `#6BCB77` | 亲切风格 |
-| **霓虹科技** | `#0A0A0A` | `#00F5FF` | `#FF00FF` | `#39FF14` | 系统、架构 |
-| **单色** | `#1A1A2E` | `#EAEAEA` | `#888888` | `#FFFFFF` | 极简主义 |
+| **暖色学术**  | `#2D2B55` | `#FF6B6B`       | `#FFD93D`       | `#6BCB77`       | 亲切风格    |
+| **霓虹科技**  | `#0A0A0A` | `#00F5FF`       | `#FF00FF`       | `#39FF14`       | 系统、架构  |
+| **单色**      | `#1A1A2E` | `#EAEAEA`       | `#888888`       | `#FFFFFF`       | 极简主义    |
 
 ### 动画速度
 
-| 场景 | run_time | 之后的 self.wait() |
-|---------|----------|-------------------|
-| 标题/介绍出现 | 1.5s | 1.0s |
-| 关键方程揭示 | 2.0s | 2.0s |
-| 变换/变形 | 1.5s | 1.5s |
-| 辅助标签 | 0.8s | 0.5s |
-| FadeOut 清场 | 0.5s | 0.3s |
-| "顿悟时刻"揭示 | 2.5s | 3.0s |
+| 场景           | run_time | 之后的 self.wait() |
+| -------------- | -------- | ------------------ |
+| 标题/介绍出现  | 1.5s     | 1.0s               |
+| 关键方程揭示   | 2.0s     | 2.0s               |
+| 变换/变形      | 1.5s     | 1.5s               |
+| 辅助标签       | 0.8s     | 0.5s               |
+| FadeOut 清场   | 0.5s     | 0.3s               |
+| "顿悟时刻"揭示 | 2.5s     | 3.0s               |
 
 ### 字体大小规范
 
-| 角色 | 字体大小 | 用途 |
-|------|-----------|-------|
-| 标题 | 48 | 场景标题、开场文字 |
-| 一级标题 | 36 | 场景内的章节标题 |
-| 正文 | 30 | 说明文字 |
-| 标签 | 24 | 注释、坐标轴标签 |
-| 说明文字 | 20 | 字幕、小字注释 |
+| 角色     | 字体大小 | 用途               |
+| -------- | -------- | ------------------ |
+| 标题     | 48       | 场景标题、开场文字 |
+| 一级标题 | 36       | 场景内的章节标题   |
+| 正文     | 30       | 说明文字           |
+| 标签     | 24       | 注释、坐标轴标签   |
+| 说明文字 | 20       | 字幕、小字注释     |
 
 ### 字体
 
@@ -148,6 +148,7 @@ MathTex(r"\nabla L")                                            # math (uses LaT
 ### 场景间差异化
 
 永远不要对所有场景使用相同的配置。每个场景应有：
+
 - **不同的主导色** — 来自色板
 - **不同的布局** — 不要总是居中
 - **不同的动画入场方式** — 在 Write、FadeIn、GrowFromCenter、Create 之间变化
@@ -183,6 +184,7 @@ class Scene1_Introduction(Scene):
 ```
 
 关键模式：
+
 - **每个动画都添加字幕**：`self.add_subcaption("text", duration=N)` 或在 `self.play()` 中使用 `subcaption="text"`
 - **共享颜色常量** 定义在文件顶部，保证跨场景一致性
 - **每个场景都设置** `self.camera.background_color`
@@ -214,6 +216,7 @@ manim -ql --format=png -s script.py Scene2_CoreConcept  # preview still
 ## 关键实现注意事项
 
 ### LaTeX 使用原始字符串
+
 ```python
 # WRONG: MathTex("\frac{1}{2}")
 # RIGHT:
@@ -221,16 +224,19 @@ MathTex(r"\frac{1}{2}")
 ```
 
 ### 边缘文字 buff >= 0.5
+
 ```python
 label.to_edge(DOWN, buff=0.5)  # never < 0.5
 ```
 
 ### 替换文字前先 FadeOut
+
 ```python
 self.play(ReplacementTransform(note1, note2))  # not Write(note2) on top
 ```
 
 ### 永远不要对未添加的 Mobject 执行动画
+
 ```python
 self.play(Create(circle))  # must add first
 self.play(circle.animate.set_color(RED))  # then animate
@@ -238,32 +244,32 @@ self.play(circle.animate.set_color(RED))  # then animate
 
 ## 性能目标
 
-| 质量 | 分辨率 | FPS | 速度 |
-|---------|-----------|-----|-------|
-| `-ql`（草稿） | 854x480 | 15 | 每场景 5-15s |
-| `-qm`（中等） | 1280x720 | 30 | 每场景 15-60s |
-| `-qh`（正式） | 1920x1080 | 60 | 每场景 30-120s |
+| 质量          | 分辨率    | FPS | 速度           |
+| ------------- | --------- | --- | -------------- |
+| `-ql`（草稿） | 854x480   | 15  | 每场景 5-15s   |
+| `-qm`（中等） | 1280x720  | 30  | 每场景 15-60s  |
+| `-qh`（正式） | 1920x1080 | 60  | 每场景 30-120s |
 
 始终在 `-ql` 下迭代。仅在最终输出时渲染 `-qh`。
 
 ## 参考文档
 
-| 文件 | 内容 |
-|------|----------|
-| `references/animations.md` | 核心动画、速率函数、组合、`.animate` 语法、时序模式 |
-| `references/mobjects.md` | 文字、形状、VGroup/Group、定位、样式、自定义 mobject |
-| `references/visual-design.md` | 12 条设计原则、透明度分层、布局模板、色板 |
-| `references/equations.md` | Manim 中的 LaTeX、TransformMatchingTex、推导模式 |
-| `references/graphs-and-data.md` | 坐标轴、绘图、BarChart、动态数据、算法可视化 |
-| `references/camera-and-3d.md` | MovingCameraScene、ThreeDScene、3D 曲面、摄像机控制 |
-| `references/scene-planning.md` | 叙事弧线、布局模板、场景过渡、规划模板 |
-| `references/rendering.md` | CLI 参考、质量预设、ffmpeg、旁白工作流、GIF 导出 |
-| `references/troubleshooting.md` | LaTeX 错误、动画错误、常见错误、调试 |
-| `references/animation-design-thinking.md` | 何时使用动画与静态展示、分解、节奏、旁白同步 |
-| `references/updaters-and-trackers.md` | ValueTracker、add_updater、always_redraw、基于时间的 updater、模式 |
-| `references/paper-explainer.md` | 将研究论文转化为动画——工作流、模板、领域模式 |
-| `references/decorations.md` | SurroundingRectangle、Brace、箭头、DashedLine、Angle、注释生命周期 |
-| `references/production-quality.md` | 编码前、渲染前、渲染后检查清单、空间布局、颜色、节奏 |
+| 文件                                      | 内容                                                               |
+| ----------------------------------------- | ------------------------------------------------------------------ |
+| `references/animations.md`                | 核心动画、速率函数、组合、`.animate` 语法、时序模式                |
+| `references/mobjects.md`                  | 文字、形状、VGroup/Group、定位、样式、自定义 mobject               |
+| `references/visual-design.md`             | 12 条设计原则、透明度分层、布局模板、色板                          |
+| `references/equations.md`                 | Manim 中的 LaTeX、TransformMatchingTex、推导模式                   |
+| `references/graphs-and-data.md`           | 坐标轴、绘图、BarChart、动态数据、算法可视化                       |
+| `references/camera-and-3d.md`             | MovingCameraScene、ThreeDScene、3D 曲面、摄像机控制                |
+| `references/scene-planning.md`            | 叙事弧线、布局模板、场景过渡、规划模板                             |
+| `references/rendering.md`                 | CLI 参考、质量预设、ffmpeg、旁白工作流、GIF 导出                   |
+| `references/troubleshooting.md`           | LaTeX 错误、动画错误、常见错误、调试                               |
+| `references/animation-design-thinking.md` | 何时使用动画与静态展示、分解、节奏、旁白同步                       |
+| `references/updaters-and-trackers.md`     | ValueTracker、add_updater、always_redraw、基于时间的 updater、模式 |
+| `references/paper-explainer.md`           | 将研究论文转化为动画——工作流、模板、领域模式                       |
+| `references/decorations.md`               | SurroundingRectangle、Brace、箭头、DashedLine、Angle、注释生命周期 |
+| `references/production-quality.md`        | 编码前、渲染前、渲染后检查清单、空间布局、颜色、节奏               |
 
 ---
 
@@ -275,7 +281,9 @@ self.play(circle.animate.set_color(RED))  # then animate
 - **假设反转** — 当用户希望挑战某个主题通常的教学方式时
 
 ### SCAMPER 变换
+
 对标准数学/技术可视化进行变换：
+
 - **替换（Substitute）**：替换标准视觉隐喻（数轴 → 蜿蜒路径，矩阵 → 城市网格）
 - **组合（Combine）**：融合两种讲解方式（代数 + 几何同步呈现）
 - **反转（Reverse）**：从结果出发反向推导——从结论解构到公理
@@ -283,6 +291,7 @@ self.play(circle.animate.set_color(RED))  # then animate
 - **消除（Eliminate）**：去掉所有符号标记——纯粹通过动画和空间关系来讲解
 
 ### 假设反转
+
 1. 列出该主题可视化的"标准"做法（从左到右、二维、离散步骤、正式符号）
 2. 选出最根本的假设
 3. 将其反转（从右到左推导、将二维概念嵌入三维、用连续变形代替离散步骤、零符号标记）

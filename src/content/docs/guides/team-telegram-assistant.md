@@ -45,17 +45,22 @@ description: "逐步指南：为整个团队搭建一个 Telegram 机器人，�
    - **用户名**——必须以 `bot` 结尾（例如 `myteam_hermes_bot`）
 
 3. **复制机器人 token**——BotFather 会回复类似内容：
+
    ```
    Use this token to access the HTTP API:
    7123456789:AAH1bGciOiJSUzI1NiIsInR5cCI6Ikp...
    ```
+
    保存此 token——下一步会用到。
 
 4. **设置描述**（可选，但推荐）：
+
    ```
    /setdescription
    ```
+
    选择你的机器人，然后输入类似内容：
+
    ```
    Team AI assistant powered by Hermes Agent. DM me for help with code, research, debugging, and more.
    ```
@@ -211,6 +216,7 @@ hermes gateway stop && hermes gateway start
 私信配对更灵活——无需提前收集用户 ID。工作流程如下：
 
 1. **队友私信机器人**——由于不在白名单中，机器人会回复一次性配对码：
+
    ```
    🔐 Pairing code: XKGH5N7P
    Send this code to the bot owner for approval.
@@ -219,6 +225,7 @@ hermes gateway stop && hermes gateway start
 2. **队友将配对码发给你**（通过任何渠道——Slack、邮件或当面）
 
 3. **你在服务器上审批**：
+
    ```bash
    hermes pairing approve telegram XKGH5N7P
    ```
@@ -275,15 +282,15 @@ TELEGRAM_HOME_CHANNEL_NAME="Team Updates"
 
 ```yaml
 display:
-  tool_progress: new    # off | new | all | verbose
+  tool_progress: new # off | new | all | verbose
 ```
 
-| 模式 | 显示内容 |
-|------|-------------|
-| `off` | 仅显示干净的回复——无工具活动 |
-| `new` | 每次新工具调用的简短状态（推荐用于消息场景） |
-| `all` | 每次工具调用及其详情 |
-| `verbose` | 完整工具输出，包括命令结果 |
+| 模式      | 显示内容                                     |
+| --------- | -------------------------------------------- |
+| `off`     | 仅显示干净的回复——无工具活动                 |
+| `new`     | 每次新工具调用的简短状态（推荐用于消息场景） |
+| `all`     | 每次工具调用及其详情                         |
+| `verbose` | 完整工具输出，包括命令结果                   |
 
 用户也可以在聊天中使用 `/verbose` 命令按会话更改此设置。
 
@@ -295,6 +302,7 @@ display:
 
 ```markdown
 # Soul
+
 You are a helpful team assistant. Be concise and technical.
 Use code blocks for any code. Skip pleasantries — the team
 values directness. When debugging, always ask for error logs
@@ -307,7 +315,9 @@ before guessing at solutions.
 
 ```markdown
 <!-- ~/.hermes/AGENTS.md -->
+
 # Team Context
+
 - We use Python 3.12 with FastAPI and SQLAlchemy
 - Frontend is React with TypeScript
 - CI/CD runs on GitHub Actions
@@ -414,13 +424,13 @@ hermes gateway stop && hermes gateway start
 
 ### 日志位置
 
-| 内容 | 位置 |
-|------|----------|
-| Gateway 日志 | `journalctl --user -u hermes-gateway`（Linux）或 `~/.hermes/logs/gateway.log`（macOS） |
-| Cron 任务输出 | `~/.hermes/cron/output/{job_id}/{timestamp}.md` |
-| Cron 任务定义 | `~/.hermes/cron/jobs.json` |
-| 配对数据 | `~/.hermes/pairing/` |
-| 会话历史 | `~/.hermes/sessions/` |
+| 内容          | 位置                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------- |
+| Gateway 日志  | `journalctl --user -u hermes-gateway`（Linux）或 `~/.hermes/logs/gateway.log`（macOS） |
+| Cron 任务输出 | `~/.hermes/cron/output/{job_id}/{timestamp}.md`                                        |
+| Cron 任务定义 | `~/.hermes/cron/jobs.json`                                                             |
+| 配对数据      | `~/.hermes/pairing/`                                                                   |
+| 会话历史      | `~/.hermes/sessions/`                                                                  |
 
 ---
 
@@ -438,4 +448,4 @@ hermes gateway stop && hermes gateway start
 
 ---
 
-*有问题或遇到问题？请在 GitHub 上提 issue——欢迎贡献。*
+_有问题或遇到问题？请在 GitHub 上提 issue——欢迎贡献。_

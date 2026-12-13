@@ -10,19 +10,19 @@ description: "消息 gateway 如何启动、授权用户、路由会话以及投
 
 ## 关键文件
 
-| 文件 | 用途 |
-|------|---------|
-| `gateway/run.py` | `GatewayRunner` — 主循环、斜杠命令、消息分发（大文件；请查看 git 获取当前行数） |
-| `gateway/session.py` | `SessionStore` — 会话持久化与会话键构造 |
-| `gateway/delivery.py` | 向目标平台/频道投递出站消息 |
-| `gateway/pairing.py` | 用于用户授权的 DM 配对流程 |
-| `gateway/channel_directory.py` | 将聊天 ID 映射为可读名称，用于 cron 投递 |
-| `gateway/hooks.py` | Hook（钩子）发现、加载与生命周期事件分发 |
-| `gateway/mirror.py` | 为 `send_message` 提供跨会话消息镜像 |
-| `gateway/status.py` | 面向智能体范围的 gateway 实例的 token 锁管理 |
-| `gateway/platform_registry.py` | 适配器注册表、工厂，以及对捆绑平台插件的延迟（惰性）加载 |
-| `plugins/platforms/<name>/` | 捆绑的消息适配器（多数平台：`adapter.py` + `plugin.yaml`） |
-| `gateway/platforms/` | 共享的 `base.py` 与遗留/直接适配器（Signal、API server、webhooks 等） |
+| 文件                           | 用途                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------- |
+| `gateway/run.py`               | `GatewayRunner` — 主循环、斜杠命令、消息分发（大文件；请查看 git 获取当前行数） |
+| `gateway/session.py`           | `SessionStore` — 会话持久化与会话键构造                                         |
+| `gateway/delivery.py`          | 向目标平台/频道投递出站消息                                                     |
+| `gateway/pairing.py`           | 用于用户授权的 DM 配对流程                                                      |
+| `gateway/channel_directory.py` | 将聊天 ID 映射为可读名称，用于 cron 投递                                        |
+| `gateway/hooks.py`             | Hook（钩子）发现、加载与生命周期事件分发                                        |
+| `gateway/mirror.py`            | 为 `send_message` 提供跨会话消息镜像                                            |
+| `gateway/status.py`            | 面向智能体范围的 gateway 实例的 token 锁管理                                    |
+| `gateway/platform_registry.py` | 适配器注册表、工厂，以及对捆绑平台插件的延迟（惰性）加载                        |
+| `plugins/platforms/<name>/`    | 捆绑的消息适配器（多数平台：`adapter.py` + `plugin.yaml`）                      |
+| `gateway/platforms/`           | 共享的 `base.py` 与遗留/直接适配器（Signal、API server、webhooks 等）           |
 
 ## 架构概览
 
@@ -58,7 +58,7 @@ description: "消息 gateway 如何启动、授权用户、路由会话以及投
 2. **基础适配器**检查活跃会话守卫：
    - 若该会话的 agent 正在运行 → 将消息加入队列，设置中断事件
    - 若为 `/approve`、`/deny`、`/stop` → 绕过守卫（内联分发）
-3. **GatewayRunner._handle_message()** 接收事件：
+3. **GatewayRunner.\_handle_message()** 接收事件：
    - 通过 `_session_key_for_source()` 解析会话键（格式：`agent:main:{platform}:{chat_type}:{chat_id}`）
    - 检查授权（见下方授权章节）
    - 检查是否为斜杠命令 → 分发至命令处理器
@@ -134,11 +134,11 @@ if _quick_key in self._running_agents:
 
 Gateway 从多个来源读取配置：
 
-| 来源 | 提供内容 |
-|--------|-----------------|
-| `~/.hermes/.env` | API 密钥、bot token、平台凭据 |
-| `~/.hermes/config.yaml` | 模型设置、工具配置、显示选项 |
-| 环境变量 | 覆盖上述任意配置 |
+| 来源                    | 提供内容                      |
+| ----------------------- | ----------------------------- |
+| `~/.hermes/.env`        | API 密钥、bot token、平台凭据 |
+| `~/.hermes/config.yaml` | 模型设置、工具配置、显示选项  |
+| 环境变量                | 覆盖上述任意配置              |
 
 与 CLI（使用带硬编码默认值的 `load_cli_config()`）不同，gateway 通过 YAML 加载器直接读取 `config.yaml`。这意味着存在于 CLI 默认值字典但不在用户配置文件中的配置键，在 CLI 和 gateway 之间可能表现不同。
 
@@ -173,6 +173,7 @@ gateway/platforms/                  # 核心 base 与 HTTP 入站适配器
 ```
 
 适配器实现统一接口：
+
 - `connect()` / `disconnect()` — 生命周期管理
 - `send_message()` — 出站消息投递
 - `on_message()` — 入站消息规范化 → `MessageEvent`
@@ -198,16 +199,16 @@ Gateway hook 是响应生命周期事件的 Python 模块。
 
 ### Gateway Hook 事件
 
-| 事件 | 触发时机 |
-|-------|-----------|
-| `gateway:startup` | Gateway 进程启动时 |
-| `session:start` | 新对话会话开始时 |
-| `session:end` | 会话完成或超时时 |
-| `session:reset` | 用户通过 `/new` 重置会话时 |
-| `agent:start` | Agent 开始处理消息时 |
-| `agent:step` | Agent 完成一次工具调用迭代时 |
-| `agent:end` | Agent 完成并返回响应时 |
-| `command:*` | 任意斜杠命令被执行时 |
+| 事件              | 触发时机                     |
+| ----------------- | ---------------------------- |
+| `gateway:startup` | Gateway 进程启动时           |
+| `session:start`   | 新对话会话开始时             |
+| `session:end`     | 会话完成或超时时             |
+| `session:reset`   | 用户通过 `/new` 重置会话时   |
+| `agent:start`     | Agent 开始处理消息时         |
+| `agent:step`      | Agent 完成一次工具调用迭代时 |
+| `agent:end`       | Agent 完成并返回响应时       |
+| `command:*`       | 任意斜杠命令被执行时         |
 
 Hook 从 `~/.hermes/hooks/`（用户安装）中发现。每个 hook 是一个包含 `HOOK.yaml` 清单和 `handler.py` 的目录。
 

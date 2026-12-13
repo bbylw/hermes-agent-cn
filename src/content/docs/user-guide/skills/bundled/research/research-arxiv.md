@@ -12,15 +12,15 @@ description: "通过关键词、作者、分类或 ID 搜索 arXiv 论文"
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
-| 路径 | `skills/research/arxiv` |
-| 版本 | `1.0.0` |
-| 作者 | Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `Research`, `Arxiv`, `Papers`, `Academic`, `Science`, `API` |
+|            |                                                                   |
+| ---------- | ----------------------------------------------------------------- |
+| 来源       | 内置（默认安装）                                                  |
+| 路径       | `skills/research/arxiv`                                           |
+| 版本       | `1.0.0`                                                           |
+| 作者       | Hermes Agent                                                      |
+| 许可证     | MIT                                                               |
+| 平台       | linux, macos, windows                                             |
+| 标签       | `Research`, `Arxiv`, `Papers`, `Academic`, `Science`, `API`       |
 | 相关 skill | [`pdf`](/user-guide/skills/bundled/productivity/productivity-pdf) |
 
 ## 参考：完整 SKILL.md
@@ -35,12 +35,12 @@ description: "通过关键词、作者、分类或 ID 搜索 arXiv 论文"
 
 ## 快速参考
 
-| 操作 | 命令 |
-|--------|---------|
-| 搜索论文 | `curl "https://export.arxiv.org/api/query?search_query=all:QUERY&max_results=5"` |
-| 获取指定论文 | `curl "https://export.arxiv.org/api/query?id_list=2402.03300"` |
-| 阅读摘要（网页） | `web_extract(urls=["https://arxiv.org/abs/2402.03300"])` |
-| 阅读完整论文（PDF） | `web_extract(urls=["https://arxiv.org/pdf/2402.03300"])` |
+| 操作                | 命令                                                                             |
+| ------------------- | -------------------------------------------------------------------------------- |
+| 搜索论文            | `curl "https://export.arxiv.org/api/query?search_query=all:QUERY&max_results=5"` |
+| 获取指定论文        | `curl "https://export.arxiv.org/api/query?id_list=2402.03300"`                   |
+| 阅读摘要（网页）    | `web_extract(urls=["https://arxiv.org/abs/2402.03300"])`                         |
+| 阅读完整论文（PDF） | `web_extract(urls=["https://arxiv.org/pdf/2402.03300"])`                         |
 
 ## 搜索论文
 
@@ -77,14 +77,14 @@ for i, entry in enumerate(root.findall('a:entry', ns)):
 
 ## 搜索查询语法
 
-| 前缀 | 搜索范围 | 示例 |
-|--------|----------|---------|
-| `all:` | 所有字段 | `all:transformer+attention` |
-| `ti:` | 标题 | `ti:large+language+models` |
-| `au:` | 作者 | `au:vaswani` |
-| `abs:` | 摘要 | `abs:reinforcement+learning` |
-| `cat:` | 分类 | `cat:cs.AI` |
-| `co:` | 备注 | `co:accepted+NeurIPS` |
+| 前缀   | 搜索范围 | 示例                         |
+| ------ | -------- | ---------------------------- |
+| `all:` | 所有字段 | `all:transformer+attention`  |
+| `ti:`  | 标题     | `ti:large+language+models`   |
+| `au:`  | 作者     | `au:vaswani`                 |
+| `abs:` | 摘要     | `abs:reinforcement+learning` |
+| `cat:` | 分类     | `cat:cs.AI`                  |
+| `co:`  | 备注     | `co:accepted+NeurIPS`        |
 
 ### 布尔运算符
 
@@ -107,12 +107,12 @@ search_query=au:hinton+AND+cat:cs.LG
 
 ## 排序与分页
 
-| 参数 | 选项 |
-|-----------|---------|
-| `sortBy` | `relevance`, `lastUpdatedDate`, `submittedDate` |
-| `sortOrder` | `ascending`, `descending` |
-| `start` | 结果偏移量（从 0 开始） |
-| `max_results` | 结果数量（默认 10，最大 30000） |
+| 参数          | 选项                                            |
+| ------------- | ----------------------------------------------- |
+| `sortBy`      | `relevance`, `lastUpdatedDate`, `submittedDate` |
+| `sortOrder`   | `ascending`, `descending`                       |
+| `start`       | 结果偏移量（从 0 开始）                         |
+| `max_results` | 结果数量（默认 10，最大 30000）                 |
 
 ```bash
 # cs.AI 分类下最新的 10 篇论文
@@ -134,6 +134,7 @@ curl -s "https://export.arxiv.org/api/query?id_list=2402.03300,2401.12345,2403.0
 获取论文元数据后，生成 BibTeX 条目：
 
 &#123;% raw %&#125;
+
 ```bash
 curl -s "https://export.arxiv.org/api/query?id_list=1706.03762" | python3 -c "
 import sys, xml.etree.ElementTree as ET
@@ -159,6 +160,7 @@ print(f'  url       = {{https://arxiv.org/abs/{raw_id}}}')
 print('}')
 "
 ```
+
 &#123;% endraw %&#125;
 
 ## 阅读论文内容
@@ -177,16 +179,16 @@ web_extract(urls=["https://arxiv.org/pdf/2402.03300"])
 
 ## 常用分类
 
-| 分类 | 领域 |
-|----------|-------|
-| `cs.AI` | 人工智能 |
-| `cs.CL` | 计算与语言（NLP） |
-| `cs.CV` | 计算机视觉 |
-| `cs.LG` | 机器学习 |
-| `cs.CR` | 密码学与安全 |
-| `stat.ML` | 机器学习（统计） |
-| `math.OC` | 优化与控制 |
-| `physics.comp-ph` | 计算物理 |
+| 分类              | 领域              |
+| ----------------- | ----------------- |
+| `cs.AI`           | 人工智能          |
+| `cs.CL`           | 计算与语言（NLP） |
+| `cs.CV`           | 计算机视觉        |
+| `cs.LG`           | 机器学习          |
+| `cs.CR`           | 密码学与安全      |
+| `stat.ML`         | 机器学习（统计）  |
+| `math.OC`         | 优化与控制        |
+| `physics.comp-ph` | 计算物理          |
 
 完整列表：https://arxiv.org/category_taxonomy
 
@@ -271,10 +273,10 @@ curl -s "https://api.semanticscholar.org/graph/v1/author/search?query=Yann+LeCun
 
 ## 速率限制
 
-| API | 速率 | 认证 |
-|-----|------|------|
-| arXiv | 约 1 次请求 / 3 秒 | 无需认证 |
-| Semantic Scholar | 1 次请求 / 秒 | 无需认证（有 API key 可达 100 次/秒） |
+| API              | 速率               | 认证                                  |
+| ---------------- | ------------------ | ------------------------------------- |
+| arXiv            | 约 1 次请求 / 3 秒 | 无需认证                              |
+| Semantic Scholar | 1 次请求 / 秒      | 无需认证（有 API key 可达 100 次/秒） |
 
 ## 注意事项
 
@@ -295,6 +297,7 @@ curl -s "https://api.semanticscholar.org/graph/v1/author/search?query=Yann+LeCun
 ## 已撤回论文
 
 论文提交后可能被撤回。发生这种情况时：
+
 - `<summary>` 字段会包含撤回声明（注意查找 "withdrawn" 或 "retracted" 字样）
 - 元数据字段可能不完整
 - 在将某条结果视为有效论文之前，请务必检查摘要内容

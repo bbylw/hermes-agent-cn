@@ -22,16 +22,16 @@ description: Agent 如何将生成的图表、PDF、电子表格及其他文件�
 
 ## 支持的文件扩展名
 
-| 类别 | 扩展名 | 发送方式 |
-|---|---|---|
-| 图片 | `.png .jpg .jpeg .gif .webp .bmp .tiff .svg` | 内联嵌入 |
-| 视频 | `.mp4 .mov .avi .mkv .webm` | 内联嵌入（平台支持时） |
-| 音频 | `.mp3 .wav .ogg .m4a .flac` | 语音/音频附件 |
-| 文档 | `.pdf .docx .doc .odt .rtf .txt .md` | 文件上传 |
-| 数据 | `.xlsx .xls .csv .tsv .json .xml .yaml .yml` | 文件上传 |
-| 演示文稿 | `.pptx .ppt .odp` | 文件上传 |
-| 压缩包 | `.zip .tar .gz .tgz .bz2 .7z` | 文件上传 |
-| Web | `.html .htm` | 文件上传 |
+| 类别     | 扩展名                                       | 发送方式               |
+| -------- | -------------------------------------------- | ---------------------- |
+| 图片     | `.png .jpg .jpeg .gif .webp .bmp .tiff .svg` | 内联嵌入               |
+| 视频     | `.mp4 .mov .avi .mkv .webm`                  | 内联嵌入（平台支持时） |
+| 音频     | `.mp3 .wav .ogg .m4a .flac`                  | 语音/音频附件          |
+| 文档     | `.pdf .docx .doc .odt .rtf .txt .md`         | 文件上传               |
+| 数据     | `.xlsx .xls .csv .tsv .json .xml .yaml .yml` | 文件上传               |
+| 演示文稿 | `.pptx .ppt .odp`                            | 文件上传               |
+| 压缩包   | `.zip .tar .gz .tgz .bz2 .7z`                | 文件上传               |
+| Web      | `.html .htm`                                 | 文件上传               |
 
 `.py`、`.log` 及其他源文件扩展名被有意排除，以防 agent 自动发送任意源文件；如需向用户发送代码，请使用代码块。
 
@@ -67,16 +67,16 @@ kanban_complete(
 
 除 artifact 发送管道外，agent 还可以通过 MCP（Model Context Protocol，模型上下文协议）接入其他服务。MCP 生态系统为大多数主流工具提供了社区服务器——按需安装：
 
-| 服务 | 解锁功能 |
-|---|---|
-| **Notion** | 读写 Notion 页面、数据库，查询工作区 |
-| **GitHub** | Issues、PR、评论、超出 gh CLI 范围的仓库搜索 |
-| **Linear** | 工单、项目、迭代周期 |
-| **Slack** | 工作区全局搜索、读取其他频道 |
-| **Gmail** | 收件箱整理、发送邮件、标签管理 |
-| **Salesforce** | 线索、商机、账户数据 |
-| **Snowflake / BigQuery** | 对数据仓库执行 SQL |
-| **Google Drive** | 文件搜索、内容读取、共享管理 |
+| 服务                     | 解锁功能                                     |
+| ------------------------ | -------------------------------------------- |
+| **Notion**               | 读写 Notion 页面、数据库，查询工作区         |
+| **GitHub**               | Issues、PR、评论、超出 gh CLI 范围的仓库搜索 |
+| **Linear**               | 工单、项目、迭代周期                         |
+| **Slack**                | 工作区全局搜索、读取其他频道                 |
+| **Gmail**                | 收件箱整理、发送邮件、标签管理               |
+| **Salesforce**           | 线索、商机、账户数据                         |
+| **Snowflake / BigQuery** | 对数据仓库执行 SQL                           |
+| **Google Drive**         | 文件搜索、内容读取、共享管理                 |
 
 通过 `~/.hermes/config.yaml` 中的 `mcp_servers` 部分安装 MCP 服务器。完整配置指南请参阅 [MCP 集成](./mcp.md)。
 

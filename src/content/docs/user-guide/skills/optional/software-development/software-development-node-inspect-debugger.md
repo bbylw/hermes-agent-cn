@@ -12,15 +12,15 @@ Debug Node.js via --inspect + Chrome DevTools Protocol CLI.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/software-development/node-inspect-debugger` |
-| Path | `optional-skills/software-development/node-inspect-debugger` |
-| Version | `1.0.0` |
-| Author | Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `debugging`, `nodejs`, `node-inspect`, `cdp`, `breakpoints`, `ui-tui` |
+|                |                                                                                                                                                                                                           |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/software-development/node-inspect-debugger`                                                                                                       |
+| Path           | `optional-skills/software-development/node-inspect-debugger`                                                                                                                                              |
+| Version        | `1.0.0`                                                                                                                                                                                                   |
+| Author         | Hermes Agent                                                                                                                                                                                              |
+| License        | MIT                                                                                                                                                                                                       |
+| Platforms      | linux, macos, windows                                                                                                                                                                                     |
+| Tags           | `debugging`, `nodejs`, `node-inspect`, `cdp`, `breakpoints`, `ui-tui`                                                                                                                                     |
 | Related skills | [`systematic-debugging`](../../bundled/software-development/software-development-systematic-debugging.md), [`python-debugpy`](../../optional/software-development/software-development-python-debugpy.md) |
 
 ## Reference: full SKILL.md
@@ -64,27 +64,27 @@ node --inspect-brk $(which tsx) path/to/script.ts
 
 The `debug>` prompt accepts:
 
-| Command | Action |
-|---|---|
-| `c` or `cont` | continue |
-| `n` or `next` | step over |
-| `s` or `step` | step into |
-| `o` or `out` | step out |
-| `pause` | pause running code |
-| `sb('file.js', 42)` | set breakpoint at file.js line 42 |
-| `sb(42)` | set breakpoint at line 42 of current file |
-| `sb('functionName')` | break when function is called |
-| `cb('file.js', 42)` | clear breakpoint |
-| `breakpoints` | list all breakpoints |
-| `bt` | backtrace (call stack) |
-| `list(5)` | show 5 lines of source around current position |
-| `watch('expr')` | evaluate expr on every pause |
-| `watchers` | show watched expressions |
-| `repl` | drop into REPL in current scope (Ctrl+C to exit REPL) |
-| `exec expr` | evaluate expression once |
-| `restart` | restart script |
-| `kill` | kill the script |
-| `.exit` | quit debugger |
+| Command              | Action                                                |
+| -------------------- | ----------------------------------------------------- |
+| `c` or `cont`        | continue                                              |
+| `n` or `next`        | step over                                             |
+| `s` or `step`        | step into                                             |
+| `o` or `out`         | step out                                              |
+| `pause`              | pause running code                                    |
+| `sb('file.js', 42)`  | set breakpoint at file.js line 42                     |
+| `sb(42)`             | set breakpoint at line 42 of current file             |
+| `sb('functionName')` | break when function is called                         |
+| `cb('file.js', 42)`  | clear breakpoint                                      |
+| `breakpoints`        | list all breakpoints                                  |
+| `bt`                 | backtrace (call stack)                                |
+| `list(5)`            | show 5 lines of source around current position        |
+| `watch('expr')`      | evaluate expr on every pause                          |
+| `watchers`           | show watched expressions                              |
+| `repl`               | drop into REPL in current scope (Ctrl+C to exit REPL) |
+| `exec expr`          | evaluate expression once                              |
+| `restart`            | restart script                                        |
+| `kill`               | kill the script                                       |
+| `.exit`              | quit debugger                                         |
 
 **In the `repl` sub-mode:** type any JS expression, including access to locals/closure variables. `Ctrl+C` exits back to `debug>`.
 
@@ -132,7 +132,7 @@ node --inspect-brk=9229 target.js &
 Driver script (save as `~/.hermes/cache/scratch/cdp-debug.js`):
 
 ```javascript
-const CDP = require('chrome-remote-interface');
+const CDP = require("chrome-remote-interface");
 
 (async () => {
   const client = await CDP({ port: 9229 });
@@ -144,7 +144,7 @@ const CDP = require('chrome-remote-interface');
 
     // Walk scopes for locals
     for (const scope of top.scopeChain) {
-      if (scope.type === 'local' || scope.type === 'closure') {
+      if (scope.type === "local" || scope.type === "closure") {
         const { result } = await Runtime.getProperties({
           objectId: scope.object.objectId,
           ownProperties: true,
@@ -160,7 +160,7 @@ const CDP = require('chrome-remote-interface');
       callFrameId: top.callFrameId,
       expression: 'typeof state !== "undefined" ? JSON.stringify(state) : "n/a"',
     });
-    console.log('state =', result.value ?? result.description);
+    console.log("state =", result.value ?? result.description);
 
     await Debugger.resume();
   });
@@ -170,8 +170,8 @@ const CDP = require('chrome-remote-interface');
 
   // Set a breakpoint by URL regex + line
   await Debugger.setBreakpointByUrl({
-    urlRegex: '.*app\\.tsx$',
-    lineNumber: 119,       // 0-indexed
+    urlRegex: ".*app\\.tsx$",
+    lineNumber: 119, // 0-indexed
     columnNumber: 0,
   });
 
@@ -262,9 +262,9 @@ From the CDP driver above, swap Debugger for `HeapProfiler` / `Profiler`:
 // CPU profile for 5 seconds
 await client.Profiler.enable();
 await client.Profiler.start();
-await new Promise(r => setTimeout(r, 5000));
+await new Promise((r) => setTimeout(r, 5000));
 const { profile } = await client.Profiler.stop();
-require('fs').writeFileSync('~/.hermes/cache/scratch/cpu.cpuprofile', JSON.stringify(profile));
+require("fs").writeFileSync("~/.hermes/cache/scratch/cpu.cpuprofile", JSON.stringify(profile));
 // Open ~/.hermes/cache/scratch/cpu.cpuprofile in Chrome DevTools → Performance tab
 ```
 
@@ -274,7 +274,7 @@ await client.HeapProfiler.enable();
 const chunks = [];
 client.HeapProfiler.addHeapSnapshotChunk(({ chunk }) => chunks.push(chunk));
 await client.HeapProfiler.takeHeapSnapshot({ reportProgress: false });
-require('fs').writeFileSync('~/.hermes/cache/scratch/heap.heapsnapshot', chunks.join(''));
+require("fs").writeFileSync("~/.hermes/cache/scratch/heap.heapsnapshot", chunks.join(""));
 ```
 
 ## Common Pitfalls
@@ -302,6 +302,7 @@ After setting up a debug session, verify:
 ## One-Shot Recipes
 
 **"Why is this variable undefined at line X?"**
+
 ```bash
 node --inspect-brk script.js &
 node inspect -p $!
@@ -315,6 +316,7 @@ repl
 ```
 
 **"What's the call path into this function?"**
+
 ```
 debug> sb('suspectFn')
 debug> cont
@@ -323,6 +325,7 @@ debug> bt
 ```
 
 **"This async chain hangs — where?"**
+
 ```
 # Start with --inspect (no -brk), let it run to the hang, then:
 debug> pause

@@ -12,16 +12,16 @@ Design minimal cute IP mascot marks readable at 32px.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/creative/ip-as-logo` |
-| Path | `optional-skills/creative/ip-as-logo` |
-| Version | `1.0.0` |
-| Author | s1dashu (https://github.com/s1dashu, upstream s1dashu/ip-as-logo-skill), ported by Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `logo`, `mascot`, `branding`, `ip-character`, `image-generation`, `creative` |
-| Related skills | [`pixel-art`](../../optional/creative/creative-pixel-art.md) |
+|                |                                                                                                 |
+| -------------- | ----------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/creative/ip-as-logo`                    |
+| Path           | `optional-skills/creative/ip-as-logo`                                                           |
+| Version        | `1.0.0`                                                                                         |
+| Author         | s1dashu (https://github.com/s1dashu, upstream s1dashu/ip-as-logo-skill), ported by Hermes Agent |
+| License        | MIT                                                                                             |
+| Platforms      | linux, macos, windows                                                                           |
+| Tags           | `logo`, `mascot`, `branding`, `ip-character`, `image-generation`, `creative`                    |
+| Related skills | [`pixel-art`](../../optional/creative/creative-pixel-art.md)                                    |
 
 ## Reference: full SKILL.md
 

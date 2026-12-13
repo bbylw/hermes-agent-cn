@@ -12,15 +12,15 @@ description: "通过 OpenStreetMap/OSRM 进行地理编码、POI、路线、时�
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
-| 路径 | `skills/productivity/maps` |
-| 版本 | `1.2.0` |
-| 作者 | Mibayy |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `maps`, `geocoding`, `places`, `routing`, `distance`, `directions`, `nearby`, `location`, `openstreetmap`, `nominatim`, `overpass`, `osrm` |
+|        |                                                                                                                                            |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 来源   | 内置（默认安装）                                                                                                                           |
+| 路径   | `skills/productivity/maps`                                                                                                                 |
+| 版本   | `1.2.0`                                                                                                                                    |
+| 作者   | Mibayy                                                                                                                                     |
+| 许可证 | MIT                                                                                                                                        |
+| 平台   | linux, macos, windows                                                                                                                      |
+| 标签   | `maps`, `geocoding`, `places`, `routing`, `distance`, `directions`, `nearby`, `location`, `openstreetmap`, `nominatim`, `overpass`, `osrm` |
 
 ## 参考：完整 SKILL.md
 
@@ -162,17 +162,21 @@ python3 $MAPS nearby 36.17 -115.14 cafe --radius 1500
 ## 工作流示例
 
 **"查找斗兽场附近的意大利餐厅"：**
+
 1. `nearby --near "Colosseum Rome" --category restaurant --radius 500`
    —— 一条命令，自动地理编码
 
 **"用户发送了位置图钉，附近有什么？"：**
+
 1. 从 Telegram 消息中提取经纬度
 2. `nearby LAT LON cafe --radius 1500`
 
 **"如何从酒店步行到会议中心？"：**
+
 1. `directions "Hotel Name" --to "Conference Center" --mode walking`
 
 **"西雅图市中心有哪些餐厅？"：**
+
 1. `area "Downtown Seattle"` → 获取边界框
 2. `bbox S W N E restaurant --limit 30`
 

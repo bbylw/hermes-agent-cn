@@ -12,15 +12,15 @@ description: "Read RSS, Atom, JSON feeds; discover feeds behind a page"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/research/rss-feeds` 安装 |
-| 路径 | `optional-skills/research/rss-feeds` |
-| 版本 | `1.0.0` |
-| 作者 | Teknium (teknium1), Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `RSS`、`Atom`、`Feeds`、`Monitoring`、`Research`、`Blogs`、`Releases` |
+|          |                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 —— 通过 `hermes skills install official/research/rss-feeds` 安装                                                                                                                                                                                                                                                                                                                       |
+| 路径     | `optional-skills/research/rss-feeds`                                                                                                                                                                                                                                                                                                                                                        |
+| 版本     | `1.0.0`                                                                                                                                                                                                                                                                                                                                                                                     |
+| 作者     | Teknium (teknium1), Hermes Agent                                                                                                                                                                                                                                                                                                                                                            |
+| 许可证   | MIT                                                                                                                                                                                                                                                                                                                                                                                         |
+| 平台     | linux, macos, windows                                                                                                                                                                                                                                                                                                                                                                       |
+| 标签     | `RSS`、`Atom`、`Feeds`、`Monitoring`、`Research`、`Blogs`、`Releases`                                                                                                                                                                                                                                                                                                                       |
 | 相关技能 | [`reddit-reading`](../../optional/social-media/social-media-reddit-reading.md)、[`competitor-news-monitor`](../../bundled/research/research-competitor-news-monitor.md)、[`grounded-citations`](../../bundled/research/research-grounded-citations.md)、[`youtube-content`](../../bundled/media/media-youtube-content.md)、[`blogwatcher`](../../optional/research/research-blogwatcher.md) |
 
 ## 参考：完整 SKILL.md
@@ -56,15 +56,15 @@ python3 scripts/feed.py discover https://example.com/               # 列出候�
 
 ## 快速参考
 
-| 来源 | Feed URL 模式 |
-|---|---|
-| GitHub releases / commits / tags | `https://github.com/OWNER/REPO/releases.atom`、`…/commits/BRANCH.atom`、`…/tags.atom` |
-| Subreddit / Reddit search | `https://www.reddit.com/r/NAME/.rss`、`https://www.reddit.com/search.rss?q=…`（匿名 1 req/min；见 `reddit-reading`） |
-| YouTube channel | `https://www.youtube.com/feeds/videos.xml?channel_id=UC…` |
-| Hacker News | `https://hnrss.org/frontpage`、`https://hnrss.org/newest?q=TERM` |
-| arXiv category | `https://rss.arxiv.org/rss/cs.CL` |
-| Substack / Medium / WordPress / Ghost | `SITE/feed`、`medium.com/feed/@user`、`SITE/rss/` |
-| Podcasts | 来自主页的 show RSS URL（`discover` 找到它） |
+| 来源                                  | Feed URL 模式                                                                                                        |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| GitHub releases / commits / tags      | `https://github.com/OWNER/REPO/releases.atom`、`…/commits/BRANCH.atom`、`…/tags.atom`                                |
+| Subreddit / Reddit search             | `https://www.reddit.com/r/NAME/.rss`、`https://www.reddit.com/search.rss?q=…`（匿名 1 req/min；见 `reddit-reading`） |
+| YouTube channel                       | `https://www.youtube.com/feeds/videos.xml?channel_id=UC…`                                                            |
+| Hacker News                           | `https://hnrss.org/frontpage`、`https://hnrss.org/newest?q=TERM`                                                     |
+| arXiv category                        | `https://rss.arxiv.org/rss/cs.CL`                                                                                    |
+| Substack / Medium / WordPress / Ghost | `SITE/feed`、`medium.com/feed/@user`、`SITE/rss/`                                                                    |
+| Podcasts                              | 来自主页的 show RSS URL（`discover` 找到它）                                                                         |
 
 每条输出字段：`title`、`link`、`published`（UTC ISO 8601）、`author`、`summary`（HTML 去除，≤ 2000 字符）。条目按最新优先排序。
 

@@ -12,15 +12,15 @@ description: "Turn an unanswerable decision into a questionnaire doc"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/productivity/decision-questionnaire` 安装 |
-| 路径 | `optional-skills/productivity/decision-questionnaire` |
-| 版本 | `1.0.0` |
-| 作者 | Matt Pocock (mattpocock/skills, to-questionnaire) + Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `questionnaire`、`decision`、`async`、`stakeholder`、`discovery`、`communication` |
+|          |                                                                                                                                                                                              |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 —— 通过 `hermes skills install official/productivity/decision-questionnaire` 安装                                                                                                       |
+| 路径     | `optional-skills/productivity/decision-questionnaire`                                                                                                                                        |
+| 版本     | `1.0.0`                                                                                                                                                                                      |
+| 作者     | Matt Pocock (mattpocock/skills, to-questionnaire) + Hermes Agent                                                                                                                             |
+| 许可证   | MIT                                                                                                                                                                                          |
+| 平台     | linux, macos, windows                                                                                                                                                                        |
+| 标签     | `questionnaire`、`decision`、`async`、`stakeholder`、`discovery`、`communication`                                                                                                            |
 | 相关技能 | [`meeting-action-items`](../../bundled/productivity/productivity-meeting-action-items.md)、[`document-to-action-items`](../../bundled/productivity/productivity-document-to-action-items.md) |
 
 ## 参考：完整 SKILL.md

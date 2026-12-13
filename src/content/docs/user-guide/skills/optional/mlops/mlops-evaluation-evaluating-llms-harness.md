@@ -12,16 +12,16 @@ lm-eval-harness：benchmark LLM（MMLU、GSM8K 等）。
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/mlops/evaluating-llms-harness` 安装 |
-| 路径 | `optional-skills/mlops/evaluation/evaluating-llms-harness` |
-| 版本 | `1.0.1` |
-| 作者 | Orchestra Research |
-| 许可证 | MIT |
-| 依赖 | `lm-eval`、`transformers`、`vllm` |
-| 平台 | linux, macos |
-| 标签 | `Evaluation`、`LM Evaluation Harness`、`Benchmarking`、`MMLU`、`HumanEval`、`GSM8K`、`EleutherAI`、`Model Quality`、`Academic Benchmarks`、`Industry Standard` |
+|        |                                                                                                                                                                |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源   | 可选 —— 通过 `hermes skills install official/mlops/evaluating-llms-harness` 安装                                                                               |
+| 路径   | `optional-skills/mlops/evaluation/evaluating-llms-harness`                                                                                                     |
+| 版本   | `1.0.1`                                                                                                                                                        |
+| 作者   | Orchestra Research                                                                                                                                             |
+| 许可证 | MIT                                                                                                                                                            |
+| 依赖   | `lm-eval`、`transformers`、`vllm`                                                                                                                              |
+| 平台   | linux, macos                                                                                                                                                   |
+| 标签   | `Evaluation`、`LM Evaluation Harness`、`Benchmarking`、`MMLU`、`HumanEval`、`GSM8K`、`EleutherAI`、`Model Quality`、`Academic Benchmarks`、`Industry Standard` |
 
 ## 参考：完整 SKILL.md
 
@@ -40,11 +40,13 @@ lm-eval-harness：benchmark LLM（MMLU、GSM8K 等）。
 lm-evaluation-harness 用标准化 prompts 与 metrics 跨 60+ 学术 benchmark 评估 LLM。
 
 **安装**：
+
 ```bash
 pip install lm-eval
 ```
 
 **评估任意 HuggingFace 模型**：
+
 ```bash
 lm_eval --model hf \
   --model_args pretrained=meta-llama/Llama-2-7b-hf \
@@ -54,6 +56,7 @@ lm_eval --model hf \
 ```
 
 **查看可用 tasks**：
+
 ```bash
 lm-eval ls tasks
 ```
@@ -77,6 +80,7 @@ Benchmark Evaluation:
 **步骤 1：选择 benchmark suite**
 
 **核心推理 benchmarks**：
+
 - **MMLU**（Massive Multitask Language Understanding）- 57 subjects，multiple choice
 - **GSM8K** - 小学数学 word problems
 - **HellaSwag** - 常识推理
@@ -84,10 +88,12 @@ Benchmark Evaluation:
 - **ARC**（AI2 Reasoning Challenge）- 科学问题
 
 **代码 benchmarks**：
+
 - **HumanEval** - Python 代码生成（164 problems）
 - **MBPP**（Mostly Basic Python Problems）- Python coding
 
 **标准 suite**（模型发布推荐）：
+
 ```bash
 --tasks mmlu,gsm8k,hellaswag,truthfulqa,arc_challenge
 ```
@@ -95,6 +101,7 @@ Benchmark Evaluation:
 **步骤 2：配置模型**
 
 **HuggingFace 模型**：
+
 ```bash
 lm_eval --model hf \
   --model_args pretrained=meta-llama/Llama-2-7b-hf,dtype=bfloat16 \
@@ -104,6 +111,7 @@ lm_eval --model hf \
 ```
 
 **量化模型（4-bit/8-bit）**：
+
 ```bash
 lm_eval --model hf \
   --model_args pretrained=meta-llama/Llama-2-7b-hf,load_in_4bit=True \
@@ -112,6 +120,7 @@ lm_eval --model hf \
 ```
 
 **自定义 checkpoint**：
+
 ```bash
 lm_eval --model hf \
   --model_args pretrained=/path/to/my-model,tokenizer=/path/to/tokenizer \
@@ -203,11 +212,13 @@ lm_eval --model hf \
 **步骤 2：选择快速 benchmarks**
 
 频繁评估的快速 benchmarks：
+
 - **HellaSwag**：1 GPU ~10 分钟
 - **GSM8K**：~5 分钟
 - **PIQA**：~2 分钟
 
 频繁 eval 避免（太慢）：
+
 - **MMLU**：~2 小时（57 subjects）
 - **HumanEval**：需要代码执行
 
@@ -345,6 +356,7 @@ print(df.to_markdown(index=False))
 ```
 
 输出：
+
 ```
 | Model                  | MMLU  | GSM8K | HELLASWAG | TRUTHFULQA |
 |------------------------|-------|-------|-----------|------------|
@@ -401,6 +413,7 @@ lm_eval --model vllm \
 ## 何时使用 vs 替代方案
 
 **用 lm-evaluation-harness 当：**
+
 - 为学术论文 benchmark 模型
 - 跨标准 tasks 对比模型质量
 - 跟踪训练进度
@@ -408,6 +421,7 @@ lm_eval --model vllm \
 - 需要可复现评估
 
 **改用替代方案：**
+
 - **HELM**（Stanford）：更广评估（fairness、efficiency、calibration）
 - **AlpacaEval**：用 LLM judges 评估 instruction-following
 - **MT-Bench**：对话式多轮评估

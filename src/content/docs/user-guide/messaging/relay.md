@@ -10,7 +10,7 @@ description: "通过 connector 连接 Hermes 到 messaging platforms，connector
 Relay 是 **experimental**。wire contract、auth scheme 和 configuration 在系统 being validated 期间 may change without deprecation cycle。
 :::
 
-Hermes Relay 不是 chat platform 本身 —— 它是 **connector system**，让你的 gateway front one or more real messaging platforms（Discord、Telegram、Slack、WhatsApp、…）**without holding any platform credentials**。一个 separate service，*connector*，owns platform bot tokens 和 sockets。你的 gateway **out** dials connector over a single authenticated WebSocket， receives capability descriptor at handshake，然后 exchanges normalized message events（inbound）and actions（outbound）over that socket。
+Hermes Relay 不是 chat platform 本身 —— 它是 **connector system**，让你的 gateway front one or more real messaging platforms（Discord、Telegram、Slack、WhatsApp、…）**without holding any platform credentials**。一个 separate service，_connector_，owns platform bot tokens 和 sockets。你的 gateway **out** dials connector over a single authenticated WebSocket， receives capability descriptor at handshake，然后 exchanges normalized message events（inbound）and actions（outbound）over that socket。
 
 Key properties：
 
@@ -45,12 +45,12 @@ Restart gateway afterwards to pick up new environment。
 
 Flags：
 
-| Flag | Description |
-|------|-------------|
-| `--token` | The single-use enrollment token。Also settable via `GATEWAY_RELAY_ENROLL_TOKEN`。 |
-| `--connector-url` | Connector base or relay URL（`wss://…/relay` or `https://…`）。Also settable via `GATEWAY_RELAY_URL` or `gateway.relay_url` in `config.yaml`。 |
-| `--gateway-id` | Stable id for this gateway instance（used for kill-switch granularity）。Defaults to `gw-<hostname>`。 |
-| `--wake-url` | Optional reachable URL connector pokes（payload-free GET）to wake this gateway when buffered work arrives while idle。Persisted as `GATEWAY_RELAY_WAKE_URL`。Without it gateway still drains buffered messages whenever it next reconnects。 |
+| Flag              | Description                                                                                                                                                                                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--token`         | The single-use enrollment token。Also settable via `GATEWAY_RELAY_ENROLL_TOKEN`。                                                                                                                                                            |
+| `--connector-url` | Connector base or relay URL（`wss://…/relay` or `https://…`）。Also settable via `GATEWAY_RELAY_URL` or `gateway.relay_url` in `config.yaml`。                                                                                               |
+| `--gateway-id`    | Stable id for this gateway instance（used for kill-switch granularity）。Defaults to `gw-<hostname>`。                                                                                                                                       |
+| `--wake-url`      | Optional reachable URL connector pokes（payload-free GET）to wake this gateway when buffered work arrives while idle。Persisted as `GATEWAY_RELAY_WAKE_URL`。Without it gateway still drains buffered messages whenever it next reconnects。 |
 
 :::note[Managed installs]
 `hermes gateway enroll` refuses to run in managed/hosted installs — there hosting platform provisions relay secret directly into container environment。
@@ -73,18 +73,18 @@ verdict comes from same files and merge gateway loader uses（top-level or `gate
 
 connector URL must use `wss://` or `https://`。Plaintext `ws://` and `http://` accepted only for connector on same machine（loopback address such as `localhost`、`127.0.0.1` or `::1`），and those requests skip any configured HTTP proxy。For any other host，`hermes gateway enroll` stops with error，and gateway skips self-provisioning、relevance policy and authenticated WebSocket dial，because each would send token or relay secret unencrypted。Connector redirect to such plaintext URL refused same way。
 
-| Setting | Where | Meaning |
-|---------|-------|---------|
-| `GATEWAY_RELAY_URL` | env (`~/.hermes/.env`) | Connector relay WebSocket URL。Enables relay unless explicitly disabled in platform configuration。 |
-| `gateway.relay_url` | `config.yaml` | Same as above，config-file form（env takes precedence）。 |
-| `GATEWAY_RELAY_ID` | env | This gateway instance's id（written by `enroll`）。 |
-| `GATEWAY_RELAY_SECRET` | env | Per-gateway secret authenticating WebSocket upgrade（written by `enroll`）。 |
-| `GATEWAY_RELAY_DELIVERY_KEY` | env | Per-tenant delivery key（written by `enroll`；retained for forward-compat）。 |
-| `GATEWAY_RELAY_WAKE_URL` / `gateway.relay_wake_url` | env / `config.yaml` | Optional wake-poke target for idle/suspended gateways。 |
-| `GATEWAY_RELAY_DISPLAY_NAME` / `gateway.relay_display_name` | env / `config.yaml` | Name connector shows for this gateway。Defaults to skin's agent name。 |
-| `GATEWAY_RELAY_PLATFORMS` | env | Comma-separated list of platforms this gateway fronts over one connection（e.g. `discord,telegram`）。Usually stamped by deployment/orchestrator。 |
-| `GATEWAY_RELAY_BOT_IDS` | env | JSON map of per-platform bot identities，e.g. `{\"discord\": {\"botId\": \"…\"}}`。Paired with `GATEWAY_RELAY_PLATFORMS`。 |
-| `gateway.idp.token_url` | `config.yaml` | When set，enrollment/provisioning authenticates against your own IdP instead of Nous Portal：OAuth2 client-credentials when `gateway.idp.client_id`/`client_secret` also set；otherwise ambient token endpoint（plain GET returning token，raw or `{\"access_token\": …}`）。 |
+| Setting                                                     | Where                  | Meaning                                                                                                                                                                                                                                                                       |
+| ----------------------------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GATEWAY_RELAY_URL`                                         | env (`~/.hermes/.env`) | Connector relay WebSocket URL。Enables relay unless explicitly disabled in platform configuration。                                                                                                                                                                           |
+| `gateway.relay_url`                                         | `config.yaml`          | Same as above，config-file form（env takes precedence）。                                                                                                                                                                                                                     |
+| `GATEWAY_RELAY_ID`                                          | env                    | This gateway instance's id（written by `enroll`）。                                                                                                                                                                                                                           |
+| `GATEWAY_RELAY_SECRET`                                      | env                    | Per-gateway secret authenticating WebSocket upgrade（written by `enroll`）。                                                                                                                                                                                                  |
+| `GATEWAY_RELAY_DELIVERY_KEY`                                | env                    | Per-tenant delivery key（written by `enroll`；retained for forward-compat）。                                                                                                                                                                                                 |
+| `GATEWAY_RELAY_WAKE_URL` / `gateway.relay_wake_url`         | env / `config.yaml`    | Optional wake-poke target for idle/suspended gateways。                                                                                                                                                                                                                       |
+| `GATEWAY_RELAY_DISPLAY_NAME` / `gateway.relay_display_name` | env / `config.yaml`    | Name connector shows for this gateway。Defaults to skin's agent name。                                                                                                                                                                                                        |
+| `GATEWAY_RELAY_PLATFORMS`                                   | env                    | Comma-separated list of platforms this gateway fronts over one connection（e.g. `discord,telegram`）。Usually stamped by deployment/orchestrator。                                                                                                                            |
+| `GATEWAY_RELAY_BOT_IDS`                                     | env                    | JSON map of per-platform bot identities，e.g. `{\"discord\": {\"botId\": \"…\"}}`。Paired with `GATEWAY_RELAY_PLATFORMS`。                                                                                                                                                    |
+| `gateway.idp.token_url`                                     | `config.yaml`          | When set，enrollment/provisioning authenticates against your own IdP instead of Nous Portal：OAuth2 client-credentials when `gateway.idp.client_id`/`client_secret` also set；otherwise ambient token endpoint（plain GET returning token，raw or `{\"access_token\": …}`）。 |
 
 ## Supported capabilities
 
@@ -99,7 +99,7 @@ What actually works over relay connection negotiated at handshake：connector ad
 - **Chat metadata** — `get_chat_info` lookups proxied to connector when advertised。
 - **Buffered delivery and wake** — when gateway goes idle or disconnects，connector buffers inbound messages durably and replays them in order on reconnect（ack-gated，no loss or duplication）。If wake URL registered，connector pokes it when buffered work arrives for sleeping gateway。
 
-Multi-platform fronting supported：one gateway can front several platforms（e.g. Discord *and* Telegram）over single relay connection，with each outbound message tagged for platform it targets。
+Multi-platform fronting supported：one gateway can front several platforms（e.g. Discord _and_ Telegram）over single relay connection，with each outbound message tagged for platform it targets。
 
 ## Troubleshooting
 
@@ -111,7 +111,7 @@ Multi-platform fronting supported：one gateway can front several platforms（e.
 
 **`enroll` refuses to run** — you are in managed/hosted install，where relay secret provisioned by hosting platform。Self-enrollment only for self-hosted gateways。
 
-**Relay platform shows as disabled after it previously worked** — WebSocket close with code 4401 *after* successful handshake means gateway's secret was revoked（e.g. instance deprovisioned）。Gateway deliberately stops reconnecting and reports relay as disabled rather than retrying。4401 *before* any successful handshake treated as transient not-yet-provisioned race and retried normally。
+**Relay platform shows as disabled after it previously worked** — WebSocket close with code 4401 _after_ successful handshake means gateway's secret was revoked（e.g. instance deprovisioned）。Gateway deliberately stops reconnecting and reports relay as disabled rather than retrying。4401 _before_ any successful handshake treated as transient not-yet-provisioned race and retried normally。
 
 **Nothing changed after enrolling** — gateway reads `GATEWAY_RELAY_*` at startup。Restart it（`hermes gateway restart`）。
 

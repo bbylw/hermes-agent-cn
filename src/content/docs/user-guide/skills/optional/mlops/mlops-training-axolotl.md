@@ -12,16 +12,16 @@ Axolotl：基于 YAML 的 LLM 微调（LoRA、DPO、GRPO）。
 
 ## Skill 元数据
 
-| | |
-|---|---|
-| 来源 | 可选 — 通过 `hermes skills install official/mlops/axolotl` 安装 |
-| 路径 | `optional-skills/mlops/training/axolotl` |
-| 版本 | `1.0.0` |
-| 作者 | Orchestra Research |
-| 许可证 | MIT |
-| 依赖项 | `axolotl`, `torch`, `transformers`, `datasets`, `peft`, `accelerate`, `deepspeed` |
-| 平台 | linux, macos |
-| 标签 | `Fine-Tuning`, `Axolotl`, `LLM`, `LoRA`, `QLoRA`, `DPO`, `KTO`, `ORPO`, `GRPO`, `YAML`, `HuggingFace`, `DeepSpeed`, `Multimodal` |
+|        |                                                                                                                                  |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| 来源   | 可选 — 通过 `hermes skills install official/mlops/axolotl` 安装                                                                  |
+| 路径   | `optional-skills/mlops/training/axolotl`                                                                                         |
+| 版本   | `1.0.0`                                                                                                                          |
+| 作者   | Orchestra Research                                                                                                               |
+| 许可证 | MIT                                                                                                                              |
+| 依赖项 | `axolotl`, `torch`, `transformers`, `datasets`, `peft`, `accelerate`, `deepspeed`                                                |
+| 平台   | linux, macos                                                                                                                     |
+| 标签   | `Fine-Tuning`, `Axolotl`, `LLM`, `LoRA`, `QLoRA`, `DPO`, `KTO`, `ORPO`, `GRPO`, `YAML`, `HuggingFace`, `DeepSpeed`, `Multimodal` |
 
 ## 参考：完整 SKILL.md
 
@@ -40,6 +40,7 @@ Axolotl：基于 YAML 的 LLM 微调（LoRA、DPO、GRPO）。
 ## 何时使用此 Skill
 
 以下情况应触发此 skill：
+
 - 使用 axolotl 进行开发
 - 询问 axolotl 功能或 API
 - 实现 axolotl 解决方案
@@ -101,16 +102,19 @@ utils.trainer.drop_long_seq(sample, sequence_len=2048, min_sequence_len=2)
 ### 代码示例模式
 
 **示例 1**（python）：
+
 ```python
 cli.cloud.modal_.ModalCloud(config, app=None)
 ```
 
 **示例 2**（python）：
+
 ```python
 cli.cloud.modal_.run_cmd(cmd, run_folder, volumes=None)
 ```
 
 **示例 3**（python）：
+
 ```python
 core.trainers.base.AxolotlTrainer(
     *_args,
@@ -122,11 +126,13 @@ core.trainers.base.AxolotlTrainer(
 ```
 
 **示例 4**（python）：
+
 ```python
 core.trainers.base.AxolotlTrainer.log(logs, start_time=None)
 ```
 
 **示例 5**（python）：
+
 ```python
 prompt_strategies.input_output.RawInputOutputPrompter()
 ```
@@ -144,27 +150,34 @@ prompt_strategies.input_output.RawInputOutputPrompter()
 ## 使用此 Skill
 
 ### 初学者
+
 从 `getting_started` 或 `tutorials` 参考文件入手，了解基础概念。
 
 ### 特定功能
+
 使用对应分类的参考文件（api、guides 等）获取详细信息。
 
 ### 代码示例
+
 上方快速参考部分包含从官方文档中提取的常用模式。
 
 ## 资源
 
 ### references/
+
 从官方来源提取的有组织文档，包含：
+
 - 详细说明
 - 带语言标注的代码示例
 - 原始文档链接
 - 便于快速导航的目录
 
 ### scripts/
+
 在此添加常见自动化任务的辅助脚本。
 
 ### assets/
+
 在此添加模板、样板代码或示例项目。
 
 ## 说明
@@ -177,5 +190,6 @@ prompt_strategies.input_output.RawInputOutputPrompter()
 ## 更新
 
 若要使用最新文档刷新此 skill：
+
 1. 使用相同配置重新运行爬取程序
 2. Skill 将以最新信息重新构建

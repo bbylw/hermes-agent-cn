@@ -146,18 +146,18 @@ python scripts/release.py release --commit "$(git rev-parse origin/main)" --with
 removes them. Each takes comma-separated names and can repeat. `release --help`
 lists every lane.
 
-| Lane | Default | What it controls |
-|---|---|---|
-| `docker` | on | build and publish the Docker image |
-| `windows` | on | signed Windows x64 and arm64 MSIX and the universal bundle, which feed the update channel |
-| `windows-store` | on | the unsigned Microsoft Store bundle, submitted to Partner Center (needs no Azure signing) |
-| `macos-arm64` | on | macOS Apple Silicon DMG and ZIP |
-| `termux` | off | Termux (Android aarch64) APT package |
-| `linux` | off | diagnostic Linux x64 + arm64 AppImage builds, install/chat smoke, and updater feeds (non-gating; on for canaries, opt-in on stable) |
-| `ci`, `nix`, `docker-tests`, `pm-bundle`, `windows-live`, `install-e2e`, `bootstrap-version` | on | the standalone suites |
-| `termux-checks` | on | Termux verification; runs only with `termux` |
-| `smoke` | on | native install and chat smoke of each built desktop package |
-| `upgrade` | on | signed-package upgrade acceptance (OLD to NEW) of each built desktop package |
+| Lane                                                                                         | Default | What it controls                                                                                                                    |
+| -------------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `docker`                                                                                     | on      | build and publish the Docker image                                                                                                  |
+| `windows`                                                                                    | on      | signed Windows x64 and arm64 MSIX and the universal bundle, which feed the update channel                                           |
+| `windows-store`                                                                              | on      | the unsigned Microsoft Store bundle, submitted to Partner Center (needs no Azure signing)                                           |
+| `macos-arm64`                                                                                | on      | macOS Apple Silicon DMG and ZIP                                                                                                     |
+| `termux`                                                                                     | off     | Termux (Android aarch64) APT package                                                                                                |
+| `linux`                                                                                      | off     | diagnostic Linux x64 + arm64 AppImage builds, install/chat smoke, and updater feeds (non-gating; on for canaries, opt-in on stable) |
+| `ci`, `nix`, `docker-tests`, `pm-bundle`, `windows-live`, `install-e2e`, `bootstrap-version` | on      | the standalone suites                                                                                                               |
+| `termux-checks`                                                                              | on      | Termux verification; runs only with `termux`                                                                                        |
+| `smoke`                                                                                      | on      | native install and chat smoke of each built desktop package                                                                         |
+| `upgrade`                                                                                    | on      | signed-package upgrade acceptance (OLD to NEW) of each built desktop package                                                        |
 
 Lanes are independent switches. A job runs only when every lane it needs is on
 (`JOB_LANES` in `scripts/releases/lanes.py`), so a test lane for something that

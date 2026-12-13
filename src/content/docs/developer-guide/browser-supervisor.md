@@ -17,10 +17,10 @@
 
 使用一次性探测脚本，针对一个在主框架和同源 srcdoc iframe 中触发 alert 的 data-URL 页面，以及一个跨域 `https://example.com` iframe 进行测试：
 
-| 后端 | 对话框检测 | 对话框响应 | 框架树 | OOPIF `Runtime.evaluate`（通过 `browser_cdp(frame_id=...)`） |
-|---|---|---|---|---|
-| 本地 Chromium（由 Hermes 为 `browser_exec` 启动）/ `/browser connect` | ✓ | ✓ 完整流程 | ✓ | ✓ |
-| Browserbase | ✓（通过 bridge） | ✓ 完整流程（通过 bridge） | ✓ | ✓（`document.title = "Example Domain"` 已在真实跨域 iframe 上验证） |
+| 后端                                                                  | 对话框检测       | 对话框响应                | 框架树 | OOPIF `Runtime.evaluate`（通过 `browser_cdp(frame_id=...)`）        |
+| --------------------------------------------------------------------- | ---------------- | ------------------------- | ------ | ------------------------------------------------------------------- |
+| 本地 Chromium（由 Hermes 为 `browser_exec` 启动）/ `/browser connect` | ✓                | ✓ 完整流程                | ✓      | ✓                                                                   |
+| Browserbase                                                           | ✓（通过 bridge） | ✓ 完整流程（通过 bridge） | ✓      | ✓（`document.title = "Example Domain"` 已在真实跨域 iframe 上验证） |
 
 **Browserbase 响应的工作原理。** Browserbase 的 CDP 代理在内部使用 Playwright，并在约 10ms 内自动关闭原生对话框，因此 `Page.handleJavaScriptDialog` 无法跟上。为解决此问题，supervisor 通过 `Page.addScriptToEvaluateOnNewDocument` 注入一个 bridge 脚本，将 `window.alert`/`confirm`/`prompt` 覆盖为向魔法主机（`hermes-dialog-bridge.invalid`）发起的同步 XHR。`Fetch.enable` 在这些 XHR 触达网络之前将其拦截——对话框变成 supervisor 捕获的 `Fetch.requestPaused` 事件，`respond_to_dialog` 通过 `Fetch.fulfillRequest` 以 JSON 响应体完成请求，注入的脚本对其进行解码。
 
@@ -40,6 +40,7 @@ Camofox 目录插件（`hermes plugins install camofox`）驱动的是仅支持 
 - **近期控制台错误** — 最近 50 条的环形缓冲区（用于 PR 2 诊断）
 
 附加时订阅：
+
 - `Page.enable` — `javascriptDialogOpening`、`frameAttached`、`frameNavigated`、`frameDetached`
 - `Runtime.enable` — `executionContextCreated`、`consoleAPICalled`、`exceptionThrown`
 - `Target.setAutoAttach {autoAttach: true, flatten: true}` — 暴露子 OOPIF target；supervisor 在每个上启用 `Page`+`Runtime`
@@ -83,17 +84,32 @@ supervisor 附加期间，`CDPSupervisor.snapshot()` 包含三个字段：
 ```json
 {
   "pending_dialogs": [
-    {"id": "d-1", "type": "alert", "message": "Hello", "opened_at": 1650000000.0}
+    { "id": "d-1", "type": "alert", "message": "Hello", "opened_at": 1650000000.0 }
   ],
   "recent_dialogs": [
-    {"id": "d-1", "type": "alert", "message": "...", "opened_at": 1650000000.0,
-     "closed_at": 1650000000.1, "closed_by": "remote"}
+    {
+      "id": "d-1",
+      "type": "alert",
+      "message": "...",
+      "opened_at": 1650000000.0,
+      "closed_at": 1650000000.1,
+      "closed_by": "remote"
+    }
   ],
   "frame_tree": {
-    "top": {"frame_id": "FRAME_A", "url": "https://example.com/", "origin": "https://example.com"},
+    "top": {
+      "frame_id": "FRAME_A",
+      "url": "https://example.com/",
+      "origin": "https://example.com"
+    },
     "children": [
-      {"frame_id": "FRAME_B", "url": "about:srcdoc", "is_oopif": false},
-      {"frame_id": "FRAME_C", "url": "https://ads.example.net/", "is_oopif": true, "session_id": "SID_C"}
+      { "frame_id": "FRAME_B", "url": "about:srcdoc", "is_oopif": false },
+      {
+        "frame_id": "FRAME_C",
+        "url": "https://ads.example.net/",
+        "is_oopif": true,
+        "session_id": "SID_C"
+      }
     ],
     "truncated": false
   }

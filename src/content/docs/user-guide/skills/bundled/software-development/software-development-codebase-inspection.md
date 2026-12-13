@@ -12,15 +12,15 @@ description: "用 pygount 检查代码库：LOC、语言、比例"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 内置（默认安装） |
-| 路径 | `skills/software-development/codebase-inspection` |
-| 版本 | `1.0.0` |
-| 作者 | Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `LOC`、`Code Analysis`、`pygount`、`Codebase`、`Metrics`、`Repository` |
+|          |                                                                               |
+| -------- | ----------------------------------------------------------------------------- |
+| 来源     | 内置（默认安装）                                                              |
+| 路径     | `skills/software-development/codebase-inspection`                             |
+| 版本     | `1.0.0`                                                                       |
+| 作者     | Hermes Agent                                                                  |
+| 许可证   | MIT                                                                           |
+| 平台     | linux, macos, windows                                                         |
+| 标签     | `LOC`、`Code Analysis`、`pygount`、`Codebase`、`Metrics`、`Repository`        |
 | 相关技能 | [`github`](../../bundled/software-development/software-development-github.md) |
 
 ## 参考：完整 SKILL.md

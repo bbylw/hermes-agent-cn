@@ -12,42 +12,41 @@ sidebar_position: 1
 
 你需要至少一种方式连接到 LLM。使用 `hermes model` 交互式切换提供商和模型，或直接配置：
 
-| 提供商 | 配置方式 |
-|----------|-------|
-| **Nous Portal** | `hermes model`（OAuth，订阅制） |
-| **OpenAI Codex** | `hermes model` → **ChatGPT or Codex Subscription**（ChatGPT OAuth，使用 Codex 模型） |
-| **Anthropic** | `hermes model`（Claude Max + 额外用量积分，通过 OAuth；也支持 Anthropic API key 或手动 setup-token——见下方说明） |
-| **OpenRouter** | `~/.hermes/.env` 中的 `OPENROUTER_API_KEY` |
-| **NovitaAI** | `~/.hermes/.env` 中的 `NOVITA_API_KEY`（provider: `novita`，200+ 模型，Model API、Agent Sandbox、GPU Cloud） |
-| **AI Gateway** | `~/.hermes/.env` 中的 `AI_GATEWAY_API_KEY`（provider: `ai-gateway`） |
-| **z.ai / GLM** | `~/.hermes/.env` 中的 `GLM_API_KEY`（provider: `zai`） |
-| **Kimi / Moonshot** | `~/.hermes/.env` 中的 `KIMI_API_KEY`（provider: `kimi-coding`） |
-| **Kimi / Moonshot（中国）** | `~/.hermes/.env` 中的 `KIMI_CN_API_KEY`（provider: `kimi-coding-cn`；别名：`kimi-cn`、`moonshot-cn`） |
-| **Arcee AI** | `~/.hermes/.env` 中的 `ARCEEAI_API_KEY`（provider: `arcee`；别名：`arcee-ai`、`arceeai`） |
-| **GMI Cloud** | `~/.hermes/.env` 中的 `GMI_API_KEY`（provider: `gmi`；别名：`gmi-cloud`、`gmicloud`） |
-| **MiniMax** | `~/.hermes/.env` 中的 `MINIMAX_API_KEY`（provider: `minimax`） |
-| **MiniMax 中国** | `~/.hermes/.env` 中的 `MINIMAX_CN_API_KEY`（provider: `minimax-cn`） |
-| **xAI（Grok）— Responses API** | `~/.hermes/.env` 中的 `XAI_API_KEY`（provider: `xai`） |
-| **xAI Grok OAuth（SuperGrok）** | `hermes model` → "xAI Grok OAuth (SuperGrok / Premium+)"——浏览器登录，无需 API key。参见[指南](../guides/xai-grok-oauth.md) |
-| **Qwen Cloud（阿里 DashScope）** | `~/.hermes/.env` 中的 `DASHSCOPE_API_KEY`（provider: `alibaba`） |
-| **阿里云（Coding Plan）** | `DASHSCOPE_API_KEY`（provider: `alibaba-coding-plan`，别名：`alibaba_coding`）——独立计费 SKU，不同端点 |
-| **Kilo Code** | `~/.hermes/.env` 中的 `KILOCODE_API_KEY`（provider: `kilocode`） |
-| **小米 MiMo** | `~/.hermes/.env` 中的 `XIAOMI_API_KEY`（provider: `xiaomi`，别名：`mimo`、`xiaomi-mimo`） |
-| **腾讯 TokenHub** | `~/.hermes/.env` 中的 `TOKENHUB_API_KEY`（provider: `tencent-tokenhub`，别名：`tencent`、`tokenhub`、`tencentmaas`） |
-| **OpenCode Zen** | `~/.hermes/.env` 中的 `OPENCODE_ZEN_API_KEY`（provider: `opencode-zen`） |
-| **OpenCode Go** | `~/.hermes/.env` 中的 `OPENCODE_GO_API_KEY`（provider: `opencode-go`） |
-| **DeepSeek** | `~/.hermes/.env` 中的 `DEEPSEEK_API_KEY`（provider: `deepseek`） |
-| **Hugging Face** | `~/.hermes/.env` 中的 `HF_TOKEN`（provider: `huggingface`，别名：`hf`） |
-| **Google / Gemini** | `~/.hermes/.env` 中的 `GOOGLE_API_KEY`（或 `GEMINI_API_KEY`）（provider: `gemini`） |
-| **LM Studio** | `hermes model` → "LM Studio"（provider: `lmstudio`，可选 `LM_API_KEY`） |
-| **自定义端点** | `hermes model` → 选择"Custom endpoint"（保存在 `config.yaml`） |
+| 提供商                           | 配置方式                                                                                                                    |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **Nous Portal**                  | `hermes model`（OAuth，订阅制）                                                                                             |
+| **OpenAI Codex**                 | `hermes model` → **ChatGPT or Codex Subscription**（ChatGPT OAuth，使用 Codex 模型）                                        |
+| **Anthropic**                    | `hermes model`（Claude Max + 额外用量积分，通过 OAuth；也支持 Anthropic API key 或手动 setup-token——见下方说明）            |
+| **OpenRouter**                   | `~/.hermes/.env` 中的 `OPENROUTER_API_KEY`                                                                                  |
+| **NovitaAI**                     | `~/.hermes/.env` 中的 `NOVITA_API_KEY`（provider: `novita`，200+ 模型，Model API、Agent Sandbox、GPU Cloud）                |
+| **AI Gateway**                   | `~/.hermes/.env` 中的 `AI_GATEWAY_API_KEY`（provider: `ai-gateway`）                                                        |
+| **z.ai / GLM**                   | `~/.hermes/.env` 中的 `GLM_API_KEY`（provider: `zai`）                                                                      |
+| **Kimi / Moonshot**              | `~/.hermes/.env` 中的 `KIMI_API_KEY`（provider: `kimi-coding`）                                                             |
+| **Kimi / Moonshot（中国）**      | `~/.hermes/.env` 中的 `KIMI_CN_API_KEY`（provider: `kimi-coding-cn`；别名：`kimi-cn`、`moonshot-cn`）                       |
+| **Arcee AI**                     | `~/.hermes/.env` 中的 `ARCEEAI_API_KEY`（provider: `arcee`；别名：`arcee-ai`、`arceeai`）                                   |
+| **GMI Cloud**                    | `~/.hermes/.env` 中的 `GMI_API_KEY`（provider: `gmi`；别名：`gmi-cloud`、`gmicloud`）                                       |
+| **MiniMax**                      | `~/.hermes/.env` 中的 `MINIMAX_API_KEY`（provider: `minimax`）                                                              |
+| **MiniMax 中国**                 | `~/.hermes/.env` 中的 `MINIMAX_CN_API_KEY`（provider: `minimax-cn`）                                                        |
+| **xAI（Grok）— Responses API**   | `~/.hermes/.env` 中的 `XAI_API_KEY`（provider: `xai`）                                                                      |
+| **xAI Grok OAuth（SuperGrok）**  | `hermes model` → "xAI Grok OAuth (SuperGrok / Premium+)"——浏览器登录，无需 API key。参见[指南](../guides/xai-grok-oauth.md) |
+| **Qwen Cloud（阿里 DashScope）** | `~/.hermes/.env` 中的 `DASHSCOPE_API_KEY`（provider: `alibaba`）                                                            |
+| **阿里云（Coding Plan）**        | `DASHSCOPE_API_KEY`（provider: `alibaba-coding-plan`，别名：`alibaba_coding`）——独立计费 SKU，不同端点                      |
+| **Kilo Code**                    | `~/.hermes/.env` 中的 `KILOCODE_API_KEY`（provider: `kilocode`）                                                            |
+| **小米 MiMo**                    | `~/.hermes/.env` 中的 `XIAOMI_API_KEY`（provider: `xiaomi`，别名：`mimo`、`xiaomi-mimo`）                                   |
+| **腾讯 TokenHub**                | `~/.hermes/.env` 中的 `TOKENHUB_API_KEY`（provider: `tencent-tokenhub`，别名：`tencent`、`tokenhub`、`tencentmaas`）        |
+| **OpenCode Zen**                 | `~/.hermes/.env` 中的 `OPENCODE_ZEN_API_KEY`（provider: `opencode-zen`）                                                    |
+| **OpenCode Go**                  | `~/.hermes/.env` 中的 `OPENCODE_GO_API_KEY`（provider: `opencode-go`）                                                      |
+| **DeepSeek**                     | `~/.hermes/.env` 中的 `DEEPSEEK_API_KEY`（provider: `deepseek`）                                                            |
+| **Hugging Face**                 | `~/.hermes/.env` 中的 `HF_TOKEN`（provider: `huggingface`，别名：`hf`）                                                     |
+| **Google / Gemini**              | `~/.hermes/.env` 中的 `GOOGLE_API_KEY`（或 `GEMINI_API_KEY`）（provider: `gemini`）                                         |
+| **LM Studio**                    | `hermes model` → "LM Studio"（provider: `lmstudio`，可选 `LM_API_KEY`）                                                     |
+| **自定义端点**                   | `hermes model` → 选择"Custom endpoint"（保存在 `config.yaml`）                                                              |
 
 官方 API key 路径请参见专属的 [Google Gemini 指南](../guides/google-gemini.md)。
 
 :::tip[模型 key 别名]
 在 `model:` 配置节中，可以使用 `default:` 或 `model:` 作为模型 ID 的键名。`model: { default: my-model }` 和 `model: { model: my-model }` 效果完全相同。
 :::
-
 
 ### Nous Portal
 
@@ -62,7 +61,6 @@ hermes portal info        # 随时查看登录状态和路由信息
 还没有订阅？前往 [portal.nousresearch.com/manage-subscription](https://portal.nousresearch.com/manage-subscription) 购买。
 
 **完整详情：** 参见专属的 [Nous Portal 集成页面](./nous-portal.md)（订阅内容、模型目录、故障排查）以及分步指南[使用 Nous Portal 运行 Hermes Agent](../guides/run-hermes-with-nous-portal.md)。
-
 
 :::info[Codex 说明]
 OpenAI Codex 提供商通过设备码（device code）认证——打开一个 URL 并输入验证码。Hermes 将生成的凭据存储在 `~/.hermes/auth.json` 的自有认证存储中，并在存在 `~/.codex/auth.json` 时可导入现有的 Codex CLI 凭据。无需安装 Codex CLI。
@@ -97,13 +95,12 @@ Groups = x25519:secp256r1:secp384r1:x448
 
 Hermes 有**两个**模型命令，用途不同：
 
-| 命令 | 运行位置 | 功能 |
-|---------|-------------|--------------|
+| 命令               | 运行位置             | 功能                                                         |
+| ------------------ | -------------------- | ------------------------------------------------------------ |
 | **`hermes model`** | 终端（任何会话之外） | 完整配置向导——添加提供商、运行 OAuth、输入 API key、配置端点 |
-| **`/model`** | Hermes 聊天会话内部 | 在**已配置的**提供商和模型之间快速切换 |
+| **`/model`**       | Hermes 聊天会话内部  | 在**已配置的**提供商和模型之间快速切换                       |
 
 如果你想切换到尚未配置的提供商（例如你只配置了 OpenRouter，想使用 Anthropic），需要使用 `hermes model`，而不是 `/model`。先退出会话（`Ctrl+C` 或 `/quit`），运行 `hermes model`，完成提供商配置，然后开启新会话。
-
 
 ### Anthropic（原生）
 
@@ -135,6 +132,7 @@ hermes chat --provider anthropic  # 自动读取 Claude Code 凭据文件
 通过 `hermes model` 选择 Anthropic OAuth 时，Hermes 优先使用 Claude Code 自身的凭据存储，而不是将 token 复制到 `~/.hermes/.env`。这样可以保持 Claude 凭据的可刷新性。
 
 或永久设置：
+
 ```yaml
 model:
   provider: "anthropic"
@@ -211,6 +209,7 @@ hermes chat --provider gmi --model zai-org/GLM-5.1-FP8
 ```
 
 或在 `config.yaml` 中永久设置提供商：
+
 ```yaml
 model:
   provider: "gmi"
@@ -249,6 +248,7 @@ hermes chat --provider novita-ai --model deepseek/deepseek-v3-0324
 ```
 
 或在 `config.yaml` 中永久设置：
+
 ```yaml
 model:
   provider: "novita"
@@ -270,6 +270,7 @@ hermes model
 ```
 
 或直接编辑 `config.yaml`：
+
 ```yaml
 model:
   provider: "ollama-cloud"
@@ -295,12 +296,13 @@ AWS_PROFILE=myprofile AWS_REGION=us-east-1 hermes chat --provider bedrock --mode
 ```
 
 或在 `config.yaml` 中永久设置：
+
 ```yaml
 model:
   provider: "bedrock"
   default: "us.anthropic.claude-sonnet-4-6"
 bedrock:
-  region: "us-east-1"          # 或设置 AWS_REGION
+  region: "us-east-1" # 或设置 AWS_REGION
   # profile: "myprofile"       # 或设置 AWS_PROFILE
   # discovery: true            # 从 IAM 自动发现区域
   # guardrail:                 # 可选的 Bedrock Guardrails
@@ -323,6 +325,7 @@ Qwen 已于 2026-04-15 停止 Qwen OAuth 免费层，当前 Qwen CLI 不再提�
 `qwen-oauth` 读取旧版 Qwen CLI 免费层登录写入的 token 文件（`~/.qwen/oauth_creds.json`），仅在该登录的已有 token 仍被接受时可用。Hermes 会原地刷新该 token，但无法创建新的登录。
 
 使用已有 token 时，配置 `config.yaml`：
+
 ```yaml
 model:
   provider: "qwen-oauth"
@@ -341,7 +344,7 @@ model:
 
 ```yaml
 model:
-  provider: alibaba_coding     # alibaba-coding-plan 的别名
+  provider: alibaba_coding # alibaba-coding-plan 的别名
   model: qwen3-coder-plus
 ```
 
@@ -367,6 +370,7 @@ hermes chat   # 使用 api.minimax.io/anthropic 端点
 ```
 
 或配置 `config.yaml`：
+
 ```yaml
 model:
   provider: "minimax-oauth"
@@ -393,6 +397,7 @@ NVIDIA_BASE_URL=http://localhost:8000/v1 hermes chat --provider nvidia --model n
 ```
 
 或在 `config.yaml` 中永久设置：
+
 ```yaml
 model:
   provider: "nvidia"
@@ -416,6 +421,7 @@ hermes chat --provider gmi --model deepseek-ai/DeepSeek-R1
 ```
 
 或在 `config.yaml` 中永久设置：
+
 ```yaml
 model:
   provider: "gmi"
@@ -435,6 +441,7 @@ hermes chat --provider stepfun --model step-3.5-flash
 ```
 
 或在 `config.yaml` 中永久设置：
+
 ```yaml
 model:
   provider: "stepfun"
@@ -457,6 +464,7 @@ hermes chat --provider hf --model deepseek-ai/DeepSeek-V3.2
 ```
 
 或在 `config.yaml` 中永久设置：
+
 ```yaml
 model:
   provider: "huggingface"
@@ -478,6 +486,7 @@ Hermes Agent 可与**任何 OpenAI 兼容 API 端点**配合使用。只要服�
 配置自定义端点的三种方式：
 
 **交互式配置（推荐）：**
+
 ```bash
 hermes model
 # 选择"Custom endpoint (self-hosted / VLLM / etc.)"
@@ -485,6 +494,7 @@ hermes model
 ```
 
 **手动配置（`config.yaml`）：**
+
 ```yaml
 # 在 ~/.hermes/config.yaml 中
 model:
@@ -562,17 +572,17 @@ model:
   default: qwen2.5-coder:32b
   provider: custom
   base_url: http://localhost:11434/v1
-  context_length: 32768   # 见下方警告
+  context_length: 32768 # 见下方警告
 ```
 
 :::caution[Ollama 默认上下文长度非常短]
 Ollama **默认不使用**模型的完整上下文窗口。根据你的显存，默认值为：
 
-| 可用显存 | 默认上下文 |
-|----------------|----------------|
+| 可用显存   | 默认上下文       |
+| ---------- | ---------------- |
 | 小于 24 GB | **4,096 tokens** |
-| 24–48 GB | 32,768 tokens |
-| 48+ GB | 256,000 tokens |
+| 24–48 GB   | 32,768 tokens    |
+| 48+ GB     | 256,000 tokens   |
 
 对于带工具的智能体使用，**至少需要 16k–32k 上下文**。在 4k 时，系统 prompt 加工具 schema 就可能填满窗口，没有空间留给对话。
 
@@ -636,10 +646,10 @@ hermes model
 
 **工具调用需要显式标志：**
 
-| 标志 | 用途 |
-|------|---------|
+| 标志                        | 用途                                            |
+| --------------------------- | ----------------------------------------------- |
 | `--enable-auto-tool-choice` | `tool_choice: "auto"` 所必需（Hermes 的默认值） |
-| `--tool-call-parser <name>` | 模型工具调用格式的解析器 |
+| `--tool-call-parser <name>` | 模型工具调用格式的解析器                        |
 
 支持的解析器：`hermes`（Qwen 2.5、Hermes 2/3）、`llama3_json`（Llama 3.x）、`mistral`、`deepseek_v3`、`deepseek_v31`、`xlam`、`pythonic`。没有这些标志，工具调用将无法工作——模型会将工具调用以文本形式输出。
 
@@ -779,12 +789,14 @@ Hermes 会自动以 64K 上下文长度加载 LM Studio 模型。
 适用于 **Windows 11 22H2+**，镜像模式使 `localhost` 在 Windows 和 WSL2 之间双向工作——最简单的解决方案。
 
 1. 创建或编辑 `%USERPROFILE%\.wslconfig`（如 `C:\Users\YourName\.wslconfig`）：
+
    ```ini
    [wsl2]
    networkingMode=mirrored
    ```
 
 2. 从 PowerShell 重启 WSL：
+
    ```powershell
    wsl --shutdown
    ```
@@ -796,6 +808,7 @@ Hermes 会自动以 64K 上下文长度加载 LM Studio 模型。
 
 :::note[Hyper-V 防火墙]
 在某些 Windows 11 版本上，Hyper-V 防火墙默认阻止镜像连接。如果启用镜像模式后 `localhost` 仍无法工作，在**管理员 PowerShell** 中运行：
+
 ```powershell
 Set-NetFirewallHyperVVMSetting -Name '{40E0AC32-46A5-438A-A0B2-2B479E8F2E90}' -DefaultInboundAction Allow
 ```
@@ -817,11 +830,12 @@ ip route show | grep -i default | awk '{ print $3 }'
 model:
   default: qwen2.5-coder:32b
   provider: custom
-  base_url: http://172.29.192.1:11434/v1   # Windows 主机 IP，非 localhost
+  base_url: http://172.29.192.1:11434/v1 # Windows 主机 IP，非 localhost
 ```
 
 :::tip[动态获取]
 WSL2 重启后主机 IP 可能变化。可在 shell 中动态获取：
+
 ```bash
 export WSL_HOST=$(ip route show | grep -i default | awk '{ print $3 }')
 echo "Windows host at: $WSL_HOST"
@@ -829,6 +843,7 @@ curl http://$WSL_HOST:11434/v1/models   # 测试 Ollama
 ```
 
 或使用机器的 mDNS 名称（需要 WSL2 中的 `libnss-mdns`）：
+
 ```bash
 sudo apt install libnss-mdns
 curl http://$(hostname).local:11434/v1/models
@@ -839,15 +854,16 @@ curl http://$(hostname).local:11434/v1/models
 
 如果使用**方式 2**（NAT 模式加主机 IP），Windows 上的模型服务器必须接受来自 `127.0.0.1` 以外的连接。默认情况下，大多数服务器只监听 localhost——NAT 模式下 WSL2 的连接来自不同的虚拟子网，会被拒绝。在镜像模式下，`localhost` 直接映射，因此默认的 `127.0.0.1` 绑定可以正常工作。
 
-| 服务器 | 默认绑定 | 修复方式 |
-|--------|-------------|------------|
-| **Ollama** | `127.0.0.1` | 启动 Ollama 前设置 `OLLAMA_HOST=0.0.0.0` 环境变量（Windows 系统设置 → 环境变量，或编辑 Ollama 服务） |
-| **LM Studio** | `127.0.0.1` | 在开发者标签页 → 服务器设置中启用**"Serve on Network"** |
-| **llama-server** | `127.0.0.1` | 在启动命令中添加 `--host 0.0.0.0` |
-| **vLLM** | `0.0.0.0` | 默认已绑定所有接口 |
-| **SGLang** | `127.0.0.1` | 在启动命令中添加 `--host 0.0.0.0` |
+| 服务器           | 默认绑定    | 修复方式                                                                                             |
+| ---------------- | ----------- | ---------------------------------------------------------------------------------------------------- |
+| **Ollama**       | `127.0.0.1` | 启动 Ollama 前设置 `OLLAMA_HOST=0.0.0.0` 环境变量（Windows 系统设置 → 环境变量，或编辑 Ollama 服务） |
+| **LM Studio**    | `127.0.0.1` | 在开发者标签页 → 服务器设置中启用**"Serve on Network"**                                              |
+| **llama-server** | `127.0.0.1` | 在启动命令中添加 `--host 0.0.0.0`                                                                    |
+| **vLLM**         | `0.0.0.0`   | 默认已绑定所有接口                                                                                   |
+| **SGLang**       | `127.0.0.1` | 在启动命令中添加 `--host 0.0.0.0`                                                                    |
 
 **Windows 上的 Ollama（详细步骤）：** Ollama 作为 Windows 服务运行。设置 `OLLAMA_HOST`：
+
 1. 打开**系统属性** → **环境变量**
 2. 添加新的**系统变量**：`OLLAMA_HOST` = `0.0.0.0`
 3. 重启 Ollama 服务（或重启电脑）
@@ -891,13 +907,13 @@ curl http://172.29.192.1:11434/v1/models       # NAT 模式（使用你的实际
 
 **原因：** 你的服务器未启用工具调用，或模型不支持通过服务器的工具调用实现。
 
-| 服务器 | 修复方式 |
-|--------|-----|
-| **llama.cpp** | 在启动命令中添加 `--jinja` |
-| **vLLM** | 添加 `--enable-auto-tool-choice --tool-call-parser hermes` |
-| **SGLang** | 添加 `--tool-call-parser qwen`（或适当的解析器） |
-| **Ollama** | 工具调用默认启用——确保你的模型支持（使用 `ollama show model-name` 检查） |
-| **LM Studio** | 更新到 0.3.6+ 并使用具有原生工具支持的模型 |
+| 服务器        | 修复方式                                                                 |
+| ------------- | ------------------------------------------------------------------------ |
+| **llama.cpp** | 在启动命令中添加 `--jinja`                                               |
+| **vLLM**      | 添加 `--enable-auto-tool-choice --tool-call-parser hermes`               |
+| **SGLang**    | 添加 `--tool-call-parser qwen`（或适当的解析器）                         |
+| **Ollama**    | 工具调用默认启用——确保你的模型支持（使用 `ollama show model-name` 检查） |
+| **LM Studio** | 更新到 0.3.6+ 并使用具有原生工具支持的模型                               |
 
 #### 模型似乎忘记上下文或给出不连贯的响应
 
@@ -934,6 +950,7 @@ model:
 #### 响应在句子中间被截断
 
 **可能原因：**
+
 1. **服务器上的输出上限（`max_tokens`）过低** — SGLang 默认每次响应 128 tokens。在服务器上设置 `--default-max-tokens`；Hermes 不再提供用户输出上限设置。注意：`max_tokens` 只控制响应长度——与对话历史可以有多长无关（那是 `context_length`）。
 2. **上下文耗尽** — 模型填满了上下文窗口。增加 `model.context_length` 或在 Hermes 中启用[上下文压缩](../user-guide/configuration.mdx#context-compression)。
 
@@ -955,6 +972,7 @@ litellm --config litellm_config.yaml --port 4000
 然后通过 `hermes model` → 自定义端点 → `http://localhost:4000/v1` 配置 Hermes。
 
 带故障转移的 `litellm_config.yaml` 示例：
+
 ```yaml
 model_list:
   - model_name: "best"
@@ -983,13 +1001,14 @@ npx @blockrun/clawrouter    # 在端口 8402 启动
 然后通过 `hermes model` → 自定义端点 → `http://localhost:8402/v1` → 模型名称 `blockrun/auto` 配置 Hermes。
 
 路由配置文件：
-| 配置文件 | 策略 | 节省 |
-|---------|----------|---------|
-| `blockrun/auto` | 质量/成本均衡 | 74-100% |
-| `blockrun/eco` | 尽可能便宜 | 95-100% |
-| `blockrun/premium` | 最佳质量模型 | 0% |
-| `blockrun/free` | 仅免费模型 | 100% |
-| `blockrun/agentic` | 针对工具使用优化 | 不定 |
+
+| 配置文件           | 策略             | 节省    |
+| ------------------ | ---------------- | ------- |
+| `blockrun/auto`    | 质量/成本均衡    | 74-100% |
+| `blockrun/eco`     | 尽可能便宜       | 95-100% |
+| `blockrun/premium` | 最佳质量模型     | 0%      |
+| `blockrun/free`    | 仅免费模型       | 100%    |
+| `blockrun/agentic` | 针对工具使用优化 | 不定    |
 
 :::note
 ClawRouter 需要在 Base 或 Solana 上有 USDC 充值的钱包用于支付。所有请求通过 BlockRun 的后端 API 路由。运行 `npx @blockrun/clawrouter doctor` 检查钱包状态。
@@ -1001,19 +1020,19 @@ ClawRouter 需要在 Base 或 Solana 上有 USDC 充值的钱包用于支付。�
 
 任何具有 OpenAI 兼容 API 的服务均可使用。一些常用选项：
 
-| 提供商 | 基础 URL | 说明 |
-|----------|----------|-------|
-| [Together AI](https://together.ai) | `https://api.together.xyz/v1` | 云托管开源模型 |
-| [Groq](https://groq.com) | `https://api.groq.com/openai/v1` | 超快推理 |
-| [DeepSeek](https://deepseek.com) | `https://api.deepseek.com/v1` | DeepSeek 模型 |
-| [Fireworks AI](https://fireworks.ai) | `https://api.fireworks.ai/inference/v1` | 快速开源模型托管 |
-| [GMI Cloud](https://www.gmicloud.ai/) | `https://api.gmi-serving.com/v1` | 托管 OpenAI 兼容推理 |
-| [Cerebras](https://cerebras.ai) | `https://api.cerebras.ai/v1` | 晶圆级芯片推理 |
-| [Mistral AI](https://mistral.ai) | `https://api.mistral.ai/v1` | Mistral 模型 |
-| [OpenAI](https://openai.com) | `https://api.openai.com/v1` | 直连 OpenAI |
-| [Azure OpenAI](https://azure.microsoft.com) | `https://YOUR.openai.azure.com/` | 企业级 OpenAI |
-| [LocalAI](https://localai.io) | `http://localhost:8080/v1` | 自托管，多模型 |
-| [Jan](https://jan.ai) | `http://localhost:1337/v1` | 带本地模型的桌面应用 |
+| 提供商                                      | 基础 URL                                | 说明                 |
+| ------------------------------------------- | --------------------------------------- | -------------------- |
+| [Together AI](https://together.ai)          | `https://api.together.xyz/v1`           | 云托管开源模型       |
+| [Groq](https://groq.com)                    | `https://api.groq.com/openai/v1`        | 超快推理             |
+| [DeepSeek](https://deepseek.com)            | `https://api.deepseek.com/v1`           | DeepSeek 模型        |
+| [Fireworks AI](https://fireworks.ai)        | `https://api.fireworks.ai/inference/v1` | 快速开源模型托管     |
+| [GMI Cloud](https://www.gmicloud.ai/)       | `https://api.gmi-serving.com/v1`        | 托管 OpenAI 兼容推理 |
+| [Cerebras](https://cerebras.ai)             | `https://api.cerebras.ai/v1`            | 晶圆级芯片推理       |
+| [Mistral AI](https://mistral.ai)            | `https://api.mistral.ai/v1`             | Mistral 模型         |
+| [OpenAI](https://openai.com)                | `https://api.openai.com/v1`             | 直连 OpenAI          |
+| [Azure OpenAI](https://azure.microsoft.com) | `https://YOUR.openai.azure.com/`        | 企业级 OpenAI        |
+| [LocalAI](https://localai.io)               | `http://localhost:8080/v1`              | 自托管，多模型       |
+| [Jan](https://jan.ai)                       | `http://localhost:1337/v1`              | 带本地模型的桌面应用 |
 
 通过 `hermes model` → 自定义端点，或在 `config.yaml` 中配置任意上述服务：
 
@@ -1058,7 +1077,7 @@ Hermes 使用多源解析链来检测模型和提供商的正确上下文窗口�
 model:
   default: "qwen3.5:9b"
   base_url: "http://localhost:8080/v1"
-  context_length: 131072  # tokens
+  context_length: 131072 # tokens
 ```
 
 对于自定义端点，也可以按模型设置上下文长度：
@@ -1096,11 +1115,11 @@ custom_providers:
   - name: work
     base_url: https://gpu-server.internal.corp/v1
     key_env: CORP_API_KEY
-    api_mode: chat_completions   # 由 `hermes model` → 自定义端点向导显式设置；自动检测仍作为回退
+    api_mode: chat_completions # 由 `hermes model` → 自定义端点向导显式设置；自动检测仍作为回退
   - name: anthropic-proxy
     base_url: https://proxy.example.com/anthropic
     key_env: ANTHROPIC_PROXY_KEY
-    api_mode: anthropic_messages  # 用于 Anthropic 兼容代理
+    api_mode: anthropic_messages # 用于 Anthropic 兼容代理
 ```
 
 某些 OpenAI 兼容端点需要特定于提供商的请求体字段。在对应的自定义提供商中添加 `extra_body` 映射，Hermes 会将其合并到该端点的每个 chat-completions 请求中：
@@ -1154,7 +1173,7 @@ custom_providers:
     # api_mode: chat_completions  # 默认——无需设置
 
 model:
-  default: MiniMaxAI/MiniMax-M2.7   # 或 together.ai/models 中的任意模型
+  default: MiniMaxAI/MiniMax-M2.7 # 或 together.ai/models 中的任意模型
   provider: custom:together
 ```
 
@@ -1233,7 +1252,7 @@ custom_providers:
 
 model:
   default: MiniMaxAI/MiniMax-M2.7
-  provider: custom:together      # 启动时使用 Together；之后可自由切换
+  provider: custom:together # 启动时使用 Together；之后可自由切换
 ```
 
 :::tip[故障排查]
@@ -1246,17 +1265,17 @@ model:
 
 ### 选择合适的配置
 
-| 使用场景 | 推荐方案 |
-|----------|-------------|
-| **只想让它工作** | OpenRouter（默认）或 Nous Portal |
-| **本地模型，简单配置** | Ollama |
-| **生产 GPU 服务** | vLLM 或 SGLang |
-| **Mac / 无 GPU** | Ollama 或 llama.cpp |
-| **多提供商路由** | LiteLLM Proxy 或 OpenRouter |
-| **成本优化** | ClawRouter 或带 `sort: "price"` 的 OpenRouter |
-| **最大隐私保护** | Ollama、vLLM 或 llama.cpp（完全本地） |
-| **企业 / Azure** | Azure OpenAI 加自定义端点 |
-| **中国 AI 模型** | z.ai（GLM）、Kimi/Moonshot（`kimi-coding` 或 `kimi-coding-cn`）、MiniMax、小米 MiMo 或腾讯 TokenHub（一等提供商） |
+| 使用场景               | 推荐方案                                                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **只想让它工作**       | OpenRouter（默认）或 Nous Portal                                                                                  |
+| **本地模型，简单配置** | Ollama                                                                                                            |
+| **生产 GPU 服务**      | vLLM 或 SGLang                                                                                                    |
+| **Mac / 无 GPU**       | Ollama 或 llama.cpp                                                                                               |
+| **多提供商路由**       | LiteLLM Proxy 或 OpenRouter                                                                                       |
+| **成本优化**           | ClawRouter 或带 `sort: "price"` 的 OpenRouter                                                                     |
+| **最大隐私保护**       | Ollama、vLLM 或 llama.cpp（完全本地）                                                                             |
+| **企业 / Azure**       | Azure OpenAI 加自定义端点                                                                                         |
+| **中国 AI 模型**       | z.ai（GLM）、Kimi/Moonshot（`kimi-coding` 或 `kimi-coding-cn`）、MiniMax、小米 MiMo 或腾讯 TokenHub（一等提供商） |
 
 :::tip
 可以随时使用 `hermes model` 切换提供商——无需重启。无论使用哪个提供商，你的对话历史、记忆和技能都会保留。
@@ -1264,16 +1283,16 @@ model:
 
 ## 可选 API Key
 
-| 功能 | 提供商 | 环境变量 |
-|---------|----------|--------------|
-| 网页抓取 | [Firecrawl](https://firecrawl.dev/) | `FIRECRAWL_API_KEY`、`FIRECRAWL_API_URL` |
-| 浏览器自动化 | [Browserbase](https://browserbase.com/) | `BROWSERBASE_API_KEY`、`BROWSERBASE_PROJECT_ID` |
-| 图像生成 | [FAL](https://fal.ai/) | `FAL_KEY` |
-| 高级 TTS 语音 | [ElevenLabs](https://elevenlabs.io/) | `ELEVENLABS_API_KEY` |
-| OpenAI TTS + 语音转录 | [OpenAI](https://platform.openai.com/api-keys) | `VOICE_TOOLS_OPENAI_KEY` |
-| Mistral TTS + 语音转录 | [Mistral](https://console.mistral.ai/) | `MISTRAL_API_KEY` |
-| 跨会话用户建模 | [Honcho](https://honcho.dev/) | `HONCHO_API_KEY` |
-| 语义长期记忆 | [Supermemory](https://supermemory.ai) | `SUPERMEMORY_API_KEY` |
+| 功能                   | 提供商                                         | 环境变量                                        |
+| ---------------------- | ---------------------------------------------- | ----------------------------------------------- |
+| 网页抓取               | [Firecrawl](https://firecrawl.dev/)            | `FIRECRAWL_API_KEY`、`FIRECRAWL_API_URL`        |
+| 浏览器自动化           | [Browserbase](https://browserbase.com/)        | `BROWSERBASE_API_KEY`、`BROWSERBASE_PROJECT_ID` |
+| 图像生成               | [FAL](https://fal.ai/)                         | `FAL_KEY`                                       |
+| 高级 TTS 语音          | [ElevenLabs](https://elevenlabs.io/)           | `ELEVENLABS_API_KEY`                            |
+| OpenAI TTS + 语音转录  | [OpenAI](https://platform.openai.com/api-keys) | `VOICE_TOOLS_OPENAI_KEY`                        |
+| Mistral TTS + 语音转录 | [Mistral](https://console.mistral.ai/)         | `MISTRAL_API_KEY`                               |
+| 跨会话用户建模         | [Honcho](https://honcho.dev/)                  | `HONCHO_API_KEY`                                |
+| 语义长期记忆           | [Supermemory](https://supermemory.ai)          | `SUPERMEMORY_API_KEY`                           |
 
 ### 自托管 Firecrawl
 
@@ -1286,6 +1305,7 @@ model:
 **配置步骤：**
 
 1. 克隆并启动 Firecrawl Docker 栈（5 个容器：API、Playwright、Redis、RabbitMQ、PostgreSQL——需要约 4-8 GB RAM）：
+
    ```bash
    git clone https://github.com/firecrawl/firecrawl
    cd firecrawl
@@ -1306,7 +1326,7 @@ model:
 
 ```yaml
 provider_routing:
-  sort: "throughput"          # "price"（默认）、"throughput" 或 "latency"
+  sort: "throughput" # "price"（默认）、"throughput" 或 "latency"
   # only: ["anthropic"]      # 仅使用这些提供商
   # ignore: ["deepinfra"]    # 跳过这些提供商
   # order: ["anthropic", "google"]  # 按此顺序尝试提供商
@@ -1326,7 +1346,7 @@ model:
   model: openrouter/pareto-code
 
 openrouter:
-  min_coding_score: 0.65   # 0.0–1.0；越高 = 越强（越贵）的编程模型。默认 0.65。
+  min_coding_score: 0.65 # 0.0–1.0；越高 = 越强（越贵）的编程模型。默认 0.65。
 ```
 
 说明：

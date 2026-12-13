@@ -12,16 +12,16 @@ description: "Agent payments via Stripe Link — cards, SPT, approvals"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/payments/stripe-link-cli` 安装 |
-| 路径 | `optional-skills/payments/stripe-link-cli` |
-| 版本 | `0.1.0` |
-| 作者 | Teknium (teknium1), Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos |
-| 标签 | `Payments`、`Stripe`、`Link`、`Checkout`、`MPP` |
-| 相关技能 | [`stripe-projects`](../../optional/payments/payments-stripe-projects.md) |
+|          |                                                                             |
+| -------- | --------------------------------------------------------------------------- |
+| 来源     | 可选 —— 通过 `hermes skills install official/payments/stripe-link-cli` 安装 |
+| 路径     | `optional-skills/payments/stripe-link-cli`                                  |
+| 版本     | `0.1.0`                                                                     |
+| 作者     | Teknium (teknium1), Hermes Agent                                            |
+| 许可证   | MIT                                                                         |
+| 平台     | linux, macos                                                                |
+| 标签     | `Payments`、`Stripe`、`Link`、`Checkout`、`MPP`                             |
+| 相关技能 | [`stripe-projects`](../../optional/payments/payments-stripe-projects.md)    |
 
 ## 参考：完整 SKILL.md
 
@@ -97,11 +97,11 @@ link-cli auth login --client-name "Hermes" --interval 5 --timeout 300
 
 Decide credential type：
 
-| Merchant surface | `--credential-type` |
-|---|---|
-| Standard web checkout form / Stripe Elements | `card` (default) |
+| Merchant surface                                              | `--credential-type`    |
+| ------------------------------------------------------------- | ---------------------- |
+| Standard web checkout form / Stripe Elements                  | `card` (default)       |
 | Returns HTTP 402 with `method="stripe"` in `www-authenticate` | `shared_payment_token` |
-| Returns HTTP 402 without `method="stripe"` | unsupported — stop |
+| Returns HTTP 402 without `method="stripe"`                    | unsupported — stop     |
 
 For 402 responses，do NOT decode challenge manually。Pass raw header：
 

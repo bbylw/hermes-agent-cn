@@ -12,15 +12,15 @@ Operate the Antigravity CLI (agy): plugins, auth, sandbox.
 
 ## Skill metadata
 
-| | |
-|---|---|
-| Source | Optional — install with `hermes skills install official/autonomous-ai-agents/antigravity-cli` |
-| Path | `optional-skills/autonomous-ai-agents/antigravity-cli` |
-| Version | `0.2.0` |
-| Author | Tony Simons (asimons81), Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `Coding-Agent`, `Antigravity`, `CLI`, `Auth`, `Plugins`, `Sandbox` |
+|                |                                                                                                                                                                                                                                                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source         | Optional — install with `hermes skills install official/autonomous-ai-agents/antigravity-cli`                                                                                                                                                                                                                                               |
+| Path           | `optional-skills/autonomous-ai-agents/antigravity-cli`                                                                                                                                                                                                                                                                                      |
+| Version        | `0.2.0`                                                                                                                                                                                                                                                                                                                                     |
+| Author         | Tony Simons (asimons81), Hermes Agent                                                                                                                                                                                                                                                                                                       |
+| License        | MIT                                                                                                                                                                                                                                                                                                                                         |
+| Platforms      | linux, macos, windows                                                                                                                                                                                                                                                                                                                       |
+| Tags           | `Coding-Agent`, `Antigravity`, `CLI`, `Auth`, `Plugins`, `Sandbox`                                                                                                                                                                                                                                                                          |
 | Related skills | [`grok`](../../optional/autonomous-ai-agents/autonomous-ai-agents-grok.md), [`codex`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-codex.md), [`claude-code`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code.md), [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md) |
 
 ## Reference: full SKILL.md
@@ -122,6 +122,7 @@ Antigravity is a **worker execution backend or third-opinion reviewer** — an e
 ## Quick Reference
 
 ### Wrapper commands
+
 - `agy changelog`
 - `agy help`
 - `agy install`
@@ -129,6 +130,7 @@ Antigravity is a **worker execution backend or third-opinion reviewer** — an e
 - `agy update`
 
 ### Useful flags
+
 - `--add-dir`
 - `--continue` / `-c`
 - `--conversation`
@@ -142,12 +144,15 @@ Antigravity is a **worker execution backend or third-opinion reviewer** — an e
 - `--version`
 
 ### Plugin subcommands (`agy plugin --help`)
+
 - `list`, `import [source]`, `install <target>`, `uninstall <name>`, `enable <name>`, `disable <name>`, `validate [path]`, `link <mp> <target>`, `help`
 
 ### Install flags (`agy install --help`)
+
 - `--dir`, `--skip-aliases`, `--skip-path`
 
 ### In-session slash commands
+
 - **Conversation control:** `/resume` (`/switch`), `/rewind` (`/undo`), `/rename <name>`, `/clear`, `/fork`, `/reset`, `/new`
 - **Settings & tools:** `/config`, `/settings`, `/permissions`, `/model`, `/keybindings`, `/statusline`, `/tasks`, `/skills`, `/mcp`, `/open <path>`, `/usage`, `/logout`, `/agents`
 - **Prompt helpers:** `@` path autocomplete, `esc esc` clears the prompt (when not streaming), `!` runs a terminal command directly, `?` opens help
@@ -155,15 +160,18 @@ Antigravity is a **worker execution backend or third-opinion reviewer** — an e
 ## Settings and permissions
 
 ### Common settings keys (`settings.json`)
+
 - `allowNonWorkspaceAccess`
 - `colorScheme`
 - `permissions.allow`
 - `trustedWorkspaces`
 
 ### Permission modes
+
 `request-review`, `always-proceed`, `strict`, `proceed-in-sandbox`.
 
 ### Sandbox behavior
+
 - `enableTerminalSandbox` is a boolean in `settings.json`; default `false`.
 - Launch-time overrides (`--sandbox`, `--dangerously-skip-permissions`) can supersede persistent settings for the current session.
 

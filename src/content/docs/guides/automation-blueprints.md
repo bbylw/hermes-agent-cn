@@ -13,11 +13,11 @@ description: "开箱即用的自动化蓝图——定时任务、GitHub 事件�
 如需带表单的参数化蓝图（无需手写 cron 语法），请参阅[自动化蓝图目录](../reference/automation-blueprints-catalog.mdx)。
 
 :::tip[三种触发类型]
-| 触发方式 | 方式 | 工具 |
-|---------|-----|------|
-| **定时** | 按周期运行（每小时、每晚、每周） | `cronjob` 工具或 `/cron` 斜杠命令 |
-| **GitHub 事件** | PR 开启、推送、issue、CI 结果时触发 | Webhook 平台（`hermes webhook subscribe`） |
-| **API 调用** | 外部服务向你的端点 POST JSON | Webhook 平台（config.yaml 路由或 `hermes webhook subscribe`） |
+| 触发方式        | 方式                                | 工具                                                          |
+| --------------- | ----------------------------------- | ------------------------------------------------------------- |
+| **定时**        | 按周期运行（每小时、每晚、每周）    | `cronjob` 工具或 `/cron` 斜杠命令                             |
+| **GitHub 事件** | PR 开启、推送、issue、CI 结果时触发 | Webhook 平台（`hermes webhook subscribe`）                    |
+| **API 调用**    | 外部服务向你的端点 POST JSON        | Webhook 平台（config.yaml 路由或 `hermes webhook subscribe`） |
 
 三种方式均支持投递到 Telegram、Discord、Slack、SMS、邮件、GitHub 评论或本地文件。
 :::
@@ -558,38 +558,38 @@ Keep the outline to ~300 words. This is a starting point, not a finished post." 
 
 ### Cron 调度语法
 
-| 表达式 | 含义 |
-|-----------|---------|
-| `every 30m` | 每 30 分钟 |
-| `every 2h` | 每 2 小时 |
-| `0 2 * * *` | 每天凌晨 2:00 |
-| `0 9 * * 1` | 每周一上午 9:00 |
+| 表达式        | 含义            |
+| ------------- | --------------- |
+| `every 30m`   | 每 30 分钟      |
+| `every 2h`    | 每 2 小时       |
+| `0 2 * * *`   | 每天凌晨 2:00   |
+| `0 9 * * 1`   | 每周一上午 9:00 |
 | `0 9 * * 1-5` | 工作日上午 9:00 |
-| `0 3 * * 0` | 每周日凌晨 3:00 |
-| `0 */6 * * *` | 每 6 小时 |
+| `0 3 * * 0`   | 每周日凌晨 3:00 |
+| `0 */6 * * *` | 每 6 小时       |
 
 ### 投递目标
 
-| 目标 | 参数 | 说明 |
-|--------|------|-------|
-| 当前会话 | `--deliver origin` | 默认——投递到任务创建所在的位置 |
-| 本地文件 | `--deliver local` | 保存输出，不发送通知 |
-| Telegram | `--deliver telegram` | 主频道，或用 `telegram:CHAT_ID` 指定特定会话 |
-| Discord | `--deliver discord` | 主频道，或用 `discord:CHANNEL_ID` 指定 |
-| Slack | `--deliver slack` | 主频道 |
-| SMS | `--deliver sms:+15551234567` | 直接发送到手机号 |
-| 指定话题 | `--deliver telegram:-100123:456` | Telegram 论坛话题 |
+| 目标     | 参数                             | 说明                                         |
+| -------- | -------------------------------- | -------------------------------------------- |
+| 当前会话 | `--deliver origin`               | 默认——投递到任务创建所在的位置               |
+| 本地文件 | `--deliver local`                | 保存输出，不发送通知                         |
+| Telegram | `--deliver telegram`             | 主频道，或用 `telegram:CHAT_ID` 指定特定会话 |
+| Discord  | `--deliver discord`              | 主频道，或用 `discord:CHANNEL_ID` 指定       |
+| Slack    | `--deliver slack`                | 主频道                                       |
+| SMS      | `--deliver sms:+15551234567`     | 直接发送到手机号                             |
+| 指定话题 | `--deliver telegram:-100123:456` | Telegram 论坛话题                            |
 
 ### Webhook 模板变量
 
-| 变量 | 说明 |
-|----------|-------------|
-| `{pull_request.title}` | PR 标题 |
-| `{issue.number}` | Issue 编号 |
-| `{repository.full_name}` | `owner/repo` |
-| `{action}` | 事件动作（opened、closed 等） |
-| `{__raw__}` | 完整 JSON payload（截断至 4000 字符） |
-| `{sender.login}` | 触发事件的 GitHub 用户 |
+| 变量                     | 说明                                  |
+| ------------------------ | ------------------------------------- |
+| `{pull_request.title}`   | PR 标题                               |
+| `{issue.number}`         | Issue 编号                            |
+| `{repository.full_name}` | `owner/repo`                          |
+| `{action}`               | 事件动作（opened、closed 等）         |
+| `{__raw__}`              | 完整 JSON payload（截断至 4000 字符） |
+| `{sender.login}`         | 触发事件的 GitHub 用户                |
 
 ### [SILENT] 模式
 

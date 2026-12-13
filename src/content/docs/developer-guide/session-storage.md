@@ -37,7 +37,6 @@ SQLite 副作用触及正在使用的安装。
 或应用配置中设置任一绕过：它会禁用保护实时会话历史的守卫（一个硬性的 `RuntimeError`），而导出了
 它的 shell 会把该绕过传给之后的每一次 pytest 运行。
 
-
 ## 架构概览
 
 ```
@@ -51,12 +50,12 @@ SQLite 副作用触及正在使用的安装。
 ```
 
 关键设计决策：
+
 - **WAL 模式**：支持并发读取 + 单写入（gateway 多平台）
 - **FTS5 虚拟表**：跨所有会话消息的快速全文搜索
 - **会话血缘**：通过 `parent_session_id` 链实现（压缩触发的会话分割）
 - **来源标记**（`cli`、`telegram`、`discord` 等）：用于平台过滤
 - 批量运行器和 RL 轨迹不存储于此（独立系统）
-
 
 ## SQLite Schema
 
@@ -127,6 +126,7 @@ CREATE INDEX IF NOT EXISTS idx_messages_session_id ON messages(session_id, id);
 ```
 
 说明：
+
 - `tool_calls` 以 JSON 字符串存储（序列化的 tool call 对象列表）
 - `reasoning_details`、`codex_reasoning_items` 和 `codex_message_items` 以 JSON 字符串存储
 - `reasoning` 存储提供商暴露的原始推理文本
@@ -161,29 +161,27 @@ CREATE TRIGGER IF NOT EXISTS messages_fts_update AFTER UPDATE ON messages BEGIN
 END;
 ```
 
-
 ## Schema 版本与迁移
 
 当前 schema 版本：**11**
 
 `schema_version` 表存储单个整数。简单的列添加由 `_reconcile_columns()` 声明式处理（对比实时列与 `SCHEMA_SQL` 并 ADD 缺失列）。版本门控链保留用于无法声明式表达的数据迁移及索引/FTS 变更：
 
-| 版本 | 变更 |
-|------|------|
-| 1 | 初始 schema（sessions、messages、FTS5） |
-| 2 | 向 messages 添加 `finish_reason` 列 |
-| 3 | 向 sessions 添加 `title` 列 |
-| 4 | 在 `title` 上添加唯一索引（允许 NULL，非 NULL 必须唯一） |
-| 5 | 添加计费列：`cache_read_tokens`、`cache_write_tokens`、`reasoning_tokens`、`billing_provider`、`billing_base_url`、`billing_mode`、`estimated_cost_usd`、`actual_cost_usd`、`cost_status`、`cost_source`、`pricing_version` |
-| 6 | 向 messages 添加推理列：`reasoning`、`reasoning_details`、`codex_reasoning_items` |
-| 7 | 向 messages 添加 `reasoning_content` 列 |
-| 8 | 向 sessions 添加 `api_call_count` 列 |
-| 9 | 向 messages 添加 `codex_message_items` 列，用于 Codex Responses 消息 id/phase 重放 |
-| 10 | 添加 `messages_fts_trigram` 虚拟表（trigram tokenizer，用于 CJK / 子串搜索）并回填现有行 |
-| 11 | 重新索引 `messages_fts` 和 `messages_fts_trigram` 以覆盖 `tool_name` + `tool_calls`，从外部内容模式切换为内联模式；删除旧触发器并回填所有消息行 |
+| 版本 | 变更                                                                                                                                                                                                                        |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | 初始 schema（sessions、messages、FTS5）                                                                                                                                                                                     |
+| 2    | 向 messages 添加 `finish_reason` 列                                                                                                                                                                                         |
+| 3    | 向 sessions 添加 `title` 列                                                                                                                                                                                                 |
+| 4    | 在 `title` 上添加唯一索引（允许 NULL，非 NULL 必须唯一）                                                                                                                                                                    |
+| 5    | 添加计费列：`cache_read_tokens`、`cache_write_tokens`、`reasoning_tokens`、`billing_provider`、`billing_base_url`、`billing_mode`、`estimated_cost_usd`、`actual_cost_usd`、`cost_status`、`cost_source`、`pricing_version` |
+| 6    | 向 messages 添加推理列：`reasoning`、`reasoning_details`、`codex_reasoning_items`                                                                                                                                           |
+| 7    | 向 messages 添加 `reasoning_content` 列                                                                                                                                                                                     |
+| 8    | 向 sessions 添加 `api_call_count` 列                                                                                                                                                                                        |
+| 9    | 向 messages 添加 `codex_message_items` 列，用于 Codex Responses 消息 id/phase 重放                                                                                                                                          |
+| 10   | 添加 `messages_fts_trigram` 虚拟表（trigram tokenizer，用于 CJK / 子串搜索）并回填现有行                                                                                                                                    |
+| 11   | 重新索引 `messages_fts` 和 `messages_fts_trigram` 以覆盖 `tool_name` + `tool_calls`，从外部内容模式切换为内联模式；删除旧触发器并回填所有消息行                                                                             |
 
 声明式列添加使用 `ALTER TABLE ADD COLUMN`，包裹在 try/except 中以处理列已存在的情况（幂等）。每个成功的迁移块完成后版本号递增。
-
 
 ## 写入竞争处理
 
@@ -202,7 +200,6 @@ _WRITE_RETRY_MIN_S = 0.020   # 20ms
 _WRITE_RETRY_MAX_S = 0.150   # 150ms
 _CHECKPOINT_EVERY_N_WRITES = 50
 ```
-
 
 ## 常用操作
 
@@ -285,7 +282,6 @@ next_title = store.sessions.next_title_in_lineage("Fix Docker Build")
 # 返回："Fix Docker Build #2"
 ```
 
-
 ## 全文搜索
 
 `search` 仓库的 `search_messages()` 支持 FTS5 查询语法，并自动对用户输入进行清理。
@@ -298,13 +294,13 @@ hits = store.search.search_messages("docker deployment")
 
 ### FTS5 查询语法
 
-| 语法 | 示例 | 含义 |
-|------|------|------|
-| 关键词 | `docker deployment` | 两个词均包含（隐式 AND） |
-| 引号短语 | `"exact phrase"` | 精确短语匹配 |
-| 布尔 OR | `docker OR kubernetes` | 任一词 |
-| 布尔 NOT | `python NOT java` | 排除词 |
-| 前缀 | `deploy*` | 前缀匹配 |
+| 语法     | 示例                   | 含义                     |
+| -------- | ---------------------- | ------------------------ |
+| 关键词   | `docker deployment`    | 两个词均包含（隐式 AND） |
+| 引号短语 | `"exact phrase"`       | 精确短语匹配             |
+| 布尔 OR  | `docker OR kubernetes` | 任一词                   |
+| 布尔 NOT | `python NOT java`      | 排除词                   |
+| 前缀     | `deploy*`              | 前缀匹配                 |
 
 ### 过滤搜索
 
@@ -322,16 +318,17 @@ hits = store.search.search_messages("help", role_filter=["user"])
 ### 搜索结果格式
 
 每条结果是一个 `SearchHit` 记录（`persistence/conversation/search.py`），包含：
+
 - `message_id`、`session_id`、`role`、`timestamp`、`tool_name`
 - `snippet`：FTS5 生成的片段，带 `>>>match<<<` 标记
 - `context`：匹配前一条消息、匹配本身及后一条消息，均为 `SearchContext` 记录（内容截断至 200 字符）
 - `source`、`model`、`session_started`：来自父会话
 
 SQLite 后端的 `_sanitize_fts5_query()`（`persistence/sqlite/conversation/_store/search.py`）处理边缘情况：
+
 - 去除不匹配的引号和特殊字符
 - 将含连字符的词包裹在引号中（`chat-send` → `"chat-send"`）
 - 移除悬空的布尔运算符（`hello AND` → `hello`）
-
 
 ## 会话血缘
 
@@ -401,7 +398,6 @@ ORDER BY total_tokens DESC
 LIMIT 10;
 ```
 
-
 ## 导出与清理
 
 ```python
@@ -426,7 +422,6 @@ store.messages.replace_transcript("sess_abc123", [], ReplaceMode.DESTRUCTIVE)
 # 删除会话及其所有消息；返回被删除的 ID
 store.sessions.delete("sess_abc123", media_root=media_root)
 ```
-
 
 ## 数据库位置
 

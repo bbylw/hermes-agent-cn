@@ -77,17 +77,17 @@ Don't add this to `~/.hermes/.env` casually. If you set it to a project director
 
 The strongest isolation is not running commands on your machine at all. The terminal tool supports multiple [backends](../user-guide/features/tools.md#terminal-backends):
 
-| Backend | Isolation |
-|---------|-----------|
-| `local` | None — runs on host (dangerous-command checks apply) |
+| Backend  | Isolation                                                 |
+| -------- | --------------------------------------------------------- |
+| `local`  | None — runs on host (dangerous-command checks apply)      |
 | `docker` | Container — the container itself is the security boundary |
-| `ssh` | Remote machine — keeps execution on a separate server |
+| `ssh`    | Remote machine — keeps execution on a separate server     |
 
 ```yaml
 terminal:
   backend: docker
   docker_image: "nousresearch/hermes-sandbox:desktop"
-  docker_forward_env: []  # Explicit allowlist only; empty keeps secrets out of the container
+  docker_forward_env: [] # Explicit allowlist only; empty keeps secrets out of the container
 ```
 
 Every Docker container runs with hardened settings — all Linux capabilities dropped (with a minimal add-back set), `no-new-privileges`, a process-count limit, and size-limited tmpfs mounts. With a container backend, destructive commands inside the container can't harm the host, which is why dangerous-command checks are skipped there.
@@ -125,12 +125,12 @@ checkpoints:
 
 Then, in a session:
 
-| Command | Description |
-|---------|-------------|
-| `/rollback` | List all checkpoints with change stats |
-| `/rollback diff <N>` | Preview what changed since checkpoint N |
-| `/rollback <N>` | Restore to checkpoint N (also undoes the last chat turn) |
-| `/rollback <N> <file>` | Restore a single file from checkpoint N |
+| Command                | Description                                              |
+| ---------------------- | -------------------------------------------------------- |
+| `/rollback`            | List all checkpoints with change stats                   |
+| `/rollback diff <N>`   | Preview what changed since checkpoint N                  |
+| `/rollback <N>`        | Restore to checkpoint N (also undoes the last chat turn) |
+| `/rollback <N> <file>` | Restore a single file from checkpoint N                  |
 
 :::tip
 Preview with `/rollback diff <N>` before restoring, and combine checkpoints with git worktrees for maximum safety — each Hermes session in its own worktree, with checkpoints as an extra layer.
@@ -150,22 +150,22 @@ Everything above, assembled. Adjust to taste in `~/.hermes/config.yaml`:
 
 ```yaml
 approvals:
-  mode: manual                  # See every flagged command yourself
-  timeout: 300                  # Unanswered prompts are denied (fail-closed)
-  deny:                         # Never-run list — survives even /yolo
+  mode: manual # See every flagged command yourself
+  timeout: 300 # Unanswered prompts are denied (fail-closed)
+  deny: # Never-run list — survives even /yolo
     - "git push --force*"
     - "*curl*|*sh*"
     - "dd if=* of=/dev/*"
 
 security:
-  redact_secrets: true          # Already the default; stated here for clarity
+  redact_secrets: true # Already the default; stated here for clarity
 
 checkpoints:
-  enabled: true                 # Snapshot before destructive operations
+  enabled: true # Snapshot before destructive operations
 
 terminal:
-  backend: docker               # Or ssh — keep execution off the host
-  docker_forward_env: []        # No host secrets inside the container
+  backend: docker # Or ssh — keep execution off the host
+  docker_forward_env: [] # No host secrets inside the container
 ```
 
 And in `~/.hermes/.env`, if you want the write sandbox:

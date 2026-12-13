@@ -60,26 +60,26 @@ Teams 会议流水线使用**仅限应用**（daemon）身份验证从 Microsoft
 
 ### 转录优先摘要所需权限
 
-| 权限 | 允许应用执行的操作 |
-|------------|--------------------------|
-| `OnlineMeetings.Read.All` | 读取 Teams 在线会议元数据（主题、参与者、加入 URL）。 |
-| `OnlineMeetingTranscript.Read.All` | 读取 Teams 生成的会议转录。 |
+| 权限                               | 允许应用执行的操作                                    |
+| ---------------------------------- | ----------------------------------------------------- |
+| `OnlineMeetings.Read.All`          | 读取 Teams 在线会议元数据（主题、参与者、加入 URL）。 |
+| `OnlineMeetingTranscript.Read.All` | 读取 Teams 生成的会议转录。                           |
 
 ### 录制回退所需权限（当转录不可用时）
 
-| 权限 | 允许应用执行的操作 |
-|------------|--------------------------|
+| 权限                              | 允许应用执行的操作                            |
+| --------------------------------- | --------------------------------------------- |
 | `OnlineMeetingRecording.Read.All` | 下载 Teams 会议录制以进行离线语音转文字处理。 |
-| `CallRecords.Read.All` | 仅知道加入 URL 时，通过通话记录解析会议信息。 |
+| `CallRecords.Read.All`            | 仅知道加入 URL 时，通过通话记录解析会议信息。 |
 
 ### 出站摘要投递所需权限（仅限 Graph 模式）
 
 若 `platforms.teams.extra.delivery_mode` 设置为 `graph`，流水线将通过 Graph API 将摘要发布到 Teams 频道或聊天。如果使用 `incoming_webhook` 投递模式，可跳过这些权限。
 
-| 权限 | 允许应用执行的操作 |
-|------------|--------------------------|
-| `ChannelMessage.Send` | 以应用身份向 Teams 频道发布消息。 |
-| `Chat.ReadWrite.All` | 向一对一及群组聊天发布消息（仅在将 `chat_id` 设为投递目标时需要）。 |
+| 权限                  | 允许应用执行的操作                                                  |
+| --------------------- | ------------------------------------------------------------------- |
+| `ChannelMessage.Send` | 以应用身份向 Teams 频道发布消息。                                   |
+| `Chat.ReadWrite.All`  | 向一对一及群组聊天发布消息（仅在将 `chat_id` 设为投递目标时需要）。 |
 
 ### 不推荐的权限
 
@@ -146,12 +146,12 @@ hermes teams-pipeline token-health --force-refresh
 
 成功执行后将打印一个 JSON 健康状态，其中 `last_refresh_succeeded: true`，并包含 `access_token_length`，`expires_in_seconds` 值接近 3600。失败时 `last_refresh_succeeded` 为 `false`，`refresh_error` 中附带 Azure 错误码——最常见的错误如下：
 
-| Azure 错误码 | 含义 | 修复方法 |
-|-------------|---------|-----|
-| `AADSTS7000215: Invalid client secret` | 密钥值不匹配或已过期。 | 在步骤 2 中生成新密钥，并更新 `.env`。 |
-| `AADSTS700016: Application not found` | `MSGRAPH_CLIENT_ID` 错误或租户不匹配。 | 确认步骤 1 中的值来自同一应用。 |
-| `AADSTS90002: Tenant not found` | `MSGRAPH_TENANT_ID` 存在拼写错误。 | 重新从应用概览页复制 Directory (tenant) ID。 |
-| `insufficient_claims`（调用时报错，非获取令牌时） | 令牌获取成功，但 Graph 返回 401/403。 | 跳过了步骤 3 的管理员同意，或添加权限后未重新同意。重新进入 API permissions 并点击 **Grant admin consent**。 |
+| Azure 错误码                                      | 含义                                   | 修复方法                                                                                                     |
+| ------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `AADSTS7000215: Invalid client secret`            | 密钥值不匹配或已过期。                 | 在步骤 2 中生成新密钥，并更新 `.env`。                                                                       |
+| `AADSTS700016: Application not found`             | `MSGRAPH_CLIENT_ID` 错误或租户不匹配。 | 确认步骤 1 中的值来自同一应用。                                                                              |
+| `AADSTS90002: Tenant not found`                   | `MSGRAPH_TENANT_ID` 存在拼写错误。     | 重新从应用概览页复制 Directory (tenant) ID。                                                                 |
+| `insufficient_claims`（调用时报错，非获取令牌时） | 令牌获取成功，但 Graph 返回 401/403。  | 跳过了步骤 3 的管理员同意，或添加权限后未重新同意。重新进入 API permissions 并点击 **Grant admin consent**。 |
 
 ## 轮换客户端密钥
 

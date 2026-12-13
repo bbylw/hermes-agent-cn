@@ -21,14 +21,14 @@ Gateway advertises accepted creation parameters through `runtime.describe`（`se
 
 **Refused with exit 2**（`_UNSUPPORTED` plus selection checks in `validate_options`）；error names where each capability lives now：
 
-| Option | Why | Use instead |
-|---|---|---|
-| `-w` / `--worktree` | Worktree creation is launcher-side step authority does not expose | `hermes --tui -w` |
-| `--image` | No client-side attachment staging on this path | attach in `hermes --tui` or Desktop |
-| `--run-budget` | No per-launch run budget in creation contract | `agent.run_budget_seconds` in config.yaml |
-| `-v` / `--verbose` | Display-only；client has no verbose renderer | `hermes logs --follow`（refusal also names `hermes chat --tui -v`，whose canonical Ink path does not yet carry flag） |
-| `--no-restore-cwd` | Gateway keeps session's frozen cwd | `--in <dir>` |
-| `--create-if-missing` without `-c <name>` | Nothing to create by name | `-c <name> --create-if-missing` |
+| Option                                    | Why                                                               | Use instead                                                                                                           |
+| ----------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `-w` / `--worktree`                       | Worktree creation is launcher-side step authority does not expose | `hermes --tui -w`                                                                                                     |
+| `--image`                                 | No client-side attachment staging on this path                    | attach in `hermes --tui` or Desktop                                                                                   |
+| `--run-budget`                            | No per-launch run budget in creation contract                     | `agent.run_budget_seconds` in config.yaml                                                                             |
+| `-v` / `--verbose`                        | Display-only；client has no verbose renderer                      | `hermes logs --follow`（refusal also names `hermes chat --tui -v`，whose canonical Ink path does not yet carry flag） |
+| `--no-restore-cwd`                        | Gateway keeps session's frozen cwd                                | `--in <dir>`                                                                                                          |
+| `--create-if-missing` without `-c <name>` | Nothing to create by name                                         | `-c <name> --create-if-missing`                                                                                       |
 
 `--compact` is not a `hermes chat` option（argparse rejects it）；direct `cli.main` hand-off refuses it and names `display.compact`。
 

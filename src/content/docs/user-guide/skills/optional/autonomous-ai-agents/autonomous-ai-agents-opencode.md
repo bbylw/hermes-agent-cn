@@ -14,15 +14,15 @@ description: "Delegate coding to OpenCode CLI (features, PR review)"
 
 ## 技能元数据
 
-| | |
-|---|---|
-| 来源 | 可选 —— 通过 `hermes skills install official/autonomous-ai-agents/opencode` 安装 |
-| 路径 | `optional-skills/autonomous-ai-agents/opencode` |
-| 版本 | `1.2.0` |
-| 作者 | Hermes Agent |
-| 许可证 | MIT |
-| 平台 | linux, macos, windows |
-| 标签 | `Coding-Agent`、`OpenCode`、`Autonomous`、`Refactoring`、`Code-Review` |
+|          |                                                                                                                                                                                                                                                                 |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 —— 通过 `hermes skills install official/autonomous-ai-agents/opencode` 安装                                                                                                                                                                                |
+| 路径     | `optional-skills/autonomous-ai-agents/opencode`                                                                                                                                                                                                                 |
+| 版本     | `1.2.0`                                                                                                                                                                                                                                                         |
+| 作者     | Hermes Agent                                                                                                                                                                                                                                                    |
+| 许可证   | MIT                                                                                                                                                                                                                                                             |
+| 平台     | linux, macos, windows                                                                                                                                                                                                                                           |
+| 标签     | `Coding-Agent`、`OpenCode`、`Autonomous`、`Refactoring`、`Code-Review`                                                                                                                                                                                          |
 | 相关技能 | [`claude-code`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code.md)、[`codex`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-codex.md)、[`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md) |
 
 ## 参考：完整 SKILL.md
@@ -119,16 +119,16 @@ process(action="kill", session_id="<id>")
 
 ### TUI Keybindings
 
-| Key | Action |
-|-----|--------|
-| `Enter` | 提交消息（必要时按两次） |
-| `Tab` | 在 agents 间切换（build/plan） |
-| `Ctrl+P` | 打开 command palette |
-| `Ctrl+X L` | 切换 session |
-| `Ctrl+X M` | 切换 model |
-| `Ctrl+X N` | 新 session |
-| `Ctrl+X E` | 打开 editor |
-| `Ctrl+C` | 退出 OpenCode |
+| Key        | Action                         |
+| ---------- | ------------------------------ |
+| `Enter`    | 提交消息（必要时按两次）       |
+| `Tab`      | 在 agents 间切换（build/plan） |
+| `Ctrl+P`   | 打开 command palette           |
+| `Ctrl+X L` | 切换 session                   |
+| `Ctrl+X M` | 切换 model                     |
+| `Ctrl+X N` | 新 session                     |
+| `Ctrl+X E` | 打开 editor                    |
+| `Ctrl+C`   | 退出 OpenCode                  |
 
 ### Resuming Sessions
 
@@ -141,19 +141,19 @@ terminal(command="opencode -s ses_abc123", workdir="~/project", background=true,
 
 ## Common Flags
 
-| Flag | 用途 |
-|------|------|
-| `run 'prompt'` | one-shot 执行并退出 |
-| `--continue` / `-c` | 继续 last OpenCode session |
-| `--session <id>` / `-s` | 继续 specific session |
-| `--agent <name>` | 选择 OpenCode agent（build 或 plan） |
-| `--model provider/model` | 强制 specific model |
-| `--format json` | machine-readable output/events |
-| `--file <path>` / `-f` | 附加 file(s) 到消息 |
-| `--thinking` | 显示 model thinking blocks |
-| `--variant <level>` | reasoning effort（high、max、minimal） |
-| `--title <name>` | 命名 session |
-| `--attach <url>` | 连接到 running opencode server |
+| Flag                     | 用途                                   |
+| ------------------------ | -------------------------------------- |
+| `run 'prompt'`           | one-shot 执行并退出                    |
+| `--continue` / `-c`      | 继续 last OpenCode session             |
+| `--session <id>` / `-s`  | 继续 specific session                  |
+| `--agent <name>`         | 选择 OpenCode agent（build 或 plan）   |
+| `--model provider/model` | 强制 specific model                    |
+| `--format json`          | machine-readable output/events         |
+| `--file <path>` / `-f`   | 附加 file(s) 到消息                    |
+| `--thinking`             | 显示 model thinking blocks             |
+| `--variant <level>`      | reasoning effort（high、max、minimal） |
+| `--title <name>`         | 命名 session                           |
+| `--attach <url>`         | 连接到 running opencode server         |
 
 ## Procedure
 
@@ -225,6 +225,7 @@ terminal(command="opencode run 'Respond with exactly: OPENCODE_SMOKE_OK'")
 ```
 
 Success criteria：
+
 - 输出包含 `OPENCODE_SMOKE_OK`
 - 命令退出无 provider/model errors
 - 代码任务：预期 files changed 与 tests pass

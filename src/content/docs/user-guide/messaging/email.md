@@ -37,6 +37,7 @@ Email 适配器使用 Python 内置的 `imaplib`、`smtplib` 和 `email` 模块�
 ### 其他服务商
 
 大多数邮件服务商支持 IMAP/SMTP。请查阅服务商文档，了解：
+
 - IMAP 主机和端口（通常为端口 993，使用 SSL）
 - SMTP 主机和端口（通常为端口 587，使用 STARTTLS）
 - 是否需要应用专用密码
@@ -88,6 +89,7 @@ sudo hermes gateway install --system   # 仅 Linux：开机自启的系统服务
 ```
 
 启动时，适配器会：
+
 1. 测试 IMAP 和 SMTP 连接
 2. 将收件箱中所有现有邮件标记为"已读"（仅处理新邮件）
 3. 开始轮询新邮件
@@ -154,15 +156,15 @@ platforms:
 
 ## 故障排查
 
-| 问题 | 解决方案 |
-|---------|----------|
-| 启动时出现 **"IMAP connection failed"** | 检查 `EMAIL_IMAP_HOST` 和 `EMAIL_IMAP_PORT`。确保账户已启用 IMAP。对于 Gmail，在设置 → 转发和 POP/IMAP 中启用。 |
-| 启动时出现 **"SMTP connection failed"** | 检查 `EMAIL_SMTP_HOST` 和 `EMAIL_SMTP_PORT`。确认密码正确（Gmail 请使用应用专用密码）。 |
-| **未收到邮件** | 检查 `EMAIL_ALLOWED_USERS` 是否包含发件人邮箱。若 gateway 日志出现 `authserv-id is not configured`，请将 `EMAIL_AUTHSERV_ID` 设为服务器写入的最上层 `Authentication-Results` 头中的精确 id。检查垃圾邮件文件夹——部分服务商会将自动回复标记为垃圾邮件。 |
-| **"Authentication failed"** | 对于 Gmail，必须使用应用专用密码，而非常规密码。请先确保已启用双重验证。 |
-| **重复回复** | 确保只有一个 gateway 实例在运行。检查 `hermes gateway status`。 |
-| **响应缓慢** | 默认轮询间隔为 15 秒。设置 `EMAIL_POLL_INTERVAL=5` 可加快响应速度（但会增加 IMAP 连接次数）。 |
-| **回复未归入线程** | 适配器使用 In-Reply-To 头部。部分邮件客户端（尤其是网页版）可能无法正确将自动回复归入线程。 |
+| 问题                                    | 解决方案                                                                                                                                                                                                                                               |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 启动时出现 **"IMAP connection failed"** | 检查 `EMAIL_IMAP_HOST` 和 `EMAIL_IMAP_PORT`。确保账户已启用 IMAP。对于 Gmail，在设置 → 转发和 POP/IMAP 中启用。                                                                                                                                        |
+| 启动时出现 **"SMTP connection failed"** | 检查 `EMAIL_SMTP_HOST` 和 `EMAIL_SMTP_PORT`。确认密码正确（Gmail 请使用应用专用密码）。                                                                                                                                                                |
+| **未收到邮件**                          | 检查 `EMAIL_ALLOWED_USERS` 是否包含发件人邮箱。若 gateway 日志出现 `authserv-id is not configured`，请将 `EMAIL_AUTHSERV_ID` 设为服务器写入的最上层 `Authentication-Results` 头中的精确 id。检查垃圾邮件文件夹——部分服务商会将自动回复标记为垃圾邮件。 |
+| **"Authentication failed"**             | 对于 Gmail，必须使用应用专用密码，而非常规密码。请先确保已启用双重验证。                                                                                                                                                                               |
+| **重复回复**                            | 确保只有一个 gateway 实例在运行。检查 `hermes gateway status`。                                                                                                                                                                                        |
+| **响应缓慢**                            | 默认轮询间隔为 15 秒。设置 `EMAIL_POLL_INTERVAL=5` 可加快响应速度（但会增加 IMAP 连接次数）。                                                                                                                                                          |
+| **回复未归入线程**                      | 适配器使用 In-Reply-To 头部。部分邮件客户端（尤其是网页版）可能无法正确将自动回复归入线程。                                                                                                                                                            |
 
 ---
 
@@ -182,16 +184,16 @@ platforms:
 
 ## 环境变量参考
 
-| 变量 | 是否必填 | 默认值 | 说明 |
-|----------|----------|---------|-------------|
-| `EMAIL_ADDRESS` | 是 | — | Agent 的邮箱地址 |
-| `EMAIL_PASSWORD` | 是 | — | 邮箱密码或应用专用密码 |
-| `EMAIL_IMAP_HOST` | 是 | — | IMAP 服务器主机（例如 `imap.gmail.com`） |
-| `EMAIL_SMTP_HOST` | 是 | — | SMTP 服务器主机（例如 `smtp.gmail.com`） |
-| `EMAIL_IMAP_PORT` | 否 | `993` | IMAP 服务器端口 |
-| `EMAIL_SMTP_PORT` | 否 | `587` | SMTP 服务器端口 |
-| `EMAIL_POLL_INTERVAL` | 否 | `15` | 收件箱检查间隔（秒） |
-| `EMAIL_ALLOWED_USERS` | 否 | — | 允许的发件人地址，逗号分隔 |
-| `EMAIL_AUTHSERV_ID` | 是（除非关闭发件人认证） | — | 接收服务器最上层 `Authentication-Results` 头中的精确 authserv-id；未设置时所有需要已认证 `From:` 的邮件都会被丢弃 |
-| `EMAIL_HOME_ADDRESS` | 否 | — | cron 任务的默认投递目标 |
-| `EMAIL_ALLOW_ALL_USERS` | 否 | `false` | 允许所有发件人（不推荐） |
+| 变量                    | 是否必填                 | 默认值  | 说明                                                                                                              |
+| ----------------------- | ------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------- |
+| `EMAIL_ADDRESS`         | 是                       | —       | Agent 的邮箱地址                                                                                                  |
+| `EMAIL_PASSWORD`        | 是                       | —       | 邮箱密码或应用专用密码                                                                                            |
+| `EMAIL_IMAP_HOST`       | 是                       | —       | IMAP 服务器主机（例如 `imap.gmail.com`）                                                                          |
+| `EMAIL_SMTP_HOST`       | 是                       | —       | SMTP 服务器主机（例如 `smtp.gmail.com`）                                                                          |
+| `EMAIL_IMAP_PORT`       | 否                       | `993`   | IMAP 服务器端口                                                                                                   |
+| `EMAIL_SMTP_PORT`       | 否                       | `587`   | SMTP 服务器端口                                                                                                   |
+| `EMAIL_POLL_INTERVAL`   | 否                       | `15`    | 收件箱检查间隔（秒）                                                                                              |
+| `EMAIL_ALLOWED_USERS`   | 否                       | —       | 允许的发件人地址，逗号分隔                                                                                        |
+| `EMAIL_AUTHSERV_ID`     | 是（除非关闭发件人认证） | —       | 接收服务器最上层 `Authentication-Results` 头中的精确 authserv-id；未设置时所有需要已认证 `From:` 的邮件都会被丢弃 |
+| `EMAIL_HOME_ADDRESS`    | 否                       | —       | cron 任务的默认投递目标                                                                                           |
+| `EMAIL_ALLOW_ALL_USERS` | 否                       | `false` | 允许所有发件人（不推荐）                                                                                          |

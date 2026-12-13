@@ -62,15 +62,15 @@ hermes config set OPENROUTER_API_KEY sk-or-...  # 保存到 .env
 
 当 Hermes 自身为某个配置字段写入凭据时，值保存到当前智能体的 `.env`，`config.yaml` 中只写入对它的引用。适用于对下列字段执行的 `hermes config set`、dashboard / 桌面端的模型与辅助模型选择器，以及 `hermes model` 的自定义端点和辅助模型流程：
 
-| 字段 | `.env` 中的变量名 | `config.yaml` 中保存 |
-|---|---|---|
-| `model.api_key`（`hermes config set`） | `HERMES_MODEL_API_KEY` | `${HERMES_MODEL_API_KEY}` |
-| dashboard 中选择的自定义端点的 `model.api_key` | `HERMES_CUSTOM_<HOST>[_<PORT>][_<PATH>]_<HASH>_API_KEY` | `${...}` |
-| `auxiliary.<task>.api_key` | `AUXILIARY_<TASK>_API_KEY` | `${AUXILIARY_<TASK>_API_KEY}` |
-| `delegation.api_key` | `HERMES_DELEGATION_API_KEY` | `${HERMES_DELEGATION_API_KEY}` |
-| 新增的 `custom_providers` 条目 | `HERMES_CUSTOM_<HOST>[_<PORT>][_<PATH>]_<HASH>_API_KEY` | `key_env: <该变量名>` |
-| `custom_providers.<N>.api_key`（`hermes config set`） | 该条目的 `HERMES_CUSTOM_..._API_KEY`（没有 `base_url` 的条目按名称：`HERMES_PROVIDER_<NAME>_<HASH>_API_KEY`） | `${...}` |
-| `providers.<name>.api_key`（`hermes config set`）、dashboard 自定义端点条目 | `HERMES_PROVIDER_<NAME>_<HASH>_API_KEY` | `${...}` |
+| 字段                                                                        | `.env` 中的变量名                                                                                             | `config.yaml` 中保存           |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| `model.api_key`（`hermes config set`）                                      | `HERMES_MODEL_API_KEY`                                                                                        | `${HERMES_MODEL_API_KEY}`      |
+| dashboard 中选择的自定义端点的 `model.api_key`                              | `HERMES_CUSTOM_<HOST>[_<PORT>][_<PATH>]_<HASH>_API_KEY`                                                       | `${...}`                       |
+| `auxiliary.<task>.api_key`                                                  | `AUXILIARY_<TASK>_API_KEY`                                                                                    | `${AUXILIARY_<TASK>_API_KEY}`  |
+| `delegation.api_key`                                                        | `HERMES_DELEGATION_API_KEY`                                                                                   | `${HERMES_DELEGATION_API_KEY}` |
+| 新增的 `custom_providers` 条目                                              | `HERMES_CUSTOM_<HOST>[_<PORT>][_<PATH>]_<HASH>_API_KEY`                                                       | `key_env: <该变量名>`          |
+| `custom_providers.<N>.api_key`（`hermes config set`）                       | 该条目的 `HERMES_CUSTOM_..._API_KEY`（没有 `base_url` 的条目按名称：`HERMES_PROVIDER_<NAME>_<HASH>_API_KEY`） | `${...}`                       |
+| `providers.<name>.api_key`（`hermes config set`）、dashboard 自定义端点条目 | `HERMES_PROVIDER_<NAME>_<HASH>_API_KEY`                                                                       | `${...}`                       |
 
 路径部分只在不是 `/v1` 时才加入变量名。不全是小写的插件任务键（如 `My_Task`）也会追加 `_<HASH>`，因此不会与 `my_task` 共用变量。`<HASH>` 是由完整端点 URL（或提供商名称）计算出的 8 位十六进制字符，因此名称相近的端点（如 `my-host.com` 与 `my.host.com`）不会共用同一个变量。若 `config.yaml` 中另一个端点已读取某个变量且其值不同，Hermes 会拒绝覆盖它。以引用形式输入的值（`hermes config set model.api_key '${MY_KEY}'`）按原样保存。这些变量总会从终端和子进程环境中移除，即使 `env_passthrough` 列出了它们或启用了 `inherit_credentials`。使用远程配置后端时（不同主机之间不共享 `.env`），值按原样保存。
 
@@ -110,28 +110,28 @@ Hermes 支持七种终端后端。每种后端决定 agent 的 shell 命令实�
 
 ```yaml
 terminal:
-  backend: local    # local | docker | ssh | modal | daytona | vercel_sandbox | singularity
-  cwd: "."          # Gateway/cron 工作目录（CLI 始终使用启动目录）
-  timeout: 180      # 每条命令的超时时间（秒）
-  env_passthrough: []  # 转发到沙箱执行的环境变量名（terminal + execute_code）
-  singularity_image: "docker://nikolaik/python-nodejs:python3.11-nodejs20"  # Singularity 后端的容器镜像
-  modal_image: "nikolaik/python-nodejs:python3.11-nodejs20"                 # Modal 后端的容器镜像
-  daytona_image: "nikolaik/python-nodejs:python3.11-nodejs20"               # Daytona 后端的容器镜像
+  backend: local # local | docker | ssh | modal | daytona | vercel_sandbox | singularity
+  cwd: "." # Gateway/cron 工作目录（CLI 始终使用启动目录）
+  timeout: 180 # 每条命令的超时时间（秒）
+  env_passthrough: [] # 转发到沙箱执行的环境变量名（terminal + execute_code）
+  singularity_image: "docker://nikolaik/python-nodejs:python3.11-nodejs20" # Singularity 后端的容器镜像
+  modal_image: "nikolaik/python-nodejs:python3.11-nodejs20" # Modal 后端的容器镜像
+  daytona_image: "nikolaik/python-nodejs:python3.11-nodejs20" # Daytona 后端的容器镜像
 ```
 
 对于 Modal、Daytona 和 Vercel Sandbox 等云沙箱，`container_persistent: true` 表示 Hermes 将尝试在沙箱重建后保留文件系统状态。这并不保证相同的活跃沙箱、PID 空间或后台进程之后仍在运行。
 
 ### 后端概览
 
-| 后端 | 命令运行位置 | 隔离性 | 最适合 |
-|---------|-------------------|-----------|----------|
-| **local** | 直接在您的机器上 | 无 | 开发、个人使用 |
-| **docker** | 单个持久 Docker 容器（跨会话、`/new`、子 agent 共享） | 完全（命名空间、cap-drop） | 安全沙箱、CI/CD |
-| **ssh** | 通过 SSH 的远程服务器 | 网络边界 | 远程开发、强大硬件 |
-| **modal** | Modal 云沙箱 | 完全（云 VM） | 临时云计算、评估 |
-| **daytona** | Daytona 工作区 | 完全（云容器） | 托管云开发环境 |
-| **vercel_sandbox** | Vercel Sandbox | 完全（云 microVM） | 带快照文件系统持久化的云执行 |
-| **singularity** | Singularity/Apptainer 容器 | 命名空间（--containall） | HPC 集群、共享机器 |
+| 后端               | 命令运行位置                                          | 隔离性                     | 最适合                       |
+| ------------------ | ----------------------------------------------------- | -------------------------- | ---------------------------- |
+| **local**          | 直接在您的机器上                                      | 无                         | 开发、个人使用               |
+| **docker**         | 单个持久 Docker 容器（跨会话、`/new`、子 agent 共享） | 完全（命名空间、cap-drop） | 安全沙箱、CI/CD              |
+| **ssh**            | 通过 SSH 的远程服务器                                 | 网络边界                   | 远程开发、强大硬件           |
+| **modal**          | Modal 云沙箱                                          | 完全（云 VM）              | 临时云计算、评估             |
+| **daytona**        | Daytona 工作区                                        | 完全（云容器）             | 托管云开发环境               |
+| **vercel_sandbox** | Vercel Sandbox                                        | 完全（云 microVM）         | 带快照文件系统持久化的云执行 |
+| **singularity**    | Singularity/Apptainer 容器                            | 命名空间（--containall）   | HPC 集群、共享机器           |
 
 ### Local 后端
 
@@ -156,22 +156,22 @@ Agent 拥有与您的用户账户相同的文件系统访问权限。使用 `her
 terminal:
   backend: docker
   docker_image: "nikolaik/python-nodejs:python3.11-nodejs20"
-  docker_mount_cwd_to_workspace: false  # 将启动目录挂载到 /workspace
-  docker_run_as_host_user: false   # 参见下方"以宿主用户身份运行容器"
-  docker_forward_env:              # 转发到容器的环境变量
+  docker_mount_cwd_to_workspace: false # 将启动目录挂载到 /workspace
+  docker_run_as_host_user: false # 参见下方"以宿主用户身份运行容器"
+  docker_forward_env: # 转发到容器的环境变量
     - "GITHUB_TOKEN"
-  docker_volumes:                  # 宿主目录挂载
+  docker_volumes: # 宿主目录挂载
     - "/home/user/projects:/workspace/projects"
-    - "/home/user/data:/data:ro"   # :ro 表示只读
-  docker_extra_args:               # 附加到 `docker run` 的额外标志
+    - "/home/user/data:/data:ro" # :ro 表示只读
+  docker_extra_args: # 附加到 `docker run` 的额外标志
     - "--gpus=all"
     - "--network=host"
 
   # 资源限制
-  container_cpu: 1                 # CPU 核心数（0 = 不限制）
-  container_memory: 5120           # MB（0 = 不限制）
-  container_disk: 51200            # MB（需要 XFS+pquota 上的 overlay2）
-  container_persistent: true       # 跨会话持久化 /workspace 和 /root
+  container_cpu: 1 # CPU 核心数（0 = 不限制）
+  container_memory: 5120 # MB（0 = 不限制）
+  container_disk: 51200 # MB（需要 XFS+pquota 上的 overlay2）
+  container_persistent: true # 跨会话持久化 /workspace 和 /root
 ```
 
 **`terminal.docker_extra_args`**（也可通过 `TERMINAL_DOCKER_EXTRA_ARGS='["--gpus=all"]'` 覆盖）允许传递 Hermes 未作为一级键公开的任意 `docker run` 标志 —— `--gpus`、`--network`、`--add-host`、替代 `--security-opt` 覆盖等。每个条目必须是字符串；该列表最后附加到组装好的 `docker run` 调用中，因此可以在需要时覆盖 Hermes 的默认值。请谨慎使用 —— 与沙箱加固（权限删除、`--user`、workspace 绑定挂载）冲突的标志将悄然削弱隔离性。
@@ -183,6 +183,7 @@ terminal:
 通过 `delegate_task(tasks=[...])` 生成的并行子 agent 共享这一个容器 —— 并发的 `cd`、环境变量修改以及对同一路径的写入会发生冲突。如果子 agent 需要隔离的沙箱，必须通过 `register_task_env_overrides()` 注册每任务镜像覆盖，RL 和基准测试环境（TerminalBench2、HermesSweEnv 等）会自动为其每任务 Docker 镜像执行此操作。
 
 **安全加固：**
+
 - `--cap-drop ALL`，仅添加回 `DAC_OVERRIDE`、`CHOWN`、`FOWNER`
 - `--security-opt no-new-privileges`
 - `--pids-limit 256`
@@ -197,7 +198,7 @@ terminal:
 ```yaml
 terminal:
   backend: ssh
-  persistent_shell: true           # 保持长期运行的 bash 会话（默认：true）
+  persistent_shell: true # 保持长期运行的 bash 会话（默认：true）
 ```
 
 **必需的环境变量：**
@@ -209,11 +210,11 @@ TERMINAL_SSH_USER=ubuntu
 
 **可选：**
 
-| 变量 | 默认值 | 描述 |
-|----------|---------|-------------|
-| `TERMINAL_SSH_PORT` | `22` | SSH 端口 |
-| `TERMINAL_SSH_KEY` | （系统默认） | SSH 私钥路径 |
-| `TERMINAL_SSH_PERSISTENT` | `true` | 启用持久 shell |
+| 变量                      | 默认值       | 描述           |
+| ------------------------- | ------------ | -------------- |
+| `TERMINAL_SSH_PORT`       | `22`         | SSH 端口       |
+| `TERMINAL_SSH_KEY`        | （系统默认） | SSH 私钥路径   |
+| `TERMINAL_SSH_PERSISTENT` | `true`       | 启用持久 shell |
 
 **工作原理：** 使用 `BatchMode=yes` 和 `StrictHostKeyChecking=accept-new` 在初始化时连接。持久 shell 在远程主机上保持单个 `bash -l` 进程存活，通过临时文件进行通信。需要 `stdin_data` 或 `sudo` 的命令会自动回退到单次模式。
 
@@ -224,10 +225,10 @@ TERMINAL_SSH_USER=ubuntu
 ```yaml
 terminal:
   backend: modal
-  container_cpu: 1                 # CPU 核心数
-  container_memory: 5120           # MB（5GB）
-  container_disk: 51200            # MB（50GB）
-  container_persistent: true       # 快照/恢复文件系统
+  container_cpu: 1 # CPU 核心数
+  container_memory: 5120 # MB（5GB）
+  container_disk: 51200 # MB（50GB）
+  container_persistent: true # 快照/恢复文件系统
 ```
 
 **必需：** `MODAL_TOKEN_ID` + `MODAL_TOKEN_SECRET` 环境变量，或 `~/.modal.toml` 配置文件。以上用于直连 Modal；托管的 Nous 工具 gateway 不需要它们。`~/.modal.toml` 登录仅用于单智能体的 Hermes：在多路复用的 gateway 上，被路由的智能体使用直连 Modal 时，需要在该智能体自己的 `.env`（或密钥来源）中同时设置 `MODAL_TOKEN_ID` 和 `MODAL_TOKEN_SECRET`，否则会被拒绝。
@@ -243,10 +244,10 @@ terminal:
 ```yaml
 terminal:
   backend: daytona
-  container_cpu: 1                 # CPU 核心数
-  container_memory: 5120           # MB → 转换为 GiB
-  container_disk: 10240            # MB → 转换为 GiB（最大 10 GiB）
-  container_persistent: true       # 停止/恢复而非删除
+  container_cpu: 1 # CPU 核心数
+  container_memory: 5120 # MB → 转换为 GiB
+  container_disk: 10240 # MB → 转换为 GiB（最大 10 GiB）
+  container_persistent: true # 停止/恢复而非删除
 ```
 
 **必需：** `DAYTONA_API_KEY` 环境变量。
@@ -262,10 +263,10 @@ terminal:
 ```yaml
 terminal:
   backend: vercel_sandbox
-  vercel_runtime: node24          # node24 | node22 | python3.13
-  cwd: /vercel/sandbox            # 默认工作区根目录
-  container_persistent: true      # 快照/恢复文件系统
-  container_disk: 51200           # 仅共享默认值；不支持自定义磁盘
+  vercel_runtime: node24 # node24 | node22 | python3.13
+  cwd: /vercel/sandbox # 默认工作区根目录
+  container_persistent: true # 快照/恢复文件系统
+  container_disk: 51200 # 仅共享默认值；不支持自定义磁盘
 ```
 
 **必需安装：** 安装可选 SDK 扩展：
@@ -306,9 +307,9 @@ OIDC token 是短期的，不应作为文档化的部署路径使用。
 terminal:
   backend: singularity
   singularity_image: "docker://nikolaik/python-nodejs:python3.11-nodejs20"
-  container_cpu: 1                 # CPU 核心数
-  container_memory: 5120           # MB
-  container_persistent: true       # 可写覆盖层跨会话持久化
+  container_cpu: 1 # CPU 核心数
+  container_memory: 5120 # MB
+  container_persistent: true # 可写覆盖层跨会话持久化
 ```
 
 **要求：** `$PATH` 中有 `apptainer` 或 `singularity` 二进制文件。
@@ -343,8 +344,8 @@ terminal:
 
 ```yaml
 terminal:
-  file_sync_max_mb: 100     # 默认 —— 同步最大 100 MB 的文件
-  file_sync_enabled: true   # 默认 —— 设为 false 可完全跳过同步
+  file_sync_max_mb: 100 # 默认 —— 同步最大 100 MB 的文件
+  file_sync_enabled: true # 默认 —— 设为 false 可完全跳过同步
 ```
 
 这是从会话结束后被销毁的临时云沙箱中恢复结果的方式，无需告诉 agent 显式地 `scp` 或 `modal volume put` 每个工件。
@@ -357,12 +358,13 @@ terminal:
 terminal:
   backend: docker
   docker_volumes:
-    - "/home/user/projects:/workspace/projects"   # 读写（默认）
-    - "/home/user/datasets:/data:ro"              # 只读
+    - "/home/user/projects:/workspace/projects" # 读写（默认）
+    - "/home/user/datasets:/data:ro" # 只读
     - "/home/user/.hermes/cache/documents:/output" # Gateway 可见的导出
 ```
 
 适用于：
+
 - **向 agent 提供文件**（数据集、配置、参考代码）
 - **从 agent 接收文件**（生成的代码、报告、导出）
 - **共享工作区**，您和 agent 都访问相同的文件
@@ -404,7 +406,7 @@ Hermes 首先从您当前的 shell 解析每个列出的变量，然后回退到
 ```yaml
 terminal:
   backend: docker
-  docker_run_as_host_user: true   # 默认：false
+  docker_run_as_host_user: true # 默认：false
 ```
 
 启用后，Hermes 将 `--user $(id -u):$(id -g)` 附加到 `docker run` 命令，使写入绑定挂载目录（`/workspace`、`/root`、`docker_volumes` 中的任何内容）的文件归您的宿主用户所有，而非 root。权衡：容器将无法再 `apt install` 或写入 `/root/.npm` 等 root 拥有的路径 —— 如果您同时需要这两者，请使用 `HOME` 归非 root 用户所有的基础镜像（或在镜像构建时添加所需工具）。
@@ -424,6 +426,7 @@ terminal:
 ```
 
 启用后：
+
 - 如果您从 `~/projects/my-app` 启动 Hermes，该宿主目录将绑定挂载到 `/workspace`
 - Docker 后端从 `/workspace` 开始
 - 文件工具和终端命令都能看到相同的挂载项目
@@ -431,6 +434,7 @@ terminal:
 禁用时，`/workspace` 保持沙箱所有，除非您通过 `docker_volumes` 显式挂载内容。
 
 安全权衡：
+
 - `false` 保留沙箱边界
 - `true` 使沙箱直接访问您启动 Hermes 的目录
 
@@ -444,7 +448,7 @@ terminal:
 
 ```yaml
 terminal:
-  persistent_shell: true   # 默认 —— 为 SSH 启用持久 shell
+  persistent_shell: true # 默认 —— 为 SSH 启用持久 shell
 ```
 
 禁用：
@@ -454,17 +458,18 @@ hermes config set terminal.persistent_shell false
 ```
 
 **跨命令保持的内容：**
+
 - 工作目录（`cd /tmp` 对下一条命令生效）
 - 导出的环境变量（`export FOO=bar`）
 - Shell 变量（`MY_VAR=hello`）
 
 **优先级：**
 
-| 级别 | 变量 | 默认值 |
-|-------|----------|---------|
-| 配置 | `terminal.persistent_shell` | `true` |
-| SSH 覆盖 | `TERMINAL_SSH_PERSISTENT` | 遵循配置 |
-| Local 覆盖 | `TERMINAL_LOCAL_PERSISTENT` | `false` |
+| 级别       | 变量                        | 默认值   |
+| ---------- | --------------------------- | -------- |
+| 配置       | `terminal.persistent_shell` | `true`   |
+| SSH 覆盖   | `TERMINAL_SSH_PERSISTENT`   | 遵循配置 |
+| Local 覆盖 | `TERMINAL_LOCAL_PERSISTENT` | `false`  |
 
 每个后端的环境变量具有最高优先级。如果您也想在本地后端使用持久 shell：
 
@@ -486,7 +491,7 @@ export TERMINAL_LOCAL_PERSISTENT=true
 skills:
   config:
     myplugin:
-      path: ~/myplugin-data   # 示例 —— 每个技能定义自己的键
+      path: ~/myplugin-data # 示例 —— 每个技能定义自己的键
 ```
 
 **技能设置的工作原理：**
@@ -509,7 +514,7 @@ hermes config set skills.config.myplugin.path ~/myplugin-data
 
 ```yaml
 skills:
-  guard_agent_created: true   # 默认：false
+  guard_agent_created: true # 默认：false
 ```
 
 开启后，任何被标记的 `skill_manage` 写入都会以审批提示的形式出现，并附带扫描器的理由。接受的写入落地；拒绝的写入向 agent 返回解释性错误。
@@ -520,8 +525,8 @@ skills:
 memory:
   memory_enabled: true
   user_profile_enabled: true
-  memory_char_limit: 2200   # ~800 tokens
-  user_char_limit: 1375     # ~500 tokens
+  memory_char_limit: 2200 # ~800 tokens
+  user_char_limit: 1375 # ~500 tokens
 ```
 
 ## 文件读取安全
@@ -529,7 +534,7 @@ memory:
 控制单次 `read_file` 调用可以返回多少内容。超过限制的读取将被拒绝，并向 agent 返回错误，提示使用 `offset` 和 `limit` 读取较小范围。这可以防止单次读取压缩的 JS 包或大型数据文件时淹没上下文窗口。
 
 ```yaml
-file_read_max_chars: 100000  # 默认 —— ~25-35K tokens
+file_read_max_chars: 100000 # 默认 —— ~25-35K tokens
 ```
 
 如果您使用具有大上下文窗口的模型并经常读取大文件，请调高此值。对于小上下文模型，请降低以保持读取高效：
@@ -550,9 +555,9 @@ Agent 还会自动去重文件读取 —— 如果同一文件区域被读取两
 
 ```yaml
 tool_output:
-  max_bytes: 50000        # 终端输出上限（字符）
-  max_lines: 2000         # read_file 分页上限
-  max_line_length: 2000   # read_file 行号视图中的每行上限
+  max_bytes: 50000 # 终端输出上限（字符）
+  max_lines: 2000 # read_file 分页上限
+  max_line_length: 2000 # read_file 行号视图中的每行上限
 ```
 
 - **`max_bytes`** —— 当 `terminal` 命令产生超过此字符数的合并 stdout/stderr 时，Hermes 保留前 40% 和后 60%，并在中间插入 `[OUTPUT TRUNCATED]` 通知。默认 `50000`（典型分词器约 12-15K tokens）。
@@ -580,8 +585,8 @@ tool_output:
 ```yaml
 agent:
   disabled_toolsets:
-    - memory       # 隐藏内存工具 + MEMORY_GUIDANCE 注入
-    - web          # 任何地方都不使用 web_search / web_extract
+    - memory # 隐藏内存工具 + MEMORY_GUIDANCE 注入
+    - web # 任何地方都不使用 web_search / web_extract
 ```
 
 这在每个平台的工具配置（由 `hermes tools` 写入的 `platform_toolsets`）**之后**应用，因此此处列出的工具集始终被删除 —— 即使平台的已保存配置仍然列出它。当您希望有一个"到处关闭 X"的单一开关而不是编辑 `hermes tools` UI 中的 15+ 个平台行时，请使用此选项。
@@ -593,7 +598,7 @@ agent:
 启用隔离的 git worktree，以便在同一仓库上并行运行多个 agent：
 
 ```yaml
-worktree: true    # 始终创建 worktree（与 hermes -w 相同）
+worktree: true # 始终创建 worktree（与 hermes -w 相同）
 # worktree: false # 默认 —— 仅在传递 -w 标志时
 ```
 
@@ -618,21 +623,21 @@ Hermes 自动压缩长对话以保持在模型的上下文窗口内。压缩摘�
 
 ```yaml
 compression:
-  enabled: true                                     # 开启/关闭压缩
-  threshold: 0.50                                   # 在上下文限制的此百分比时压缩
-  target_ratio: 0.20                                # 保留为最近尾部的阈值分数
-  tail_mode: legacy                                 # 尾部保留策略："legacy"（0.20×窗口的逐字尾部）或 "lean"（截取 2.5% 窗口、10K-25K 上下限的精简尾部，摘要中附带分块摘录、锚点索引与 session_search 恢复指引 — 压缩后保留 token 约减少 3 倍）
-  protect_last_n: 20                                # 保持未压缩的最少最近消息数
-  hygiene_hard_message_limit: 5000                  # Gateway 安全阀 —— 见下文
-  context_timeout_seconds: 120                      # Agent 侧 compress_context 无进展超时（秒）—— 见下文
-  context_total_ceiling_seconds: 600                # Agent 侧 compress_context 预提交等待上限（秒；已开始的会话存储提交不会被放弃，超限会记录日志并告警）
+  enabled: true # 开启/关闭压缩
+  threshold: 0.50 # 在上下文限制的此百分比时压缩
+  target_ratio: 0.20 # 保留为最近尾部的阈值分数
+  tail_mode: legacy # 尾部保留策略："legacy"（0.20×窗口的逐字尾部）或 "lean"（截取 2.5% 窗口、10K-25K 上下限的精简尾部，摘要中附带分块摘录、锚点索引与 session_search 恢复指引 — 压缩后保留 token 约减少 3 倍）
+  protect_last_n: 20 # 保持未压缩的最少最近消息数
+  hygiene_hard_message_limit: 5000 # Gateway 安全阀 —— 见下文
+  context_timeout_seconds: 120 # Agent 侧 compress_context 无进展超时（秒）—— 见下文
+  context_total_ceiling_seconds: 600 # Agent 侧 compress_context 预提交等待上限（秒；已开始的会话存储提交不会被放弃，超限会记录日志并告警）
 
 # 摘要模型/provider 在 auxiliary: 下配置：
 auxiliary:
   compression:
-    model: ""                                       # 空 = 使用主聊天模型。覆盖为例如 "google/gemini-3-flash-preview" 以获得更便宜/更快的压缩。
-    provider: "auto"                                # Provider："auto"、"openrouter"、"nous"、"codex"、"main" 等
-    base_url: null                                  # 自定义 OpenAI 兼容端点（覆盖 provider）
+    model: "" # 空 = 使用主聊天模型。覆盖为例如 "google/gemini-3-flash-preview" 以获得更便宜/更快的压缩。
+    provider: "auto" # Provider："auto"、"openrouter"、"nous"、"codex"、"main" 等
+    base_url: null # 自定义 OpenAI 兼容端点（覆盖 provider）
 ```
 
 :::info[旧版配置迁移]
@@ -652,23 +657,28 @@ auxiliary:
 ### 常见设置
 
 **默认（自动检测）—— 无需配置：**
+
 ```yaml
 compression:
   enabled: true
   threshold: 0.50
 ```
+
 使用您的主 provider 和主模型。如果您希望在比主聊天模型更便宜的模型上进行压缩，请覆盖每任务（例如 `auxiliary.compression.provider: openrouter` + `model: google/gemini-2.5-flash`）。
 
 **强制特定 provider**（基于 OAuth 或 API 密钥）：
+
 ```yaml
 auxiliary:
   compression:
     provider: nous
     model: gemini-3-flash
 ```
+
 适用于任何 provider：`nous`、`openrouter`、`codex`、`anthropic`、`main` 等。
 
 **自定义端点**（自托管、Ollama、zai、DeepSeek 等）：
+
 ```yaml
 auxiliary:
   compression:
@@ -676,15 +686,16 @@ auxiliary:
     base_url: https://api.z.ai/api/coding/paas/v4
     api_key: ${GLM_API_KEY}
 ```
+
 指向自定义 OpenAI 兼容端点，使用 `api_key` 认证。未设置时，Hermes 仅在与主端点源完全相同时重用主模型的密钥，`OPENAI_API_KEY` 仅发送到 OpenAI 主机或与之配对的 `OPENAI_BASE_URL`。
 
 ### 三个旋钮的交互方式
 
-| `auxiliary.compression.provider` | `auxiliary.compression.base_url` | 结果 |
-|---------------------|---------------------|--------|
-| `auto`（默认） | 未设置 | 自动检测最佳可用 provider |
-| `nous` / `openrouter` / 等 | 未设置 | 强制使用该 provider，使用其认证 |
-| 任意 | 已设置 | 直接使用自定义端点（忽略 provider） |
+| `auxiliary.compression.provider` | `auxiliary.compression.base_url` | 结果                                |
+| -------------------------------- | -------------------------------- | ----------------------------------- |
+| `auto`（默认）                   | 未设置                           | 自动检测最佳可用 provider           |
+| `nous` / `openrouter` / 等       | 未设置                           | 强制使用该 provider，使用其认证     |
+| 任意                             | 已设置                           | 直接使用自定义端点（忽略 provider） |
 
 :::warning[摘要模型上下文长度要求]
 摘要模型**必须**具有至少与您的主 agent 模型一样大的上下文窗口。压缩器将对话的完整中间部分发送给摘要模型 —— 如果该模型的上下文窗口小于主模型的，摘要调用将因上下文长度错误而失败。发生这种情况时，中间轮次将**在没有摘要的情况下被丢弃**，静默丢失对话上下文。如果您覆盖模型，请验证其上下文长度满足或超过您的主模型。
@@ -706,7 +717,7 @@ Gateway 运行一个仅通知的卡死监视器（`agent.session_stall_timeout`�
 
 ```yaml
 agent:
-  session_stall_timeout: 300   # 秒；0 禁用监视器
+  session_stall_timeout: 300 # 秒；0 禁用监视器
 ```
 
 ## 上下文引擎
@@ -715,14 +726,14 @@ agent:
 
 ```yaml
 context:
-  engine: "compressor"    # 默认 —— 内置有损摘要
+  engine: "compressor" # 默认 —— 内置有损摘要
 ```
 
 使用插件引擎（例如，用于无损上下文管理的 LCM）：
 
 ```yaml
 context:
-  engine: "lcm"          # 必须与插件名称匹配
+  engine: "lcm" # 必须与插件名称匹配
 ```
 
 插件引擎**永远不会自动激活** —— 您必须将 `context.engine` 显式设置为插件名称。可用引擎可以通过 `hermes plugins` → Provider Plugins → Context Engine 浏览和选择。
@@ -737,8 +748,8 @@ context:
 
 ```yaml
 agent:
-  max_turns: 500               # 每次对话轮次的最大迭代次数（默认：500）
-  api_max_retries: 3           # 回退启动前每个 provider 的重试次数（默认：3）
+  max_turns: 500 # 每次对话轮次的最大迭代次数（默认：500）
+  api_max_retries: 3 # 回退启动前每个 provider 的重试次数（默认：3）
 ```
 
 当迭代预算完全耗尽时，CLI 向用户显示通知：`⚠ Iteration budget reached (500/500) — response may be incomplete`。
@@ -749,12 +760,12 @@ agent:
 
 Hermes 对流式传输有单独的超时层，以及用于非流式调用的陈旧检测器。陈旧检测器仅在您将其保留为隐式默认值时才会自动调整本地 provider。
 
-| 超时 | 默认值 | 本地 providers | 配置/环境变量 |
-|---------|---------|----------------|--------------|
-| Socket 读取超时 | 120s | 自动提升至 1800s | `HERMES_STREAM_READ_TIMEOUT` |
-| 陈旧流检测 | 180s | 自动禁用 | `HERMES_STREAM_STALE_TIMEOUT` |
-| 陈旧非流检测 | 300s | 保持隐式时自动禁用 | `providers.<id>.stale_timeout_seconds` 或 `HERMES_API_CALL_STALE_TIMEOUT` |
-| API 调用（非流式） | 1800s | 不变 | `providers.<id>.request_timeout_seconds` / `timeout_seconds` 或 `HERMES_API_TIMEOUT` |
+| 超时               | 默认值 | 本地 providers     | 配置/环境变量                                                                        |
+| ------------------ | ------ | ------------------ | ------------------------------------------------------------------------------------ |
+| Socket 读取超时    | 120s   | 自动提升至 1800s   | `HERMES_STREAM_READ_TIMEOUT`                                                         |
+| 陈旧流检测         | 180s   | 自动禁用           | `HERMES_STREAM_STALE_TIMEOUT`                                                        |
+| 陈旧非流检测       | 300s   | 保持隐式时自动禁用 | `providers.<id>.stale_timeout_seconds` 或 `HERMES_API_CALL_STALE_TIMEOUT`            |
+| API 调用（非流式） | 1800s  | 不变               | `providers.<id>.request_timeout_seconds` / `timeout_seconds` 或 `HERMES_API_TIMEOUT` |
 
 **Socket 读取超时**控制 httpx 等待 provider 下一个数据块的时间。本地 LLM 在大上下文上预填充可能需要几分钟才能产生第一个 token，因此当 Hermes 检测到本地端点时，会将此值提升至 30 分钟。如果您显式设置 `HERMES_STREAM_READ_TIMEOUT`，无论端点检测如何，始终使用该值。
 
@@ -768,9 +779,9 @@ Hermes 对流式传输有单独的超时层，以及用于非流式调用的陈�
 
 与迭代预算压力分开，上下文压力跟踪对话距**压缩阈值**有多近 —— 即上下文压缩触发以摘要旧消息的点。这有助于您和 agent 了解对话何时变长。
 
-| 进度 | 级别 | 发生的事情 |
-|----------|-------|-------------|
-| **≥ 60%** 到阈值 | 信息 | CLI 显示青色进度条；gateway 发送信息通知 |
+| 进度             | 级别 | 发生的事情                                       |
+| ---------------- | ---- | ------------------------------------------------ |
+| **≥ 60%** 到阈值 | 信息 | CLI 显示青色进度条；gateway 发送信息通知         |
 | **≥ 85%** 到阈值 | 警告 | CLI 显示粗体黄色进度条；gateway 警告压缩即将发生 |
 
 在 CLI 中，上下文压力在工具输出流中显示为进度条：
@@ -795,8 +806,8 @@ Hermes 对流式传输有单独的超时层，以及用于非流式调用的陈�
 
 ```yaml
 credential_pool_strategies:
-  openrouter: round_robin    # 均匀循环使用密钥
-  anthropic: least_used      # 始终选择使用最少的密钥
+  openrouter: round_robin # 均匀循环使用密钥
+  anthropic: least_used # 始终选择使用最少的密钥
 ```
 
 选项：`fill_first`（默认）、`round_robin`、`least_used`、`random`。完整文档请参阅[凭据池](./features/credential-pools.md)。
@@ -840,11 +851,11 @@ $ hermes model
 
 ### 视频教程
 
-<div style={{position: 'relative', width: '100%', aspectRatio: '16 / 9', marginBottom: '1.5rem'}}>
+<div style={{ position: "relative", width: "100%", aspectRatio: "16 / 9", marginBottom: "1.5rem" }}>
   <iframe
     src="https://www.youtube.com/embed/NoF-YajElIM"
     title="Hermes Agent — Auxiliary Models Tutorial"
-    style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 0}}
+    style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", border: 0 }}
     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
     allowFullScreen
   />
@@ -854,11 +865,11 @@ $ hermes model
 
 Hermes 中的每个模型槽位 —— 辅助任务、压缩、回退 —— 使用相同的三个旋钮：
 
-| 键 | 作用 | 默认值 |
-|-----|-------------|---------|
-| `provider` | 用于认证和路由的 provider | `"auto"` |
-| `model` | 请求的模型 | provider 的默认值 |
-| `base_url` | 自定义 OpenAI 兼容端点（覆盖 provider） | 未设置 |
+| 键         | 作用                                    | 默认值            |
+| ---------- | --------------------------------------- | ----------------- |
+| `provider` | 用于认证和路由的 provider               | `"auto"`          |
+| `model`    | 请求的模型                              | provider 的默认值 |
+| `base_url` | 自定义 OpenAI 兼容端点（覆盖 provider） | 未设置            |
 
 当设置 `base_url` 时，Hermes 忽略 provider 并直接调用该端点（使用 `api_key` 认证；`OPENAI_API_KEY` 仅用于 OpenAI 主机或与之配对的 `OPENAI_BASE_URL`）。当仅设置 `provider` 时，Hermes 使用该 provider 的内置认证和基础 URL。
 
@@ -886,12 +897,12 @@ Hermes 中的每个模型槽位 —— 辅助任务、压缩、回退 —— 使
 auxiliary:
   # 图像分析（vision_analyze 工具 + 浏览器截图）
   vision:
-    provider: "auto"           # "auto"、"openrouter"、"nous"、"codex"、"main" 等
-    model: ""                  # 例如 "openai/gpt-4o"、"google/gemini-2.5-flash"
-    base_url: ""               # 自定义 OpenAI 兼容端点（覆盖 provider）
-    api_key: ""                # base_url 的 API 密钥（OPENAI_API_KEY 回退：仅限 OpenAI 主机）
-    timeout: 120               # 秒 —— LLM API 调用超时；视觉负载需要宽裕的超时
-    download_timeout: 30       # 秒 —— 图像 HTTP 下载；慢速连接请增加
+    provider: "auto" # "auto"、"openrouter"、"nous"、"codex"、"main" 等
+    model: "" # 例如 "openai/gpt-4o"、"google/gemini-2.5-flash"
+    base_url: "" # 自定义 OpenAI 兼容端点（覆盖 provider）
+    api_key: "" # base_url 的 API 密钥（OPENAI_API_KEY 回退：仅限 OpenAI 主机）
+    timeout: 120 # 秒 —— LLM API 调用超时；视觉负载需要宽裕的超时
+    download_timeout: 30 # 秒 —— 图像 HTTP 下载；慢速连接请增加
 
   # 危险命令审批分类器
   approval:
@@ -899,11 +910,11 @@ auxiliary:
     model: ""
     base_url: ""
     api_key: ""
-    timeout: 30                # 秒
+    timeout: 30 # 秒
 
   # 上下文压缩超时（与 compression.* 配置分开）
   compression:
-    timeout: 120               # 秒 —— 压缩摘要长对话，需要更多时间
+    timeout: 120 # 秒 —— 压缩摘要长对话，需要更多时间
     # fallback_chain:           # 可选 —— 发生速率限制/连接故障时尝试的 provider
     #   - provider: nous
     #     model: deepseek/deepseek-chat
@@ -961,11 +972,11 @@ auxiliary:
 
 每个条目支持与任何辅助任务配置相同的三个旋钮：
 
-| 键 | 描述 |
-|-----|-------------|
+| 键         | 描述                                                                    |
+| ---------- | ----------------------------------------------------------------------- |
 | `provider` | Provider 名称（`nous`、`openrouter`、`anthropic`、`gemini`、`main` 等） |
-| `model` | 该 provider 的模型名称 |
-| `base_url` | （可选）自定义 OpenAI 兼容端点 |
+| `model`    | 该 provider 的模型名称                                                  |
+| `base_url` | （可选）自定义 OpenAI 兼容端点                                          |
 
 `fallback_chain` 适用于任何辅助任务 —— `compression`、`vision`、`approval`、`mcp` 等。
 
@@ -977,16 +988,16 @@ auxiliary:
 auxiliary:
   compression:
     provider: openrouter
-    model: openrouter/pareto-code         # 为此任务使用 Pareto Code 路由器
+    model: openrouter/pareto-code # 为此任务使用 Pareto Code 路由器
     extra_body:
-      provider:                            # OpenRouter provider 路由偏好
-        order: [anthropic, google]         # 按此顺序尝试这些 providers
-        sort: throughput                   # 或 "price" | "latency"
+      provider: # OpenRouter provider 路由偏好
+        order: [anthropic, google] # 按此顺序尝试这些 providers
+        sort: throughput # 或 "price" | "latency"
         # only: [anthropic]                # 限制到特定 provider
         # ignore: [deepinfra]              # 排除特定 providers
-      plugins:                             # OpenRouter Pareto Code 路由器旋钮
+      plugins: # OpenRouter Pareto Code 路由器旋钮
         - id: pareto-router
-          min_coding_score: 0.5            # 0.0–1.0；越高 = 更强的编码能力
+          min_coding_score: 0.5 # 0.0–1.0；越高 = 更强的编码能力
 ```
 
 形状与 OpenRouter 在聊天补全请求体中接受的内容一致。Hermes 原样转发整个 `extra_body`，因此 [openrouter.ai/docs](https://openrouter.ai/docs) 中记录的任何其他 OpenRouter 请求体字段都以相同方式工作。
@@ -1011,15 +1022,15 @@ AUXILIARY_VISION_MODEL=openai/gpt-4o
 
 这些选项适用于**辅助任务配置**（`auxiliary:`、`compression:`、`fallback_model:`），而非您的主 `model.provider` 设置。
 
-| Provider | 描述 | 要求 |
-|----------|-------------|-------------|
-| `"auto"` | 最佳可用（默认）。Vision 尝试 OpenRouter → Nous → Codex。 | — |
-| `"openrouter"` | 强制 OpenRouter —— 路由到任何模型（Gemini、GPT-4o、Claude 等） | `OPENROUTER_API_KEY` |
-| `"nous"` | 强制 Nous Portal | `hermes auth` |
-| `"codex"` | 强制 Codex OAuth（ChatGPT 账户）。请显式设置 `model`（例如 `gpt-6-sol`）。 | `hermes model` → ChatGPT or Codex Subscription |
-| `"minimax-oauth"` | 强制 MiniMax OAuth（浏览器登录，无需 API 密钥）。辅助任务使用 MiniMax-M2.7-highspeed。 | `hermes model` → MiniMax (OAuth) |
-| `"xai-oauth"` | 强制 xAI Grok OAuth（SuperGrok 或 X Premium+ 订阅者的浏览器登录，无需 API 密钥）。相同的 OAuth token 涵盖聊天、TTS、图像、视频和转录。 | `hermes model` → xAI Grok OAuth (SuperGrok / Premium+) |
-| `"main"` | 使用您的活跃自定义/主端点。可以来自 `OPENAI_BASE_URL` + `OPENAI_API_KEY` 或通过 `hermes model` / `config.yaml` 保存的自定义端点。适用于 OpenAI、本地模型或任何 OpenAI 兼容 API。**仅限辅助任务 —— 对 `model.provider` 无效。** | 自定义端点凭据 + 基础 URL |
+| Provider          | 描述                                                                                                                                                                                                                           | 要求                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| `"auto"`          | 最佳可用（默认）。Vision 尝试 OpenRouter → Nous → Codex。                                                                                                                                                                      | —                                                      |
+| `"openrouter"`    | 强制 OpenRouter —— 路由到任何模型（Gemini、GPT-4o、Claude 等）                                                                                                                                                                 | `OPENROUTER_API_KEY`                                   |
+| `"nous"`          | 强制 Nous Portal                                                                                                                                                                                                               | `hermes auth`                                          |
+| `"codex"`         | 强制 Codex OAuth（ChatGPT 账户）。请显式设置 `model`（例如 `gpt-6-sol`）。                                                                                                                                                     | `hermes model` → ChatGPT or Codex Subscription         |
+| `"minimax-oauth"` | 强制 MiniMax OAuth（浏览器登录，无需 API 密钥）。辅助任务使用 MiniMax-M2.7-highspeed。                                                                                                                                         | `hermes model` → MiniMax (OAuth)                       |
+| `"xai-oauth"`     | 强制 xAI Grok OAuth（SuperGrok 或 X Premium+ 订阅者的浏览器登录，无需 API 密钥）。相同的 OAuth token 涵盖聊天、TTS、图像、视频和转录。                                                                                         | `hermes model` → xAI Grok OAuth (SuperGrok / Premium+) |
+| `"main"`          | 使用您的活跃自定义/主端点。可以来自 `OPENAI_BASE_URL` + `OPENAI_API_KEY` 或通过 `hermes model` / `config.yaml` 保存的自定义端点。适用于 OpenAI、本地模型或任何 OpenAI 兼容 API。**仅限辅助任务 —— 对 `model.provider` 无效。** | 自定义端点凭据 + 基础 URL                              |
 
 当您希望附带任务绕过默认路由器时，主 provider 目录中的直接 API 密钥 providers 也在这里工作。配置 `GMI_API_KEY` 后，`gmi` 有效：
 
@@ -1035,6 +1046,7 @@ auxiliary:
 ### 常见设置
 
 **使用直接自定义端点**（比 `provider: "main"` 对本地/自托管 API 更清晰）：
+
 ```yaml
 auxiliary:
   vision:
@@ -1046,6 +1058,7 @@ auxiliary:
 `base_url` 优先于 `provider`，因此这是将辅助任务路由到特定端点的最明确方式。对于直接端点覆盖，Hermes 使用配置的 `api_key`；它不会为该自定义端点重用 `OPENROUTER_API_KEY`。未设置时，只有当 `base_url` 与主端点的源（scheme、主机和端口）完全相同时，才会重用主模型的密钥。主端点是会话当前运行的端点（`/model` 切换后即为切换后的端点），并且只与它自己的密钥配对，绝不会使用另一个端点的密钥。`OPENAI_API_KEY` 是最后的回退，仅发送到 OpenAI 主机（`*.openai.com`、`*.openai.azure.com`）或与之配对的 `OPENAI_BASE_URL`；其他端点需要自己的 `api_key`。
 
 **使用 OpenAI API 密钥进行视觉：**
+
 ```yaml
 # 在 ~/.hermes/.env 中：
 # OPENAI_BASE_URL=https://api.openai.com/v1
@@ -1054,39 +1067,44 @@ auxiliary:
 auxiliary:
   vision:
     provider: "main"
-    model: "gpt-4o"       # 或 "gpt-4o-mini" 更便宜
+    model: "gpt-4o" # 或 "gpt-4o-mini" 更便宜
 ```
 
 **使用 OpenRouter 进行视觉**（路由到任何模型）：
+
 ```yaml
 auxiliary:
   vision:
     provider: "openrouter"
-    model: "openai/gpt-4o"      # 或 "google/gemini-2.5-flash" 等
+    model: "openai/gpt-4o" # 或 "google/gemini-2.5-flash" 等
 ```
 
 **使用 Codex OAuth**（ChatGPT Pro/Plus 账户 —— 无需 API 密钥）：
+
 ```yaml
 auxiliary:
   vision:
-    provider: "codex"     # 使用您的 ChatGPT OAuth token
-    model: "gpt-6-sol"    # Codex 路径没有隐式默认模型
+    provider: "codex" # 使用您的 ChatGPT OAuth token
+    model: "gpt-6-sol" # Codex 路径没有隐式默认模型
 ```
 
 **使用 MiniMax OAuth**（浏览器登录，无需 API 密钥）：
+
 ```yaml
 model:
   default: MiniMax-M2.7
   provider: minimax-oauth
   base_url: https://api.minimax.io/anthropic
 ```
+
 运行 `hermes model` 并选择 **MiniMax (OAuth)** 自动登录并设置此项。对于中国区域，基础 URL 将是 `https://api.minimaxi.com/anthropic`。完整演练请参阅 [MiniMax OAuth 指南](../guides/minimax-oauth.md)。
 
 **使用本地/自托管模型：**
+
 ```yaml
 auxiliary:
   vision:
-    provider: "main"      # 使用您的活跃自定义端点
+    provider: "main" # 使用您的活跃自定义端点
     model: "my-local-model"
 ```
 
@@ -1104,12 +1122,12 @@ auxiliary:
 
 辅助模型也可以通过环境变量配置。但是，`config.yaml` 是首选方法 —— 它更易于管理，并支持所有选项，包括 `base_url` 和 `api_key`。
 
-| 设置 | 环境变量 |
-|---------|---------------------|
+| 设置            | 环境变量                    |
+| --------------- | --------------------------- |
 | Vision provider | `AUXILIARY_VISION_PROVIDER` |
-| Vision 模型 | `AUXILIARY_VISION_MODEL` |
-| Vision 端点 | `AUXILIARY_VISION_BASE_URL` |
-| Vision API 密钥 | `AUXILIARY_VISION_API_KEY` |
+| Vision 模型     | `AUXILIARY_VISION_MODEL`    |
+| Vision 端点     | `AUXILIARY_VISION_BASE_URL` |
+| Vision API 密钥 | `AUXILIARY_VISION_API_KEY`  |
 
 压缩和回退模型设置仅限 config.yaml。（`AUXILIARY_WEB_EXTRACT_*` 变量已废弃 —— 网页提取不再使用辅助 LLM。）
 
@@ -1127,7 +1145,7 @@ auxiliary:
 
 ```yaml
 agent:
-  reasoning_effort: ""   # 空 = 中等。选项：none、minimal、low、medium、high、xhigh、max、ultra
+  reasoning_effort: "" # 空 = 中等。选项：none、minimal、low、medium、high、xhigh、max、ultra
 ```
 
 未设置时（默认），推理努力程度默认为"medium" —— 适合大多数任务的平衡级别。设置值会覆盖它 —— 更高的推理努力程度在复杂任务上提供更好的结果，但代价是更多 token 和延迟。
@@ -1148,15 +1166,15 @@ agent:
 
 ```yaml
 agent:
-  tool_use_enforcement: "auto"   # "auto" | true | false | ["model-substring", ...]
+  tool_use_enforcement: "auto" # "auto" | true | false | ["model-substring", ...]
 ```
 
-| 值 | 行为 |
-|-------|----------|
-| `"auto"`（默认） | 对匹配以下模型启用：`gpt`、`codex`、`gemini`、`gemma`、`grok`。对所有其他模型禁用（Claude、DeepSeek、Qwen 等）。 |
-| `true` | 始终启用，无论模型如何。如果您注意到当前模型描述操作而不是执行操作，请使用此选项。 |
-| `false` | 始终禁用，无论模型如何。 |
-| `["gpt", "codex", "qwen", "llama"]` | 仅当模型名称包含列出的子字符串之一时启用（不区分大小写）。 |
+| 值                                  | 行为                                                                                                             |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `"auto"`（默认）                    | 对匹配以下模型启用：`gpt`、`codex`、`gemini`、`gemma`、`grok`。对所有其他模型禁用（Claude、DeepSeek、Qwen 等）。 |
+| `true`                              | 始终启用，无论模型如何。如果您注意到当前模型描述操作而不是执行操作，请使用此选项。                               |
+| `false`                             | 始终禁用，无论模型如何。                                                                                         |
+| `["gpt", "codex", "qwen", "llama"]` | 仅当模型名称包含列出的子字符串之一时启用（不区分大小写）。                                                       |
 
 ### 注入的内容
 
@@ -1183,37 +1201,37 @@ agent:
 
 ```yaml
 tts:
-  provider: "edge"              # "edge" | "elevenlabs" | "openai" | "minimax" | "mistral" | "gemini" | "xai" | "neutts"
-  speed: 1.0                    # 全局速度倍数（所有 provider 的回退）
+  provider: "edge" # "edge" | "elevenlabs" | "openai" | "minimax" | "mistral" | "gemini" | "xai" | "neutts"
+  speed: 1.0 # 全局速度倍数（所有 provider 的回退）
   edge:
-    voice: "en-US-AriaNeural"   # 322 种声音，74 种语言
-    speed: 1.0                  # 速度倍数（转换为速率百分比，例如 1.5 → +50%）
+    voice: "en-US-AriaNeural" # 322 种声音，74 种语言
+    speed: 1.0 # 速度倍数（转换为速率百分比，例如 1.5 → +50%）
   elevenlabs:
     voice_id: "pNInz6obpgDQGcFmaJgB"
     model_id: "eleven_multilingual_v2"
   openai:
     model: "gpt-4o-mini-tts"
-    voice: "alloy"              # alloy、echo、fable、onyx、nova、shimmer
-    speed: 1.0                  # 速度倍数（API 限制为 0.25–4.0）
-    base_url: "https://api.openai.com/v1"  # 覆盖 OpenAI 兼容 TTS 端点
+    voice: "alloy" # alloy、echo、fable、onyx、nova、shimmer
+    speed: 1.0 # 速度倍数（API 限制为 0.25–4.0）
+    base_url: "https://api.openai.com/v1" # 覆盖 OpenAI 兼容 TTS 端点
   minimax:
-    speed: 1.0                  # 语音速度倍数
+    speed: 1.0 # 语音速度倍数
     # base_url: ""              # 可选：覆盖 OpenAI 兼容 TTS 端点
   mistral:
     model: "voxtral-mini-tts-2603"
-    voice_id: "c69964a6-ab8b-4f8a-9465-ec0925096ec8"  # Paul - Neutral（默认）
+    voice_id: "c69964a6-ab8b-4f8a-9465-ec0925096ec8" # Paul - Neutral（默认）
   gemini:
-    model: "gemini-2.5-flash-preview-tts"   # 或 gemini-2.5-pro-preview-tts
-    voice: "Kore"               # 30 种预置声音：Zephyr、Puck、Kore、Enceladus 等
+    model: "gemini-2.5-flash-preview-tts" # 或 gemini-2.5-pro-preview-tts
+    voice: "Kore" # 30 种预置声音：Zephyr、Puck、Kore、Enceladus 等
   xai:
-    voice_id: "eve"             # xAI TTS 声音
-    language: "en"              # ISO 639-1
+    voice_id: "eve" # xAI TTS 声音
+    language: "en" # ISO 639-1
     sample_rate: 24000
-    bit_rate: 128000            # MP3 比特率
+    bit_rate: 128000 # MP3 比特率
     # base_url: "https://api.x.ai/v1"
   neutts:
-    ref_audio: ''
-    ref_text: ''
+    ref_audio: ""
+    ref_text: ""
     model: neuphonic/neutts-air-q4-gguf
     device: cpu
 ```
@@ -1226,25 +1244,25 @@ tts:
 
 ```yaml
 display:
-  tool_progress: all      # off | new | all | verbose
-  tool_progress_command: false  # 在消息 gateway 中启用 /verbose 斜杠命令
-  platforms: {}           # 每平台显示覆盖（见下文）
-  interim_assistant_messages: true  # Gateway：将自然的轮次中 assistant 更新作为单独消息发送
-  skin: default           # 内置或自定义 CLI 皮肤（参阅 user-guide/features/skins）
-  personality: "kawaii"  # 旧版外观字段，仍在某些摘要中显示
-  compact: false          # 紧凑输出模式（减少空白）
-  resume_display: full    # full（恢复时显示之前的消息）| minimal（仅单行）
+  tool_progress: all # off | new | all | verbose
+  tool_progress_command: false # 在消息 gateway 中启用 /verbose 斜杠命令
+  platforms: {} # 每平台显示覆盖（见下文）
+  interim_assistant_messages: true # Gateway：将自然的轮次中 assistant 更新作为单独消息发送
+  skin: default # 内置或自定义 CLI 皮肤（参阅 user-guide/features/skins）
+  personality: "kawaii" # 旧版外观字段，仍在某些摘要中显示
+  compact: false # 紧凑输出模式（减少空白）
+  resume_display: full # full（恢复时显示之前的消息）| minimal（仅单行）
   bell_on_complete: false # 当 agent 完成时播放终端铃声（适合长任务）
-  show_reasoning: false   # 在每次响应上方显示模型推理/思考（用 /reasoning show|hide 切换）
-  streaming: false        # 将 token 实时流式传输到终端
-  show_cost: false        # 在 CLI 状态栏中显示估计 $ 成本
-  timestamps: false       # 为 true 时，在 CLI/TUI 记录中为用户和 assistant 标签添加 [HH:MM] 时间戳前缀
-  tool_preview_length: 0  # 工具调用预览的最大字符数（0 = 无限制，显示完整路径/命令）
-  runtime_footer:         # Gateway：在最终回复中附加运行时上下文页脚
+  show_reasoning: false # 在每次响应上方显示模型推理/思考（用 /reasoning show|hide 切换）
+  streaming: false # 将 token 实时流式传输到终端
+  show_cost: false # 在 CLI 状态栏中显示估计 $ 成本
+  timestamps: false # 为 true 时，在 CLI/TUI 记录中为用户和 assistant 标签添加 [HH:MM] 时间戳前缀
+  tool_preview_length: 0 # 工具调用预览的最大字符数（0 = 无限制，显示完整路径/命令）
+  runtime_footer: # Gateway：在最终回复中附加运行时上下文页脚
     enabled: false
     fields: ["model", "context_pct", "cwd"]
-  file_mutation_verifier: true    # 当本轮 write_file/patch 调用失败时附加建议性页脚
-  language: en            # 静态消息的 UI 语言（审批提示、部分 gateway 回复）。en | zh | zh-hant | ja | de | es | fr | tr | uk | af | ko | it | ga | pt | ru | hu
+  file_mutation_verifier: true # 当本轮 write_file/patch 调用失败时附加建议性页脚
+  language: en # 静态消息的 UI 语言（审批提示、部分 gateway 回复）。en | zh | zh-hant | ja | de | es | fr | tr | uk | af | ko | it | ga | pt | ru | hu
 ```
 
 ### 文件变更验证器
@@ -1272,15 +1290,15 @@ display:
 
 ```yaml
 display:
-  language: zh   # CLI 审批提示以中文显示
+  language: zh # CLI 审批提示以中文显示
 ```
 
-| 模式 | 您看到的内容 |
-|------|-------------|
-| `off` | 静默 —— 仅最终响应 |
-| `new` | 仅在工具更改时显示工具指示器 |
-| `all` | 每次工具调用附带简短预览（默认） |
-| `verbose` | 完整参数、结果和调试日志 |
+| 模式      | 您看到的内容                     |
+| --------- | -------------------------------- |
+| `off`     | 静默 —— 仅最终响应               |
+| `new`     | 仅在工具更改时显示工具指示器     |
+| `all`     | 每次工具调用附带简短预览（默认） |
+| `verbose` | 完整参数、结果和调试日志         |
 
 在 CLI 中，使用 `/verbose` 循环切换这些模式。要在消息平台（Telegram、Discord、Slack 等）中使用 `/verbose`，请在上方的 `display` 部分设置 `tool_progress_command: true`。该命令将循环切换模式并保存到配置。
 
@@ -1292,7 +1310,7 @@ display:
 display:
   runtime_footer:
     enabled: true
-    fields: ["model", "context_pct", "cwd"]   # 支持字段：model、context_pct、cwd
+    fields: ["model", "context_pct", "cwd"] # 支持字段：model、context_pct、cwd
 ```
 
 `/footer` 斜杠命令在任何会话中运行时切换此功能。
@@ -1311,14 +1329,14 @@ display:
 
 ```yaml
 display:
-  tool_progress: all          # 全局默认
+  tool_progress: all # 全局默认
   platforms:
     signal:
-      tool_progress: 'off'    # 在 Signal 上静默进度
+      tool_progress: "off" # 在 Signal 上静默进度
     telegram:
-      tool_progress: verbose  # 在 Telegram 上详细进度
+      tool_progress: verbose # 在 Telegram 上详细进度
     slack:
-      tool_progress: 'off'    # 在共享 Slack 工作区中保持安静
+      tool_progress: "off" # 在共享 Slack 工作区中保持安静
 ```
 
 没有覆盖的平台回退到全局 `tool_progress` 值。有效平台键：`telegram`、`discord`、`slack`、`signal`、`whatsapp`、`matrix`、`mattermost`、`email`、`sms`、`dingtalk`、`feishu`、`wecom`、`weixin`、`bluebubbles`、`qqbot`，以及任意插件平台的名称（例如 Home Assistant 插件的 `homeassistant`）。旧版 `display.tool_progress_overrides` 键仍可加载以向后兼容，但已弃用，并在首次加载时迁移到 `display.platforms`。
@@ -1329,18 +1347,18 @@ display:
 
 ```yaml
 privacy:
-  redact_pii: false  # 从 LLM 上下文中删除 PII（仅限 gateway）
+  redact_pii: false # 从 LLM 上下文中删除 PII（仅限 gateway）
 ```
 
 当 `redact_pii` 为 `true` 时，gateway 在将系统提示词发送到受支持平台上的 LLM 之前，会从中删除个人身份信息：
 
-| 字段 | 处理方式 |
-|-------|-----------|
-| 电话号码（WhatsApp/Signal 上的用户 ID） | 哈希为 `user_<12-char-sha256>` |
-| 用户 ID | 哈希为 `user_<12-char-sha256>` |
-| 聊天 ID | 数字部分哈希，保留平台前缀（`telegram:<hash>`） |
-| 主频道 ID | 数字部分哈希 |
-| 用户名/昵称 | **不受影响**（用户选择的，公开可见） |
+| 字段                                    | 处理方式                                        |
+| --------------------------------------- | ----------------------------------------------- |
+| 电话号码（WhatsApp/Signal 上的用户 ID） | 哈希为 `user_<12-char-sha256>`                  |
+| 用户 ID                                 | 哈希为 `user_<12-char-sha256>`                  |
+| 聊天 ID                                 | 数字部分哈希，保留平台前缀（`telegram:<hash>`） |
+| 主频道 ID                               | 数字部分哈希                                    |
+| 用户名/昵称                             | **不受影响**（用户选择的，公开可见）            |
 
 **平台支持：** 删除适用于 WhatsApp、Signal 和 Telegram。Discord 和 Slack 被排除，因为它们的提及系统（`<@user_id>`）需要 LLM 上下文中的真实 ID。
 
@@ -1350,11 +1368,11 @@ privacy:
 
 ```yaml
 stt:
-  provider: "local"            # "local" | "groq" | "openai" | "mistral"
+  provider: "local" # "local" | "groq" | "openai" | "mistral"
   local:
-    model: "base"              # tiny、base、small、medium、large-v3
+    model: "base" # tiny、base、small、medium、large-v3
   openai:
-    model: "whisper-1"         # whisper-1 | gpt-4o-mini-transcribe | gpt-4o-transcribe | gpt-transcribe
+    model: "whisper-1" # whisper-1 | gpt-4o-mini-transcribe | gpt-4o-transcribe | gpt-transcribe
   # model: "whisper-1"         # 旧版回退键仍受支持
 ```
 
@@ -1379,14 +1397,14 @@ STT_OPENAI_BASE_URL=https://api.openai.com/v1
 
 ```yaml
 voice:
-  record_key: "ctrl+b"         # CLI 内的按键通话键
-  max_recording_seconds: 120    # 长录音的硬停止
-  auto_tts: false               # /voice on 时自动启用口语回复
-  concise_responses: true       # 回复会被朗读的轮次使用简短、适合口语的回复
-  instructions: ""              # 你自己为每次语音对话写的指令（语音轮次 + GPT-Live）
-  beep_enabled: true            # 在 CLI 语音模式中播放录音开始/停止提示音
-  silence_threshold: 200        # 语音检测的 RMS 阈值
-  silence_duration: 3.0         # 自动停止前的静默秒数
+  record_key: "ctrl+b" # CLI 内的按键通话键
+  max_recording_seconds: 120 # 长录音的硬停止
+  auto_tts: false # /voice on 时自动启用口语回复
+  concise_responses: true # 回复会被朗读的轮次使用简短、适合口语的回复
+  instructions: "" # 你自己为每次语音对话写的指令（语音轮次 + GPT-Live）
+  beep_enabled: true # 在 CLI 语音模式中播放录音开始/停止提示音
+  silence_threshold: 200 # 语音检测的 RMS 阈值
+  silence_duration: 3.0 # 自动停止前的静默秒数
 ```
 
 在 CLI 中使用 `/voice on` 启用麦克风模式，使用 `record_key` 开始/停止录音，使用 `/voice tts` 切换口语回复。将 `concise_responses` 设为 `false` 可让口述像键入一样处理：Hermes 不再在回复会被朗读的轮次（CLI/TUI/Desktop 语音、消息平台的 `/voice` 模式）上附加简短口语回复说明。`voice.instructions` 是你自己为每次语音对话写的指令。这不会改变转录语言、TTS、工具或持久会话历史。端到端设置和平台特定行为请参阅[语音模式](./features/voice-mode.md)。
@@ -1399,8 +1417,8 @@ voice:
 
 ```yaml
 display:
-  streaming: true         # 实时将 token 流式传输到终端
-  show_reasoning: true    # 同时流式传输推理/思考 token（可选）
+  streaming: true # 实时将 token 流式传输到终端
+  show_reasoning: true # 同时流式传输推理/思考 token（可选）
 ```
 
 启用后，响应在流式传输框内逐 token 出现。工具调用仍然静默捕获。如果 provider 不支持流式传输，它会自动回退到正常显示。
@@ -1409,12 +1427,12 @@ display:
 
 ```yaml
 streaming:
-  enabled: true           # 启用渐进式消息编辑
-  transport: edit         # "edit"（渐进式消息编辑）或 "off"
-  edit_interval: 0.3      # 消息编辑之间的秒数
-  buffer_threshold: 40    # 强制编辑刷新前的字符数
-  cursor: " ▉"            # 流式传输期间显示的光标
-  fresh_final_after_seconds: 0    # 预览超过此时间时选择发送新的最终消息（Telegram）
+  enabled: true # 启用渐进式消息编辑
+  transport: edit # "edit"（渐进式消息编辑）或 "off"
+  edit_interval: 0.3 # 消息编辑之间的秒数
+  buffer_threshold: 40 # 强制编辑刷新前的字符数
+  cursor: " ▉" # 流式传输期间显示的光标
+  fresh_final_after_seconds: 0 # 预览超过此时间时选择发送新的最终消息（Telegram）
 ```
 
 启用后，bot 在第一个 token 时发送消息，然后随着更多 token 到来渐进式编辑它。不支持消息编辑的平台（Signal、Email、Home Assistant）在第一次尝试时自动检测 —— 该会话的流式传输被优雅地禁用，不会产生大量消息。
@@ -1434,7 +1452,7 @@ streaming:
 控制共享聊天是每个房间保持一个对话还是每个参与者一个对话：
 
 ```yaml
-group_sessions_per_user: true  # true = 群组/频道中每用户隔离，false = 每个聊天一个共享会话
+group_sessions_per_user: true # true = 群组/频道中每用户隔离，false = 每个聊天一个共享会话
 ```
 
 - `true` 是默认和推荐设置。在 Discord 频道、Telegram 群组、Slack 频道和类似共享上下文中，当平台提供用户 ID 时，每个发送者获得自己的会话。
@@ -1498,9 +1516,9 @@ quick_commands:
 
 ```yaml
 human_delay:
-  mode: "off"                  # off | natural | custom
-  min_ms: 800                  # 最小延迟（自定义模式）
-  max_ms: 2500                 # 最大延迟（自定义模式）
+  mode: "off" # off | natural | custom
+  min_ms: 800 # 最小延迟（自定义模式）
+  max_ms: 2500 # 最大延迟（自定义模式）
 ```
 
 ## 代码执行
@@ -1509,9 +1527,9 @@ human_delay:
 
 ```yaml
 code_execution:
-  mode: project                # project（默认）| strict
-  timeout: 300                 # 最大执行时间（秒）
-  max_tool_calls: 50           # 代码执行中的最大工具调用次数
+  mode: project # project（默认）| strict
+  timeout: 300 # 最大执行时间（秒）
+  max_tool_calls: 50 # 代码执行中的最大工具调用次数
 ```
 
 **`mode`** 控制脚本的工作目录和 Python 解释器：
@@ -1527,20 +1545,20 @@ code_execution:
 
 ```yaml
 web:
-  backend: firecrawl    # firecrawl | searxng | parallel | tavily | exa
+  backend: firecrawl # firecrawl | searxng | parallel | tavily | exa
 
   # 或使用每功能键混合 provider（例如免费搜索 + 付费提取）：
   search_backend: "searxng"
   extract_backend: "firecrawl"
 ```
 
-| 后端 | 环境变量 | 搜索 | 提取 |
-|---------|---------|--------|---------|
-| **Firecrawl**（默认） | `FIRECRAWL_API_KEY` | ✔ | ✔ |
-| **SearXNG** | `SEARXNG_URL` | ✔ | — |
-| **Parallel** | `PARALLEL_API_KEY` | ✔ | ✔ |
-| **Tavily** | `TAVILY_API_KEY` | ✔ | ✔ |
-| **Exa** | `EXA_API_KEY` | ✔ | ✔ |
+| 后端                  | 环境变量            | 搜索 | 提取 |
+| --------------------- | ------------------- | ---- | ---- |
+| **Firecrawl**（默认） | `FIRECRAWL_API_KEY` | ✔    | ✔    |
+| **SearXNG**           | `SEARXNG_URL`       | ✔    | —    |
+| **Parallel**          | `PARALLEL_API_KEY`  | ✔    | ✔    |
+| **Tavily**            | `TAVILY_API_KEY`    | ✔    | ✔    |
+| **Exa**               | `EXA_API_KEY`       | ✔    | ✔    |
 
 **后端选择：** 如果未设置 `web.backend`，后端从可用的 API 密钥自动检测。如果仅设置了 `SEARXNG_URL`，使用 SearXNG。如果仅设置了 `EXA_API_KEY`，使用 Exa。如果仅设置了 `TAVILY_API_KEY`，使用 Tavily。如果仅设置了 `PARALLEL_API_KEY`，使用 Parallel。否则 Firecrawl 是默认值。
 
@@ -1558,25 +1576,25 @@ web:
 
 ```yaml
 browser:
-  inactivity_timeout: 120        # 关闭空闲浏览器前的秒数
-  command_timeout: 30            # Chromium 启动超时下限（秒）
-  headed: false                  # true = 显示 Chromium 窗口（本地）；轮次之间保持浏览器打开
-  engine: auto                   # auto（Chromium）| lightpanda（"chrome" 视为 auto）
+  inactivity_timeout: 120 # 关闭空闲浏览器前的秒数
+  command_timeout: 30 # Chromium 启动超时下限（秒）
+  headed: false # true = 显示 Chromium 窗口（本地）；轮次之间保持浏览器打开
+  engine: auto # auto（Chromium）| lightpanda（"chrome" 视为 auto）
   # Hermes 启动的本地 Chromium
-  executable_path: ""            # 覆盖 Chromium 程序；"" = 打包的 Chromium
-  user_data_dir: ""              # 所有会话共享的持久 profile；"" = 每个会话使用全新 profile
-  chromium_args: []              # 额外的 Chromium 命令行参数，例如 ["--lang=de-DE"]
+  executable_path: "" # 覆盖 Chromium 程序；"" = 打包的 Chromium
+  user_data_dir: "" # 所有会话共享的持久 profile；"" = 每个会话使用全新 profile
+  chromium_args: [] # 额外的 Chromium 命令行参数，例如 ["--lang=de-DE"]
   # 云端浏览器选择（由 `hermes tools` → Browser Automation 写入）
-  cloud_provider: local          # local | browserbase | browser-use | firecrawl | nous | <提供商插件>；未设置 = 根据凭据自动检测
-  auto_local_for_private_urls: true  # 使用云端提供商时，在本地 Chromium 中打开 LAN/localhost URL
-  allow_private_urls: false      # 允许私有/内部地址（localhost、192.168.x.x 等）
+  cloud_provider: local # local | browserbase | browser-use | firecrawl | nous | <提供商插件>；未设置 = 根据凭据自动检测
+  auto_local_for_private_urls: true # 使用云端提供商时，在本地 Chromium 中打开 LAN/localhost URL
+  allow_private_urls: false # 允许私有/内部地址（localhost、192.168.x.x 等）
   # 可选 CDP 覆盖 —— 设置后，浏览器工具附加到您自己的
   # Chromium 系浏览器（与 /browser connect 相同），而不是自行启动。
   cdp_url: ""
-  use_real_profile: false        # 在您真实浏览器 profile 的托管副本上浏览（需主动开启）
+  use_real_profile: false # 在您真实浏览器 profile 的托管副本上浏览（需主动开启）
   # 对话框监督器 —— 如何处理原生 JS 对话框（alert / confirm / prompt / beforeunload）
-  dialog_policy: must_respond    # must_respond | auto_dismiss | auto_accept
-  dialog_timeout_s: 300          # must_respond 下的安全自动关闭（秒）
+  dialog_policy: must_respond # must_respond | auto_dismiss | auto_accept
+  dialog_timeout_s: 300 # must_respond 下的安全自动关闭（秒）
 ```
 
 **可执行文件解析顺序。** Hermes 启动它找到的第一个 Chromium：`browser.executable_path` → Hermes 包管理器安装的 Chromium（`hermes pm install chromium`）→ `/etc/hermes/chromium-executable-path`（官方 Docker 镜像）→ `PATH` 上的系统 `chromium` / `chromium-browser`（Termux 以及没有打包构建的平台）。都找不到时，浏览器工具会给出提示，而不是静默失败。
@@ -1598,7 +1616,7 @@ browser:
 使用 IANA 时区字符串覆盖服务器本地时区。影响日志中的时间戳、cron 调度和系统提示词时间注入。
 
 ```yaml
-timezone: "America/New_York"   # IANA 时区（默认："" = 服务器本地时间）
+timezone: "America/New_York" # IANA 时区（默认："" = 服务器本地时间）
 ```
 
 支持的值：任何 IANA 时区标识符（例如 `America/New_York`、`Europe/London`、`Asia/Kolkata`、`UTC`）。留空或省略以使用服务器本地时间。
@@ -1611,9 +1629,9 @@ timezone: "America/New_York"   # IANA 时区（默认："" = 服务器本地时�
 
 ```yaml
 discord:
-  require_mention: true          # 在服务器频道中需要 @提及才能响应
-  free_response_channels: ""     # 逗号分隔的频道 ID，bot 在这些频道无需 @提及即可响应
-  auto_thread: true              # 在频道中 @提及时自动创建线程
+  require_mention: true # 在服务器频道中需要 @提及才能响应
+  free_response_channels: "" # 逗号分隔的频道 ID，bot 在这些频道无需 @提及即可响应
+  auto_thread: true # 在频道中 @提及时自动创建线程
 ```
 
 - `require_mention` —— 为 `true`（默认）时，bot 仅在服务器频道中被 `@BotName` 提及时响应。DM 始终无需提及即可工作。
@@ -1626,8 +1644,8 @@ discord:
 
 ```yaml
 security:
-  redact_secrets: false          # 在工具输出和日志中脱敏 API 密钥模式（默认关闭）
-  website_blocklist:             # 参见下方网站黑名单部分
+  redact_secrets: false # 在工具输出和日志中脱敏 API 密钥模式（默认关闭）
+  website_blocklist: # 参见下方网站黑名单部分
     enabled: false
     domains: []
     shared_files: []
@@ -1644,18 +1662,19 @@ security:
 ```yaml
 security:
   website_blocklist:
-    enabled: false               # 启用 URL 阻止（默认：false）
-    domains:                     # 被阻止的域名模式列表
+    enabled: false # 启用 URL 阻止（默认：false）
+    domains: # 被阻止的域名模式列表
       - "*.internal.company.com"
       - "admin.example.com"
       - "*.local"
-    shared_files:                # 从外部文件加载额外规则
+    shared_files: # 从外部文件加载额外规则
       - "/etc/hermes/blocked-sites.txt"
 ```
 
 启用后，任何匹配被阻止域名模式的 URL 在 web 或浏览器工具执行之前都会被拒绝。这适用于 `web_search`、`web_extract`、浏览器导航以及任何访问 URL 的工具。
 
 域名规则支持：
+
 - 精确域名：`admin.example.com`
 - 通配符子域名：`*.internal.company.com`（阻止所有子域名）
 - TLD 通配符：`*.local`
@@ -1670,14 +1689,14 @@ security:
 
 ```yaml
 approvals:
-  mode: smart   # smart | manual | off
+  mode: smart # smart | manual | off
 ```
 
-| 模式 | 行为 |
-|------|----------|
+| 模式            | 行为                                                                                                                        |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `smart`（默认） | 使用辅助 LLM 评估被标记的命令是否真正危险。低风险命令仅对当前命令自动批准，真正危险的命令自动拒绝，不确定的情况升级给用户。 |
-| `manual` | 在执行任何被标记的命令之前提示用户。在 CLI 中显示交互式审批对话框。在消息中排队待处理的审批请求。 |
-| `off` | 跳过所有审批检查。等同于 `HERMES_YOLO_MODE=true`。**谨慎使用。** |
+| `manual`        | 在执行任何被标记的命令之前提示用户。在 CLI 中显示交互式审批对话框。在消息中排队待处理的审批请求。                           |
+| `off`           | 跳过所有审批检查。等同于 `HERMES_YOLO_MODE=true`。**谨慎使用。**                                                            |
 
 智能模式对于减少审批疲劳特别有用 —— 它让 agent 在安全操作上更自主地工作，同时仍然捕获真正破坏性的命令。
 
@@ -1691,10 +1710,9 @@ approvals:
 
 ```yaml
 checkpoints:
-  enabled: false                 # 启用自动检查点（也可：hermes chat --checkpoints）。默认：false（选择加入）。
-  max_snapshots: 20              # 每个目录保留的最大检查点数（默认：20）
+  enabled: false # 启用自动检查点（也可：hermes chat --checkpoints）。默认：false（选择加入）。
+  max_snapshots: 20 # 每个目录保留的最大检查点数（默认：20）
 ```
-
 
 ## 委托
 
@@ -1707,9 +1725,9 @@ delegation:
   # base_url: "http://localhost:1234/v1"    # 直接 OpenAI 兼容端点（优先于 provider）
   # api_key: "local-key"                    # base_url 的 API 密钥（回退到 OPENAI_API_KEY）
   # api_mode: ""                            # base_url 的线路协议："chat_completions"、"codex_responses" 或 "anthropic_messages"。空 = 从 URL 自动检测（例如 /anthropic 后缀 → anthropic_messages）。对启发式无法检测的非标准端点显式设置。
-  max_concurrent_children: 10               # 每批并行子 agent 数（下限 1，无上限）。
-  max_spawn_depth: 1                        # 委托树深度上限（1-3，截断）。1 = 扁平（默认）：父级生成无法委托的叶子。2 = 编排器子级可以生成叶子孙级。3 = 三级。
-  orchestrator_enabled: true                # 全局终止开关。为 false 时，role="orchestrator" 被忽略，每个子级无论 max_spawn_depth 如何都被强制为叶子。
+  max_concurrent_children: 10 # 每批并行子 agent 数（下限 1，无上限）。
+  max_spawn_depth: 1 # 委托树深度上限（1-3，截断）。1 = 扁平（默认）：父级生成无法委托的叶子。2 = 编排器子级可以生成叶子孙级。3 = 三级。
+  orchestrator_enabled: true # 全局终止开关。为 false 时，role="orchestrator" 被忽略，每个子级无论 max_spawn_depth 如何都被强制为叶子。
 ```
 
 **子 agent provider:model 覆盖：** 默认情况下，子 agent 继承父 agent 的 provider 和模型。设置 `delegation.provider` 和 `delegation.model` 将子 agent 路由到不同的 provider:model 对 —— 例如，在您的主 agent 运行昂贵推理模型时，为范围较窄的子任务使用便宜/快速的模型。
@@ -1730,21 +1748,21 @@ delegation:
 
 ```yaml
 clarify:
-  timeout: 120                 # 等待用户澄清响应的秒数
+  timeout: 120 # 等待用户澄清响应的秒数
 ```
 
 ## 上下文文件（SOUL.md、AGENTS.md）
 
 Hermes 使用两种不同的上下文范围：
 
-| 文件 | 用途 | 范围 |
-|------|---------|-------|
-| `SOUL.md` | **主要 agent 身份** —— 定义 agent 是谁（系统提示词第 #1 槽位） | `~/.hermes/SOUL.md` 或 `$HERMES_HOME/SOUL.md` |
-| `.hermes.md` / `HERMES.md` | 项目特定指令（最高优先级） | 向上走到 git 根目录 |
-| `AGENTS.md` | 项目特定指令、编码规范 | 递归目录遍历 |
-| `CLAUDE.md` | Claude Code 上下文文件（也会检测） | 仅工作目录 |
-| `.cursorrules` | Cursor IDE 规则（也会检测） | 仅工作目录 |
-| `.cursor/rules/*.mdc` | Cursor 规则文件（也会检测） | 仅工作目录 |
+| 文件                       | 用途                                                           | 范围                                          |
+| -------------------------- | -------------------------------------------------------------- | --------------------------------------------- |
+| `SOUL.md`                  | **主要 agent 身份** —— 定义 agent 是谁（系统提示词第 #1 槽位） | `~/.hermes/SOUL.md` 或 `$HERMES_HOME/SOUL.md` |
+| `.hermes.md` / `HERMES.md` | 项目特定指令（最高优先级）                                     | 向上走到 git 根目录                           |
+| `AGENTS.md`                | 项目特定指令、编码规范                                         | 递归目录遍历                                  |
+| `CLAUDE.md`                | Claude Code 上下文文件（也会检测）                             | 仅工作目录                                    |
+| `.cursorrules`             | Cursor IDE 规则（也会检测）                                    | 仅工作目录                                    |
+| `.cursor/rules/*.mdc`      | Cursor 规则文件（也会检测）                                    | 仅工作目录                                    |
 
 - **SOUL.md** 是 agent 的主要身份。它占据系统提示词的第 #1 槽位，完全替换内置的默认身份。编辑它以完全自定义 agent 是谁。
 - 如果 SOUL.md 缺失、为空或无法加载，Hermes 回退到内置默认身份。
@@ -1754,18 +1772,20 @@ Hermes 使用两种不同的上下文范围：
 - 所有加载的上下文文件上限为 20,000 字符，并进行智能截断。
 
 另请参阅：
+
 - [个性与 SOUL.md](./features/personality.md)
 - [上下文文件](./features/context-files.md)
 
 ## 工作目录
 
-| 上下文 | 默认值 |
-|---------|---------|
-| **CLI（`hermes`）** | 运行命令的当前目录 |
-| **消息 gateway** | 主目录 `~`（用 `MESSAGING_CWD` 覆盖） |
-| **Docker / Singularity / Modal / SSH** | 容器或远程机器内用户的主目录 |
+| 上下文                                 | 默认值                                |
+| -------------------------------------- | ------------------------------------- |
+| **CLI（`hermes`）**                    | 运行命令的当前目录                    |
+| **消息 gateway**                       | 主目录 `~`（用 `MESSAGING_CWD` 覆盖） |
+| **Docker / Singularity / Modal / SSH** | 容器或远程机器内用户的主目录          |
 
 覆盖工作目录：
+
 ```bash
 # 在 ~/.hermes/.env 或 ~/.hermes/config.yaml 中：
 MESSAGING_CWD=/home/myuser/projects    # Gateway 会话

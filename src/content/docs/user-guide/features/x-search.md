@@ -15,10 +15,10 @@ sidebar_position: 7
 
 满足以下**任一** xAI 凭据路径时，`x_search` 即会注册：
 
-| 凭据 | 来源 | 配置方式 |
-|------|------|---------|
+| 凭据                                     | 来源                                    | 配置方式                                                                                                     |
+| ---------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | **SuperGrok / X Premium+ OAuth**（推荐） | 在 `accounts.x.ai` 浏览器登录，自动刷新 | `hermes auth add xai-oauth` — 参见 [xAI Grok OAuth (SuperGrok / X Premium+)](../../guides/xai-grok-oauth.md) |
-| **`XAI_API_KEY`** | 付费 xAI API 密钥 | 在 `~/.hermes/.env` 中设置 |
+| **`XAI_API_KEY`**                        | 付费 xAI API 密钥                       | 在 `~/.hermes/.env` 中设置                                                                                   |
 
 两者使用相同的 endpoint 和相同的请求体，区别仅在于 bearer token。**当两者同时配置时，SuperGrok OAuth 优先**，x_search 将消耗你的订阅配额而非付费 API 用量。
 
@@ -70,15 +70,15 @@ Responses API。不支持可配置推理的模型应留空。无效值会在发�
 
 agent 调用 `x_search` 时使用以下参数：
 
-| 参数 | 类型 | 说明 |
-|------|------|------|
-| `query` | string（必填） | 在 X 上要查找的内容。 |
-| `allowed_x_handles` | string 数组 | 可选，**仅**包含指定账号的列表（最多 10 个）。前缀 `@` 会被自动去除。 |
-| `excluded_x_handles` | string 数组 | 可选，要排除的账号列表（最多 10 个）。与 `allowed_x_handles` 互斥。 |
-| `from_date` | string | 可选，`YYYY-MM-DD` 格式的起始日期。 |
-| `to_date` | string | 可选，`YYYY-MM-DD` 格式的结束日期。 |
-| `enable_image_understanding` | boolean | 让 xAI 分析匹配帖子中附带的图片。 |
-| `enable_video_understanding` | boolean | 让 xAI 分析匹配帖子中附带的视频。 |
+| 参数                         | 类型           | 说明                                                                  |
+| ---------------------------- | -------------- | --------------------------------------------------------------------- |
+| `query`                      | string（必填） | 在 X 上要查找的内容。                                                 |
+| `allowed_x_handles`          | string 数组    | 可选，**仅**包含指定账号的列表（最多 10 个）。前缀 `@` 会被自动去除。 |
+| `excluded_x_handles`         | string 数组    | 可选，要排除的账号列表（最多 10 个）。与 `allowed_x_handles` 互斥。   |
+| `from_date`                  | string         | 可选，`YYYY-MM-DD` 格式的起始日期。                                   |
+| `to_date`                    | string         | 可选，`YYYY-MM-DD` 格式的结束日期。                                   |
+| `enable_image_understanding` | boolean        | 让 xAI 分析匹配帖子中附带的图片。                                     |
+| `enable_video_understanding` | boolean        | 让 xAI 分析匹配帖子中附带的视频。                                     |
 
 工具返回的 JSON 包含：
 

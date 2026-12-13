@@ -32,17 +32,17 @@ Hermes Kanban 拥有生命周期的真实状态——`ready` → `running` → `
 
 对于 Hermes 智能体通道，调度器的 `_default_spawn` 会在任务固定的工作区内运行 `hermes -p <assignee> chat -q <prompt>`（或当 `hermes` shim 不在 `$PATH` 时使用等效的模块形式），并设置以下环境变量：
 
-| 变量 | 携带内容 |
-|---|---|
-| `HERMES_KANBAN_TASK` | worker 正在操作的任务 id |
-| `HERMES_KANBAN_DB` | 每个看板 SQLite 文件的绝对路径 |
-| `HERMES_KANBAN_BOARD` | 看板 slug |
-| `HERMES_KANBAN_WORKSPACES_ROOT` | 看板工作区树的根目录 |
-| `HERMES_KANBAN_WORKSPACE` | *本*任务工作区的绝对路径 |
-| `HERMES_KANBAN_RUN_ID` | 当前运行的 id（用于生命周期门控） |
-| `HERMES_KANBAN_CLAIM_LOCK` | claim 锁字符串（`<host>:<pid>:<uuid>`） |
-| `HERMES_PROFILE` | worker 自身的智能体名称（用于 `kanban_comment` 作者归因） |
-| `HERMES_TENANT` | 租户命名空间（如果任务有的话） |
+| 变量                            | 携带内容                                                  |
+| ------------------------------- | --------------------------------------------------------- |
+| `HERMES_KANBAN_TASK`            | worker 正在操作的任务 id                                  |
+| `HERMES_KANBAN_DB`              | 每个看板 SQLite 文件的绝对路径                            |
+| `HERMES_KANBAN_BOARD`           | 看板 slug                                                 |
+| `HERMES_KANBAN_WORKSPACES_ROOT` | 看板工作区树的根目录                                      |
+| `HERMES_KANBAN_WORKSPACE`       | *本*任务工作区的绝对路径                                  |
+| `HERMES_KANBAN_RUN_ID`          | 当前运行的 id（用于生命周期门控）                         |
+| `HERMES_KANBAN_CLAIM_LOCK`      | claim 锁字符串（`<host>:<pid>:<uuid>`）                   |
+| `HERMES_PROFILE`                | worker 自身的智能体名称（用于 `kanban_comment` 作者归因） |
+| `HERMES_TENANT`                 | 租户命名空间（如果任务有的话）                            |
 
 对于非 Hermes 通道（通过插件注册），插件提供自己的 `spawn_fn` 可调用对象，接收 `task`、`workspace` 和 `board`，并返回可选的 pid 用于崩溃检测。
 
