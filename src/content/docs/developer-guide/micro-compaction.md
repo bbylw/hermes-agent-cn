@@ -1,187 +1,94 @@
 ---
-title: "Micro-compaction"
-description: "How micro-compaction amortizes context compression cost: triggers, tail sizing, the cached-prefix trade-off"
+title: "微压缩"
+description: "微压缩如何分摊上下文压缩成本：触发时机、尾部容量控制与缓存前缀的权衡"
 ---
 
-# Micro-compaction
+# 微压缩
 
-**A way to amortize the cost of compression.**
+**一种分摊压缩成本的方式。**
 
-Long conversations eventually outgrow the model's context window, and something
-has to be thrown away or summarized. Hermes has always done this in one batch:
-when the transcript crosses a threshold, the session stops, a large chunk of the
-middle is summarized in a single call, and the conversation resumes. That works,
-but the whole bill comes due at once — one visible pause, one big summarization
-request, at whatever moment you happened to cross the line.
+长对话最终都会超出模型的上下文窗口限制，因此必须丢弃或摘要一部分历史内容。Hermes 过去一直采用一次性批量处理的方式：当对话记录超过阈值时，会话暂停，在单次调用中将中间的一大段内容摘要压缩，然后再恢复对话。这种方式行得通，但所有成本会在同一时刻集中结算——无论你恰好在何时触及那条线，都会经历一次明显的卡顿和一次庞大的摘要请求。
 
-Micro-compaction pays the same bill in instalments. After each completed turn,
-Hermes folds the single oldest un-absorbed exchange into a running summary. The
-work is the same work; it just happens continuously, a piece at a time, instead
-of all at once in the middle of your session.
+微压缩则将同一笔账单分期支付。每完成一轮对话后，Hermes 会将最早的单个尚未被吸收的交互合并进一份滚动摘要中。总的工作量是一样的，只不过从在会话中途一次性集中处理，变成了持续地、每次一小块地进行。
 
-It is not free and it is not a magic bullet, and it is **off by default** —
-`compression.micro_compact: true` turns it on. Each pass is a real call to the
-compression model, and it runs at the end of a turn — your answer has already
-streamed, but the turn does not close until the pass finishes. Each pass also
-rewrites already-sent history, which breaks the provider prompt-cache prefix
-every turn; read [Prompt caching](#prompt-caching--the-cost-you-are-opting-into)
-before enabling it, because for some setups that cost exceeds the benefit.
+它既不是免费的，也不是万能灵药，并且**默认关闭**——设置 `compression.micro_compact: true` 即可开启。每次执行都会真实调用压缩模型，并且它运行在每一轮结束时——此时你的回复已经流式输出完毕，但在本次压缩完成之前，该轮次不会结束。每次压缩还会改写已经发送过的历史记录，这会在每一轮破坏服务商的提示词缓存前缀；在启用前请先阅读[提示词缓存](#prompt-caching--the-cost-you-are-opting-into)，因为在某些配置下，这部分成本会超过它带来的收益。
 
-What the feature gives you is a **tuning option**: you choose how the
-compression cost is distributed, and which model pays it. See
-[Choosing a compression model](#choosing-a-compression-model), because that
-choice matters more than anything else here.
+这项功能为你提供的是一个**调优选项**：你可以自行决定如何分摊压缩成本，以及由哪个模型来承担这笔开销。请参阅[选择压缩模型](#choosing-a-compression-model)，因为在这里模型选择比其他任何因素都重要。
 
-**The tradeoff is that knowledge gets a little earlier than you may be used to.**
-Because compaction is always running, older parts of the conversation become
-summaries sooner than they would under batch compaction — which leaves
-everything verbatim until the window actually fills. Detail from earlier in the
-session turns second-hand faster. You trade some of that fidelity for never
-eating one long stall, and for a context window that stays consistently smaller
-rather than sawtoothing up to the threshold and back.
+**代价在于，早期信息会比你习惯的更早被概括为摘要。**由于压缩始终在运行，较早的对话内容会比批量压缩模式下更快变成摘要——批量压缩在窗口真正填满前会保留一切原始内容。会话前期的细节会更快变成“二手信息”。你用这部分细节保真度，换取了再也不用忍受一次长时间停顿的体验，并让上下文窗口持续保持在更小的水平，而不是像锯齿一样一路爬升到阈值再回落。
 
 ---
 
-## What it does
+## 它的作用
 
-After every turn that finishes normally, `finalize_turn` asks the context
-compressor to absorb **one** exchange:
+每当一轮对话正常结束时，`finalize_turn` 会请求上下文压缩器吸收**一次**交互：
 
-1. Find the oldest exchange that hasn't been summarized yet.
-2. Send just that exchange, plus the current running summary, to the auxiliary
-   summarization model.
-3. Replace those messages in the transcript with a single summary marker
-   carrying the updated running summary.
+1. 找到尚未被摘要的最早一次交互。
+2. 仅将该次交互连同当前的滚动摘要一并发送给辅助摘要模型。
+3. 在对话记录中，用一条携带更新后滚动摘要的单一摘要标记替换这些消息。
 
-One exchange per turn. The per-turn cost stays bounded no matter how long the
-conversation gets.
+每轮吸收一次交互。无论对话变得多长，每轮的开销都保持有界。
 
-An **exchange** is one full agent turn: an assistant message together with its
-tool results and any follow-up assistant iterations, up to the next user
-message. In tool-heavy work that's where the bulk of the tokens live — a
-file read or a command's output dwarfs the surrounding prose — which is why
-absorbing one exchange at a time is worth doing at all. Taking the whole turn
-(rather than a single assistant+tools group) also keeps the transcript's role
-alternation strictly valid: the summary marker is an assistant-role message,
-and a full turn is always bounded by user messages on both sides.
+一次**交互**指一个完整的智能体回合：一条 assistant 消息连同它的工具结果以及所有后续的 assistant 迭代，直到下一条 user 消息为止。在工具密集型任务中，绝大部分 token 都消耗在这里——一次文件读取或命令输出的体积远远超过周围的文本——这也是为什么逐次吸收交互本身就很有价值。提取整个回合（而不是单个 assistant+tools 组合）还能确保对话记录中的角色交替始终严格合法：摘要标记本身是一条 assistant 角色消息，而一个完整回合的两端始终以 user 消息为界。
 
-## Your messages are never compacted
+## 你的消息永远不会被压缩
 
-An exchange deliberately starts at the _assistant_ message. Micro-compaction
-walks straight past user messages to get there, so **what you typed is never
-summarized** — your prompts stay verbatim for the entire session, no matter how
-long it runs or how many times compaction fires.
+一次交互刻意从 _assistant_ 消息开始。微压缩会直接跳过 user 消息去寻找起点，因此**你输入的内容永远不会被摘要**——无论会话持续多久、压缩触发多少次，你的提示词都会在整个会话期间原封不动地保留。
 
-This is the most useful property of the whole design, and it's worth being
-explicit about why. What the assistant produces is largely an account of what it
-did: it read this file, it ran that command, it got this result. That kind of
-narration survives summarising with very little loss — "it did it this way" is
-about as informative compressed as it was in full. Your instructions are a
-different kind of thing. They're the intent everything else is derived from, and
-they cannot be reconstructed from the work that followed. Paraphrasing "use the
-existing retry helper, don't add a new one" into a summary is exactly how an
-agent ends up confidently doing the thing you told it not to, six turns later.
+这是整个设计中最有价值的特性，也有必要明确说明原因。assistant 产出的内容很大程度上是对它所做事情的记录：读了哪个文件、运行了什么命令、得到了什么结果。这类叙述经过摘要后几乎没有信息损失——压缩后的“它是这样做的”与完整原文提供的信息量差不多。而你的指令是截然不同的东西。它是后续一切工作的意图源头，无法仅凭后续执行过程反推还原。把“使用现有的重试辅助函数，不要新增”改写成一句摘要，正是智能体在六轮之后自信地做出你明确禁止之事的根源。
 
-So the asymmetry is on purpose: compact the derived material, keep the source of
-truth. The cost is a floor on how small the middle can get, since user turns
-accumulate and are never absorbed. In practice that floor is low — a prompt is
-normally a tiny fraction of what a single tool result costs — but it is a real
-floor. If you routinely paste 10–20K-token prompts, that weight stays in context
-by design.
+因此这种不对称是有意为之：压缩衍生内容，保留事实来源。这样做的代价是中间部分能缩小的程度存在下限，因为 user 轮次会不断累积且永不被吸收。在实践中这个下限很低——一条提示词的开销通常只是单次工具结果的一小部分——但它确实是一个实际存在的下限。如果你经常粘贴 10–20K token 的长提示词，这部分体积按设计会一直留在上下文中。
 
-## What it never touches
+## 它从不触碰的部分
 
-Two more regions are protected and stay verbatim:
+另外两个区域同样受到保护并保持原文不变：
 
-- **The head** — the system prompt and the opening messages, so the session's
-  founding instructions are never paraphrased.
-- **The tail** — a token-budgeted window of the most recent messages, so
-  everything that's immediately relevant is still there in full.
+- **头部（The head）**——系统提示词和开篇消息，确保会话的初始指令永不被转述改写。
+- **尾部（The tail）**——由 token 预算控制的一段最新消息窗口，确保所有当下直接相关的上下文都完整保留。
 
-Micro-compaction only ever works in the middle, between those two.
+微压缩只作用于这两者之间的中间区域。
 
-## How it works
+## 工作原理
 
-### The cursor
+### 游标
 
-The compressor keeps a cursor: the index of the first message not yet absorbed.
-Each successful pass advances it past the exchange it just summarized.
+压缩器维护着一个游标（cursor）：即第一条尚未被吸收的消息的索引。每次成功执行都会将它向前推进，越过刚刚完成摘要的那次交互。
 
-If that in-memory cursor is missing or out of range — a fresh process, a resumed
-session — it's recovered by scanning the transcript for the last summary marker
-and resuming just after it. The transcript itself is the source of truth, so
-resuming a session doesn't re-summarize work already done.
+如果内存中的游标丢失或超出范围——例如新启动的进程或恢复的会话——系统会扫描对话记录找到最后一条摘要标记，并紧接其后恢复。对话记录本身就是事实来源，因此恢复会话时不会对已经完成摘要的内容重复压缩。
 
-### The rolling summary
+### 滚动摘要
 
-Rather than keeping a pile of per-exchange summaries, there is exactly one
-running summary that each new exchange is merged into. The summarizer is asked
-to fold in the new material's decisions, requirements, file paths and open
-questions, drop details that are no longer relevant, and preserve the existing
-structure. It's also explicitly instructed to replace any credentials it
-encounters with `[REDACTED]`.
+系统不会保留一大堆逐次交互生成的摘要，而是只维护唯一一份滚动摘要，每次新的交互都会被合并进去。摘要模型会被要求将新内容中的决策、需求、文件路径和待解决问题整合进来，丢弃不再相关的细节，并保持现有结构。同时还会明确指示它把遇到的任何凭据替换为 `[REDACTED]`。
 
-Because that summary is cumulative, only the newest marker is kept in the
-transcript. Earlier markers are strictly redundant — the current summary already
-contains everything they held — so they're dropped as they're superseded. This
-matters more than it sounds: leaving them in place stacks near-duplicate copies
-of the same text, each with its own heading and end-marker scaffolding, and the
-transcript grows on every turn instead of shrinking.
+由于该摘要是累积式的，对话记录中只保留最新的一条标记。更早的标记已经完全冗余——当前摘要已经包含了它们所承载的全部信息——因此在被取代时就会被丢弃。这一点比听起来更重要：如果把旧标记留在原地，就会堆叠出大量几乎重复的文本副本，每一份都带着各自的标题和结束标记脚手架，结果对话记录非但没有缩小，反而在每一轮不断膨胀。
 
-Dropping a marker leaves the user turns on either side of it adjacent, so they
-are joined into one user message for the model. That joined row is flagged
-`display_metadata.model_only`: the originals stay in display history as compacted
-rows, and every display projection (resume, paged history, prompt timeline)
-skips the join, so a resumed session shows each input exactly once.
+丢弃旧标记后，其两侧的 user 轮次会变得相邻，因此在送给模型时会被拼接为一条 user 消息。这条拼接后的记录会被标记为 `display_metadata.model_only`：原始记录仍作为已压缩行保留在显示历史中，所有展示视图（恢复会话、分页历史、提示词时间线）都会跳过拼接行，因此恢复会话时每条输入都只显示一次。
 
-### Defrag
+### 碎片整理
 
-Merge into a summary often enough and it gets baggy — repetitive, and larger
-than the material justifies. When the running summary crosses a token threshold
-(2000 by default), the next pass **defrags**: one auxiliary call re-summarizes
-the running summary _itself_ into a fresh compact version, and the summary
-marker in the transcript is rewritten in place.
+向同一份摘要合并的次数多了，它就会变得臃肿——出现重复内容，体积也超过实际信息量所需。当滚动摘要超过一定 token 阈值（默认为 2000）时，下一次执行会触发**碎片整理（defrag）**：通过一次辅助模型调用对滚动摘要_本身_进行重新摘要，生成一份全新的精简版本，并就地改写对话记录中的摘要标记。
 
-Defrag never touches the transcript's structure — no messages are absorbed or
-spliced, the cursor doesn't move, and user turns are untouched. It processes
-only the accumulated summary text, never conversation messages, so the
-"your messages are never compacted" guarantee holds through it.
+碎片整理从不触及对话记录的结构——不会吸收或拼接任何消息，游标不会移动，user 轮次也完全不受影响。它只处理累积的摘要文本，从不处理对话消息，因此“你的消息永远不会被压缩”的保证在此过程中依然成立。
 
-### Staying in step with the session database
+### 与会话数据库保持同步
 
-The in-memory splice alone isn't enough. Hermes's normal session flush is
-append-only, so the original rows would stay marked active and a resume would
-load _both_ the summary and the messages it replaced — putting the session
-straight over the context limit.
+仅仅在内存中完成替换还不够。Hermes 常规的会话落盘是只增不减的追加模式（append-only），因此原始数据行仍会保持活跃状态，恢复会话时会_同时_加载摘要以及被它替换掉的原始消息——直接把会话顶爆上下文限制。
 
-So each pass also calls `archive_and_compact`, which atomically soft-archives the
-active rows and inserts the compacted set. The messages are then stamped as
-already-persisted so the append-only flush that follows skips them. If that
-database step fails, it's logged and the session continues; the resume would
-double-load until the next batch compression cleans up.
+因此每次压缩还会调用 `archive_and_compact`，以原子方式将活跃行软归档，并插入压缩后的消息集合。随后这些消息会被打上“已持久化”标记，以便接下来的追加落盘跳过它们。如果这一步数据库操作失败，系统会记录日志并让会话继续运行；在下次批量压缩清理之前，恢复会话时会出现双倍加载。
 
-### When the summarizer fails
+### 当摘要模型失败时
 
-A summarization call can fail — the auxiliary model is unreachable, out of quota,
-or the exchange itself is somehow unsummarizable. The transcript is left
-untouched and the failure is counted.
+摘要调用可能会失败——例如辅助模型不可达、配额耗尽，或者该次交互本身由于某种原因无法摘要。此时对话记录保持不变，系统会记录失败次数。
 
-If the _same_ exchange fails three times in a row, the cursor is advanced past it
-anyway. Without that, one bad exchange would be retried on every single turn
-forever. Those skipped messages stay in the transcript and get picked up by the
-next batch compaction.
+如果_同一_交互连续失败三次，游标无论如何都会越过它继续前进。如果没有这个机制，一个有问题的交互会在之后的每一轮被无限重试。这些被跳过的消息会留在对话记录中，交由下一次批量压缩一并处理。
 
-## Interaction with batch compaction
+## 与批量压缩的交互
 
-Micro-compaction doesn't replace batch compaction — it defers it. Threshold-based
-compaction is still there and still fires if the window fills anyway, and its
-summary markers are the same format, so the two interoperate. In practice
-micro-compaction keeps the transcript far enough below the threshold that the
-batch path fires much less often.
+微压缩并不会取代批量压缩——它只是推迟批量压缩的触发时机。基于阈值的压缩依然存在，一旦窗口仍然被填满它还是会触发，并且两者的摘要标记采用相同格式，因此可以无缝协同工作。在实际使用中，微压缩会让对话记录远低于阈值，从而大幅减少批量压缩路径的触发频率。
 
-## Configuration
+## 配置
 
-Micro-compaction is **off by default**. Turn it on explicitly:
+微压缩**默认关闭**。需要显式开启：
 
 ```yaml
 compression:
@@ -190,69 +97,36 @@ compression:
   micro_compact_defrag_threshold_tokens: 2000
 ```
 
-With `micro_compact` unset or `false` Hermes behaves exactly as it always has:
-batch-only compaction. Everything else about compression is unchanged.
+当 `micro_compact` 未设置或为 `false` 时，Hermes 的行为与以往完全一致：仅使用批量压缩。压缩相关的其他所有逻辑均保持不变。
 
-`micro_compact_every_n_turns` is the knob that matters most after the on/off
-switch, because it sets how often you pay the cache break described below. At
-`1` a pass runs after every completed turn: the most aggressive reclaim, and
-one broken prefix per turn. At `5` you get a fifth of the breaks and a fifth of
-the reclaim rate, which is the right direction if your sessions are long-lived
-and your provider's cache discount is deep. Values below `1` are clamped to `1`
-rather than silently disabling the feature. The counter advances per turn, not
-per committed pass, so a turn with nothing to absorb still moves the cadence
-along and cannot wedge it.
+除开关之外，最重要的参数是 `micro_compact_every_n_turns`，因为它决定了你多久触发一次下文所述的缓存失效。设为 `1` 时，每完成一轮就会执行一次压缩：空间回收最激进，同时每轮都会打断一次前缀缓存。设为 `5` 时，缓存打断次数和回收速率都会降为五分之一；如果你的会话持续时间很长，且提供商的缓存折扣力度很大，这是更合适的方向。小于 `1` 的值会被钳制为 `1`，而不会静默禁用该功能。计数器按对话轮次递增，而非按成功提交的压缩次数递增，因此即使某一轮没有可吸收的内容，节奏仍会继续推进，不会卡死。
 
-`micro_compact_defrag_threshold_tokens` is when the rolling summary gets
-re-summarized instead of growing forever — see [Defrag](#defrag).
+`micro_compact_defrag_threshold_tokens` 控制滚动摘要何时进行重新摘要，以免其无限增长——请参阅[碎片整理](#defrag)。
 
-It ships opt-in rather than on because of the prompt-cache cost described in
-the next section — that cost is real, it is not universally worth paying, and
-it should be a decision you make rather than one you inherit.
+该功能默认需手动开启而非默认启用，原因在于下一节所述的提示词缓存成本——这笔成本是真实存在的，并非在所有场景下都划算，应当由你主动做出权衡，而不是默认替你承担。
 
-## Prompt caching — the cost you are opting into
+## 提示词缓存——你主动承担的成本
 
-Read this before enabling the feature. It is the strongest argument against it.
+启用此功能前请务必阅读本节。这是反对开启它的最有力理由。
 
-A long-lived conversation reuses a cached prompt prefix every turn, and cached
-input tokens are billed at a fraction of uncached ones. That discount survives
-only as long as the prefix does not change. **A micro-compaction pass rewrites
-already-sent history**, which invalidates the prefix from the rewrite point
-onward — so with micro-compaction on, you break the cache _every turn_ instead
-of once per batch compaction.
+长周期对话每一轮都会复用缓存的提示词前缀，而命中缓存的输入 token 计费远低于未命中缓存的 token。但这种折扣只在前缀保持不变时才有效。**一次微压缩操作会改写已经发送过的历史记录**，从而使改写点之后的前缀缓存全部失效——因此开启微压缩后，你会_每一轮_都破坏缓存，而不是仅在每次批量压缩时破坏一次。
 
-This is the same cost the proactive prune deliberately avoids. That path gates
-itself behind `compression.proactive_prune_min_reclaim_tokens` (4096 by
-default) precisely so its rewrites stay, in the words of the config comment,
-"one big episodic break instead of a tiny break every tool iteration."
+这正是主动裁剪（proactive prune）刻意规避的成本。该路径通过 `compression.proactive_prune_min_reclaim_tokens`（默认为 4096）设置门限，正是为了确保其重写操作如配置注释所言：“只做一次大的阶段性打断，而不是每次工具迭代都做一次微小打断。”
 
-Micro-compaction has no equivalent _reclaim-size_ gate — a pass commits
-whatever the one absorbed exchange happened to save, large or small. What it
-has instead is a _frequency_ dial, `micro_compact_every_n_turns`. Raising it
-makes the breaks rarer and more episodic, which is the same end the prune's
-gate serves by a different route, though it gets there by absorbing less rather
-than by waiting for a bigger win. If you want the prune's exact semantics here,
-a reclaim threshold on micro-compaction is the obvious follow-up and does not
-exist yet.
+微压缩没有对应的_回收量_门限——无论吸收的那次交互恰好省下了多或少的 token，压缩都会照常提交。它提供的是一个_频率_旋钮，即 `micro_compact_every_n_turns`。调高该值可以让缓存打断更少、更具阶段性，这与主动裁剪的门限通过不同路径实现了类似目标，只不过微压缩是通过减少吸收量来做到这一点，而不是等待更大的收益才触发。如果你希望在这里获得与主动裁剪完全一致的语义，为微压缩增加回收阈值是一个显而易见的后续改进方向，但目前尚不存在。
 
-So the honest framing is a trade of one cost for another, not a saving:
+因此，坦诚地讲，这是一种用一种成本换取另一种成本的权衡，而非纯粹的节省：
 
-|                    | Batch-only (default)            | Micro-compaction on |
-| ------------------ | ------------------------------- | ------------------- |
-| Compression stalls | One long stall at the threshold | Spread across turns |
-| Context occupancy  | Sawtooths up to the threshold   | Stays low and flat  |
-| Cache prefix       | Intact between compactions      | Broken every turn   |
+|              | 仅批量压缩（默认）       | 开启微压缩       |
+| ------------ | ------------------------ | ---------------- |
+| 压缩停顿     | 达到阈值时出现一次长停顿 | 分摊到各个轮次中 |
+| 上下文占用率 | 呈锯齿状上升至阈值       | 保持低位且平稳   |
+| 缓存前缀     | 两次压缩之间保持完整     | 每轮都会失效     |
 
-Which side wins depends on numbers specific to you: how much your provider
-discounts cached input, how large your prefix is, how long your sessions run,
-and how much a mid-session stall actually costs you. On a provider with a deep
-cache discount and a big prefix, the per-turn invalidation can plausibly cost
-more than the stall it removes. Measure your own sessions — see
-[Measuring it](#measuring-it) — rather than assuming.
+哪一方更划算取决于你自身的具体数值：提供商对缓存输入的折扣幅度、你的前缀有多大、会话持续多久，以及会话中途停顿一次实际给你带来的成本有多高。如果提供商提供高额缓存折扣且你的前缀很大，每轮缓存失效的开销很可能超过消除停顿所省下的成本。请实际测量你自己的会话——参阅[如何测量](#measuring-it)——不要凭空猜测。
+## 选择压缩模型
 
-## Choosing a compression model
-
-Micro-compaction uses the `auxiliary.compression` model:
+微压缩使用 `auxiliary.compression` 模型：
 
 ```yaml
 auxiliary:
@@ -262,59 +136,36 @@ auxiliary:
     base_url: <endpoint>
 ```
 
-This is the single most important knob, and there is no universally right
-answer — it depends on your hardware and what you are willing to trade.
+这是最关键的一个配置项，而且没有放之四海而皆准的正确答案——这取决于你的硬件条件以及你愿意在哪些方面做权衡。
 
-Each pass sends the running summary plus one exchange, so the prompt is small
-(a few thousand tokens) but the call happens **every turn**, at the end of the
-turn. Two properties matter:
+每次微压缩都会发送当前的滚动摘要和一段交互内容，因此提示词很小（仅几千个 token），但会在**每一轮**对话结束时触发调用。以下两点特性尤为重要：
 
-- **Latency dominates.** Because a pass runs per turn, its wall-clock cost is
-  felt repeatedly. A model that takes 30 seconds turns every turn into a turn
-  plus 30 seconds.
-- **Reasoning models are a poor fit.** Merging one exchange into a summary is
-  mechanical work. A thinking model will spend reasoning tokens on it and be
-  substantially slower than a plain instruct model of similar size, for no
-  benefit to the output.
+- **延迟是主要瓶颈。** 由于每轮都会执行一次微压缩，其实际耗时会被反复感知。如果一个模型需要 30 秒，那么你的每一轮对话都要额外多等 30 秒。
+- **不适合使用推理模型。** 将一段交互合并进摘要属于机械性工作。推理（thinking）模型会为此消耗大量推理 token，速度比同等规模的普通指令模型（instruct model）慢得多，但对输出质量毫无助益。
 
-Some measured points, on one particular setup — treat them as illustrations of
-the shape, not as recommendations:
+以下是某套特定环境下的实测数据——仅用于说明大致趋势，而非具体推荐：
 
-| model                                         | observed                                                          |
-| --------------------------------------------- | ----------------------------------------------------------------- |
-| 7B 4-bit instruct, local (MLX, Apple Silicon) | ~31s per pass; box also serving other work                        |
-| large MoE reasoning model, remote GPU         | noticeably slower still — thinking tokens on a summarisation task |
+| 模型                                         | 实测表现                                       |
+| -------------------------------------------- | ---------------------------------------------- |
+| 本地 7B 4-bit 指令模型（MLX，Apple Silicon） | 单次约 31 秒；同一台机器同时还承担着其他任务   |
+| 远程 GPU 上的大型 MoE 推理模型               | 还要明显更慢——把推理 token 浪费在了摘要任务上 |
 
-The pattern is that a small, fast, non-reasoning instruct model is usually the
-right shape, and that a bigger or "smarter" model is often worse here rather
-than better. Where that lands for you depends on what you have to run it on.
+总体规律是：小巧、快速、非推理型的指令模型通常是最佳选择；在这里，更大或“更聪明”的模型往往适得其反。具体该如何取舍，取决于你的运行环境与硬件条件。
 
-If passes feel too slow, your options in rough order of effect are: pick a
-faster or smaller compression model; give it a less contended host; or turn
-micro-compaction off and go back to batch compaction.
+如果你觉得压缩太慢，按效果大致排序，可以选择以下方案：换用更快或更小的压缩模型；为其分配负载更轻的主机；或者关闭微压缩，改回批量压缩。
 
-## Measuring it
+## 效果衡量
 
-Micro-compaction is not primarily a token-saving or time-saving optimisation,
-and judging it on tokens saved will undersell it. The two things it actually
-buys you are:
+微压缩本质上并不是为了节省 token 或时间而做的优化，单纯以节省了多少 token 来评判它会低估其价值。它真正为你带来的收益有以下两点：
 
-1. **The long pause is amortized.** The same summarization work happens, but as
-   small increments after turns instead of one stall in the middle of a session.
-2. **Your context lasts longer.** Because the middle is continuously reclaimed,
-   occupancy stays low instead of sawtoothing up to the threshold. A session
-   runs much further — often indefinitely — before it needs a hard compaction
-   at all.
+1. **将漫长的停顿均摊到每一轮。** 摘要工作总量相同，但它以小步增量的方式分散在每轮对话之后，而不是在会话中途突然卡顿很久。
+2. **上下文可用时间更长。** 由于中间部分被持续回收，上下文占用率能够保持在较低水平，而不会呈锯齿状一路攀升至阈值。会话在需要执行硬压缩（hard compaction）之前可以持续推进得更久——往往甚至能无限期运行下去。
 
-So the number that matters is **occupancy**: how full the window is being kept,
-as a percentage of the compaction threshold. A session that holds steady around
-40% has headroom to keep going; one climbing through 90% is about to stall. The
-second number is **how many batch compactions actually fired** — ideally none.
+因此，真正重要的指标是**占用率（occupancy）**：即当前上下文窗口占压缩阈值的百分比。如果一个会话稳定维持在 40% 左右，说明还有充足的余量继续推进；如果一路攀升超过 90%，则很快就会触发停顿。第二个关键指标是**实际触发了多少次批量压缩**——理想情况下应当为零。
 
-A session can save nothing on paper and still be a clear win on both counts.
+即使某次会话在账面上没有省下多少 token，只要在这两项指标上表现出色，依然是明显的收益。
 
-Every pass emits one content-free JSON line, in the same style as the batch
-compaction telemetry:
+每次微压缩都会输出一行不含正文内容的 JSON 日志，其格式与批量压缩的遥测数据一致：
 
 ```
 micro compaction telemetry: {"event":"micro_compaction","outcome":"absorbed",
@@ -324,75 +175,47 @@ micro compaction telemetry: {"event":"micro_compaction","outcome":"absorbed",
 "tokens_saved_total":679,"duration_ms":14,...}
 ```
 
-`occupancy_pct` is `tokens_after` as a share of the compaction threshold -- the
-headroom figure. It is null when the model's window has not been resolved yet:
-the telemetry reads only the cached value, because resolving it can issue a
-synchronous `/models` probe and telemetry must never be what blocks a turn.
+`occupancy_pct` 表示 `tokens_after` 占压缩阈值的百分比——即剩余余量指标。当模型的上下文窗口大小尚未解析时，该字段为 null：遥测模块只会读取缓存值，因为解析窗口大小可能会发起同步 `/models` 探测请求，而遥测绝不能阻塞正常对话轮次。
 
-`tokens_delta` is negative when the pass shrank the transcript.
-`tokens_saved_total` and `passes_total` accumulate across the session, so a whole
-run can be summarised from its last line. No transcript content appears in the
-payload — only counts.
+当本次压缩成功缩减了对话记录体积时，`tokens_delta` 为负值。`tokens_saved_total` 和 `passes_total` 会在整个会话期间累计，因此只需查看最后一行日志即可汇总整次运行的情况。载荷中不包含任何对话文本内容——仅包含计数统计。
 
-To turn a log into an answer:
+若想直接从日志中汇总分析结果，可以运行：
 
 ```
 python scripts/micro_compaction_report.py [--per-session] [LOGFILE ...]
 ```
 
-Defaults to `$HERMES_HOME/logs/agent.log`. It reports passes, outcome mix, net
-tokens saved, mean absorbed-exchange size and pass durations.
+默认读取 `$HERMES_HOME/logs/agent.log`。该脚本会报告压缩次数、结果分布、净节省 token 数、平均吸收的交互大小以及每次压缩的耗时。
 
-### What it looks like when it is working
+### 正常工作时的表现
 
-One real session — a 3.5 hour whole-project code review, ~75K tokens of
-transcript, 400K window, compaction threshold at 320K:
+以下是一次真实会话的数据——历时 3.5 小时的全项目代码审查，对话记录约 75K token，模型窗口 400K，压缩阈值设为 320K：
 
-| pass | messages | tokens           | delta  | occupancy | duration |
-| ---- | -------- | ---------------- | ------ | --------- | -------- |
-| 1    | 40 -> 39 | 27,479 -> 27,778 | +299   | 8.7%      | 2.2s     |
-| 2    | 61 -> 59 | 48,676 -> 48,128 | -548   | 15.0%     | 4.5s     |
-| 3    | 70 -> 67 | 58,309 -> 55,915 | -2,394 | 17.5%     | 9.1s     |
-| 4    | 84 -> 80 | 75,251 -> 69,818 | -5,433 | 21.8%     | 36.2s    |
-| 5    | 84 -> 80 | 74,659 -> 70,264 | -4,395 | 22.0%     | 31.2s    |
+| 次数 | 消息数   | token 数         | 变化量 | 占用率 | 耗时  |
+| ---- | -------- | ---------------- | ------ | ------ | ----- |
+| 1    | 40 -> 39 | 27,479 -> 27,778 | +299   | 8.7%   | 2.2s  |
+| 2    | 61 -> 59 | 48,676 -> 48,128 | -548   | 15.0%  | 4.5s  |
+| 3    | 70 -> 67 | 58,309 -> 55,915 | -2,394 | 17.5%  | 9.1s  |
+| 4    | 84 -> 80 | 75,251 -> 69,818 | -5,433 | 21.8%  | 36.2s |
+| 5    | 84 -> 80 | 74,659 -> 70,264 | -4,395 | 22.0%  | 31.2s |
 
-Three things to read off it.
+从这组数据中可以看出三点特征：
 
-**Occupancy flattened.** It climbed to about 22% and stopped. The last two
-passes are identical (84 -> 80 messages); between them the conversation added
-4,841 tokens and micro-compaction reclaimed 4,395. That is equilibrium: the
-window holds steady instead of marching toward the threshold.
+**占用率趋于平稳。** 它上升到约 22% 后便不再增长。最后两次微压缩的消息变化完全一致（84 -> 80 条消息）；在这两次之间，对话新增了 4,841 个 token，而微压缩回收了 4,395 个 token。这就是一种动态平衡：上下文窗口保持稳定，而不会一路逼近阈值。
 
-**No batch compaction fired.** Across the whole session the long pause never
-happened.
+**未触发任何批量压缩。** 在整个会话过程中，从未出现过长时间的卡顿。
 
-**Reclamation only ramps after the tail budget.** The first passes recovered
-almost nothing, because below the tail budget (here 64,000 tokens, 16% of the
-window) nearly the whole transcript is protected tail and there is very little
-that may be touched. Early sessions legitimately show no passes at all.
+**只有超出尾部预算后，回收量才会明显提升。** 最开始的几次几乎没有回收到多少空间，因为在低于尾部预算（此处为 64,000 个 token，占窗口的 16%）时，几乎整段对话记录都处于受保护的尾部区域，可供压缩的部分微乎其微。会话初期完全没有触发微压缩也是正常现象。
 
-And the cost, stated plainly: passes ran 2 to 37 seconds, median around 31, on
-a small local model that was also serving other work. Roughly two minutes of
-summarisation spread across three and a half hours. Against one batch
-compaction of a 75K-token middle that is still the better trade, but a
-37-second increment is not a rounding error. See
-[Choosing a compression model](#choosing-a-compression-model).
+再坦诚地看看代价：在一台同时运行其他任务的机器上，小型本地模型单次微压缩耗时 2 到 37 秒，中位数约 31 秒。相当于在三个半小时内分散消耗了大约两分钟用于生成摘要。相比于对 75K token 的中间段落执行一次完整的批量压缩，这依然是一笔更划算的交易；但额外增加 37 秒也绝不是可以忽略不计的误差。参见[选择压缩模型](#choosing-a-compression-model)。
 
-### Reading the numbers honestly
+### 客观解读数据
 
-**The first pass in a session usually costs tokens rather than saving them.**
-Inserting the summary marker carries a fixed ~400 tokens of scaffolding — the
-compaction preamble, the historical heading, the end marker — and on pass one
-that is paid against a single absorbed exchange. A first pass showing
-`tokens_delta: +330` is not a malfunction.
+**会话中的第一次微压缩通常会增加而非减少 token。** 插入摘要标记会带来大约 400 个 token 的固定格式开销——包括压缩前言、历史标题和结束标记——而在第一次微压缩时，这些固定开销只对应被吸收的单个交互片段。因此，第一次微压缩显示 `tokens_delta: +330` 并非故障。
 
-From the second pass on, the marker is _replaced_ rather than added, so the
-scaffolding is already paid for and each absorbed exchange is close to pure
-saving. The break-even is normally the second or third pass. This is why the
-per-session view matters more than any single line: judge the feature on a
-session's trajectory, not on one turn.
+从第二次微压缩开始，摘要标记会被**替换**而非新增，因此固定格式开销已经摊销完毕，此后每次吸收交互几乎都是纯粹的 token 节省。盈亏平衡点通常在第二次或第三次微压缩。正因如此，按会话维度观察比盯着单行日志更有意义：请根据整个会话的走势来评判这项功能，而不是单看某一轮的数据。
 
-The plainer human-readable lines are still there too:
+更直观易读的普通日志行也同样保留：
 
 ```
 Micro-compaction: 37 -> 36 messages
@@ -400,13 +223,8 @@ Micro-compaction defrag: rolling summary re-summarized (1843 chars)
 Micro-compaction: skipping exchange at cursor 12 after 3 consecutive failures
 ```
 
-Message counts move by small amounts — that's expected. The token count is where
-the effect shows: absorbing one tool-heavy exchange can drop hundreds of tokens
-while changing the message count by one or two.
+消息数量的变动幅度很小——这是正常现象。真正的压缩效果体现在 token 数量上：吸收一段包含大量工具调用的交互可能只会让消息数减少一两条，却能一次性削减数百个 token。
 
-## Failure behaviour
+## 失败处理行为
 
-Micro-compaction is best-effort throughout. The call in `finalize_turn` is wrapped
-so that any exception is logged and swallowed — a failure returns the conversation
-unchanged and the turn completes normally. It can degrade, but it shouldn't be
-able to break a session.
+微压缩全程采用尽最大努力（best-effort）策略。`finalize_turn` 中的调用经过了异常包装，任何异常都会被记录日志并被捕获忽略——一旦失败，对话记录将原封不动地返回，当前轮次也会照常结束。它允许功能降级，但绝不应导致整个会话中断。

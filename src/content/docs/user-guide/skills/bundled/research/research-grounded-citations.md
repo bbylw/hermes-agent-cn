@@ -26,7 +26,7 @@ description: "把回答和文档 grounding 在可引用、可验证的 sources �
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
 :::
 
 # Grounded Citations

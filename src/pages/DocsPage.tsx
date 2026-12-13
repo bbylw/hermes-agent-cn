@@ -110,10 +110,9 @@ export default function DocsPage() {
   const location = useLocation();
   const articleRef = useRef<HTMLElement>(null);
   const [toc, setToc] = useState<TocItem[]>([]);
-  const [_activeSlug, setActiveSlug] = useState("");
   const [progress, setProgress] = useState(0);
   const id = useMemo(() => {
-    const full = [params.id, params["*"]].filter(Boolean).join("/");
+    const full = [params.id, params["*"]].filter(Boolean).join("/").replace(/\/+$/, "");
     return full || "index";
   }, [params.id, params["*"]]);
 
@@ -165,7 +164,6 @@ export default function DocsPage() {
 
   useEffect(() => {
     setToc(body ? extractHeadings(body) : []);
-    setActiveSlug("");
     setProgress(0);
   }, [body]);
 
@@ -179,12 +177,6 @@ export default function DocsPage() {
       const total = article.offsetHeight - window.innerHeight;
       const read = Math.min(Math.max(-article.offsetTop + window.scrollY, 0), Math.max(total, 1));
       setProgress(total > 0 ? read / total : 0);
-      let current = "";
-      for (const item of toc) {
-        const el = document.getElementById(item.slug);
-        if (el && el.getBoundingClientRect().top <= 140) current = item.slug;
-      }
-      setActiveSlug(current);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -201,25 +193,37 @@ export default function DocsPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  if (state === "missing") return <NotFound id={id} />;
-  if (state === "loading" || body == null) return <Loading />;
+  if (state === "missing") {
+    return (
+      <FumadocsPage toc={[]} breadcrumb={{ enabled: false }} footer={{ enabled: false }}>
+        <NotFound id={id} />
+      </FumadocsPage>
+    );
+  }
+  if (state === "loading" || body == null) {
+    return (
+      <FumadocsPage toc={[]} breadcrumb={{ enabled: false }} footer={{ enabled: false }}>
+        <Loading />
+      </FumadocsPage>
+    );
+  }
 
   const hasH1 = /^#\s+\S/.test(body.trim());
   const external = `https://hermes-agent.nousresearch.com/docs/zh-Hans/${id}`;
 
   if (!body.trim()) {
     return (
-      <article className="doc-article">
+      <FumadocsPage toc={[]} breadcrumb={{ enabled: false }} footer={{ enabled: false }}>
         <Breadcrumbs trail={breadcrumbs} />
-        <h1 className="doc-title">{meta?.title ?? id}</h1>
-        {meta?.description && <p className="doc-description">{meta.description}</p>}
+        <DocsTitle>{meta?.title ?? id}</DocsTitle>
+        {meta?.description && <DocsDescription>{meta.description}</DocsDescription>}
         <div className="doc-empty">
           <p>此页面的主体内容是交互动效，未能完整复刻到本站。</p>
           <a className="btn btn-primary" href={external} target="_blank" rel="noopener noreferrer">
             在完整文档站查看
           </a>
         </div>
-      </article>
+      </FumadocsPage>
     );
   }
 
@@ -229,61 +233,62 @@ export default function DocsPage() {
     depth: item.level,
   }));
 
-  try {
-    return (
-      <FumadocsPage ref={articleRef} toc={tocItems}>
-        <div className="doc-progress" aria-hidden="true">
-          <div className="doc-progress-bar" style={{ width: `${Math.round(progress * 100)}%` }} />
+  return (
+    <FumadocsPage
+      ref={articleRef}
+      toc={tocItems}
+      breadcrumb={{ enabled: false }}
+      footer={{ enabled: false }}
+    >
+      <div className="doc-progress" aria-hidden="true">
+        <div className="doc-progress-bar" style={{ width: `${Math.round(progress * 100)}%` }} />
+      </div>
+      <Breadcrumbs trail={breadcrumbs} />
+
+      {!hasH1 && meta?.title && <DocsTitle>{meta.title}</DocsTitle>}
+      {!hasH1 && meta?.description && <DocsDescription>{meta.description}</DocsDescription>}
+
+      <DocsBody className="doc-content">{rendered}</DocsBody>
+
+      {(adjacent.prev || adjacent.next) && (
+        <div className="doc-pagination">
+          {adjacent.prev ? (
+            <Link to={`/docs/${adjacent.prev.id}`} className="doc-page-card prev">
+              <span className="doc-page-card-dir">← 上一篇</span>
+              <span className="doc-page-card-title">{adjacent.prev.title}</span>
+            </Link>
+          ) : (
+            <div className="doc-page-card-placeholder" />
+          )}
+          {adjacent.next ? (
+            <Link to={`/docs/${adjacent.next.id}`} className="doc-page-card next">
+              <span className="doc-page-card-dir">下一篇 →</span>
+              <span className="doc-page-card-title">{adjacent.next.title}</span>
+            </Link>
+          ) : (
+            <div className="doc-page-card-placeholder" />
+          )}
         </div>
-        <Breadcrumbs trail={breadcrumbs} />
+      )}
 
-        {!hasH1 && meta?.title && <DocsTitle>{meta.title}</DocsTitle>}
-        {!hasH1 && meta?.description && <DocsDescription>{meta.description}</DocsDescription>}
-
-        <DocsBody className="doc-content">{rendered}</DocsBody>
-
-        {(adjacent.prev || adjacent.next) && (
-          <div className="doc-pagination">
-            {adjacent.prev ? (
-              <Link to={`/docs/${adjacent.prev.id}`} className="doc-page-card prev">
-                <span className="doc-page-card-dir">← 上一篇</span>
-                <span className="doc-page-card-title">{adjacent.prev.title}</span>
-              </Link>
-            ) : (
-              <div className="doc-page-card-placeholder" />
-            )}
-            {adjacent.next ? (
-              <Link to={`/docs/${adjacent.next.id}`} className="doc-page-card next">
-                <span className="doc-page-card-dir">下一篇 →</span>
-                <span className="doc-page-card-title">{adjacent.next.title}</span>
-              </Link>
-            ) : (
-              <div className="doc-page-card-placeholder" />
-            )}
-          </div>
-        )}
-
-        <footer className="doc-footer">
-          <div className="doc-footer-left">
-            <a href={external} target="_blank" rel="noopener noreferrer">
-              在完整文档站查看此页 ↗
-            </a>
-            <span className="doc-footer-sep">·</span>
-            <Link to="/docs">返回文档首页</Link>
-          </div>
-          <button
-            type="button"
-            className="doc-back-to-top"
-            onClick={scrollToTop}
-            aria-label="回到顶部"
-          >
-            <ArrowUpIcon />
-            回到顶部
-          </button>
-        </footer>
-      </FumadocsPage>
-    );
-  } catch (e) {
-    return <div>DOCS PAGE ERROR: {String(e)}</div>;
-  }
+      <footer className="doc-footer">
+        <div className="doc-footer-left">
+          <a href={external} target="_blank" rel="noopener noreferrer">
+            在完整文档站查看此页 ↗
+          </a>
+          <span className="doc-footer-sep">·</span>
+          <Link to="/docs">返回文档首页</Link>
+        </div>
+        <button
+          type="button"
+          className="doc-back-to-top"
+          onClick={scrollToTop}
+          aria-label="回到顶部"
+        >
+          <ArrowUpIcon />
+          回到顶部
+        </button>
+      </footer>
+    </FumadocsPage>
+  );
 }

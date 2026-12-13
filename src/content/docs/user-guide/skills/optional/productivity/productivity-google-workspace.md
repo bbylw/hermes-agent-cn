@@ -26,7 +26,7 @@ description: "通过 gws CLI 或 Python 使用 Gmail、Calendar、Drive、Docs�
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
 :::
 
 # Google Workspace

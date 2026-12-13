@@ -1,81 +1,81 @@
 ---
 sidebar_position: 17
-title: "Recurring Loops"
-description: "在 session 内按周期重跑 prompt —— Hermes 对 Claude Code /loop 的版本。"
+title: "定期循环"
+description: "在会话内按周期重新运行提示词 —— Hermes 对 Claude Code /loop 的实现。"
 ---
 
-# Recurring Loops (`/loop`)
+# 定期循环（`/loop`）
 
-`/loop` 在你的当前 session 内按 recurring cadence 重跑 prompt（或 slash command）。每次 wakeup 是真实 agent turn：Hermes fresh 读取当前 state —— 最新 CI result、最新 queue depth、文件 as it is now —— 做 work，report back，然后 quiet 直到 next tick。
+`/loop` 会在当前会话内按设定的周期重复运行提示词（或斜杠命令）。每次唤醒都是一次真实的智能体轮次（agent turn）：Hermes 会重新读取当前状态——最新的 CI 结果、最新的队列深度、文件当前的实际内容——执行任务、汇报结果，然后保持静默直到下一次触发。
 
-这是 Hermes 对 **Claude Code's `/loop`** 的 take。哪里 [`/goal`](./goals.md) 是 judge-driven —— "keep working until this objective is achieved" —— `/loop` 是 timer-driven："do this again every N minutes (or whenever it makes sense) until something says stop."
+这是 Hermes 对 **Claude Code 的 `/loop`** 的实现。如果说 [`/goal`](./goals.md) 是由裁判驱动的——“持续工作直到达成这个目标”——那么 `/loop` 就是由计时器驱动的：“每隔 N 分钟（或在合适的时候）再执行一次，直到收到停止信号为止。”
 
-## When to use it
+## 适用场景
 
-- **Polling external state.** "Watch the deploy / the CI run / the queue and tell me when it changes." canonical use case。
-- **Iterate-until-green.** "Run the tests, fix what fails, repeat until they pass."
-- **Monitoring during a work session.** 在 same conversation 做别的事时 keep eye on error rates 或 long job's progress。
-- **Periodic housekeeping.** 长 session 期间每 N minutes 重跑 lint pass 或 status summary。
+- **轮询外部状态。**“盯着部署 / CI 运行 / 队列，有变化时告诉我。”这是最典型的用法。
+- **迭代直到通过测试。**“运行测试，修复失败项，不断重复直到全部通过。”
+- **工作会话期间的监控。** 在同一个对话中处理其他事情的同时，顺便留意错误率或长任务的进度。
+- **定期清理与维护。** 在长会话期间，每隔 N 分钟重新运行一次 lint 检查或状态汇总。
 
-当 work 应 **unattended** 运行 —— overnight、real schedule、survive restarts of your terminal —— 用 [cron job](./cron.md) instead。`/loop` live inside session；cron live outside all of them。当 task 是 single objective with definition of done，[`/goal`](./goals.md) 通常 better fit。
+当任务需要**无人值守**运行时——例如通宵执行、按真实日程表运行、在终端重启后依然保持——请改用 [定时任务](./cron.md)。`/loop` 存在于会话内部；而 cron 独立于所有会话之外。当任务是一个有明确完成标准的单一目标时，[`/goal`](./goals.md) 通常是更好的选择。
 
-## Quick start
+## 快速开始
 
 ```
 /loop 5m check the deploy status and tell me if it's live yet
 ```
 
-你会 see：
+你将会看到：
 
-1. **Loop accepted** — `↻ Loop set (every 5m): check the deploy status…`
-2. **First wakeup fires right away** — 在 next idle poll（gateway：next 5s watcher scan，the cadence heartbeats polled at），Hermes 注入 wakeup 并 run normal turn against current state。
-3. **Repeat** — 每 5 分钟 after that，until stop condition fires 或你 stop it。
+1. **循环已受理** — `↻ Loop set (every 5m): check the deploy status…`
+2. **首次唤醒立即触发** — 在下一次空闲轮询时（Gateway 中为下一次 5 秒监控扫描，即心跳轮询周期），Hermes 会注入唤醒信号并基于当前状态运行一轮正常对话。
+3. **周期重复** — 此后每 5 分钟执行一次，直到触发停止条件或由你手动停止。
 
-加 `--later` 跳过 immediate first run：`/loop 5m check the deploy --later` first fires five minutes from now（self-paced loop waits its starting delay）。
+添加 `--later` 可跳过立即首次执行：`/loop 5m check the deploy --later` 会在 5 分钟后首次触发（自适应节奏的循环则会等待其初始延迟时间）。
 
-loop 站立期间，每个 surface 用 live countdown to next wakeup 保持 visible：
+在循环运行期间，各个交互界面都会实时显示距离下次唤醒的倒计时：
 
-| Surface     | Where                                                                                                                                                                                                                        |
+| 界面 | 显示位置 |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Classic CLI | live-work dock above prompt 的 row：`↻ loop · every 5m · 2 runs · next in 4m · <prompt>`（minute steps，last minute seconds；wakeup 期间 `running now`；paused 时 pause reason）。Ctrl+R collapse 缩到 `↻ loop next in 4m`。 |
-| TUI         | same row under goal bar。                                                                                                                                                                                                    |
-| Desktop     | composer 上的 loop card：`Loop active · 2 runs · next 00:04:12`，每秒 count。                                                                                                                                                |
+| 经典 CLI | 输入提示符上方的实时任务栏（live-work dock）中显示一行：`↻ loop · every 5m · 2 runs · next in 4m · <prompt>`（按分钟步进，最后一分钟按秒显示；唤醒执行期间显示 `running now`；暂停时显示暂停原因）。按 Ctrl+R 可折叠为 `↻ loop next in 4m`。 |
+| TUI | 目标栏（goal bar）下方的同一位置。 |
+| 桌面端（Desktop） | 输入框（composer）上方的循环卡片：`Loop active · 2 runs · next 00:04:12`，每秒倒数。 |
 
-loop slash command 一样容易：
+循环执行斜杠命令也同样简单：
 
 ```
 /loop 10m /recap
 ```
 
-## The two cadence modes
+## 两种节奏模式
 
-**Fixed interval — you set the clock.** 给 interval（`30s`、`5m`、`2h`、`1h30m`，或 single-unit spellings `90sec`、`10min`、`1.5h`、`2hours`、`1d`；front optional `every` 读 same）and loop fires on that schedule。用它当 thing you're watching changes on its own timeline：
+**固定间隔 —— 由你设定时钟。** 提供时间间隔（如 `30s`、`5m`、`2h`、`1h30m`，或单单位写法 `90sec`、`10min`、`1.5h`、`2hours`、`1d`；前面可选加 `every`，效果相同），循环就会按该时间表触发。当你关注的对象按其自身的时间线变化时，适合使用此模式：
 
 ```
 /loop 2m poll the build at ci.example.com/job/42 and ping me the moment it finishes
 ```
 
-**Self-paced — Hermes sets the clock.** 省略 interval，loop paces itself：它从 floor（默认 1 分钟）开始，而 agent's replies stop changing 时 backs off exponentially —— 2m、4m、8m，up to ceiling（默认 15 分钟）。reply 与 last one 不同时，cadence snaps back to floor。change detection 是 local digest comparison（timestamps ignored），因此 idle waits cost nothing extra：
+**自适应节奏 —— 由 Hermes 调节时钟。** 省略时间间隔后，循环会自行控制节奏：它从下限间隔（默认 1 分钟）开始，当智能体的回复不再发生变化时，间隔会按指数退避延长 —— 2m、4m、8m，直至上限（默认 15 分钟）。一旦新回复与上一次不同，节奏就会立刻重置回下限间隔。变化检测采用本地摘要比对（忽略时间戳），因此空闲等待不会产生任何额外开销：
 
 ```
 /loop keep an eye on the migration and summarize progress
 ```
 
-rule of thumb：**fixed interval when external clock drives work；self-paced when work drives rhythm。**
+经验法则：**当外部时钟驱动任务时用固定间隔；当任务本身驱动节奏时用自适应节奏。**
 
-## Stop conditions
+## 停止条件
 
-loop 在任何 firing 时结束：
+当触发以下任一条件时，循环便会结束：
 
-| Condition                | How                                                                                                                                                                                                                                                                     |
+| 条件 | 工作方式 |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| agent decides done       | wakeup prompt 教 agent 当 task finished or moot 时以 `LOOP_COMPLETE` on its own line 结束 reply。                                                                                                                                                                       |
-| run cap                  | `--times N` — stop after N wakeups。                                                                                                                                                                                                                                    |
-| evidence-based condition | `--until <condition>` — 每 wakeup 后，same auxiliary judge powers `/goal` checks reply against your condition。若 judge rules condition unachievable，loop **pauses** with reason instead of re-firing until tick budget（fail-open：broken judge never wedges loop）。 |
-| 你                       | `/loop stop`（或 `/loop pause` to keep it around）。                                                                                                                                                                                                                    |
-| backstop budget          | `loops.max_ticks`（默认 100）pauses loop，so unattended session can't burn tokens forever。`0` = unlimited；`--forever` lifts it for one loop。                                                                                                                         |
+| 智能体自行判定完成 | 唤醒提示词会引导智能体在任务完成或不再有意义时，于回复末尾另起一行输出 `LOOP_COMPLETE`。 |
+| 运行次数上限 | `--times N` —— 在唤醒 N 次后停止。 |
+| 基于证据的条件 | `--until <condition>` —— 每次唤醒后，驱动 `/goal` 的同一个辅助裁判会对照你设定的条件检查回复内容。如果裁判认定该条件已不可能达成，循环会带着原因**暂停**，而不会空耗直到用完触发预算（采用 fail-open 机制：裁判故障绝不会卡死循环）。 |
+| 由你手动停止 | `/loop stop`（或使用 `/loop pause` 暂时保留循环）。 |
+| 兜底预算上限 | `loops.max_ticks`（默认 100）会在达到上限时暂停循环，防止无人值守的会话无限消耗 token。设为 `0` 表示无限制；`--forever` 可为单次循环解除此上限。 |
 
-Examples：
+示例：
 
 ```
 /loop 2m poll CI --times 30
@@ -83,73 +83,72 @@ Examples：
 /loop 30m check the inbox and flag anything urgent --forever
 ```
 
-`--forever` drops backstop budget for that loop：它 runs until agent says `LOOP_COMPLETE`，`--until` condition met，或你 stop。`--times N` 仍 caps `--forever` loop 若你 give both。
+`--forever` 会取消该循环的兜底预算限制：它会一直运行，直到智能体输出 `LOOP_COMPLETE`、满足 `--until` 条件，或由你手动停止。如果你同时指定了 `--times N` 和 `--forever`，`--times N` 依然会限制循环的运行次数。
 
-## Commands
+## 命令
 
-| Command                                                                        | What it does                                                                                                                                |
+| 命令 | 作用 |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/loop [interval] <prompt> [--times N] [--forever] [--later] [--until <cond>]` | Start（or replace）loop for this session。first wakeup fires immediately（with `--later`，after one interval）；later ones follow cadence。 |
-| `/loop` or `/loop status`                                                      | Show cadence、ticks fired、time to next wakeup。                                                                                            |
-| `/loop pause`                                                                  | Stop firing without losing loop。                                                                                                           |
-| `/loop resume`                                                                 | Pick it back up。                                                                                                                           |
-| `/loop stop`（或 `/loop off`）                                                 | End loop。                                                                                                                                  |
+| `/loop [interval] <prompt> [--times N] [--forever] [--later] [--until <cond>]` | 为当前会话启动（或替换）循环。首次唤醒会立即触发（若带 `--later`，则在一个间隔后触发）；后续唤醒按设定节奏执行。 |
+| `/loop` 或 `/loop status` | 显示当前节奏、已触发次数以及距离下次唤醒的时间。 |
+| `/loop pause` | 暂停触发，但保留循环配置不丢失。 |
+| `/loop resume` | 恢复继续执行。 |
+| `/loop stop`（或 `/loop off`） | 结束循环。 |
 
-Works on CLI、TUI（`hermes --tui`）、web dashboard chat、desktop app 和 every gateway platform（Telegram、Discord、Slack、WhatsApp、…）。On messaging platforms gateway fires wakeups even between your messages — loop belongs to chat's session，its results arrive as ordinary replies — also when that session open in TUI / Desktop app，which leaves routed wakeup to gateway。
+支持在 CLI、TUI（`hermes --tui`）、Web 控制面板聊天、桌面端应用以及所有 Gateway 平台（Telegram、Discord、Slack、WhatsApp 等）中使用。在即时通讯平台上，即使在你发送消息的间隙，Gateway 也会照常触发唤醒——循环归属于该聊天的会话，结果会以普通回复的形式送达——即使该会话同时在 TUI 或桌面端应用中打开也是如此，此时唤醒会交由 Gateway 路由执行。
 
-In desktop app and dashboard chat，backend keeps firing active loop after you close window or app disconnects：session with active `/loop`（or saved heartbeat）is exempt from disconnected-session reaper，因此 wakeups and results are waiting when you reopen。exemption ends when loop stops、pauses，或 reaches tick budget，session then collected normally。backend process itself must keep running：if it exits with app，nothing fires until back。For unattended loops，run session on long-lived backend（remote `hermes serve`，or dashboard）。
+在桌面端应用和 Web 控制面板聊天中，当你关闭窗口或应用断开连接后，后端仍会继续触发处于活跃状态的循环：包含活跃 `/loop`（或已保存的心跳）的会话不会被断连会话清理器（disconnected-session reaper）回收，因此当你重新打开时，唤醒记录和运行结果已经在等待你了。当循环停止、暂停或达到触发次数预算上限时，该豁免结束，会话随后会被正常回收。不过后端进程本身必须保持运行：如果它随应用一起退出，在重新启动之前都不会触发任何唤醒。若需运行无人值守的循环，请在长期运行的后端（如远程 `hermes serve` 或控制面板）上运行会话。
 
-loop set from classic CLI is fired by that CLI while it stays open。If CLI goes away without ending session（reboot、killed terminal）and conversation stays open elsewhere，such as desktop app，gateway picks loop up and keeps firing it there。Quitting CLI normally ends session，its loop stays stopped。
+在经典 CLI 中设置的循环，会在 CLI 保持打开期间由该 CLI 负责触发。如果 CLI 未正常结束会话就意外退出（例如系统重启或终端被强制关闭），而该对话在其他地方（如桌面端应用）仍处于打开状态，Gateway 会接管该循环并继续触发。正常退出 CLI 会结束当前会话，其循环也会保持停止状态。
 
-## Mixing with `/goal`
+## 与 `/goal` 混用
 
-Both features inject synthetic turns at idle boundaries，因此 follow one rule：**an active goal owns the session.** While `/goal` actively driving（judge saying "continue"），loop wakeups defer。loop resume 使用 idle time as soon as goal finishes、pauses，或 parks itself on wait barrier（`/goal wait`，或 judge's automatic WAIT verdict）。parked goal plus `/loop` 是 natural combo：goal waits on big async thing while loop keeps heartbeat on something else。
+这两个功能都会在会话空闲边界注入合成轮次，因此遵循同一条规则：**活跃的目标拥有当前会话。** 当 `/goal` 正在主动推进时（裁判判定为“继续”），循环的唤醒会延后执行。一旦目标完成、暂停，或停泊在等待屏障上（通过 `/goal wait` 或裁判自动给出的 WAIT 判定），循环就会恢复利用空闲时间执行。将停泊中的目标与 `/loop` 搭配使用是非常自然的组合：目标在等待大型异步任务的同时，循环可以持续监控其他事项的心跳状态。
 
-real user message always wins over both — wakeup never interrupts running reply。
+真实用户发送的消息始终优先于这两者 —— 唤醒永远不会打断正在生成的回复。
 
-**When wakeup comes due mid-reply.** fixed-interval loop whose tick comes due while reply running waits its turn behind that reply：in messaging gateway it is queued in chat's durable admission queue，in order with anything else waiting there，and runs as soon as running reply finishes，instead of waiting for chat to go fully idle。self-paced loop keeps idle-only behaviour：it fires at next idle poll。
+**当唤醒在回复进行到一半时到期。** 对于固定间隔的循环，如果触发时间正好落在回复生成过程中，它会排在当前回复之后等待轮次：在即时通讯 Gateway 中，它会被放入该聊天的持久化准入队列（durable admission queue）里，与其他等待项按顺序排队，一旦当前回复完成就立即运行，而不必等到聊天完全空闲。自适应节奏的循环则保留仅在空闲时触发的行为：它会在下一次空闲轮询时触发。
 
-## Behavior details
+## 行为细节
 
-- **A wakeup is a normal user-role turn.** No system-prompt mutation，no toolset swap — prompt caching stays intact。In messaging gateway a wakeup is not a reply to message that set loop，因此 output posted to chat/topic without quoting that message。
-- **Survives `/resume` and compression.** Loop state persists per session and migrates across context-compression boundaries，same as `/goal`。
-- **One loop per session.** Setting new `/loop` replaces old one。Run several loops by running several sessions（or use cron for fleet of schedules）。
-- **Interrupting a wakeup turn (Ctrl+C) pauses the loop** — recoverable with `/loop resume`，so cancel actually means cancel。
-- **Token cost scales with cadence.** Every tick is full agent turn。Match interval to how often state actually changes；prefer self-pacing for idle waits。
+- **唤醒是一次普通的用户角色轮次（user-role turn）。** 不会修改系统提示词，也不会切换工具集 —— 因此提示词缓存（prompt caching）保持完整有效。在即时通讯 Gateway 中，唤醒并非针对设置循环那条消息的回复，因此输出会直接发送到聊天或话题中，而不会引用那条原消息。
+- **支持 `/resume` 与上下文压缩。** 循环状态会按会话持久化保存，并像 `/goal` 一样在上下文压缩边界之间自动迁移。
+- **每个会话仅限一个循环。** 设置新的 `/loop` 会替换掉旧的循环。若需同时运行多个循环，请开启多个会话（或使用 cron 来管理一组定时任务）。
+- **中断唤醒轮次（Ctrl+C）会暂停循环** —— 可通过 `/loop resume` 恢复，从而确保取消操作真正起到中止作用。
+- **Token 消耗随触发频率线性增长。** 每次触发都是一次完整的智能体轮次。请根据状态的实际变化频率来匹配间隔；对于空闲等待场景，优先使用自适应节奏。
 
-## Heartbeats are loops now
+## 心跳现已整合为循环
 
-`/heartbeat`（alias `/hb`）and `/proactive` retired into `/loop`。Typing one runs nothing and answers with new form。
+`/heartbeat`（别名 `/hb`）和 `/proactive` 现已退役并整合至 `/loop`。输入这些旧命令不会执行任何操作，而是会提示对应的最新命令形式。
 
-| Old                                      | New                                    |
+| 旧命令 | 新命令 |
 | ---------------------------------------- | -------------------------------------- |
 | `/heartbeat every 10m <prompt>`          | `/loop 10m <prompt> --later --forever` |
 | `/heartbeat status` / `pause` / `resume` | `/loop status` / `pause` / `resume`    |
-| `/heartbeat clear`                       | `/loop stop`（or `/loop off`）         |
+| `/heartbeat clear`                       | `/loop stop`（或 `/loop off`）         |
 | `/proactive …`                           | `/loop …`                              |
 
-`--later --forever` reproduces heartbeat exactly：first run waits one interval，no run limit，each run delivered as quietly as heartbeat was（no typing indicator、tool progress or status notices，only reply）。Other loops keep showing progress。
+`--later --forever` 可以完全复刻过去的心跳行为：首次运行等待一个间隔、没有运行次数限制，且每次运行都像过去的心跳一样静默投递（不显示“正在输入”指示器、工具进度或状态通知，仅输出最终回复）。其他循环则会继续正常显示进度。
 
-Heartbeats saved before change keep firing，uncapped，on old schedule。`/loop status` lists one as `↻ Loop (active, every 10m, no limit, next in …): <prompt>`，and `/loop pause`、`/loop resume`、`/loop stop` act on it while session has no `/loop` of its own。new `/loop` does not replace saved heartbeat — both run，and `/loop status` lists both。While both exist，controls act on `/loop`；once stopped，`/loop stop` ends heartbeat。
+在此变更之前保存的心跳任务仍会按原计划继续无上限地触发。`/loop status` 会将其显示为 `↻ Loop (active, every 10m, no limit, next in …): <prompt>`；当会话自身没有独立的 `/loop` 时，`/loop pause`、`/loop resume` 和 `/loop stop` 都会作用于该心跳任务。新建 `/loop` 不会替换已保存的心跳 —— 两者会同时运行，且 `/loop status` 会将两者一并列出。当两者共存时，控制命令会作用于 `/loop`；一旦 `/loop` 停止，再次执行 `/loop stop` 即可结束该心跳任务。
 
-## Configuration
+## 配置
 
 ```yaml
 # ~/.hermes/config.yaml
 loops:
-  min_interval_seconds: 30 # floor for fixed intervals
-  max_ticks: 100 # backstop budget (0 = unlimited)
-  self_paced_floor_seconds: 60 # self-paced starting cadence
-  self_paced_ceiling_seconds: 900 # self-paced max backoff
+  min_interval_seconds: 30 # 固定间隔的下限
+  max_ticks: 100 # 兜底预算上限（0 = 无限制）
+  self_paced_floor_seconds: 60 # 自适应节奏的初始频率
+  self_paced_ceiling_seconds: 900 # 自适应节奏的最大退避间隔
 ```
 
-`--until` judge routes through `goal_judge` auxiliary task，因此 `auxiliary.goal_judge.*` routing overrides（provider、model）apply to loop conditions too。
+`--until` 裁判通过 `goal_judge` 辅助任务进行路由，因此 `auxiliary.goal_judge.*` 的路由覆盖配置（如 provider、model）同样适用于循环条件。
+## `/loop`、`/goal` 与 cron 对比
 
-## `/loop` vs `/goal` vs cron
-
-|               | `/loop`                               | `/goal`                           | cron                               |
-| ------------- | ------------------------------------- | --------------------------------- | ---------------------------------- |
-| **Trigger**   | Timer（or self-paced）                | Judge verdict after each turn     | Schedule, outside any session      |
-| **Lives in**  | Your current session                  | Your current session              | Its own session per run            |
-| **Ends when** | Stop condition / caps / you           | Goal achieved / budget / you      | You remove the job                 |
-| **Best for**  | Polling, monitoring, periodic re-runs | One objective, iterate until done | Unattended, long-horizon schedules |
+|               | `/loop`                            | `/goal`                        | cron                       |
+| ------------- | ---------------------------------- | ------------------------------ | -------------------------- |
+| **触发方式**  | 定时器（或自主控制节奏）           | 每轮结束后的评判结果           | 定时计划，独立于任何会话   |
+| **运行环境**  | 当前会话                           | 当前会话                       | 每次运行使用独立会话       |
+| **结束条件**  | 满足停止条件 / 达到上限 / 手动停止 | 达成目标 / 预算耗尽 / 手动停止 | 手动移除任务               |
+| **最适用场景** | 轮询、监控、定期重新执行           | 单一目标，持续迭代直至完成     | 无人值守的长期定时计划     |

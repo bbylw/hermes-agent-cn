@@ -6,3 +6,5 @@ pnpm-debug.log*
 .firecrawl
 .DS_Store
 .playwright-cli
+
+.translate-tmp/

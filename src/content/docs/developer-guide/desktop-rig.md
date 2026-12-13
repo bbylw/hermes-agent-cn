@@ -1,92 +1,91 @@
 ---
 sidebar_position: 6
-title: "Desktop Rig: Before/After Screenshots and Live Tests"
-description: "One command that starts headless Desktop legs at any git ref, fake remote machines at any version and a spend-free model, drives scenario scripts over CDP and publishes the shots"
+title: "Desktop Rig：前后对比截图与实机测试"
+description: "一键启动任意 Git Ref 的无头桌面端对比分支、任意版本的模拟远程机器以及零花费模型，通过 CDP 运行场景脚本并发布截图"
 ---
 
 # Desktop Rig
 
-`just desktop-rig` builds rig every Desktop before/after screenshot 或 live test needs，keeps slow parts warm between runs，且 tears down exactly what it started。
+`just desktop-rig` 会构建桌面端前后对比截图或实机测试所需的全套测试台（rig），在多次运行之间让耗时较长的组件保持热启动状态，并在结束时精准清理它所启动的全部进程与资源。
 
-Use it when Desktop change needs evidence from real app talking to real backends：PR 的 `main | head` screenshots，cross Electron bridge 的 click-through，或 check app behaves against older Hermes on remote machine。renderer-only checks 时 Vitest 与 Playwright suites in `apps/desktop` stay cheaper。
+当桌面端改动需要由真实应用连接真实后端来提供验证证据时（例如 PR 中的 `main | head` 对比截图、跨 Electron 桥接层的点击穿透测试，或检查应用在远程机器运行旧版本 Hermes 时的行为），就可以使用它。如果仅需检查渲染器（renderer）层，`apps/desktop` 中的 Vitest 和 Playwright 测试套件成本更低。
 
-## What one run is
+## 单次运行的组成
 
-- **App legs**：one headless Electron + Vite dev server per leg，each at git ref（`origin/main`、sha、`<sha>~2`、`v1.0.2`、`pr:<number>`）或 existing checkout path。Each leg 有 own fake `HOME`/`HERMES_HOME`/XDG dirs、own Electron `userData` 与 CDP port。
-- **Fake machines**：a `hermes gateway run` + `hermes serve` pair per machine，at any ref or tag（`HEAD` means last leg's tree）。Every leg gets own copy of each machine，pre-saved as token connection，because backend trusts exactly one dev-renderer origin（`HERMES_DESKTOP_DEV_SERVER`），且 because one leg's update checks 或 chats must not leak into other leg's evidence。
-- **Fake model**：loopback OpenAI-compatible server every home is configured for；every turn answers `done` and logged to `<run>/requests.jsonl`。Nothing billed。
+- **应用实例（App legs）**：每个对比分支对应一个无头 Electron + Vite 开发服务器，各自指向指定的 Git ref（`origin/main`、commit SHA、`<sha>~2`、`v1.0.2`、`pr:<number>`）或现有检出路径。每个实例都有独立的模拟 `HOME` / `HERMES_HOME` / XDG 目录、独立的 Electron `userData` 目录以及 CDP 端口。
+- **模拟机器（Fake machines）**：每台机器对应一组 `hermes gateway run` + `hermes serve` 进程，可指向任意 ref 或 tag（`HEAD` 表示最后一个应用实例的代码树）。每个应用实例都会获得每台机器的独立副本，并预先保存为 Token 连接——这是因为后端仅信任单一的开发渲染器来源（`HERMES_DESKTOP_DEV_SERVER`），同时也是为了避免一个实例的更新检查或对话记录泄露到另一个实例的测试证据中。
+- **模拟模型（Fake model）**：每个主目录都配置指向同一个回环地址上的 OpenAI 兼容服务器；每轮请求都会直接回复 `done`，并将请求日志写入 `<run>/requests.jsonl`。全程不会产生任何费用。
 
-## Commands
+## 命令
 
 ```bash
-# Start a run (prints ports, CDP endpoints and per-step timings as JSON)
+# 启动一次运行（以 JSON 格式输出端口、CDP 端点和各步骤耗时）
 just desktop-rig up --leg main=origin/main --leg head=. \
     --machine "Studio box=HEAD" --machine "Cloud box=v1.0.2"
 
-# Run a scenario against every leg, assert recorded values, save full-window PNGs
+# 针对每个实例运行场景脚本，断言记录值，并保存全窗口 PNG 截图
 just desktop-rig shoot scripts/desktop_rig/scenarios/about_updates.py \
     --expect "main.window_machine_row=Cloud box" --expect "head.window_machine_row=Cloud box"
 
-# Upload shots to a new public gist (or --gist <id>), verify raw URLs, print a main|head table;
-# --pr <N> also writes table into that PR's body between desktop-rig markers. It uploads only
-# shots of last `shoot` that finished with every `--expect` met, never PNGs a failed or
-# older attempt left behind
+# 将截图上传到新的公开 gist（或指定 --gist <id>），验证原始 URL，并输出 main|head 对比表；
+# 指定 --pr <N> 还会将该表格写入对应 PR 正文中的 desktop-rig 标记之间。仅上传最近一次
+# 所有 `--expect` 均通过的 `shoot` 截图，绝不会上传失败或旧运行遗留的 PNG
 just desktop-rig publish --legs main,head
 
-just desktop-rig down          # stop newest run (or --run <id>)
-just desktop-rig status        # live runs; --all includes stopped ones
-just desktop-rig gc --days 7   # drop cached trees and run dirs unused for 7 days
+just desktop-rig down          # 停止最新一次运行（或指定 --run <id>）
+just desktop-rig status        # 查看运行中的实例；--all 包含已停止的实例
+just desktop-rig gc --days 7   # 清理超过 7 天未使用的缓存代码树和运行目录
 ```
 
-`up` runs `down` on its own failure，so half-started run leaves nothing behind。
+如果 `up` 执行失败，它会自动运行 `down`，因此半途失败的启动不会留下任何残留。
 
-## Scenarios
+## 场景脚本
 
-scenario 是 Python file with `run(leg)`。`leg` drives one CDP page session：
+场景脚本是一个包含 `run(leg)` 函数的 Python 文件。`leg` 用于驱动单个 CDP 页面会话：
 
-| Call                                   | Does                                                                           |
-| -------------------------------------- | ------------------------------------------------------------------------------ |
-| `goto(route)`                          | sets hash route，e.g. `goto("/settings?tab=about")`                            |
-| `switch_machine(label)`                | puts window on saved connection named `label` (`None`: This device)            |
-| `click(text)` / `click(selector=css)`  | trusted mouse click on visible control                                         |
-| `wait_text(text)`, `wait_for(js_expr)` | poll until true                                                                |
-| `dom_text(selector)`, `eval(js_expr)`  | read DOM                                                                       |
-| `assert_redesign_shell()`              | `html[data-shell=portal]` and `[data-slot=global-nav]`                         |
-| `shot(name)`                           | full-window PNG `<run>/shots/<leg>-<name>.png`；refuses outside redesign shell |
-| `record(key, value)`                   | a value `shoot --expect leg.key=value` asserts                                 |
+| 调用 | 作用 |
+| --- | --- |
+| `goto(route)` | 设置 hash 路由，例如 `goto("/settings?tab=about")` |
+| `switch_machine(label)` | 将窗口切换到名为 `label` 的已保存连接（`None` 表示本机 This device） |
+| `click(text)` / `click(selector=css)` | 对可见控件执行受信任的鼠标点击 |
+| `wait_text(text)`, `wait_for(js_expr)` | 轮询等待直到条件成立 |
+| `dom_text(selector)`, `eval(js_expr)` | 读取 DOM 内容 |
+| `assert_redesign_shell()` | 断言存在 `html[data-shell=portal]` 和 `[data-slot=global-nav]` |
+| `shot(name)` | 保存全窗口 PNG 截图至 `<run>/shots/<leg>-<name>.png`；若不在新版外壳（redesign shell）内则拒绝截图 |
+| `record(key, value)` | 记录一个值，供 `shoot --expect leg.key=value` 进行断言 |
 
-Before `run(leg)`，`shoot` waits for redesign shell 并 clicks through first-run cards。viewport 是 1440 x 900：headless Electron lays out at few hundred pixels until CDP metrics override，且 override lives only as long as one socket，所以 scenario drives and shoots in one session。`scripts/desktop_rig/scenarios/about_updates.py` 是 worked example。
+在调用 `run(leg)` 之前，`shoot` 会等待新版外壳加载完成，并自动点掉首次运行引导卡片。视口（viewport）固定为 1440 x 900：无头 Electron 在通过 CDP 覆盖度量参数之前只会按几百像素进行布局，而且该覆盖设置仅在单个 socket 连接期间有效，因此场景脚本必须在同一个会话中完成操作与截图。`scripts/desktop_rig/scenarios/about_updates.py` 是一个完整示例。
 
-## Caches and where things live
+## 缓存与目录结构
 
-| What                      | Where                                                               | Reused by                                                                   |
-| ------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Leg and machine checkouts | `<hermes home>/cache/desktop-rig/trees/<slot>` (detached worktrees) | next run in that slot：`git checkout --detach` keeps `node_modules`         |
-| Node packages             | pnpm's own content-addressed store                                  | `scripts/build/node-deps.mjs --reuse` (`--frozen-lockfile`, prefer offline) |
-| Electron binary           | `@electron/get`'s download cache                                    | repo's `electron-runtime` preparation inside `node-deps.mjs`                |
-| Python envs               | each tree's own PM env (its activation)                             | every run of that tree                                                      |
-| One run                   | `<hermes home>/cache/scratch/desktop-rig-<run>/`                    | `state.json`、logs、fake homes、shots                                       |
+| 内容 | 位置 | 复用方式 |
+| --- | --- | --- |
+| 实例与机器的代码检出 | `<hermes home>/cache/desktop-rig/trees/<slot>`（分离头指针工作树） | 同一槽位（slot）的下一次运行：`git checkout --detach` 会保留 `node_modules` |
+| Node 依赖包 | pnpm 自身的内容寻址存储 | `scripts/build/node-deps.mjs --reuse`（`--frozen-lockfile`，优先使用离线缓存） |
+| Electron 二进制文件 | `@electron/get` 的下载缓存 | `node-deps.mjs` 内置的仓库级 `electron-runtime` 准备步骤 |
+| Python 环境 | 各个代码树自身的 PM 环境（及其激活脚本） | 该代码树的每次运行 |
+| 单次运行数据 | `<hermes home>/cache/scratch/desktop-rig-<run>/` | 存放 `state.json`、日志、模拟主目录与截图 |
 
-Slots named per leg（`leg-main`、`leg-head`）and per machine ref（`machine-v1.0.2-<hash>`，hash of exact ref，so refs that slug alike never share tree），so run at new sha re-links only what lockfile changed。Nothing symlinked between checkouts：borrowed `node_modules` 或 `.venv` re-pointed by next `pm sync` in other checkout。
+槽位（slot）按应用实例（`leg-main`、`leg-head`）和机器 ref（`machine-v1.0.2-<hash>`，包含精确 ref 的哈希值，因此规范化名称相近的 ref 绝不会共享代码树）分别命名，从而在新的 commit SHA 上运行时仅重新链接 lockfile 中发生变化的部分。不同检出目录之间不会使用符号链接：借用的 `node_modules` 或 `.venv` 可能会被另一个检出目录中随后的 `pm sync` 改写指向。
 
-**Why not old "borrow an Electron dist" trick:** since Electron 42 package never downloads its binary at `require` time，so plain `pnpm install` leaves `node_modules/electron/dist` empty。`node-deps.mjs` runs explicit `electron-runtime` preparation after install，unpacks lock-pinned binary from download cache。
+**为什么不用过去“借用 Electron dist 目录”的做法：** 自 Electron 42 起，安装包不再于 `require` 时下载其二进制文件，因此普通的 `pnpm install` 会使 `node_modules/electron/dist` 保持为空。`node-deps.mjs` 会在安装后显式执行 `electron-runtime` 准备步骤，从下载缓存中解压与锁文件版本匹配的二进制文件。
 
-**Python:** app legs run tree's own activation（`scripts/hermes-python`），syncs that tree's PM env 并 stages `<tree>/.hermes/bin/hermes`；Electron backend then runs on that env's `venv/bin/python`。Machines use venv of env `desktop-rig` itself runs in（`--machine-python` overrides）。fake home needs venv interpreter：PM's store Python with site-packages `PYTHONPATH` refuses to start without committed env for fake home。
+**Python：** 应用实例会运行各自代码树的激活脚本（`scripts/hermes-python`），同步该代码树的 PM 环境，并在 `<tree>/.hermes/bin/hermes` 准备好可执行文件；随后 Electron 后端会基于该环境的 `venv/bin/python` 运行。模拟机器使用 `desktop-rig` 自身所在环境的虚拟环境（可通过 `--machine-python` 覆盖）。模拟主目录需要虚拟环境解释器：如果仅使用 PM 存储中的 Python 配合 site-packages `PYTHONPATH`，在没有为模拟主目录提交对应环境的情况下会拒绝启动。
 
-**About's "Desktop app" version:** dev (unpackaged) Electron has no install stamp，所以 row comes from `<tree>/.hermes/bin/hermes --version` run with app's `HERMES_HOME`。That launcher finds env through `<HERMES_HOME>/installs/<key>`，fake home lacks，so row would read "Version unavailable"。rig links fake home's `installs/<key>` to tree's own record so legs show real version。
+**关于页中的“Desktop app”版本：** 开发模式（未打包）的 Electron 没有安装标记，因此该行信息来自在应用的 `HERMES_HOME` 下运行 `<tree>/.hermes/bin/hermes --version`。该启动器通过 `<HERMES_HOME>/installs/<key>` 查找环境，而模拟主目录缺少此路径，原本会导致该行显示为“Version unavailable”。测试台会将模拟主目录的 `installs/<key>` 链接到代码树自身的记录，使各实例能够显示真实版本号。
 
-## Teardown guarantees
+## 清理保障
 
-Every process rig starts runs in own session 并 carries `DESKTOP_RIG_RUN=<run id>` in environment。`down`：
+测试台启动的每一个进程都运行在独立的会话（session）中，并在环境变量中携带 `DESKTOP_RIG_RUN=<run id>`。执行 `down` 时会：
 
-1. stops recorded roots newest-first，each **root first**：SIGTERM root alone，wait for it to reap its own tree，且 only then signal surviving members of its process group。Chromium treats death of zygote 或 GPU child as fatal 并 dumps core，so children-first sweep turns ordinary exit into crash（order desktop hang-repro harness adopted）；
-2. sweeps live processes whose environment carries run tag（backend an Electron leg starts in own session），TERM then KILL；
-3. checks every recorded port free 且 deletes run's socket dir。
+1. 按从新到旧的顺序停止已记录的根进程，且每个进程树均遵循**先停根进程**原则：仅向根进程发送 SIGTERM，等待其自行回收子进程树，之后才向进程组中仍存活的成员发送信号。Chromium 会将 zygote 或 GPU 子进程的终止视为致命错误并生成核心转储，因此“先清理子进程”的做法会把正常退出变成崩溃（这里沿用了桌面端挂起复现测试框架的顺序）；
+2. 扫除环境变量中带有该次运行标签的存活进程（例如 Electron 实例在独立会话中启动的后端进程），先发送 TERM，再发送 KILL；
+3. 检查所有已记录的端口均已释放，并删除该次运行的 socket 目录。
 
-Nothing matched by command-line substring，no `hermes gateway stop`，no service manager：user's own gateway 与 app carry no run tag 且 out of reach。
+不会按命令行子串进行匹配，也不会调用 `hermes gateway stop` 或操作服务管理器：用户自己的 Gateway 和桌面应用不带有运行标签，完全不会受到影响。
 
-Chromium puts unix sockets under `TMPDIR`，且 socket path capped at 108 bytes，so legs use short per-run socket dir directly under system temp root；`down` removes it。
+Chromium 会将 Unix socket 放在 `TMPDIR` 下，而 socket 路径长度上限为 108 字节，因此各实例会直接在系统临时根目录下使用简短的按次运行 socket 目录；`down` 会将其移除。
 
-## Not covered
+## 未覆盖范围
 
-Linux only（`/proc` for process records，headless Ozone）。Real-provider turns not wired：homes always point at fake model。Packaged-build legs（DMG、MSIX、AppImage）out of scope；use release smoke jobs for those。
+仅支持 Linux（依赖 `/proc` 获取进程记录，以及无头 Ozone 模式）。未接入真实模型提供商的对话轮次：模拟主目录始终指向模拟模型。打包构建版实例（DMG、MSIX、AppImage）不在本工具覆盖范围内；此类测试请使用发布冒烟测试任务（release smoke jobs）。

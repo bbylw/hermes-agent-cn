@@ -1,126 +1,126 @@
 ---
-title: "CLI Symbols Glossary"
-description: "What every symbol in the Hermes terminal UI means — transcript markers, status-bar badges, overlay glyphs, and approval prompts."
+title: "CLI 符号词汇表"
+description: "Hermes 终端界面中每个符号的含义说明——包括对话记录标记、状态栏徽标、浮层字形与审批提示。"
 ---
 
-# CLI Symbols Glossary
+# CLI 符号词汇表
 
-Hermes terminal interfaces 说一种 compact visual language：dots、chevrons、braille spinners 与 status glyphs。这页是 decoder ring。它 covers [TUI](../user-guide/tui.mdx)（most of these render there）并 notes 与 [Classic CLI](../user-guide/cli.mdx) 共享的 pieces。
+Hermes 终端界面使用一套紧凑的视觉语言：圆点、折线箭头、盲文加载旋转符与状态字形。本页就是你的“解码指南”，涵盖了 [TUI](../user-guide/tui.mdx)（其中大多数符号都在此渲染）以及与 [Classic CLI](../user-guide/cli.mdx) 共用的部分。
 
-:::note[Skins can restyle some of these]
-下面标 _themeable_ 的 glyphs 是 brand defaults——[skin](../user-guide/features/skins.md) 可 override 它们（例如 `tool_prefix` 与 prompt symbol）。其他 fixed in renderer。
+:::note[主题皮肤可重新定义部分符号样式]
+下文标注为_可自定义主题_的字形为品牌默认样式——[皮肤](../user-guide/features/skins.md)可以覆盖它们（例如 `tool_prefix` 和输入提示符）。其余符号在渲染器中固定不变。
 :::
 
-## Transcript symbols
+## 对话记录符号
 
-agent 工作时 conversation flow 中 what you see。
+Agent 运行时在对话流中显示的内容。
 
-| Symbol          | Meaning                                                                                                |
+| 符号 | 含义 |
 | --------------- | ------------------------------------------------------------------------------------------------------ |
-| `❯`             | Input prompt — 你 type 的地方。_Themeable_（skins set own prompt symbol）。                            |
-| `●`             | 一个 tool call。bullet precede tool name 与其 arguments。                                              |
-| `┊`             | 与 tool lines 一起显示的 Tool-activity rail。_Themeable_（`tool_prefix`）。                            |
-| `✓` / `✗`       | Tool result：succeeded / failed。append to end of completed tool line。                                |
-| `▸` / `▾`       | Collapsed / expanded section chevron（thinking、tools、subagents、banner sections）。Click to toggle。 |
-| `▍`             | Streaming cursor — blinks while model 仍在 emitting text。                                             |
-| `│` `├─` `└─`   | Tree rails — connect parent（delegation、journey）到 child entries；`└─` marks last child。            |
-| `◈`             | Display-only timeline event（session notices rendered inline，not user messages）。                    |
-| `◇`             | injected reference block，例如 `◇ Reference 1/2 — <label>`。                                           |
-| `↳`             | sticky prompt — echoes 用户消息 agent 当前正在 work on。                                               |
-| `☐` / `☑` / `•` | Markdown task-list items（open / done）与 plain list bullets。                                         |
-| `▶`             | collapsed `<details>` summary inside rendered markdown。                                               |
+| `❯` | 输入提示符——供你输入内容的位置。_可自定义主题_（皮肤可自行设置提示符）。 |
+| `●` | 一次工具调用。该圆点位于工具名称及其参数之前。 |
+| `┊` | 与工具行一同显示的工具活动辅助线。_可自定义主题_（`tool_prefix`）。 |
+| `✓` / `✗` | 工具执行结果：成功 / 失败。附加在已完成的工具行末尾。 |
+| `▸` / `▾` | 折叠 / 展开区域箭头（思考过程、工具、子智能体、横幅区域）。点击即可切换状态。 |
+| `▍` | 流式输出光标——当模型仍在输出文本时持续闪烁。 |
+| `│` `├─` `└─` | 树形连接线——将父节点（任务委派、执行路径）连接到子条目；`└─` 标记最后一个子条目。 |
+| `◈` | 仅用于展示的时间线事件（内联渲染的会话通知，而非用户消息）。 |
+| `◇` | 注入的引用块，例如 `◇ Reference 1/2 — <label>`。 |
+| `↳` | 置顶提示——回显 Agent 当前正在处理的用户消息。 |
+| `☐` / `☑` / `•` | Markdown 任务列表项（未完成 / 已完成）及普通列表项目符号。 |
+| `▶` | 已渲染 Markdown 中处于折叠状态的 `<details>` 摘要。 |
 
-## Status-bar symbols
+## 状态栏符号
 
-TUI 底部的 single line。Segments 仅 relevant 时出现，narrow terminals 上 first drop off。
+位于 TUI 底部的单行状态栏。各分段仅在相关时出现，在窄终端窗口下会优先隐藏。
 
-| Symbol                             | Meaning                                                                                                               |
+| 符号 | 含义 |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `⠋⠙⠹…` (braille patterns)          | Busy spinner。Thinking 与 tool phases 用 different braille animation sets。                                           |
-| `☤ 🌀 🤔 ✨ 🍵 🔮`                 | `emoji` busy-indicator style 的 frames（`/statusbar indicator emoji`）。default style instead rotates kaomoji faces。 |
-| <code>&#124; / - &#92;</code>      | `ascii` busy-indicator style 的 frames。                                                                              |
-| `⏱`                                | turn runs 时 per-prompt elapsed time，例如 `⏱ 12s/3m 45s`（turn time / session time）。                               |
-| `⏲`                                | 同一 timer，turn 完成后 frozen。                                                                                      |
-| `cmp N`                            | session 已 auto-compressed N 次。                                                                                     |
-| `▶ N`                              | N `/bg` tasks 当前 running。                                                                                          |
-| `⚠ YOLO`                           | YOLO mode on（auto-approval）。也 shown in startup banner。                                                           |
-| `⛓ N`                              | N subagents 当前 active。                                                                                             |
-| `↩ resumes when subagent finishes` | reassurance shown while 你 idle 但 delegated work 仍在 in flight——result 自动 returns。                               |
-| `● REC`                            | Voice mode recording。                                                                                                |
-| `◉ STT`                            | Voice recording stopped；speech-to-text transcribing。                                                                |
-| `◉ focus`                          | Focus view on（reduced output）。pinned so it never drops off narrow terminal。                                       |
-| `♥`                                | Affection flash — Hermes noticed 你 being nice to it。                                                                |
-| `⚡` / `🔋`                        | Battery indicator（opt-in）：plugged in / on battery，with percentage。                                               |
-| `N bg`                             | N background terminal processes tracked in this session。                                                             |
-| `N live sessions`                  | 此 process 中 open TUI sessions — click to open session switcher。                                                    |
+| `⠋⠙⠹…`（盲文点阵） | 忙碌加载旋转符。思考阶段与工具调用阶段使用不同的盲文动画序列。 |
+| `☤ 🌀 🤔 ✨ 🍵 🔮` | `emoji` 忙碌指示器风格的动画帧（`/statusbar indicator emoji`）。默认风格则会轮换显示颜文字表情。 |
+| <code>&#124; / - &#92;</code> | `ascii` 忙碌指示器风格的动画帧。 |
+| `⏱` | 对话轮次运行期间的逐次提示耗时，例如 `⏱ 12s/3m 45s`（本轮耗时 / 会话总耗时）。 |
+| `⏲` | 同一个计时器，在本轮对话结束后冻结显示。 |
+| `cmp N` | 会话已自动压缩 N 次。 |
+| `▶ N` | 当前有 N 个 `/bg` 任务正在运行。 |
+| `⚠ YOLO` | YOLO 模式已开启（自动批准）。也会显示在启动横幅中。 |
+| `⛓ N` | 当前有 N 个子智能体处于活跃状态。 |
+| `↩ resumes when subagent finishes` | 当你处于空闲等待而委派的任务仍在执行时显示的安抚提示——结果将在完成后自动返回。 |
+| `● REC` | 语音模式正在录音。 |
+| `◉ STT` | 语音录音已停止；正在进行语音转文字转录。 |
+| `◉ focus` | 专注视图已开启（精简输出）。已固定显示，因此在窄终端下也不会被隐藏。 |
+| `♥` | 好感度闪现——Hermes 注意到你对它很友善。 |
+| `⚡` / `🔋` | 电池指示器（需手动开启）：已接通电源 / 使用电池供电，附带电量百分比。 |
+| `N bg` | 当前会话中正在追踪的 N 个后台终端进程。 |
+| `N live sessions` | 此进程中已打开的 TUI 会话数——点击可打开会话切换器。 |
 
-## Notices
+## 通知
 
-Short-lived status-bar notices 带 own leading glyph，按 severity 设置：
+短时显示的状态栏通知，带有各自的前导字形，按严重程度区分：
 
-| Symbol | Meaning                                    |
+| 符号 | 含义 |
 | ------ | ------------------------------------------ |
-| `✓`    | Success notice。                           |
-| `•`    | Informational notice。                     |
-| `⚠`    | Warning（also used for credit warnings）。 |
-| `✕`    | Error notice。                             |
+| `✓` | 成功通知。 |
+| `•` | 信息通知。 |
+| `⚠` | 警告（也用于额度预警）。 |
+| `✕` | 错误通知。 |
 
-## Approval and confirmation prompts
+## 审批与确认提示
 
-| Symbol                | Meaning                                                                            |
+| 符号 | 含义 |
 | --------------------- | ---------------------------------------------------------------------------------- |
-| `⚠ approval required` | tool 想跑需要你 explicit yes 的 something（bordered panel with command preview）。 |
-| `⚠` / `?`             | Confirmation dialog title：dangerous action / ordinary question。                  |
-| `🔐`                  | Sudo password prompt（input masked）。                                             |
-| `🔑`                  | Credential/secret input prompt（input masked）。                                   |
+| `⚠ approval required` | 工具想要执行需要你明确同意的操作（带命令预览的边框面板）。 |
+| `⚠` / `?` | 确认对话框标题：危险操作 / 普通询问。 |
+| `🔐` | Sudo 密码输入提示（输入内容已掩码隐藏）。 |
+| `🔑` | 凭据/密钥输入提示（输入内容已掩码隐藏）。 |
 
-## Subagents overlay (`/agents`)
+## 子智能体浮层（`/agents`）
 
-| Symbol     | Meaning                                               |
+| 符号 | 含义 |
 | ---------- | ----------------------------------------------------- |
-| `●`        | Subagent running。                                    |
-| `○`        | Queued。                                              |
-| `✓`        | Completed。                                           |
-| `■`        | Interrupted。                                         |
-| `✗`        | Failed。                                              |
-| `⌛`       | Timed out。                                           |
-| `⚠`        | Errored。                                             |
-| `⚡N`      | N currently-active agents in a rollup row。           |
-| `▁▂▃▄▅▆▇█` | Activity sparkline — recent event volume per branch。 |
+| `●` | 子智能体运行中。 |
+| `○` | 排队等待中。 |
+| `✓` | 已完成。 |
+| `■` | 已中断。 |
+| `✗` | 已失败。 |
+| `⌛` | 已超时。 |
+| `⚠` | 发生错误。 |
+| `⚡N` | 汇总行中当前处于活跃状态的 N 个智能体。 |
+| `▁▂▃▄▅▆▇█` | 活动迷你图——各分支近期的事件量。 |
 
-## Session switcher (`Ctrl+X`)
+## 会话切换器（`Ctrl+X`）
 
-| Symbol    | Meaning                                    |
+| 符号 | 含义 |
 | --------- | ------------------------------------------ |
-| `✓`       | Session idle。                             |
-| `…`       | Starting。                                 |
-| `?`       | Waiting for input。                        |
-| `▶`       | Working。                                  |
-| `✎ draft` | 该 session 的 composer 持有 unsent draft。 |
+| `✓` | 会话空闲。 |
+| `…` | 正在启动。 |
+| `?` | 等待输入。 |
+| `▶` | 处理中。 |
+| `✎ draft` | 该会话的输入框中存有未发送的草稿。 |
 
-## Pickers and hubs
+## 选择器与中心面板
 
-| Symbol                  | Meaning                                                                                            |
+| 符号 | 含义 |
 | ----------------------- | -------------------------------------------------------------------------------------------------- |
-| `▸`                     | Current selection row（model picker and friends）。                                                |
-| `*`                     | currently-active model / provider。                                                                |
-| `●` / `○`               | Provider authenticated / not authenticated（model picker）；plugin state fallback（plugins hub）。 |
-| `✓` / `✗`               | Plugin enabled / disabled（plugins hub）。                                                         |
-| `↑ N more` / `↓ N more` | More rows above/below visible window of a list。                                                   |
-| `┃`                     | Scrollbar thumb on scrollable overlays。                                                           |
+| `▸` | 当前选中行（模型选择器等界面）。 |
+| `*` | 当前正在使用的模型 / 提供商。 |
+| `●` / `○` | 提供商已认证 / 未认证（模型选择器）；插件状态回退显示（插件中心）。 |
+| `✓` / `✗` | 插件已启用 / 已禁用（插件中心）。 |
+| `↑ N more` / `↓ N more` | 列表可视窗口上方 / 下方还有更多行。 |
+| `┃` | 可滚动浮层上的滚动条滑块。 |
 
-## Goals
+## 目标
 
-Goal lifecycle notices（来自 [goals](../user-guide/features/goals.md)）lead with state：
+目标生命周期通知（来自 [goals](../user-guide/features/goals.md)）以状态符号开头：
 
-| Symbol | Meaning                                             |
+| 符号 | 含义 |
 | ------ | --------------------------------------------------- |
-| `✓`    | Goal complete。                                     |
-| `↻`    | Goal continuing — another iteration was scheduled。 |
-| `⏸`    | Goal paused。                                       |
+| `✓` | 目标已完成。 |
+| `↻` | 目标继续执行——已调度新一轮迭代。 |
+| `⏸` | 目标已暂停。 |
 
-## See also
+## 另请参阅
 
-- [TUI](../user-guide/tui.mdx) — status line、details modes、busy-indicator styles
-- [Classic CLI](../user-guide/cli.mdx) — shared keybindings 与 slash commands
-- [Skins & Themes](../user-guide/features/skins.md) — which glyphs 与 colors 你能 customize
+- [TUI](../user-guide/tui.mdx) — 状态栏、详情显示模式、忙碌指示器风格
+- [Classic CLI](../user-guide/cli.mdx) — 共用的快捷键与斜杠命令
+- [主题皮肤（Skins & Themes）](../user-guide/features/skins.md) — 你可以自定义哪些字形与颜色

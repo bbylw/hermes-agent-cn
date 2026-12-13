@@ -1,5 +1,11 @@
 import { lazy, Suspense, useEffect } from "react";
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import {
+  createBrowserRouter,
+  Navigate,
+  Outlet,
+  RouterProvider,
+  useLocation,
+} from "react-router-dom";
 import Landing from "./Landing";
 
 // Docs are code-split so the landing page stays lightweight.
@@ -23,20 +29,35 @@ function ScrollManager() {
   return null;
 }
 
-export default function App() {
+function RootLayout() {
   return (
-    <BrowserRouter>
+    <>
       <ScrollManager />
       <Suspense fallback={<div className="route-loading" />}>
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/docs" element={<DocsLayout />}>
-            <Route index element={<DocsPage />} />
-            <Route path=":id/*" element={<DocsPage />} />
-          </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Outlet />
       </Suspense>
-    </BrowserRouter>
+    </>
   );
+}
+
+const router = createBrowserRouter([
+  {
+    element: <RootLayout />,
+    children: [
+      { path: "/", element: <Landing /> },
+      {
+        path: "/docs",
+        element: <DocsLayout />,
+        children: [
+          { index: true, element: <DocsPage /> },
+          { path: ":id/*", element: <DocsPage /> },
+        ],
+      },
+      { path: "*", element: <Navigate to="/" replace /> },
+    ],
+  },
+]);
+
+export default function App() {
+  return <RouterProvider router={router} />;
 }

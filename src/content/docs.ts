@@ -1,5 +1,6 @@
 import docsNavJson from "./docs-nav.json";
 import zhSetJson from "./zh-doc-set.json";
+import { UPSTREAM_DOCS_ORIGIN } from "../lib/site";
 
 export interface NavDoc {
   type: "doc";
@@ -54,6 +55,11 @@ function resolveTarget(target: string, currentId: string): string {
   const anchor = hashIdx >= 0 ? target.slice(hashIdx) : "";
   let p = hashIdx >= 0 ? target.slice(0, hashIdx) : target;
 
+  if (p.startsWith("pathname://")) {
+    const rest = p.slice("pathname://".length);
+    return `${UPSTREAM_DOCS_ORIGIN}${rest.startsWith("/") ? rest : `/${rest}`}${anchor}`;
+  }
+
   if (EXTERNAL_RE.test(p)) return target;
 
   if (p.startsWith("/")) {
@@ -69,11 +75,11 @@ function resolveTarget(target: string, currentId: string): string {
     p = parts.join("/");
   }
 
-  p = p.replace(/\.(md|mdx)$/, "");
+  p = p.replace(/\.(md|mdx)$/, "").replace(/\/+$/, "");
   if (!p) return anchor || target;
-  // SPA on GitHub Pages needs a trailing slash or a hard refresh 404s.
-  if (zhSet.has(p)) return `/docs/${p}/${anchor}`;
-  return `https://hermes-agent.nousresearch.com/docs/zh-Hans/${p}${anchor}`;
+  if (zhSet.has(p)) return `/docs/${p}${anchor}`;
+  if (zhSet.has(`${p}/index`)) return `/docs/${p}/index${anchor}`;
+  return `${UPSTREAM_DOCS_ORIGIN}/docs/zh-Hans/${p}${anchor}`;
 }
 
 /** Rewrites markdown links outside code fences. */

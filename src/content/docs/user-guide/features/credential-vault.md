@@ -1,23 +1,23 @@
 ---
-title: "Credential Vault"
-description: "Encrypted credential storage for skills and tools"
+title: "凭据保险库"
+description: "用于技能与工具的加密凭据存储"
 ---
 
-# Credential Vault
+# 凭据保险库
 
-Credential Vault 是 Hermes 用于存储 skills 和 tools 所需敏感凭据的加密本地存储。它会把 secrets 保存在 `~/.hermes/` 下，使用 Fernet 对称加密，并要求用户在每次会话中解锁。Vault 由 `hermes_cli/vault.py` 实现。
+凭据保险库（Credential Vault）是 Hermes 用于存储技能和工具所需敏感凭据的加密本地存储。它会将机密信息保存在 `~/.hermes/` 目录下，使用 Fernet 对称加密，并要求用户在每次会话中解锁。该保险库由 `hermes_cli/vault.py` 实现。
 
-## Overview
+## 概述
 
-Credential Vault 提供：
+凭据保险库提供以下特性：
 
-- **Encrypted storage** — 所有 secrets 用 Fernet（AES-128-CBC + HMAC-SHA256）加密，密钥派生自用户密码
-- **Session-based unlocking** — 用户在每次会话中输入密码；密码本身不会被持久化
-- **Skill integration** — skills 可以声明所需 secrets；vault 会按需提示用户
-- **Tool integration** — 工具可以在运行时请求 credentials；vault 会自动提示并缓存
-- **Security** — 密码不存储在磁盘上；session 密钥仅保存在内存中
+- **加密存储** — 所有机密信息均使用 Fernet（AES-128-CBC + HMAC-SHA256）加密，加密密钥由用户密码派生
+- **基于会话解锁** — 用户在每次会话中输入密码；密码本身不会被持久化存储
+- **技能集成** — 技能可以声明所需的机密信息；保险库会按需提示用户输入
+- **工具集成** — 工具可以在运行时请求凭据；保险库会自动提示并缓存
+- **安全性** — 密码不存储在磁盘上；会话密钥仅保存在内存中
 
-## How It Works
+## 工作原理
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -34,55 +34,55 @@ Credential Vault 提供：
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## CLI Commands
+## CLI 命令
 
 ### vault init
 
-Initialize vault with a password:
+使用密码初始化保险库：
 
 ```bash
 hermes vault init
 ```
 
-Prompts:
+提示输入：
 
-- Enter password (min 8 characters)
-- Confirm password
+- 输入密码（至少 8 个字符）
+- 确认密码
 
-Creates:
+创建文件：
 
-- `~/.hermes/vault.enc` — encrypted empty vault
-- `~/.hermes/vault.meta.json` — salt and metadata
+- `~/.hermes/vault.enc` — 加密后的空保险库
+- `~/.hermes/vault.meta.json` — 盐值与元数据
 
 ### vault unlock
 
-Unlock vault for current session:
+为当前会话解锁保险库：
 
 ```bash
 hermes vault unlock
 ```
 
-Prompts for password。成功后 session key 保存在 `~/.hermes/.vault_session`（仅当前 session）。
+提示输入密码。验证成功后，会话密钥会保存在 `~/.hermes/.vault_session` 中（仅限当前会话有效）。
 
 ### vault lock
 
-Lock vault and clear session:
+锁定保险库并清除会话：
 
 ```bash
 hermes vault lock
 ```
 
-Removes session key from memory/disk。
+从内存和磁盘中移除会话密钥。
 
 ### vault status
 
-Check vault status:
+查看保险库状态：
 
 ```bash
 hermes vault status
 ```
 
-Output:
+输出示例：
 
 ```
 Vault: initialized
@@ -92,13 +92,13 @@ Secrets: 5
 
 ### vault add
 
-Add a secret:
+添加一项机密信息：
 
 ```bash
 hermes vault add API_KEY "your-secret-value"
 ```
 
-Or interactively:
+或者通过交互式方式添加：
 
 ```bash
 hermes vault add
@@ -107,7 +107,7 @@ hermes vault add
 
 ### vault get
 
-Retrieve a secret:
+获取一项机密信息：
 
 ```bash
 hermes vault get API_KEY
@@ -115,7 +115,7 @@ hermes vault get API_KEY
 
 ### vault list
 
-List all secret names (values not shown):
+列出所有机密信息的名称（不显示具体值）：
 
 ```bash
 hermes vault list
@@ -123,7 +123,7 @@ hermes vault list
 
 ### vault remove
 
-Remove a secret:
+移除一项机密信息：
 
 ```bash
 hermes vault remove API_KEY
@@ -131,17 +131,17 @@ hermes vault remove API_KEY
 
 ### vault change-password
 
-Change vault password:
+更改保险库密码：
 
 ```bash
 hermes vault change-password
 ```
 
-Re-encrypts all secrets with new password。
+使用新密码重新加密所有机密信息。
 
-## Skill Integration
+## 技能集成
 
-Skills can declare required secrets in their `SKILL.md`:
+技能可以在其 `SKILL.md` 中声明所需的机密信息：
 
 ```yaml
 ---
@@ -152,21 +152,21 @@ required_secrets:
 ---
 ```
 
-When skill is activated, Hermes checks if required secrets exist in vault。If missing, prompts user to add them。
+激活技能时，Hermes 会检查所需的机密信息是否已存在于保险库中。如果缺失，则会提示用户添加。
 
-### Automatic Prompting
+### 自动提示
 
-When a skill runs and needs a secret:
+当技能运行并需要某项机密信息时：
 
-1. Vault checks if secret exists
-2. If missing, prompts user: "Skill 'my-skill' requires API_KEY. Enter value:"
-3. User enters value
-4. Value stored in vault
-5. Skill continues with secret
+1. 保险库检查该机密信息是否存在
+2. 如果缺失，则提示用户：“Skill 'my-skill' requires API_KEY. Enter value:”
+3. 用户输入对应的值
+4. 将该值存入保险库
+5. 技能携带该机密信息继续执行
 
-### Programmatic Access
+### 编程方式访问
 
-Skills can access vault secrets:
+技能可以通过代码访问保险库中的机密信息：
 
 ```python
 from hermes_cli.vault import get_secret
@@ -174,9 +174,9 @@ from hermes_cli.vault import get_secret
 api_key = get_secret("API_KEY")
 ```
 
-## Tool Integration
+## 工具集成
 
-Tools can request credentials at runtime:
+工具可以在运行时请求凭据：
 
 ```python
 from hermes_cli.vault import request_secret
@@ -185,54 +185,54 @@ from hermes_cli.vault import request_secret
 token = request_secret("GITHUB_TOKEN", prompt="Enter GitHub token:")
 ```
 
-The vault will:
+保险库将会执行以下步骤：
 
-1. Check if secret exists
-2. If yes, return it (cached for session)
-3. If no, prompt user and store
+1. 检查该机密信息是否存在
+2. 如果存在，直接返回（并在当前会话期间缓存）
+3. 如果不存在，提示用户输入并存储
 
-## Security Model
+## 安全模型
 
-### Encryption Details
+### 加密细节
 
-- **Algorithm**: Fernet (AES-128-CBC + HMAC-SHA256)
-- **Key Derivation**: PBKDF2-HMAC-SHA256
-- **Iterations**: 100,000
-- **Salt**: 16 random bytes, stored in `vault.meta.json`
-- **Password**: Never stored; only used to derive key
+- **加密算法**：Fernet（AES-128-CBC + HMAC-SHA256）
+- **密钥派生**：PBKDF2-HMAC-SHA256
+- **迭代次数**：100,000
+- **盐值**：16 字节随机数据，存储在 `vault.meta.json` 中
+- **密码**：永不存储；仅用于派生密钥
 
-### Session Management
+### 会话管理
 
-- Session key stored in `~/.hermes/.vault_session`
-- File permissions: 0600 (owner only)
-- Session expires when terminal closes or `vault lock` called
-- No persistent "remember me" option by design
+- 会话密钥存储在 `~/.hermes/.vault_session` 中
+- 文件权限：0600（仅限所有者访问）
+- 终端关闭或调用 `vault lock` 时，会话即过期失效
+- 出于设计考量，不提供持久化的“记住我”选项
 
-### Threat Model
+### 威胁模型
 
-**Protected against:**
+**可防范的威胁：**
 
-- Disk theft (encrypted at rest)
-- Other users on same machine (file permissions)
-- Accidental secret exposure in logs (values never logged)
+- 磁盘被盗（静态加密存储）
+- 同一台机器上的其他用户（文件权限隔离）
+- 日志中意外泄露机密信息（绝不会记录具体值）
 
-**Not protected against:**
+**无法防范的威胁：**
 
-- Memory dumps while unlocked
-- Malicious code running as same user
-- Physical access with unlocked session
+- 解锁状态下的内存转储
+- 以同一用户身份运行的恶意代码
+- 会话未锁定状态下的物理接触
 
-### Best Practices
+### 最佳实践
 
-1. **Use strong passwords** (min 12 characters, mixed case, numbers, symbols)
-2. **Lock vault when not in use** (`hermes vault lock`)
-3. **Don't share vault files** between machines
-4. **Backup vault.enc and vault.meta.json** together (both needed)
-5. **Rotate secrets periodically** using `vault change-password`
+1. **使用高强度密码**（至少 12 个字符，包含大小写字母、数字和符号）
+2. **不使用时及时锁定保险库**（`hermes vault lock`）
+3. **不要在多台机器之间共享保险库文件**
+4. **同时备份 `vault.enc` 和 `vault.meta.json`**（两者缺一不可）
+5. **定期轮换机密信息**，使用 `vault change-password` 更改密码
 
-## Configuration
+## 配置
 
-Vault settings in `~/.hermes/config.yaml`:
+保险库设置位于 `~/.hermes/config.yaml`：
 
 ```yaml
 vault:
@@ -242,63 +242,63 @@ vault:
   iterations: 100000 # PBKDF2 iterations
 ```
 
-## Troubleshooting
+## 故障排查
 
 ### "Vault not initialized"
 
-Run `hermes vault init` first。
+请先运行 `hermes vault init`。
 
 ### "Vault is locked"
 
-Run `hermes vault unlock` and enter password。
+请运行 `hermes vault unlock` 并输入密码。
 
 ### "Wrong password"
 
-Vault cannot be unlocked without correct password。If forgotten, must delete vault files and reinitialize (secrets lost)。
+密码错误时无法解锁保险库。如果忘记密码，必须删除保险库文件并重新初始化（原有机密信息将会丢失）。
 
 ### "Permission denied"
 
-Ensure `~/.hermes/` is owned by current user:
+确保 `~/.hermes/` 目录归当前用户所有：
 
 ```bash
 chown -R $(whoami) ~/.hermes/
 ```
 
-### Lost Password Recovery
+### 忘记密码后的恢复
 
-There is **no password recovery**。If password is lost:
+系统**不提供密码找回功能**。如果忘记密码：
 
-1. Delete `~/.hermes/vault.enc` and `~/.hermes/vault.meta.json`
-2. Run `hermes vault init` with new password
-3. Re-add all secrets
+1. 删除 `~/.hermes/vault.enc` 和 `~/.hermes/vault.meta.json`
+2. 使用新密码运行 `hermes vault init`
+3. 重新添加所有机密信息
 
-## Migration
+## 迁移
 
-### From Environment Variables
+### 从环境变量迁移
 
-Import existing env vars into vault:
+将现有的环境变量导入保险库：
 
 ```bash
 hermes vault import-env
 ```
 
-Scans for common secret patterns and imports them。
+该命令会扫描常见的机密信息模式并将其导入。
 
-### Export Secrets
+### 导出机密信息
 
-Export for backup (encrypted):
+导出加密备份：
 
 ```bash
 hermes vault export backup.vault
 ```
 
-Import on new machine:
+在新机器上导入：
 
 ```bash
 hermes vault import backup.vault
 ```
 
-## API Reference
+## API 参考
 
 ### Python API
 
@@ -341,25 +341,25 @@ if is_unlocked():
 token = request_secret("TOKEN", prompt="Enter token:")
 ```
 
-### CLI Reference
+### CLI 参考
 
-| Command                    | Description             |
-| -------------------------- | ----------------------- |
-| `vault init`               | Initialize vault        |
-| `vault unlock`             | Unlock for session      |
-| `vault lock`               | Lock vault              |
-| `vault status`             | Show status             |
-| `vault add [name] [value]` | Add secret              |
-| `vault get <name>`         | Get secret value        |
-| `vault list`               | List secret names       |
-| `vault remove <name>`      | Remove secret           |
-| `vault change-password`    | Change password         |
-| `vault import-env`         | Import from environment |
-| `vault export <file>`      | Export encrypted backup |
-| `vault import <file>`      | Import from backup      |
+| 命令                       | 说明                   |
+| -------------------------- | ---------------------- |
+| `vault init`               | 初始化保险库           |
+| `vault unlock`             | 为当前会话解锁         |
+| `vault lock`               | 锁定保险库             |
+| `vault status`             | 查看状态               |
+| `vault add [name] [value]` | 添加机密信息           |
+| `vault get <name>`         | 获取机密信息值         |
+| `vault list`               | 列出机密信息名称       |
+| `vault remove <name>`      | 移除机密信息           |
+| `vault change-password`    | 更改密码               |
+| `vault import-env`         | 从环境变量导入         |
+| `vault export <file>`      | 导出加密备份           |
+| `vault import <file>`      | 从备份导入             |
 
-## See Also
+## 另请参阅
 
-- [Skills System](skills.md)
-- [Configuration](../configuration.md)
-- [Security](../security.md)
+- [技能系统](skills.md)
+- [配置](../configuration.md)
+- [安全](../security.md)

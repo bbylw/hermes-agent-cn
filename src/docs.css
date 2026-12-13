@@ -500,13 +500,18 @@ a.docs-link.active {
 }
 .doc-progress {
   position: fixed;
-  top: 72px;
+  top: 56px;
   left: 0;
   right: 0;
   height: 3px;
   z-index: 40;
   background: rgba(233, 236, 243, 0.05);
   pointer-events: none;
+}
+@media (min-width: 768px) {
+  .doc-progress {
+    top: 72px;
+  }
 }
 .doc-progress-bar {
   height: 100%;
@@ -800,14 +805,26 @@ a.docs-link.active {
   background: rgba(61, 220, 151, 0.08);
 }
 .doc-code pre {
+  margin: 0;
   padding: 18px 20px;
   overflow-x: auto;
   font-family: var(--mono);
   font-size: 13px;
   line-height: 1.75;
   color: var(--text);
+  background: transparent;
+  border: none;
   scrollbar-width: thin;
   scrollbar-color: rgba(242, 163, 60, 0.35) transparent;
+}
+.doc-code pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  color: inherit;
+  font-size: inherit;
+  font-family: inherit;
 }
 .doc-code pre::-webkit-scrollbar {
   height: 6px;
@@ -1247,10 +1264,63 @@ a.docs-link.active {
   }
 }
 
-/* Account for site nav on desktop docs pages */
+/* ============ FUMADOCS SHELL & THEME OVERRIDES ============ */
+.dark {
+  --color-fd-background: #0b0e14;
+  --color-fd-foreground: #e9ecf3;
+  --color-fd-card: #0d1119;
+  --color-fd-card-foreground: #e9ecf3;
+  --color-fd-popover: #11161f;
+  --color-fd-popover-foreground: #e9ecf3;
+  --color-fd-muted: #151b27;
+  --color-fd-muted-foreground: #9aa3b5;
+  --color-fd-secondary: #151b27;
+  --color-fd-secondary-foreground: #e9ecf3;
+  --color-fd-border: rgba(233, 236, 243, 0.08);
+  --color-fd-primary: #f2a33c;
+  --color-fd-primary-foreground: #14100a;
+  --color-fd-accent: rgba(242, 163, 60, 0.12);
+  --color-fd-accent-foreground: #f2a33c;
+  --color-fd-ring: #f2a33c;
+}
+.dark #nd-sidebar {
+  --color-fd-muted: #151b27;
+  --color-fd-secondary: #151b27;
+  --color-fd-muted-foreground: #9aa3b5;
+}
+
+.docs-desktop-nav {
+  display: none;
+}
+
+.docs-mobile-site-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 12px 4px 4px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.docs-mobile-site-links a:hover {
+  color: var(--amber);
+}
+
 @media (min-width: 768px) {
-  #nd-docs-layout {
-    --fd-header-height: 72px;
-    --fd-docs-row-1: 72px;
+  .docs-desktop-nav {
+    display: block;
+  }
+  .docs-desktop-nav .nav {
+    background: rgba(11, 14, 20, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom-color: var(--line);
+  }
+  .docs-shell-root {
+    --fd-banner-height: 72px;
+    padding-top: 72px;
+  }
+  .docs-mobile-site-links {
+    display: none;
   }
 }

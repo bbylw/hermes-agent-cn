@@ -550,7 +550,7 @@
           {
             "type": "doc",
             "id": "user-guide/features/pets",
-            "zh": true,
+            "zh": false,
             "title": "宠物"
           },
           {

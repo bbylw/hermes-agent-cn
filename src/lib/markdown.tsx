@@ -47,7 +47,7 @@ function admonitionRemarkPlugin() {
         (c) => !(c as { data?: { directiveLabel?: boolean } }).data?.directiveLabel,
       );
       const bodyHtml = toHtml(toHast({ type: "root", children: body } as never));
-      const html = `<div class="admonition admonition-${d.name}"><div class="admonition-title">${escapeHtml(
+      const html = `<div class="admonition admonition-${d.name} not-prose"><div class="admonition-title">${escapeHtml(
         title,
       )}</div><div class="admonition-body">${bodyHtml}</div></div>`;
       if (parent && typeof index === "number") {
@@ -156,7 +156,7 @@ function CodeBlock({ children, lang }: { children?: ReactNode; lang: string }) {
     );
   };
   return (
-    <div className="doc-code">
+    <div className="doc-code not-prose">
       <div className="doc-code-bar">
         <span className="doc-code-lang">{lang || "code"}</span>
         <button
@@ -206,7 +206,7 @@ const components: Components = {
     return <CodeBlock lang={lang}>{props.children}</CodeBlock>;
   },
   table: (props) => (
-    <div className="doc-table-wrap">
+    <div className="doc-table-wrap not-prose">
       <table>{props.children}</table>
     </div>
   ),

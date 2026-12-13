@@ -1,53 +1,53 @@
 ---
 sidebar_position: 26
-title: "Running Hermes on a Personal or Work Machine"
-description: "A security-posture walkthrough for running Hermes Agent on the machine you live on — what the defaults protect, how to tighten further, and how to undo mistakes"
+title: "在个人或工作机器上运行 Hermes"
+description: "在日常使用的机器上运行 Hermes Agent 的安全态势指南——了解默认防护机制、如何进一步收紧权限，以及如何在误操作后回滚"
 ---
 
-# Running Hermes on a Personal or Work Machine
+# 在个人或工作机器上运行 Hermes
 
-You're about to run an agent on the machine you live on — a personal laptop or an employer-managed workstation. What's the safe posture?
+当你准备在日常使用的机器（无论是个人笔记本电脑还是公司配发的工作站）上运行智能体时，怎样配置才算安全？
 
-Short answer: the defaults already do most of the work. Hermes ships secure-by-default, with a defense-in-depth model covering command approval, file-write safety, and credential handling. This page walks through what's on out of the box, which knobs to tighten for a shared or work machine, and how to undo mistakes when they happen. Every control here is covered in depth in the [Security](../user-guide/security.md) guide.
+简而言之，默认配置已经为你完成了大部分工作。Hermes 采用“默认安全”（secure-by-default）设计，内置涵盖命令审批、文件写入安全与凭据处理的纵深防御体系。本文将带你了解开箱即用的各项防护、针对共享或工作机器应进一步收紧的开关，以及发生误操作时的撤销方式。文中涉及的每一项控制机制都在[安全指南](../user-guide/security.md)中有详尽说明。
 
-## What the Defaults Already Protect
+## 默认已开启的防护机制
 
-Fresh install, no configuration — these protections are active:
+在全新安装、不做任何额外配置的情况下，以下防护机制均已生效：
 
-**Dangerous commands require approval.** Before executing any command, Hermes checks it against a curated list of dangerous patterns — recursive deletes, writes to `/etc/`, disk operations, pipe-to-shell, and more. The default `approvals.mode: smart` uses an auxiliary LLM to assess risk: low-risk commands are auto-approved for that command only, genuinely dangerous commands are auto-denied, and uncertain cases escalate to a manual prompt.
+**危险命令需要经过审批。** 在执行任何命令前，Hermes 都会对照一份精心维护的危险模式列表进行检查——包括递归删除、写入 `/etc/`、磁盘操作、通过管道传入 Shell 执行等。默认的 `approvals.mode: smart` 会调用辅助 LLM 评估风险：低风险命令仅在当前这一次执行时自动放行，真正危险的命令会被自动拒绝，而不确定的情况则会升级为手动确认提示。
 
-**Approval prompts fail closed.** If you don't respond to an approval prompt within the timeout (default 300 seconds), the command is **denied**. Walking away from your desk never silently approves anything.
+**审批提示采用故障关闭（fail-closed）策略。** 如果你在超时时间（默认 300 秒）内未响应审批提示，命令将被**拒绝**。离开工位绝不会导致任何操作在后台被静默放行。
 
-**A hardline blocklist is the always-on floor.** Some commands — `rm -rf /`, fork bombs, zeroing a physical disk — are refused **regardless** of approval mode, `--yolo`, or an explicit "allow always". The blocklist trips before the approval layer even sees the command, and there is no override flag.
+**硬性黑名单是始终开启的安全底线。** 某些命令——如 `rm -rf /`、fork 炸弹、对物理磁盘清零——**无论**审批模式为何、是否开启 `--yolo`，还是曾经明确选择过“始终允许”，都会被直接拦截。黑名单在审批层看到命令之前就会触发，且没有任何覆盖参数可以绕过。
 
-**File writes to sensitive paths are blocked.** The `write_file` and `patch` tools cannot touch OS credential stores (`~/.ssh/`, `~/.aws/`, `~/.kube/`, `/etc/sudoers`, `~/.netrc`), Hermes credential stores (`auth.json`, `.env`, pairing data), or project secret files (`.env`, `.env.local`, `.envrc`) anywhere on disk. Blocked writes return an error immediately — there is no approval prompt and no way to override from the chat UI.
+**敏感路径的文件写入会被拦截。** `write_file` 和 `patch` 工具无法修改磁盘上任何位置的操作系统凭据存储（`~/.ssh/`、`~/.aws/`、`~/.kube/`、`/etc/sudoers`、`~/.netrc`）、Hermes 凭据存储（`auth.json`、`.env`、配对数据）或项目密钥文件（`.env`、`.env.local`、`.envrc`）。被拦截的写入操作会立即返回错误——既不会弹出审批提示，也无法从聊天界面强制放行。
 
-**Secrets are redacted from output.** `security.redact_secrets` is on by default: patterns that look like API keys, tokens, and passwords in tool output are redacted before they enter the conversation context and logs.
+**输出中的密钥会被自动脱敏。** `security.redact_secrets` 默认开启：工具输出中形似 API 密钥、令牌和密码的内容在进入对话上下文与日志之前就会被脱敏处理。
 
-**Your data goes only where you point it.** API calls go **only to the LLM provider you configure**. Hermes Agent does not collect telemetry, usage data, or analytics. Your conversations, memory, and skills are stored locally in `~/.hermes/`. See the [FAQ](../reference/faq.md#is-my-data-sent-anywhere).
+**你的数据只会流向你指定的目标。** API 调用**仅会发送给你配置的 LLM 提供商**。Hermes Agent 不会收集遥测数据、使用情况数据或分析数据。你的对话记录、记忆与技能均本地保存在 `~/.hermes/` 中。详见[常见问题](../reference/faq.md#is-my-data-sent-anywhere)。
 
 :::info
-There's more below the surface — SSRF protection on all URL-capable tools, filtered environments for MCP subprocesses, prompt-injection scanning of context files. The [Security](../user-guide/security.md) page documents every layer.
+底层还有更多防护——所有支持 URL 的工具均启用了 SSRF 防护、MCP 子进程运行在过滤后的环境变量中、上下文文件会进行提示词注入扫描等。[安全指南](../user-guide/security.md)详细记录了每一层机制。
 :::
 
-## Tightening for a Shared or Work Machine
+## 针对共享或工作机器进一步收紧权限
 
-On a machine with employer data, production credentials, or other people's files, layer these on top of the defaults.
+如果这台机器上存有公司数据、生产环境凭据或他人的文件，建议在默认防护之上叠加以下措施。
 
-### Switch approvals to manual
+### 将审批切换为手动模式
 
-`smart` mode auto-approves low-risk commands. If you want to see every flagged command yourself:
+`smart` 模式会自动放行低风险命令。如果你希望亲自审阅每一条被标记的命令：
 
 ```yaml
 approvals:
   mode: manual
 ```
 
-Manual mode always prompts you before executing a flagged command.
+手动模式会在执行任何被标记的命令前始终向你弹出确认提示。
 
-### Add your own deny rules
+### 添加自定义拒绝规则
 
-`approvals.deny` is a list of glob patterns that block matching terminal commands unconditionally — even under `--yolo`, `/yolo`, or `mode: off`. It's the user-editable counterpart to the built-in hardline blocklist. Use it to declare things that must never run on this machine:
+`approvals.deny` 是一组 glob 模式列表，用于无条件拦截匹配的终端命令——即使在 `--yolo`、`/yolo` 或 `mode: off` 下依然有效。它是内置硬性黑名单中可供用户自行编辑的对应机制。你可以用它声明绝不允许在这台机器上运行的命令：
 
 ```yaml
 approvals:
@@ -57,46 +57,46 @@ approvals:
     - "dd if=* of=/dev/*"
 ```
 
-Patterns are case-insensitive [fnmatch](https://docs.python.org/3/library/fnmatch.html) globs matched against the whole command text, and matching runs over the same normalized/deobfuscated variants the dangerous-pattern detector uses, so simple quoting tricks don't slip past a rule. Always quote patterns — a bare leading `*` is a YAML parse error. Changes take effect immediately, no restart needed. Details: [User-Defined Deny Rules](../user-guide/security.md#user-defined-deny-rules-approvalsdeny).
+这些模式是大小写无关的 [fnmatch](https://docs.python.org/3/library/fnmatch.html) glob 表达式，针对完整命令文本进行匹配，并且匹配过程会作用于与危险模式检测器相同的规范化/去混淆变体，因此简单的引号绕过技巧无法逃避规则。请务必用引号包裹模式——以裸 `*` 开头会导致 YAML 解析错误。修改会立即生效，无需重启。详情请参阅[用户自定义拒绝规则](../user-guide/security.md#user-defined-deny-rules-approvalsdeny)。
 
-### Sandbox file writes
+### 对文件写入启用沙箱限制
 
-`HERMES_WRITE_SAFE_ROOT` restricts `write_file` and `patch` to the directory prefix(es) you list — anything outside is hard-blocked. Multiple roots are separated by `:` on Unix:
+`HERMES_WRITE_SAFE_ROOT` 会将 `write_file` 和 `patch` 限制在你列出的目录前缀范围内——任何超出该范围的写入都会被硬性拦截。在 Unix 系统上，多个根目录之间用 `:` 分隔：
 
 ```bash
 export HERMES_WRITE_SAFE_ROOT=/path/to/project:/home/you/.hermes
 ```
 
-Sensitive paths inside the safe root are still blocked — pointing it at `$HOME` does not allow writing `~/.ssh/id_rsa`.
+即使位于安全根目录内，敏感路径依然会被拦截——将其设为 `$HOME` 并不意味着允许写入 `~/.ssh/id_rsa`。
 
 :::caution
-Don't add this to `~/.hermes/.env` casually. If you set it to a project directory only, the agent cannot write to `~/.hermes/cron/jobs.json`, agent skills, or other Hermes state outside that prefix. Include your Hermes home as a second root, as above.
+不要随意把这一项直接加进 `~/.hermes/.env` 而只填项目目录。如果你只配置了一个项目目录，智能体将无法写入 `~/.hermes/cron/jobs.json`、智能体技能或该前缀之外的其他 Hermes 状态文件。请像上面示例那样，将你的 Hermes 主目录作为第二个根目录一并包含进去。
 :::
 
-### Move command execution off the host
+### 将命令执行移出宿主机
 
-The strongest isolation is not running commands on your machine at all. The terminal tool supports multiple [backends](../user-guide/features/tools.md#terminal-backends):
+最彻底的隔离方式是根本不在你的本机上执行命令。终端工具支持多种[后端](../user-guide/features/tools.md#terminal-backends)：
 
-| Backend  | Isolation                                                 |
+| 后端 | 隔离级别 |
 | -------- | --------------------------------------------------------- |
-| `local`  | None — runs on host (dangerous-command checks apply)      |
-| `docker` | Container — the container itself is the security boundary |
-| `ssh`    | Remote machine — keeps execution on a separate server     |
+| `local`  | 无——在宿主机上运行（适用危险命令检查） |
+| `docker` | 容器——容器本身即安全边界 |
+| `ssh`    | 远程机器——将执行环境留在独立的服务器上 |
 
 ```yaml
 terminal:
   backend: docker
   docker_image: "nousresearch/hermes-sandbox:desktop"
-  docker_forward_env: [] # Explicit allowlist only; empty keeps secrets out of the container
+  docker_forward_env: [] # 仅显式白名单；留空可防止密钥进入容器
 ```
 
-Every Docker container runs with hardened settings — all Linux capabilities dropped (with a minimal add-back set), `no-new-privileges`, a process-count limit, and size-limited tmpfs mounts. With a container backend, destructive commands inside the container can't harm the host, which is why dangerous-command checks are skipped there.
+每个 Docker 容器都以加固配置启动——丢弃所有 Linux capabilities（仅保留最小必要的回添集）、启用 `no-new-privileges`、设置进程数上限以及限制大小的 tmpfs 挂载。使用容器后端时，容器内的破坏性命令无法伤及宿主机，因此容器内会跳过危险命令检查。
 
-For `ssh`, set `terminal.backend: ssh` in `config.yaml` and provide host details via `TERMINAL_SSH_HOST`, `TERMINAL_SSH_USER`, and `TERMINAL_SSH_KEY` in `~/.hermes/.env`. See [Network Isolation](../user-guide/security.md#network-isolation).
+若使用 `ssh`，请在 `config.yaml` 中设置 `terminal.backend: ssh`，并在 `~/.hermes/.env` 中通过 `TERMINAL_SSH_HOST`、`TERMINAL_SSH_USER` 和 `TERMINAL_SSH_KEY` 提供主机信息。详见[网络隔离](../user-guide/security.md#network-isolation)。
 
-### If messaging is on: allowlists and pairing
+### 若开启了消息通道：配置白名单与配对
 
-Running the [gateway](../user-guide/security.md#user-authorization-gateway) on this machine? The default is already deny: if no allowlists are configured and `GATEWAY_ALLOW_ALL_USERS` is not set, **all users are denied**. Keep it explicit:
+准备在这台机器上运行 [Gateway](../user-guide/security.md#user-authorization-gateway)？默认策略已经是拒绝所有请求：如果未配置任何白名单且未设置 `GATEWAY_ALLOW_ALL_USERS`，**所有用户都会被拒绝**。请保持显式授权的习惯：
 
 ```bash
 # ~/.hermes/.env
@@ -104,79 +104,79 @@ TELEGRAM_ALLOWED_USERS=123456789
 GATEWAY_ALLOWED_USERS=123456789
 ```
 
-Or use DM pairing instead of hardcoding IDs: unknown users receive a one-time pairing code, and you approve them from the CLI with `hermes pairing approve <platform> <code>`. Never set `GATEWAY_ALLOW_ALL_USERS=true` on a machine you care about.
+或者使用私信（DM）配对来替代硬编码 ID：未知用户会收到一个一次性配对码，你可以通过 CLI 运行 `hermes pairing approve <platform> <code>` 来批准他们。切勿在你重视的机器上设置 `GATEWAY_ALLOW_ALL_USERS=true`。
 
-## The Undo Layer: Checkpoints and `/rollback`
+## 撤销保护层：检查点与 `/rollback`
 
-Approval gates prevent damage; [checkpoints](../user-guide/checkpoints-and-rollback.md) reverse it. When enabled, Hermes automatically snapshots your project before destructive operations — `write_file`, `patch`, and destructive terminal commands like `rm`, `mv`, `sed -i`, and `git reset` — into a shadow git store under `~/.hermes/checkpoints/store/`. Your real project `.git` is never touched.
+审批关卡用于预防破坏；[检查点](../user-guide/checkpoints-and-rollback.md)则用于逆转破坏。启用后，Hermes 会在执行破坏性操作（`write_file`、`patch`，以及 `rm`、`mv`、`sed -i`、`git reset` 等破坏性终端命令）之前，自动将你的项目快照保存到 `~/.hermes/checkpoints/store/` 下的影子 git 仓库中。你真实项目中的 `.git` 不会被触碰。
 
-Checkpoints are opt-in. Enable per-session:
+检查点需要主动开启。可按会话启用：
 
 ```bash
 hermes chat --checkpoints
 ```
 
-Or globally:
+或者全局启用：
 
 ```yaml
 checkpoints:
   enabled: true
 ```
 
-Then, in a session:
+之后，在会话中可使用以下命令：
 
-| Command                | Description                                              |
+| 命令 | 说明 |
 | ---------------------- | -------------------------------------------------------- |
-| `/rollback`            | List all checkpoints with change stats                   |
-| `/rollback diff <N>`   | Preview what changed since checkpoint N                  |
-| `/rollback <N>`        | Restore to checkpoint N (also undoes the last chat turn) |
-| `/rollback <N> <file>` | Restore a single file from checkpoint N                  |
+| `/rollback`            | 列出所有检查点及变更统计 |
+| `/rollback diff <N>`   | 预览自检查点 N 以来发生了哪些变更 |
+| `/rollback <N>`        | 恢复到检查点 N（同时撤销上一轮对话） |
+| `/rollback <N> <file>` | 从检查点 N 恢复单个文件 |
 
 :::tip
-Preview with `/rollback diff <N>` before restoring, and combine checkpoints with git worktrees for maximum safety — each Hermes session in its own worktree, with checkpoints as an extra layer.
+恢复前建议先用 `/rollback diff <N>` 预览变更，并将检查点与 git worktree 结合使用以获得最高安全性——让每个 Hermes 会话都在独立的 worktree 中工作，再由检查点提供额外一层保障。
 :::
 
-## What This Threat Model Is — and Isn't
+## 该威胁模型能防什么——以及不能防什么
 
-Be clear-eyed about what these controls defend against. As the [Security](../user-guide/security.md#user-defined-deny-rules-approvalsdeny) guide puts it:
+请对这些控制措施所能防御的范围保持清醒认识。正如[安全指南](../user-guide/security.md#user-defined-deny-rules-approvalsdeny)中所指出的：
 
-> Deny rules are a guardrail against an honest-but-wrong agent, the same threat model as the dangerous-pattern detector. They are not a sandbox against a deliberately adversarial process — for that, use an isolated backend (Docker, Modal) or an egress-restricted environment.
+> 拒绝规则是针对“诚实但可能出错”的智能体的护栏，其威胁模型与危险模式检测器相同。它们并不是用来防范蓄意对抗性进程的沙箱——若需要那种级别的防护，请使用隔离后端（Docker、Modal）或限制出站流量的环境。
 
-The same applies to the file-write guards: they apply to `write_file` and `patch` only, while the `terminal` tool runs as the same OS user. The denylist reduces accidental damage and gives models a clear stop signal; it does not sandbox a hostile or compromised agent. If your requirement is containment rather than guardrails, the answer is an isolated terminal backend — that's the boundary designed for it.
+文件写入防护也是如此：它们仅作用于 `write_file` 和 `patch`，而 `terminal` 工具则以同一操作系统用户的身份运行。拒绝列表能减少意外破坏并向模型发出明确的停止信号，但它无法把一个充满敌意或已被攻破的智能体关进沙箱。如果你的需求是“隔离遏制”而非“护栏提示”，答案是使用隔离的终端后端——这才是专门为此设计的安全边界。
 
-## A Cautious Starting Config
+## 一份稳妥的起步配置
 
-Everything above, assembled. Adjust to taste in `~/.hermes/config.yaml`:
+将以上要点汇总如下，可在 `~/.hermes/config.yaml` 中按需微调：
 
 ```yaml
 approvals:
-  mode: manual # See every flagged command yourself
-  timeout: 300 # Unanswered prompts are denied (fail-closed)
-  deny: # Never-run list — survives even /yolo
+  mode: manual # 亲自审阅每一条被标记的命令
+  timeout: 300 # 未响应的提示一律拒绝（故障关闭）
+  deny: # 永不执行列表——即使在 /yolo 下也生效
     - "git push --force*"
     - "*curl*|*sh*"
     - "dd if=* of=/dev/*"
 
 security:
-  redact_secrets: true # Already the default; stated here for clarity
+  redact_secrets: true # 本就是默认值；此处显式写出以便一目了然
 
 checkpoints:
-  enabled: true # Snapshot before destructive operations
+  enabled: true # 在执行破坏性操作前自动快照
 
 terminal:
-  backend: docker # Or ssh — keep execution off the host
-  docker_forward_env: [] # No host secrets inside the container
+  backend: docker # 或 ssh——让命令执行远离宿主机
+  docker_forward_env: [] # 不将宿主机密钥传入容器
 ```
 
-And in `~/.hermes/.env`, if you want the write sandbox:
+此外，如果你需要文件写入沙箱，可在 `~/.hermes/.env` 中添加：
 
 ```bash
 HERMES_WRITE_SAFE_ROOT=/path/to/project:/home/you/.hermes
 ```
 
-## See Also
+## 延伸阅读
 
-- **[Security](../user-guide/security.md)** — the full defense-in-depth reference: every approval pattern, container hardening flags, gateway authorization, MCP credential filtering
-- **[Checkpoints & Rollback](../user-guide/checkpoints-and-rollback.md)** — configuration, store maintenance, and restore workflows
-- **[Tools & Toolsets](../user-guide/features/tools.md)** — all terminal backends and their configuration
-- **[Configuration](../user-guide/configuration.mdx)** — the complete `config.yaml` reference
+- **[安全指南](../user-guide/security.md)**——完整的纵深防御参考：所有审批匹配模式、容器加固参数、Gateway 授权、MCP 凭据过滤
+- **[检查点与回滚](../user-guide/checkpoints-and-rollback.md)**——配置方法、存储维护与恢复工作流
+- **[工具与工具集](../user-guide/features/tools.md)**——所有终端后端及其配置方式
+- **[配置参考](../user-guide/configuration.mdx)**——完整的 `config.yaml` 配置项说明
