@@ -1246,3 +1246,10 @@ a.docs-link.active {
     animation: none;
   }
 }
+
+/* Account for site nav on desktop docs pages */
+@media (min-width: 768px) {
+  #nd-docs-layout {
+    --fd-header-height: 72px;
+  }
+}

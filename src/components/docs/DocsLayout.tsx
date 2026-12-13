@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { useMemo } from "react";
+import Nav from "../Nav";
 import SiteFooter from "../SiteFooter";
 import { docsNav } from "../../content/docs";
 import "../../docs.css";
@@ -37,6 +38,9 @@ export default function DocsLayout() {
 
   return (
     <RootProvider search={{ enabled: false }} theme={{ enabled: true, defaultTheme: "dark", forcedTheme: "dark", enableSystem: false }}>
+      <div className="hidden md:block">
+        <Nav />
+      </div>
       <FumadocsDocsLayout
         tree={tree}
         nav={{
