@@ -50,18 +50,30 @@ button {
   outline-offset: 3px;
   border-radius: 2px;
 }
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(242, 163, 60, 0.35) transparent;
+}
 ::-webkit-scrollbar {
-  width: 10px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #232b3b;
-  border-radius: 5px;
+  background: rgba(233, 236, 243, 0.14);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  transition: background 0.2s var(--ease);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #2e3850;
+  background: rgba(242, 163, 60, 0.55);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
 }
 .noise {
   position: fixed;

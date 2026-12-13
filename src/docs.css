@@ -26,22 +26,23 @@
   overflow-y: auto;
   padding: 24px 18px 50px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(233, 236, 243, 0.12) transparent;
+  scrollbar-color: rgba(242, 163, 60, 0.4) transparent;
   display: flex;
   flex-direction: column;
 }
 .docs-sidebar::-webkit-scrollbar {
-  width: 5px;
+  width: 6px;
 }
 .docs-sidebar::-webkit-scrollbar-track {
   background: transparent;
 }
 .docs-sidebar::-webkit-scrollbar-thumb {
-  background: rgba(233, 236, 243, 0.1);
-  border-radius: 4px;
+  background: rgba(233, 236, 243, 0.12);
+  border-radius: 999px;
+  transition: background 0.2s var(--ease);
 }
 .docs-sidebar::-webkit-scrollbar-thumb:hover {
-  background: rgba(233, 236, 243, 0.2);
+  background: rgba(242, 163, 60, 0.6);
 }
 
 /* ---- Sidebar Header ---- */
@@ -530,6 +531,20 @@ a.docs-link.active {
   padding-left: 20px;
   border-left: 1px solid var(--line);
   scrollbar-width: thin;
+  scrollbar-color: rgba(242, 163, 60, 0.35) transparent;
+}
+.doc-toc::-webkit-scrollbar {
+  width: 4px;
+}
+.doc-toc::-webkit-scrollbar-track {
+  background: transparent;
+}
+.doc-toc::-webkit-scrollbar-thumb {
+  background: rgba(233, 236, 243, 0.12);
+  border-radius: 999px;
+}
+.doc-toc::-webkit-scrollbar-thumb:hover {
+  background: rgba(242, 163, 60, 0.6);
 }
 .doc-toc-head {
   font-family: var(--mono);
@@ -791,6 +806,21 @@ a.docs-link.active {
   font-size: 13px;
   line-height: 1.75;
   color: var(--text);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(242, 163, 60, 0.35) transparent;
+}
+.doc-code pre::-webkit-scrollbar {
+  height: 6px;
+}
+.doc-code pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+.doc-code pre::-webkit-scrollbar-thumb {
+  background: rgba(233, 236, 243, 0.12);
+  border-radius: 999px;
+}
+.doc-code pre::-webkit-scrollbar-thumb:hover {
+  background: rgba(242, 163, 60, 0.6);
 }
 /* Highlighted code (highlight.js slots inside .doc-code tokens) */
 .doc-code pre code.hljs {
