@@ -1,0 +1,29 @@
+---
+sidebar_position: 7
+title: "自动化蓝图目录"
+description: "开箱即用的自动化蓝图 —— 可从仪表板、CLI、TUI、任意消息平台或桌面应用中设置。"
+---
+
+# 自动化蓝图
+
+自动化蓝图是开箱即用的自动化。选一个，填几项字段，Hermes 就会把它安排成一个 cron 任务——无需手写 cron 语法。
+
+每个蓝图在**所有界面**上都可用：
+
+- **仪表板 / 桌面应用** —— 打开 Cron 页面，切换到 **Blueprints** 标签，填表单，点击 *Schedule it*。
+- **CLI、TUI 和消息平台** —— 输入 `/blueprint <name>`（例如 `/blueprint morning-brief`），Hermes 会逐个询问所需信息，然后创建日程。名称匹配很宽容——前缀或近似拼写都能解析。高级用户可内联传值跳过提问：`/blueprint morning-brief time=08:00`。
+- **桌面应用** —— 在任意蓝图上点击 **Send to App**，它会以命令预填到你的编辑器中打开。
+
+蓝图绝不会静默创建日程——创建前你始终需要确认。随时可以用 `/cron` 管理已创建的日程。
+
+<AutomationBlueprintsCatalog />
+
+## 插件提供的蓝图
+
+插件可以添加自己的蓝图。它们与内置蓝图出现在同一目录中：在 `/blueprint`、仪表板的 Blueprints 标签和桌面 Cron 页面里，都标有插件名称。它们的键名前缀为插件名（`/blueprint teamtools:standup`），因此插件永远不能覆盖内置蓝图。插件按智能体加载，所以插件蓝图只在启用该插件的智能体中列出。
+
+从插件蓝图创建的日程是普通 cron 任务。禁用插件会把蓝图从目录中移除，但已创建的日程会继续运行。
+
+## 编写你自己的
+
+蓝图就是一种技能，在其 `SKILL.md` frontmatter 中包含 `metadata.hermes.blueprint` 块。关于插槽 schema 和发布方式，请参阅[创建技能 → 自动化蓝图](../developer-guide/creating-skills.md)。插件作者可直接注册，使用 `ctx.register_automation_blueprint()`；请参阅[构建插件 → 添加自动化蓝图](../developer-guide/plugins/index.md#add-automation-blueprints)。

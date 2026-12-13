@@ -24,7 +24,7 @@
       {
         "type": "doc",
         "id": "getting-started/platform-support",
-        "zh": false,
+        "zh": true,
         "title": "平台支持"
       },
       {
@@ -54,7 +54,7 @@
       {
         "type": "doc",
         "id": "getting-started/official-domains",
-        "zh": false,
+        "zh": true,
         "title": "Official Domains & Phishing Safety"
       }
     ]
@@ -78,13 +78,13 @@
       {
         "type": "doc",
         "id": "user-guide/desktop",
-        "zh": false,
+        "zh": true,
         "title": "桌面端"
       },
       {
         "type": "doc",
         "id": "user-guide/features/webapp-auth",
-        "zh": false,
+        "zh": true,
         "title": "Webapp Authentication"
       },
       {
@@ -108,7 +108,7 @@
       {
         "type": "doc",
         "id": "user-guide/switching-to-source",
-        "zh": false,
+        "zh": true,
         "title": "Switching to a Source Install"
       },
       {
@@ -120,19 +120,19 @@
       {
         "type": "doc",
         "id": "user-guide/which-file-does-what",
-        "zh": false,
+        "zh": true,
         "title": "Which File Does What?"
       },
       {
         "type": "doc",
         "id": "user-guide/managed-scope",
-        "zh": false,
+        "zh": true,
         "title": "托管作用域"
       },
       {
         "type": "doc",
         "id": "user-guide/remote-config",
-        "zh": false,
+        "zh": true,
         "title": "Remote Config"
       },
       {
@@ -160,7 +160,7 @@
           {
             "type": "doc",
             "id": "user-guide/secrets/onepassword",
-            "zh": false,
+            "zh": true,
             "title": "1Password 集成"
           }
         ]
@@ -172,19 +172,19 @@
           {
             "type": "doc",
             "id": "user-guide/egress/index",
-            "zh": false,
+            "zh": true,
             "title": "出口代理（总览）"
           },
           {
             "type": "doc",
             "id": "user-guide/egress/iron-proxy",
-            "zh": false,
+            "zh": true,
             "title": "Iron 代理"
           },
           {
             "type": "doc",
             "id": "user-guide/egress/network-isolation",
-            "zh": false,
+            "zh": true,
             "title": "Network Egress Isolation (Docker)"
           }
         ]
@@ -198,7 +198,7 @@
       {
         "type": "doc",
         "id": "user-guide/session-storage-recovery",
-        "zh": false,
+        "zh": true,
         "title": "Session Storage Recovery"
       },
       {
@@ -216,13 +216,13 @@
       {
         "type": "doc",
         "id": "user-guide/multi-profile-gateways",
-        "zh": false,
+        "zh": true,
         "title": "多配置文件网关"
       },
       {
         "type": "doc",
         "id": "user-guide/multi-connection-desktop",
-        "zh": false,
+        "zh": true,
         "title": "桌面端多连接"
       },
       {
@@ -280,13 +280,13 @@
           {
             "type": "doc",
             "id": "user-guide/features/document-extraction",
-            "zh": false,
+            "zh": true,
             "title": "文档提取"
           },
           {
             "type": "doc",
             "id": "user-guide/features/tool-search",
-            "zh": false,
+            "zh": true,
             "title": "工具搜索"
           },
           {
@@ -340,7 +340,7 @@
           {
             "type": "doc",
             "id": "user-guide/features/mixture-of-agents",
-            "zh": false,
+            "zh": true,
             "title": "混合智能体"
           },
           {
@@ -358,7 +358,7 @@
           {
             "type": "doc",
             "id": "user-guide/features/language-packs",
-            "zh": false,
+            "zh": true,
             "title": "Language Packs"
           },
           {
@@ -376,7 +376,7 @@
           {
             "type": "doc",
             "id": "user-guide/features/plugin-catalog",
-            "zh": false,
+            "zh": true,
             "title": "Plugin Catalog"
           }
         ]
@@ -394,7 +394,7 @@
           {
             "type": "doc",
             "id": "reference/automation-blueprints-catalog",
-            "zh": false,
+            "zh": true,
             "title": "自动化蓝图目录"
           },
           {
@@ -430,7 +430,7 @@
           {
             "type": "doc",
             "id": "user-guide/features/kanban-multi-gateway",
-            "zh": false,
+            "zh": true,
             "title": "Kanban Multi-Gateway Deployment"
           },
           {
@@ -442,13 +442,13 @@
           {
             "type": "doc",
             "id": "user-guide/features/heartbeat",
-            "zh": false,
+            "zh": true,
             "title": "心跳机制"
           },
           {
             "type": "doc",
             "id": "user-guide/features/loops",
-            "zh": false,
+            "zh": true,
             "title": "循环"
           },
           {
@@ -484,7 +484,7 @@
           {
             "type": "doc",
             "id": "user-guide/features/wake-word",
-            "zh": false,
+            "zh": true,
             "title": "唤醒词"
           },
           {
@@ -508,7 +508,7 @@
           {
             "type": "doc",
             "id": "user-guide/features/credential-vault",
-            "zh": false,
+            "zh": true,
             "title": "Passwords & Logins"
           },
           {
@@ -520,13 +520,13 @@
           {
             "type": "doc",
             "id": "user-guide/features/execution-on-this-computer",
-            "zh": false,
+            "zh": true,
             "title": "Execution on This Computer"
           },
           {
             "type": "doc",
             "id": "user-guide/features/bot-screen",
-            "zh": false,
+            "zh": true,
             "title": "Agent Screen"
           },
           {
@@ -550,7 +550,7 @@
           {
             "type": "doc",
             "id": "user-guide/features/pets",
-            "zh": false,
+            "zh": true,
             "title": "宠物"
           },
           {
@@ -666,7 +666,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-computer-use",
-                    "zh": false,
+                    "zh": true,
                     "title": "电脑操控"
                   },
                   {
@@ -744,7 +744,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/bundled/devops/devops-sdlc-review",
-                    "zh": false,
+                    "zh": true,
                     "title": "Sdlc Review — Review Kanban handoffs and route verified outcomes"
                   }
                 ]
@@ -756,7 +756,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/bundled/email/email-email-inbox-triage",
-                    "zh": false,
+                    "zh": true,
                     "title": "收件箱分类"
                   },
                   {
@@ -798,7 +798,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/bundled/productivity/productivity-document-to-action-items",
-                    "zh": false,
+                    "zh": true,
                     "title": "文档转行动项"
                   },
                   {
@@ -810,25 +810,25 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/bundled/productivity/productivity-meeting-action-items",
-                    "zh": false,
+                    "zh": true,
                     "title": "会议行动项"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/bundled/productivity/productivity-microsoft-office",
-                    "zh": false,
+                    "zh": true,
                     "title": "Microsoft Office — Create, read, and edit Word, PowerPoint, and Excel files"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/bundled/productivity/productivity-pdf",
-                    "zh": false,
+                    "zh": true,
                     "title": "PDF 文档处理"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/bundled/productivity/productivity-product-price-monitor",
-                    "zh": false,
+                    "zh": true,
                     "title": "商品价格监控"
                   },
                   {
@@ -840,7 +840,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/bundled/productivity/productivity-weekly-review-planning",
-                    "zh": false,
+                    "zh": true,
                     "title": "周报规划"
                   }
                 ]
@@ -858,13 +858,13 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/bundled/research/research-competitor-news-monitor",
-                    "zh": false,
+                    "zh": true,
                     "title": "竞品新闻监控"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/bundled/research/research-grounded-citations",
-                    "zh": false,
+                    "zh": true,
                     "title": "有据引用"
                   }
                 ]
@@ -888,7 +888,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/bundled/software-development/software-development-codebase-inspection",
-                    "zh": false,
+                    "zh": true,
                     "title": "Codebase Inspection — Inspect codebases w/ pygount: LOC, languages, ratios"
                   },
                   {
@@ -900,7 +900,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/bundled/software-development/software-development-github",
-                    "zh": false,
+                    "zh": true,
                     "title": "Github — GitHub via gh CLI: PRs, issues, reviews, repos, auth"
                   },
                   {
@@ -912,7 +912,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/bundled/software-development/software-development-simplify-code",
-                    "zh": false,
+                    "zh": true,
                     "title": "简化代码"
                   },
                   {
@@ -942,7 +942,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/bundled/web/web-blocked-page-recovery",
-                    "zh": false,
+                    "zh": true,
                     "title": "Blocked Page Recovery — Use when a fetch fails: 403/429, paywall, WAF, bot wall"
                   }
                 ]
@@ -960,13 +960,13 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-agent-merge-conflict-arbiter",
-                    "zh": false,
+                    "zh": true,
                     "title": "Agent Merge Conflict Arbiter — Neutral arbiter for merge conflicts between two agents"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-antigravity-cli",
-                    "zh": false,
+                    "zh": true,
                     "title": "Antigravity CLI"
                   },
                   {
@@ -978,25 +978,25 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-dynamic-workflow",
-                    "zh": false,
+                    "zh": true,
                     "title": "Dynamic Workflow — Plan-in-code fan-outs, adversarial verification, waves"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-grok",
-                    "zh": false,
+                    "zh": true,
                     "title": "Grok"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-opencode",
-                    "zh": false,
+                    "zh": true,
                     "title": "Opencode — Delegate coding to OpenCode CLI (features, PR review)"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-openhands",
-                    "zh": false,
+                    "zh": true,
                     "title": "OpenHands"
                   }
                 ]
@@ -1044,61 +1044,61 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-ai-presenter-video",
-                    "zh": false,
+                    "zh": true,
                     "title": "Ai Presenter Video — Make a verified AI presenter video from script + image"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-anatomy",
-                    "zh": false,
+                    "zh": true,
                     "title": "Anatomy — Explain an idea as an interactive isometric machine figure"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-archify",
-                    "zh": false,
+                    "zh": true,
                     "title": "Archify — Validated interactive HTML diagrams, upstream-maintained"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-ascii-art",
-                    "zh": false,
+                    "zh": true,
                     "title": "Ascii Art — ASCII art: pyfiglet, cowsay, boxes, image-to-ascii"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-auteur",
-                    "zh": false,
+                    "zh": true,
                     "title": "Auteur — Design and build cinematic, award-level web pages"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-baoyu-article-illustrator",
-                    "zh": false,
+                    "zh": true,
                     "title": "文章配图师"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-baoyu-comic",
-                    "zh": false,
+                    "zh": true,
                     "title": "漫画生成"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-brag",
-                    "zh": false,
+                    "zh": true,
                     "title": "Brag — Project launch video via Hyperframes, upstream-maintained"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-brag-slim",
-                    "zh": false,
+                    "zh": true,
                     "title": "Brag Slim — Launch video from a project or URL, upstream-maintained"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-comfyui",
-                    "zh": false,
+                    "zh": true,
                     "title": "Comfyui — Generate images, video, and audio via diffusion workflows"
                   },
                   {
@@ -1110,31 +1110,31 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-creative-ideation",
-                    "zh": false,
+                    "zh": true,
                     "title": "创意构思"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-design-md",
-                    "zh": false,
+                    "zh": true,
                     "title": "Design Md — Author/validate/export Google's DESIGN.md token spec files"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-draw-your-font",
-                    "zh": false,
+                    "zh": true,
                     "title": "绘制字体"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-dream-loop",
-                    "zh": false,
+                    "zh": true,
                     "title": "Dream Loop — Build stunning 3D scenes via a concept-art fidelity loop"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-excalidraw",
-                    "zh": false,
+                    "zh": true,
                     "title": "Excalidraw — Hand-drawn Excalidraw JSON diagrams (arch, flow, seq)"
                   },
                   {
@@ -1152,13 +1152,13 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-impeccable",
-                    "zh": false,
+                    "zh": true,
                     "title": "Impeccable — Frontend design guidance, upstream-maintained (impeccable)"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-ip-as-logo",
-                    "zh": false,
+                    "zh": true,
                     "title": "Ip As Logo — Design minimal cute IP mascot marks readable at 32px"
                   },
                   {
@@ -1176,55 +1176,55 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-mono-color",
-                    "zh": false,
+                    "zh": true,
                     "title": "Mono Color — Generate one- or two-ink editorial print poster images"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-pixel-art",
-                    "zh": false,
+                    "zh": true,
                     "title": "像素画"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-pretext",
-                    "zh": false,
+                    "zh": true,
                     "title": "Pretext — Build creative browser demos with DOM-free text layout"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-simple-english",
-                    "zh": false,
+                    "zh": true,
                     "title": "简易英语"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-sketch",
-                    "zh": false,
+                    "zh": true,
                     "title": "Sketch — Throwaway HTML mockups: 2-3 design variants to compare"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-social-media-content-calendar",
-                    "zh": false,
+                    "zh": true,
                     "title": "社媒内容日历"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-system-atlas",
-                    "zh": false,
+                    "zh": true,
                     "title": "System Atlas — Build explorable isometric architecture atlases as HTML"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-tldraw-offline",
-                    "zh": false,
+                    "zh": true,
                     "title": "tldraw 离线"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-unreal-mcp",
-                    "zh": false,
+                    "zh": true,
                     "title": "Unreal MCP"
                   }
                 ]
@@ -1248,7 +1248,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/devops/devops-actual-setup",
-                    "zh": false,
+                    "zh": true,
                     "title": "实际搭建"
                   },
                   {
@@ -1260,7 +1260,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/devops/devops-hermes-s6-container-supervision",
-                    "zh": false,
+                    "zh": true,
                     "title": "S6 容器监管"
                   },
                   {
@@ -1278,7 +1278,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/devops/devops-setup-wizard-generator",
-                    "zh": false,
+                    "zh": true,
                     "title": "Setup Wizard Generator — Generate a bash wizard guiding a human through manual setup"
                   },
                   {
@@ -1380,13 +1380,13 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/gaming/gaming-minecraft-modpack-server",
-                    "zh": false,
+                    "zh": true,
                     "title": "Minecraft 整合包服务器"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/gaming/gaming-pokemon-player",
-                    "zh": false,
+                    "zh": true,
                     "title": "宝可梦玩家"
                   }
                 ]
@@ -1422,7 +1422,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway",
-                    "zh": false,
+                    "zh": true,
                     "title": "MCP OAuth 远程网关"
                   },
                   {
@@ -1440,13 +1440,13 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/media/media-gif-search",
-                    "zh": false,
+                    "zh": true,
                     "title": "Gif Search — Search/download GIFs from Tenor via curl + jq"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/media/media-songsee",
-                    "zh": false,
+                    "zh": true,
                     "title": "Songsee — Audio spectrograms/features (mel, chroma, MFCC) via CLI"
                   }
                 ]
@@ -1476,13 +1476,13 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/mlops/mlops-research-dspy",
-                    "zh": false,
+                    "zh": true,
                     "title": "DSPy 研究"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/mlops/mlops-evaluation-evaluating-llms-harness",
-                    "zh": false,
+                    "zh": true,
                     "title": "Evaluating Llms Harness — lm-eval-harness: benchmark LLMs (MMLU, GSM8K, etc.)"
                   },
                   {
@@ -1506,7 +1506,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/mlops/mlops-inference-llama-cpp",
-                    "zh": false,
+                    "zh": true,
                     "title": "Llama Cpp — llama.cpp local GGUF inference + HF Hub model discovery"
                   },
                   {
@@ -1524,7 +1524,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/mlops/mlops-obliteratus",
-                    "zh": false,
+                    "zh": true,
                     "title": "Obliteratus"
                   },
                   {
@@ -1560,7 +1560,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/mlops/mlops-inference-serving-llms-vllm",
-                    "zh": false,
+                    "zh": true,
                     "title": "Serving Llms Vllm — vLLM: high-throughput LLM serving, OpenAI API, quantization"
                   },
                   {
@@ -1602,13 +1602,13 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/payments/payments-stripe-link-cli",
-                    "zh": false,
+                    "zh": true,
                     "title": "Stripe Link CLI"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/payments/payments-stripe-projects",
-                    "zh": false,
+                    "zh": true,
                     "title": "Stripe 项目"
                   }
                 ]
@@ -1620,7 +1620,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/productivity/productivity-box",
-                    "zh": false,
+                    "zh": true,
                     "title": "Box — Box manages cloud files, sharing, search, and metadata"
                   },
                   {
@@ -1632,13 +1632,13 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/productivity/productivity-decision-questionnaire",
-                    "zh": false,
+                    "zh": true,
                     "title": "Decision Questionnaire — Turn an unanswerable decision into a questionnaire doc"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/productivity/productivity-google-workspace",
-                    "zh": false,
+                    "zh": true,
                     "title": "Google Workspace — Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python"
                   },
                   {
@@ -1650,7 +1650,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/productivity/productivity-live-dashboard",
-                    "zh": false,
+                    "zh": true,
                     "title": "Live Dashboard — Build self-updating dashboards from live sources"
                   },
                   {
@@ -1662,7 +1662,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/productivity/productivity-property-listings",
-                    "zh": false,
+                    "zh": true,
                     "title": "Property Listings — Present property and rental listings as desktop cards"
                   },
                   {
@@ -1698,7 +1698,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/research/research-blogwatcher",
-                    "zh": false,
+                    "zh": true,
                     "title": "Blogwatcher — Monitor blogs and RSS/Atom feeds via blogwatcher-cli tool"
                   },
                   {
@@ -1728,7 +1728,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/research/research-llm-wiki",
-                    "zh": false,
+                    "zh": true,
                     "title": "Llm Wiki — Karpathy's LLM Wiki: build/query interlinked markdown KB"
                   },
                   {
@@ -1752,13 +1752,13 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/research/research-research-paper-writing",
-                    "zh": false,
+                    "zh": true,
                     "title": "Research Paper Writing — Write ML papers for NeurIPS/ICML/ICLR: design→submit"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/research/research-rss-feeds",
-                    "zh": false,
+                    "zh": true,
                     "title": "Rss Feeds — Read RSS, Atom, JSON feeds; discover feeds behind a page"
                   },
                   {
@@ -1782,7 +1782,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/security/security-godmode",
-                    "zh": false,
+                    "zh": true,
                     "title": "GodMode"
                   },
                   {
@@ -1800,13 +1800,13 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/security/security-unbroker",
-                    "zh": false,
+                    "zh": true,
                     "title": "Unbroker"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/security/security-web-pentest",
-                    "zh": false,
+                    "zh": true,
                     "title": "Web 渗透测试"
                   }
                 ]
@@ -1818,7 +1818,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/smart-home/smart-home-openhue",
-                    "zh": false,
+                    "zh": true,
                     "title": "Openhue — Control Philips Hue lights, scenes, rooms via OpenHue CLI"
                   }
                 ]
@@ -1830,7 +1830,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/social-media/social-media-reddit-reading",
-                    "zh": false,
+                    "zh": true,
                     "title": "Reddit Reading — Read Reddit: subreddits, search, threads, users"
                   }
                 ]
@@ -1842,49 +1842,49 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/software-development/software-development-ast-grep",
-                    "zh": false,
+                    "zh": true,
                     "title": "Ast Grep — AST-aware structural code search and rewrite via ast-grep"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/software-development/software-development-code-wiki",
-                    "zh": false,
+                    "zh": true,
                     "title": "代码百科"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/software-development/software-development-grill-me",
-                    "zh": false,
+                    "zh": true,
                     "title": "Grill Me — Adversarial plan interview before implementation"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/software-development/software-development-hermes-agent-skill-authoring",
-                    "zh": false,
+                    "zh": true,
                     "title": "Hermes Agent Skill Authoring — Author in-repo SKILL.md files: frontmatter and structure"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/software-development/software-development-inspecting-hermes-desktop-dom",
-                    "zh": false,
+                    "zh": true,
                     "title": "Inspecting Hermes Desktop Dom — Read the live Hermes desktop DOM/CSS over CDP"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/software-development/software-development-node-inspect-debugger",
-                    "zh": false,
+                    "zh": true,
                     "title": "Node Inspect Debugger — Debug Node.js via --inspect + Chrome DevTools Protocol CLI"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/software-development/software-development-pr-lens",
-                    "zh": false,
+                    "zh": true,
                     "title": "Pr Lens — Draw code changes as animated architecture/data-flow SVGs"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/software-development/software-development-python-debugpy",
-                    "zh": false,
+                    "zh": true,
                     "title": "Python Debugpy — Debug Python: pdb REPL + debugpy remote (DAP)"
                   },
                   {
@@ -1896,7 +1896,7 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/software-development/software-development-subagent-driven-development",
-                    "zh": false,
+                    "zh": true,
                     "title": "子代理驱动开发"
                   }
                 ]
@@ -1908,13 +1908,13 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/web-development/web-development-cloudflare-temporary-deploy",
-                    "zh": false,
+                    "zh": true,
                     "title": "Cloudflare 临时部署"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/web-development/web-development-har-derived-api-client",
-                    "zh": false,
+                    "zh": true,
                     "title": "Har Derived Api Client — Record a site's XHR into a HAR, derive an HTTP client"
                   },
                   {
@@ -1926,13 +1926,13 @@
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/web-development/web-development-publish-site",
-                    "zh": false,
+                    "zh": true,
                     "title": "Publish Site — Versioned site deploys to GitHub/Cloudflare/Netlify Pages"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/web-development/web-development-scrollcraft",
-                    "zh": false,
+                    "zh": true,
                     "title": "Scrollcraft — Premium scroll-driven landing pages; scroll = timeline"
                   }
                 ]
@@ -1984,7 +1984,7 @@
           {
             "type": "doc",
             "id": "user-guide/messaging/whatsapp-cloud",
-            "zh": false,
+            "zh": true,
             "title": "WhatsApp 云 API"
           },
           {
@@ -2086,7 +2086,7 @@
           {
             "type": "doc",
             "id": "user-guide/messaging/a2a",
-            "zh": false,
+            "zh": true,
             "title": "A2A 协议"
           },
           {
@@ -2116,13 +2116,13 @@
           {
             "type": "doc",
             "id": "user-guide/messaging/buzz",
-            "zh": false,
+            "zh": true,
             "title": "Buzz"
           },
           {
             "type": "doc",
             "id": "user-guide/messaging/photon",
-            "zh": false,
+            "zh": true,
             "title": "Photon"
           },
           {
@@ -2152,7 +2152,7 @@
           {
             "type": "doc",
             "id": "user-guide/messaging/irc",
-            "zh": false,
+            "zh": true,
             "title": "IRC"
           },
           {
@@ -2164,7 +2164,7 @@
           {
             "type": "doc",
             "id": "user-guide/messaging/relay",
-            "zh": false,
+            "zh": true,
             "title": "Relay"
           },
           {
@@ -2208,7 +2208,7 @@
       {
         "type": "doc",
         "id": "integrations/nemo-relay",
-        "zh": false,
+        "zh": true,
         "title": "NeMo Relay"
       },
       {
@@ -2250,7 +2250,7 @@
       {
         "type": "doc",
         "id": "guides/run-nemotron-3-ultra-free",
-        "zh": false,
+        "zh": true,
         "title": "免费运行 Nemotron 3 Ultra"
       },
       {
@@ -2268,7 +2268,7 @@
       {
         "type": "doc",
         "id": "guides/secure-hermes-on-a-work-machine",
-        "zh": false,
+        "zh": true,
         "title": "Running Hermes on a Personal or Work Machine"
       },
       {
@@ -2310,7 +2310,7 @@
       {
         "type": "doc",
         "id": "guides/manage-hermes-cloud-with-mcp",
-        "zh": false,
+        "zh": true,
         "title": "用 MCP 管理 Hermes Cloud"
       },
       {
@@ -2352,7 +2352,7 @@
       {
         "type": "doc",
         "id": "guides/troubleshooting-agent-quality",
-        "zh": false,
+        "zh": true,
         "title": "Troubleshooting: \\\"My Agent Feels Dumber\\"
       },
       {
@@ -2370,7 +2370,7 @@
       {
         "type": "doc",
         "id": "guides/agent-email-address",
-        "zh": false,
+        "zh": true,
         "title": "智能体邮箱地址"
       },
       {
@@ -2406,7 +2406,7 @@
       {
         "type": "doc",
         "id": "guides/google-vertex",
-        "zh": false,
+        "zh": true,
         "title": "Google Vertex"
       },
       {
@@ -2472,13 +2472,13 @@
       {
         "type": "doc",
         "id": "developer-guide/worktree-ui-dev",
-        "zh": false,
+        "zh": true,
         "title": "Worktree UI 开发"
       },
       {
         "type": "doc",
         "id": "developer-guide/desktop-rig",
-        "zh": false,
+        "zh": true,
         "title": "Desktop Rig: Before/After Screenshots and Live Tests"
       },
       {
@@ -2494,7 +2494,7 @@
           {
             "type": "doc",
             "id": "developer-guide/codebase-ownership",
-            "zh": false,
+            "zh": true,
             "title": "代码库所有权"
           },
           {
@@ -2518,7 +2518,7 @@
           {
             "type": "doc",
             "id": "developer-guide/micro-compaction",
-            "zh": false,
+            "zh": true,
             "title": "Micro-compaction"
           },
           {
@@ -2530,37 +2530,37 @@
           {
             "type": "doc",
             "id": "developer-guide/gateway-session-lifecycle",
-            "zh": false,
+            "zh": true,
             "title": "Gateway Session Lifecycle"
           },
           {
             "type": "doc",
             "id": "developer-guide/gateway-local-sessions",
-            "zh": false,
+            "zh": true,
             "title": "Gateway local sessions"
           },
           {
             "type": "doc",
             "id": "developer-guide/gateway-classic-cli",
-            "zh": false,
+            "zh": true,
             "title": "Classic gateway client"
           },
           {
             "type": "doc",
             "id": "developer-guide/gateway-command-parity",
-            "zh": false,
+            "zh": true,
             "title": "Gateway command parity"
           },
           {
             "type": "doc",
             "id": "developer-guide/multiplexing-gateway",
-            "zh": false,
+            "zh": true,
             "title": "Multiplexing Gateway Internals"
           },
           {
             "type": "doc",
             "id": "developer-guide/completion-backlog-delivery",
-            "zh": false,
+            "zh": true,
             "title": "Background completion backlogs"
           },
           {
@@ -2572,7 +2572,7 @@
           {
             "type": "doc",
             "id": "developer-guide/state-db-recovery",
-            "zh": false,
+            "zh": true,
             "title": "State DB Recovery"
           },
           {
@@ -2584,7 +2584,7 @@
           {
             "type": "doc",
             "id": "developer-guide/config-backend",
-            "zh": false,
+            "zh": true,
             "title": "Config Backend Seam"
           },
           {
@@ -2596,7 +2596,7 @@
           {
             "type": "doc",
             "id": "developer-guide/gateway-ssh-clients",
-            "zh": false,
+            "zh": true,
             "title": "Gateway over SSH: client contract"
           }
         ]
@@ -2642,25 +2642,25 @@
               {
                 "type": "doc",
                 "id": "developer-guide/observer-hooks",
-                "zh": false,
+                "zh": true,
                 "title": "Observer Hooks"
               },
               {
                 "type": "doc",
                 "id": "developer-guide/middleware",
-                "zh": false,
+                "zh": true,
                 "title": "Middleware"
               },
               {
                 "type": "doc",
                 "id": "developer-guide/subagent-lifecycle-api",
-                "zh": false,
+                "zh": true,
                 "title": "子代理生命周期 API"
               },
               {
                 "type": "doc",
                 "id": "developer-guide/desktop-plugin-sdk",
-                "zh": false,
+                "zh": true,
                 "title": "桌面插件 SDK"
               },
               {
@@ -2678,13 +2678,13 @@
               {
                 "type": "doc",
                 "id": "developer-guide/secret-source-plugin",
-                "zh": false,
+                "zh": true,
                 "title": "密钥源插件"
               },
               {
                 "type": "doc",
                 "id": "developer-guide/browser-vault-plugin",
-                "zh": false,
+                "zh": true,
                 "title": "Browser Vault Plugins"
               },
               {
@@ -2714,37 +2714,37 @@
               {
                 "type": "doc",
                 "id": "developer-guide/browser-provider-plugin",
-                "zh": false,
+                "zh": true,
                 "title": "浏览器提供方插件"
               },
               {
                 "type": "doc",
                 "id": "developer-guide/terminal-environment-plugin",
-                "zh": false,
+                "zh": true,
                 "title": "developer-guide/terminal-environment-plugin"
               },
               {
                 "type": "doc",
                 "id": "developer-guide/delegation-provider-plugin",
-                "zh": false,
+                "zh": true,
                 "title": "Delegation Provider Plugins"
               },
               {
                 "type": "doc",
                 "id": "developer-guide/plugins/application-declarations",
-                "zh": false,
+                "zh": true,
                 "title": "developer-guide/plugins/application-declarations"
               },
               {
                 "type": "doc",
                 "id": "developer-guide/plugins/catalog-submission",
-                "zh": false,
+                "zh": true,
                 "title": "Submitting to the Plugin Catalog"
               },
               {
                 "type": "doc",
                 "id": "developer-guide/plugins/public-api",
-                "zh": false,
+                "zh": true,
                 "title": "Public plugin API"
               }
             ]
@@ -2794,43 +2794,43 @@
           {
             "type": "doc",
             "id": "developer-guide/chronos-managed-cron-contract",
-            "zh": false,
+            "zh": true,
             "title": "Chronos Managed-Cron Contract"
           },
           {
             "type": "doc",
             "id": "developer-guide/egress-internals",
-            "zh": false,
+            "zh": true,
             "title": "Egress 内部原理"
           },
           {
             "type": "doc",
             "id": "developer-guide/gateway-monitoring",
-            "zh": false,
+            "zh": true,
             "title": "Gateway Monitoring"
           },
           {
             "type": "doc",
             "id": "developer-guide/relay-connector-contract",
-            "zh": false,
+            "zh": true,
             "title": "Relay ↔ Connector Contract"
           },
           {
             "type": "doc",
             "id": "developer-guide/relay-shared-metrics",
-            "zh": false,
+            "zh": true,
             "title": "Relay Shared Metrics"
           },
           {
             "type": "doc",
             "id": "developer-guide/streaming-tts",
-            "zh": false,
+            "zh": true,
             "title": "Streaming TTS Internals"
           },
           {
             "type": "doc",
             "id": "developer-guide/billing-lifecycle",
-            "zh": false,
+            "zh": true,
             "title": "Billing Lifecycle (TUI)"
           },
           {
@@ -2848,31 +2848,31 @@
           {
             "type": "doc",
             "id": "developer-guide/source-update-completion",
-            "zh": false,
+            "zh": true,
             "title": "developer-guide/source-update-completion"
           },
           {
             "type": "doc",
             "id": "developer-guide/shared-bundle-builds",
-            "zh": false,
+            "zh": true,
             "title": "developer-guide/shared-bundle-builds"
           },
           {
             "type": "doc",
             "id": "developer-guide/stable-releases",
-            "zh": false,
+            "zh": true,
             "title": "developer-guide/stable-releases"
           },
           {
             "type": "doc",
             "id": "developer-guide/macos-bundle-updates",
-            "zh": false,
+            "zh": true,
             "title": "developer-guide/macos-bundle-updates"
           },
           {
             "type": "doc",
             "id": "developer-guide/pm-audit-status",
-            "zh": false,
+            "zh": true,
             "title": "developer-guide/pm-audit-status"
           }
         ]
@@ -2896,7 +2896,7 @@
           {
             "type": "doc",
             "id": "reference/package-management",
-            "zh": false,
+            "zh": true,
             "title": "Package Management"
           },
           {
@@ -2970,7 +2970,7 @@
       {
         "type": "doc",
         "id": "reference/cli-symbols",
-        "zh": false,
+        "zh": true,
         "title": "CLI 符号"
       },
       {
