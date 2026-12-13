@@ -36,9 +36,9 @@ export default function DocsLayout() {
   const tree = useMemo(() => buildTree(docsNav), []);
 
   return (
-    <RootProvider search={{ enabled: false }}>
+    <RootProvider search={{ enabled: false }} theme={{ enabled: true, defaultTheme: "dark", forcedTheme: "dark", enableSystem: false }}>
       <Nav />
-      <FumadocsDocsLayout tree={tree} nav={{ title: "Hermes Agent 中文文档" }}>
+      <FumadocsDocsLayout tree={tree} nav={{ enabled: false }}>
         <Outlet />
       </FumadocsDocsLayout>
       <SiteFooter />
