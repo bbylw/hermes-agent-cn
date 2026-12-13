@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Logo, { LogoBlock } from "./Logo";
+import { SITE_VERSION_LABEL } from "../lib/site";
 
 const PRODUCT_LINKS = [
   { to: "/#features", label: "核心特性" },
@@ -64,7 +65,7 @@ export default function SiteFooter() {
           <FooterColumn title="社区" links={COMMUNITY_LINKS} />
         </div>
         <div className="foot-bottom">
-          <span>MIT LICENSE · 2026 · HERMES AGENT v1.0.3</span>
+          <span>MIT LICENSE · 2026 · HERMES AGENT {SITE_VERSION_LABEL.toUpperCase()}</span>
           <span>
             中文重制版 · <span className="heart">界面重构概念稿</span> · 非官方页面
           </span>

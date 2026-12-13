@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-
-type OutputLine = [cls: string, text: string];
+import { SITE_VERSION_LABEL } from "../lib/site";
 
 interface ScriptItem {
   cmd: string;
@@ -11,7 +10,7 @@ const SCRIPT: ScriptItem[] = [
   {
     cmd: "curl -fsSL hermes-agent.nousresearch.com/install.sh | bash",
     out: [
-      ["t-ok", "✓ Hermes Agent v1.0.3 · 安装完成"],
+      ["t-ok", `✓ Hermes Agent ${SITE_VERSION_LABEL} · 安装完成`],
       ["t-dim", "— 依赖就绪 · 记忆库已初始化"],
     ],
   },
@@ -175,7 +174,7 @@ export default function Terminal() {
   }, []);
 
   return (
-    <div className="term" role="img" aria-label="终端演示：安装并配置 Hermes Agent">
+    <div className="term" role="img" aria-label="终端演示">
       <div className="term-bar">
         <div className="term-dots" aria-hidden="true">
           <i></i>

@@ -331,7 +331,7 @@ export default function Features() {
               </>
             }
           >
-            五种后端任选，配合容器加固与命名空间隔离，<strong>大胆实验，绝不波及宿主</strong>。
+            六种后端任选，配合容器加固与命名空间隔离，<strong>大胆实验，绝不波及宿主</strong>。
           </Card>
         </div>
       </div>

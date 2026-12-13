@@ -71,7 +71,8 @@ function resolveTarget(target: string, currentId: string): string {
 
   p = p.replace(/\.(md|mdx)$/, "");
   if (!p) return anchor || target;
-  if (zhSet.has(p)) return `/docs/${p}${anchor}`;
+  // SPA on GitHub Pages needs a trailing slash or a hard refresh 404s.
+  if (zhSet.has(p)) return `/docs/${p}/${anchor}`;
   return `https://hermes-agent.nousresearch.com/docs/zh-Hans/${p}${anchor}`;
 }
 

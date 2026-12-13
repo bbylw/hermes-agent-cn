@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hermes-agent.ndjp.net/sitemap.xml

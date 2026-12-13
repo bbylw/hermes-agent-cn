@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Logo, { LogoBlock } from "./Logo";
 
@@ -56,6 +56,7 @@ function GitHubIcon() {
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
 
   useEffect(() => {
@@ -71,11 +72,14 @@ export default function Nav() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileOpen(false);
+      if (e.key === "Escape" && mobileOpen) {
+        setMobileOpen(false);
+        toggleRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [mobileOpen]);
 
   return (
     <header className={scrolled || mobileOpen ? "nav scrolled" : "nav"} id="nav">
@@ -105,6 +109,7 @@ export default function Nav() {
 
         <button
           type="button"
+          ref={toggleRef}
           className="nav-mobile-toggle"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-expanded={mobileOpen}

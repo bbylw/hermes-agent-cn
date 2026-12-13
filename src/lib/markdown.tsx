@@ -11,6 +11,8 @@ import { toString } from "mdast-util-to-string";
 import { visit } from "unist-util-visit";
 import type { Root } from "mdast";
 import { Link } from "react-router-dom";
+import hljs from "highlight.js/lib/common";
+import "highlight.js/styles/github-dark.css";
 import { slugify } from "../content/docs";
 
 const ADMONITION_LABELS: Record<string, string> = {
@@ -135,6 +137,15 @@ function CheckIcon() {
 function CodeBlock({ children, lang }: { children?: ReactNode; lang: string }) {
   const [copied, setCopied] = useState(false);
   const code = extractText(children);
+  const highlighted = useMemo(() => {
+    const l = lang.toLowerCase();
+    try {
+      if (hljs.getLanguage(l)) return hljs.highlight(code, { language: l }).value;
+    } catch {
+      /* fall back to plain text */
+    }
+    return null;
+  }, [code, lang]);
   const onCopy = () => {
     navigator.clipboard?.writeText(code).then(
       () => {
@@ -159,7 +170,11 @@ function CodeBlock({ children, lang }: { children?: ReactNode; lang: string }) {
         </button>
       </div>
       <pre>
-        <code>{children}</code>
+        {highlighted ? (
+          <code dangerouslySetInnerHTML={{ __html: highlighted }} />
+        ) : (
+          <code>{children}</code>
+        )}
       </pre>
     </div>
   );
@@ -168,7 +183,7 @@ function CodeBlock({ children, lang }: { children?: ReactNode; lang: string }) {
 function DocImage({ src, alt }: { src?: string; alt?: string }) {
   return (
     <figure className="doc-figure">
-      <img src={src} alt={alt ?? ""} loading="lazy" />
+      <img src={src} alt={alt ?? ""} loading="lazy" decoding="async" />
       {alt ? <figcaption>{alt}</figcaption> : null}
     </figure>
   );

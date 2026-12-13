@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-
-type Os = "unix" | "win";
+import { SITE_VERSION_LABEL } from "../lib/site";
 
 const CODE_UNIX = "https://hermes-agent.nousresearch.com/install.sh";
 const CODE_WIN = "https://hermes-agent.nousresearch.com/install.ps1";
@@ -142,7 +141,7 @@ export default function InstallSection() {
               <br />
               <span className="c-dim">$</span> hermes --version
               <br />
-              <span style={{ color: "var(--green)" }}>Hermes Agent v1.0.3</span>
+              <span style={{ color: "var(--green)" }}>Hermes Agent {SITE_VERSION_LABEL}</span>
             </div>
           </div>
         </div>

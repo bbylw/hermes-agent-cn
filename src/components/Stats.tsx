@@ -1,10 +1,14 @@
 import { delay } from "../lib/reveal";
+import { SITE_VERSION } from "../lib/site";
+
+const [verMajor, verRest] = SITE_VERSION.split(".");
 
 const STATS = [
   {
     value: (
       <>
-        v1.0<em>.3</em>
+        v{verMajor}
+        <em>.{verRest}</em>
       </>
     ),
     label: "当前稳定版本",

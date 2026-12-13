@@ -2,6 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import type { NavCategory, NavNode } from "../../content/docs";
 import { docsNav, flattenNavDocs } from "../../content/docs";
+import { loadSearchIndex, searchDocs } from "../../lib/search-index";
+import type { SearchHit } from "../../lib/search-index";
+import { SITE_VERSION_LABEL } from "../../lib/site";
 
 function ExternalIcon() {
   return (
@@ -174,19 +177,49 @@ export default function DocsSidebar() {
 
   const [open, setOpen] = useState<Set<string>>(() => new Set());
   const [query, setQuery] = useState("");
+  const [hits, setHits] = useState<SearchHit[] | null>(null);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const allDocs = useMemo(() => flattenNavDocs(docsNav), []);
+  const zhCount = useMemo(() => allDocs.filter((d) => d.zh).length, [allDocs]);
 
-  const filteredDocs = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return null;
-    return allDocs.filter(
-      (d) =>
-        d.title.toLowerCase().includes(q) ||
-        d.id.toLowerCase().includes(q) ||
-        d.group.toLowerCase().includes(q),
-    );
-  }, [allDocs, query]);
+  // Ctrl/Cmd + K focuses the docs search box.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Full-text search (title + group + body), debounced.
+  useEffect(() => {
+    const q = query.trim();
+    if (!q) {
+      setHits(null);
+      setSearchLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setSearchLoading(true);
+    const timer = window.setTimeout(async () => {
+      try {
+        const index = await loadSearchIndex();
+        if (!cancelled) setHits(searchDocs(index, q));
+      } finally {
+        if (!cancelled) setSearchLoading(false);
+      }
+    }, 180);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [query]);
 
   useEffect(() => {
     const keys: string[] = [];
@@ -236,9 +269,10 @@ export default function DocsSidebar() {
       <div className="docs-search-wrap">
         <SearchIcon />
         <input
+          ref={inputRef}
           type="text"
           className="docs-search-input"
-          placeholder="快速搜索 90+ 篇文档..."
+          placeholder={`全文搜索 ${zhCount} 篇文档…（Ctrl+K）`}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-label="快速查找文档"
@@ -256,13 +290,16 @@ export default function DocsSidebar() {
       </div>
 
       <div className="docs-sidebar-content">
-        {filteredDocs !== null ? (
+        {hits !== null ? (
           <div className="docs-search-results">
-            <div className="docs-search-count">找到 {filteredDocs.length} 篇相关文档</div>
-            {filteredDocs.length === 0 ? (
+            <div className="docs-search-count">
+              {searchLoading ? "正在建立全文索引…" : `找到 ${hits.length} 篇相关文档`}
+            </div>
+            {!searchLoading && hits.length === 0 ? (
               <div className="docs-search-empty">未找到匹配「{query}」的文档</div>
             ) : (
-              filteredDocs.map((doc) => {
+              hits.map((hit) => {
+                const doc = hit.entry;
                 const active = location.pathname === `/docs/${doc.id}`;
                 if (doc.zh) {
                   return (
@@ -273,6 +310,7 @@ export default function DocsSidebar() {
                       onClick={() => setQuery("")}
                     >
                       <div className="docs-search-title">{doc.title}</div>
+                      {hit.snippet && <div className="docs-search-snippet">{hit.snippet}</div>}
                       {doc.group && <div className="docs-search-group">{doc.group}</div>}
                     </Link>
                   );
@@ -293,6 +331,7 @@ export default function DocsSidebar() {
                         <ExternalIcon />
                       </span>
                     </div>
+                    {hit.snippet && <div className="docs-search-snippet">{hit.snippet}</div>}
                     {doc.group && <div className="docs-search-group">{doc.group}</div>}
                   </a>
                 );
@@ -316,7 +355,7 @@ export default function DocsSidebar() {
       </div>
 
       <div className="docs-sidebar-foot">
-        <span className="docs-ver-tag">Hermes Agent v1.0.3</span>
+        <span className="docs-ver-tag">Hermes Agent {SITE_VERSION_LABEL}</span>
         <span className="docs-license-tag">MIT 开源</span>
       </div>
     </nav>
