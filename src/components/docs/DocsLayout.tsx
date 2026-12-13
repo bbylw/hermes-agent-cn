@@ -38,7 +38,7 @@ export default function DocsLayout() {
   return (
     <RootProvider search={{ enabled: false }} theme={{ enabled: true, defaultTheme: "dark", forcedTheme: "dark", enableSystem: false }}>
       <Nav />
-      <FumadocsDocsLayout tree={tree} nav={{ enabled: false }}>
+      <FumadocsDocsLayout tree={tree} nav={{ enabled: false }} containerProps={{ style: { "--fd-header-height": "72px" } as any }}>
         <Outlet />
       </FumadocsDocsLayout>
       <SiteFooter />
