@@ -11,7 +11,8 @@ function ScrollManager() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     if (hash) {
-      const el = document.querySelector(hash);
+      const id = decodeURIComponent(hash.slice(1));
+      const el = document.getElementById(id);
       if (el) {
         el.scrollIntoView();
         return;
