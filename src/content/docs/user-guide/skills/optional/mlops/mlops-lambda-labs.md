@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Lambda Labs Gpu Cloud — 用于 ML 训练和推理的预留及按需 GPU 云实例"
 sidebar_label: "Lambda Labs Gpu Cloud"
 description: "用于 ML 训练和推理的预留及按需 GPU 云实例"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Lambda Labs Gpu Cloud
 
@@ -12,16 +12,16 @@ description: "用于 ML 训练和推理的预留及按需 GPU 云实例"
 
 ## Skill 元数据
 
-|        |                                                                       |
-| ------ | --------------------------------------------------------------------- |
-| 来源   | 可选 — 通过 `hermes skills install official/mlops/lambda-labs` 安装   |
-| 路径   | `optional-skills/mlops/lambda-labs`                                   |
-| 版本   | `1.0.0`                                                               |
-| 作者   | Orchestra Research                                                    |
-| 许可证 | MIT                                                                   |
-| 依赖   | `lambda-cloud-client>=1.0.0`                                          |
-| 平台   | linux, macos, windows                                                 |
-| 标签   | `Infrastructure`, `GPU Cloud`, `Training`, `Inference`, `Lambda Labs` |
+| | |
+|---|---|
+| 来源 | 可选 — 通过 `hermes skills install official/mlops/lambda-labs` 安装 |
+| 路径 | `optional-skills/mlops/lambda-labs` |
+| 版本 | `1.0.0` |
+| 作者 | Orchestra Research |
+| 许可证 | MIT |
+| 依赖 | `lambda-cloud-client>=1.0.0` |
+| 平台 | linux, macos, windows |
+| 标签 | `Infrastructure`, `GPU Cloud`, `Training`, `Inference`, `Lambda Labs` |
 
 ## 参考：完整 SKILL.md
 
@@ -36,7 +36,6 @@ description: "用于 ML 训练和推理的预留及按需 GPU 云实例"
 ## 何时使用 Lambda Labs
 
 **在以下情况下使用 Lambda Labs：**
-
 - 需要具备完整 SSH 访问权限的专用 GPU 实例
 - 运行长时间训练任务（数小时至数天）
 - 希望简单定价且无出口费用
@@ -45,7 +44,6 @@ description: "用于 ML 训练和推理的预留及按需 GPU 云实例"
 - 希望使用预装 ML 栈（Lambda Stack，含 PyTorch、CUDA、NCCL）
 
 **主要特性：**
-
 - **GPU 种类**：B200、H100、GH200、A100、A10、A6000、V100
 - **Lambda Stack**：预装 PyTorch、TensorFlow、CUDA、cuDNN、NCCL
 - **持久化文件系统**：实例重启后数据保留
@@ -54,7 +52,6 @@ description: "用于 ML 训练和推理的预留及按需 GPU 云实例"
 - **全球区域**：全球 12+ 个区域
 
 **以下情况请使用替代方案：**
-
 - **Modal**：用于无服务器、自动扩缩容工作负载
 - **SkyPilot**：用于多云编排和成本优化
 - **RunPod**：用于更便宜的竞价实例和无服务器端点
@@ -92,17 +89,17 @@ ssh -i ~/.ssh/lambda_key ubuntu@<INSTANCE-IP>
 
 ### 可用 GPU
 
-| GPU       | 显存   | 价格/GPU/小时 | 最适用场景         |
-| --------- | ------ | ------------- | ------------------ |
-| B200 SXM6 | 180 GB | $4.99         | 最大模型，最快训练 |
-| H100 SXM  | 80 GB  | $2.99-3.29    | 大模型训练         |
-| H100 PCIe | 80 GB  | $2.49         | 性价比 H100        |
-| GH200     | 96 GB  | $1.49         | 单 GPU 大模型      |
-| A100 80GB | 80 GB  | $1.79         | 生产训练           |
-| A100 40GB | 40 GB  | $1.29         | 标准训练           |
-| A10       | 24 GB  | $0.75         | 推理、微调         |
-| A6000     | 48 GB  | $0.80         | 显存/价格比优      |
-| V100      | 16 GB  | $0.55         | 低成本训练         |
+| GPU | 显存 | 价格/GPU/小时 | 最适用场景 |
+|-----|------|--------------|----------|
+| B200 SXM6 | 180 GB | $4.99 | 最大模型，最快训练 |
+| H100 SXM | 80 GB | $2.99-3.29 | 大模型训练 |
+| H100 PCIe | 80 GB | $2.49 | 性价比 H100 |
+| GH200 | 96 GB | $1.49 | 单 GPU 大模型 |
+| A100 80GB | 80 GB | $1.79 | 生产训练 |
+| A100 40GB | 40 GB | $1.29 | 标准训练 |
+| A10 | 24 GB | $0.75 | 推理、微调 |
+| A6000 | 48 GB | $0.80 | 显存/价格比优 |
+| V100 | 16 GB | $0.55 | 低成本训练 |
 
 ### 实例配置
 
@@ -292,14 +289,12 @@ python train.py --checkpoint-dir /lambda/nfs/my-storage/checkpoints
 ### 挂载到实例
 
 文件系统必须在实例启动时挂载：
-
 - 通过控制台：启动时选择文件系统
 - 通过 API：在启动请求中包含 `file_system_names`
 
 ### 最佳实践
 
 <!-- ascii-guard-ignore -->
-
 ```bash
 # 存储在文件系统上（持久化）
 /lambda/nfs/storage/
@@ -312,7 +307,6 @@ python train.py --checkpoint-dir /lambda/nfs/my-storage/checkpoints
 /home/ubuntu/
   └── working/  # 临时文件
 ```
-
 <!-- ascii-guard-ignore-end -->
 
 ## SSH 配置
@@ -441,7 +435,6 @@ torch.save({
 ### 概述
 
 高性能 Slurm 集群，具备：
-
 - 16-512 个 NVIDIA H100 或 B200 GPU
 - NVIDIA Quantum-2 400 Gb/s InfiniBand
 - GPUDirect RDMA，速率 3200 Gb/s
@@ -531,13 +524,13 @@ python inference.py \
 
 ### 选择合适的 GPU
 
-| 任务            | 推荐 GPU   |
-| --------------- | ---------- |
-| LLM 微调（7B）  | A100 40GB  |
-| LLM 微调（70B） | 8x H100    |
-| 推理            | A10、A6000 |
-| 开发            | V100、A10  |
-| 最高性能        | B200       |
+| 任务 | 推荐 GPU |
+|------|-----------------|
+| LLM 微调（7B） | A100 40GB |
+| LLM 微调（70B） | 8x H100 |
+| 推理 | A10、A6000 |
+| 开发 | V100、A10 |
+| 最高性能 | B200 |
 
 ### 降低成本
 
@@ -553,13 +546,13 @@ python inference.py \
 
 ## 常见问题
 
-| 问题           | 解决方案                     |
-| -------------- | ---------------------------- |
-| 实例无法启动   | 检查区域可用性，尝试不同 GPU |
-| SSH 连接被拒绝 | 等待实例初始化（3-15 分钟）  |
-| 终止后数据丢失 | 使用持久化文件系统           |
-| 数据传输缓慢   | 使用同一区域的文件系统       |
-| GPU 未被检测到 | 重启实例，检查驱动           |
+| 问题 | 解决方案 |
+|-------|----------|
+| 实例无法启动 | 检查区域可用性，尝试不同 GPU |
+| SSH 连接被拒绝 | 等待实例初始化（3-15 分钟） |
+| 终止后数据丢失 | 使用持久化文件系统 |
+| 数据传输缓慢 | 使用同一区域的文件系统 |
+| GPU 未被检测到 | 重启实例，检查驱动 |
 
 ## 参考资料
 

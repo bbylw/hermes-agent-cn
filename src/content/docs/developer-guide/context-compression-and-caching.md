@@ -1,4 +1,4 @@
-﻿---
+---
 title: 上下文压缩与缓存
 description: Hermes Agent 如何通过双重压缩系统和 Anthropic prompt 缓存高效管理上下文窗口。
 ---
@@ -10,25 +10,24 @@ Hermes Agent 使用双重压缩系统和 Anthropic prompt（提示词）缓存�
 源文件：`agent/context_engine.py`（ABC）、`agent/context_compressor.py`（默认引擎）、
 `agent/prompt_caching.py`、`gateway/run.py`（会话清理）、`run_agent.py`（搜索 `_compress_context`）
 
+
 ## 可插拔上下文引擎
 
 上下文管理基于 `ContextEngine` ABC（`agent/context_engine.py`）构建。内置的 `ContextCompressor` 是默认实现，但插件可以用其他引擎替换它（例如无损上下文管理）。
 
 ```yaml
 context:
-  engine: "compressor" # default — built-in lossy summarization
-  engine: "lcm" # example — plugin providing lossless context
+  engine: "compressor"    # default — built-in lossy summarization
+  engine: "lcm"           # example — plugin providing lossless context
 ```
 
 引擎负责：
-
 - 决定何时触发压缩（`should_compress()`）
 - 执行压缩（`compress()`）
 - 可选地暴露 agent 可调用的工具（例如 `lcm_grep`）
 - 追踪 API 响应中的 token 用量
 
 通过 `config.yaml` 中的 `context.engine` 进行配置驱动选择。解析顺序：
-
 1. 检查 `plugins/context_engine/<name>/` 目录
 2. 检查通用插件系统（`register_context_engine()`）
 3. 回退到内置 `ContextCompressor`
@@ -37,7 +36,7 @@ context:
 
 通过 `hermes plugins` → Provider Plugins → Context Engine 进行配置，或直接编辑 `config.yaml`。
 
-关于构建上下文引擎插件，请参阅 [Context Engine 插件](/developer-guide/context-engine-plugin)。
+关于构建上下文引擎插件，请参阅 [Context Engine 插件](./context-engine-plugin.md)。
 
 ## 双重压缩系统
 
@@ -71,35 +70,36 @@ Gateway 清理阈值有意高于 agent 压缩器的阈值。将其设置为 50%�
 
 位于 `agent/context_compressor.py`。这是**主要压缩系统**，在 agent 的工具循环内运行，可访问准确的 API 报告 token 数。
 
+
 ## 配置
 
 所有压缩设置从 `config.yaml` 的 `compression` 键读取：
 
 ```yaml
 compression:
-  enabled: true # Enable/disable compression (default: true)
-  threshold: 0.50 # Fraction of context window (default: 0.50 = 50%)
-  target_ratio: 0.20 # How much of threshold to keep as tail (default: 0.20)
-  tail_mode: legacy # 尾部保留策略：legacy | lean（默认 legacy）
-  protect_last_n: 20 # Minimum protected tail messages (default: 20)
+  enabled: true              # Enable/disable compression (default: true)
+  threshold: 0.50            # Fraction of context window (default: 0.50 = 50%)
+  target_ratio: 0.20         # How much of threshold to keep as tail (default: 0.20)
+  tail_mode: legacy          # 尾部保留策略：legacy | lean（默认 legacy）
+  protect_last_n: 20         # Minimum protected tail messages (default: 20)
 
 # Summarization model/provider configured under auxiliary:
 auxiliary:
   compression:
-    model: null # Override model for summaries (default: auto-detect)
-    provider: auto # Provider: "auto", "openrouter", "nous", "main", etc.
-    base_url: null # Custom OpenAI-compatible endpoint
+    model: null              # Override model for summaries (default: auto-detect)
+    provider: auto           # Provider: "auto", "openrouter", "nous", "main", etc.
+    base_url: null           # Custom OpenAI-compatible endpoint
 ```
 
 ### 参数详情
 
-| 参数              | 默认值   | 范围             | 描述                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| ----------------- | -------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `threshold`       | `0.50`   | 0.0-1.0          | 当 prompt token 数 ≥ `threshold × context_length` 时触发压缩                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| `target_ratio`    | `0.20`   | 0.10-0.80        | 控制尾部保护 token 预算：`threshold_tokens × target_ratio`                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `tail_mode`       | `legacy` | `legacy`、`lean` | 尾部保留策略。`legacy` 保留 `target_ratio` 大小的逐字尾部（大窗口模型约 100K+ token）。`lean` 保留截取后的尾部（窗口的 2.5%，下限 10K、上限 25K），并将连续性移入摘要：压缩区域的分块保标识符摘录、机械提取的锚点索引（PR 编号、SHA、路径、报错文本 — 正则提取，绝不改写）、逐字引用的全部真实用户消息，以及 `session_search` 恢复指引。在 500K token 的真实会话上：保留约 49K（对比 162K）。压缩边界会多出数次摘要模型调用。lean 尾部中较旧的工具输出会降级为带恢复指引的单行占位 |
-| `protect_last_n`  | `20`     | ≥1               | 始终保留的最近消息最小数量                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `protect_first_n` | `3`      | （硬编码）       | 系统提示词 + 首次交互始终保留                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 参数 | 默认值 | 范围 | 描述 |
+|-----------|---------|-------|-------------|
+| `threshold` | `0.50` | 0.0-1.0 | 当 prompt token 数 ≥ `threshold × context_length` 时触发压缩 |
+| `target_ratio` | `0.20` | 0.10-0.80 | 控制尾部保护 token 预算：`threshold_tokens × target_ratio` |
+| `tail_mode` | `legacy` | `legacy`、`lean` | 尾部保留策略。`legacy` 保留 `target_ratio` 大小的逐字尾部（大窗口模型约 100K+ token）。`lean` 保留截取后的尾部（窗口的 2.5%，下限 10K、上限 25K），并将连续性移入摘要：压缩区域的分块保标识符摘录、机械提取的锚点索引（PR 编号、SHA、路径、报错文本 — 正则提取，绝不改写）、逐字引用的全部真实用户消息，以及 `session_search` 恢复指引。在 500K token 的真实会话上：保留约 49K（对比 162K）。压缩边界会多出数次摘要模型调用。lean 尾部中较旧的工具输出会降级为带恢复指引的单行占位 |
+| `protect_last_n` | `20` | ≥1 | 始终保留的最近消息最小数量 |
+| `protect_first_n` | `3` | （硬编码）| 系统提示词 + 首次交互始终保留 |
 
 ### 计算值（200K 上下文模型，默认参数）
 
@@ -110,6 +110,7 @@ tail_token_budget    = 100,000 × 0.20 = 20,000
 max_summary_tokens   = min(200,000 × 0.05, 12,000) = 10,000
 ```
 
+
 ## 压缩算法
 
 `ContextCompressor.compress()` 方法遵循 4 阶段算法：
@@ -117,7 +118,6 @@ max_summary_tokens   = min(200,000 × 0.05, 12,000) = 10,000
 ### 阶段 1：清除旧工具结果（廉价，无需 LLM 调用）
 
 保护尾部之外的旧工具结果（>200 字符）将被替换为：
-
 ```
 [Old tool output cleared to save context space]
 ```
@@ -143,7 +143,7 @@ max_summary_tokens   = min(200,000 × 0.05, 12,000) = 10,000
 
 ### 阶段 3：生成结构化摘要
 
-:::warning 摘要模型上下文长度
+:::warning[摘要模型上下文长度]
 摘要模型的上下文窗口必须**至少与主 agent 模型一样大**。整个中间部分通过单次 `call_llm(task="compression")` 调用发送给摘要模型。如果摘要模型的上下文更小，API 将返回上下文长度错误——`_generate_summary()` 会捕获该错误，记录警告并返回 `None`。压缩器随后会**在没有摘要的情况下丢弃中间轮次**，静默丢失对话上下文。这是压缩质量下降最常见的原因。
 :::
 
@@ -178,7 +178,6 @@ max_summary_tokens   = min(200,000 × 0.05, 12,000) = 10,000
 ```
 
 摘要预算随被压缩内容的量动态调整：
-
 - 公式：`content_tokens × 0.20`（`_SUMMARY_RATIO` 常量）
 - 最小值：2,000 token
 - 最大值：`min(context_length × 0.05, 12,000)` token
@@ -186,13 +185,11 @@ max_summary_tokens   = min(200,000 × 0.05, 12,000) = 10,000
 ### 阶段 4：组装压缩后的消息
 
 压缩后的消息列表为：
-
 1. 头部消息（首次压缩时在系统提示词后追加一条说明）
 2. 摘要消息（角色经过选择以避免连续相同角色违规）
 3. 尾部消息（未修改）
 
 `_sanitize_tool_pairs()` 清理孤立的 tool_call/tool_result 对：
-
 - 引用已删除调用的工具结果 → 删除
 - 结果已被删除的工具调用 → 注入存根结果
 
@@ -201,6 +198,7 @@ max_summary_tokens   = min(200,000 × 0.05, 12,000) = 10,000
 在后续压缩中，前一次摘要会连同指令一起传递给 LLM，要求其**更新**摘要而非从头摘要。这在多次压缩中保留了信息——条目从"进行中"移至"已完成"，新进展被添加，过时信息被删除。
 
 压缩器实例上的 `_previous_summary` 字段存储最后一次摘要文本以供此用途。
+
 
 ## 压缩前后示例
 
@@ -259,6 +257,7 @@ max_summary_tokens   = min(200,000 × 0.05, 12,000) = 10,000
 [7] user:      "Great, also add error handling"
 ```
 
+
 ## Prompt 缓存（Anthropic）
 
 来源：`agent/prompt_caching.py`
@@ -289,12 +288,12 @@ marker = {"type": "ephemeral", "ttl": "1h"}
 
 标记根据内容类型以不同方式应用：
 
-| 内容类型   | 标记位置                                                       |
-| ---------- | -------------------------------------------------------------- |
+| 内容类型 | 标记位置 |
+|-------------|-------------------|
 | 字符串内容 | 转换为 `[{"type": "text", "text": ..., "cache_control": ...}]` |
-| 列表内容   | 添加到最后一个元素的字典中                                     |
-| None/空    | 作为 `msg["cache_control"]` 添加                               |
-| 工具消息   | 作为 `msg["cache_control"]` 添加（仅限原生 Anthropic）         |
+| 列表内容 | 添加到最后一个元素的字典中 |
+| None/空 | 作为 `msg["cache_control"]` 添加 |
+| 工具消息 | 作为 `msg["cache_control"]` 添加（仅限原生 Anthropic） |
 
 ### 缓存感知设计模式
 
@@ -309,7 +308,6 @@ marker = {"type": "ephemeral", "ttl": "1h"}
 ### 启用 Prompt 缓存
 
 满足以下条件时，prompt 缓存自动启用：
-
 - 模型为 Anthropic Claude 模型（通过模型名称检测）
 - 提供商支持 `cache_control`（原生 Anthropic API 或 OpenRouter）
 
@@ -320,10 +318,10 @@ prompt_caching:
 ```
 
 CLI 在启动时显示缓存状态：
-
 ```
 💾 Prompt caching: ENABLED (Claude via OpenRouter, 5m TTL)
 ```
+
 
 ## 上下文压力警告
 

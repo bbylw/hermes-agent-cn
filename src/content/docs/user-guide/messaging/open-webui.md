@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 8
 title: "Open WebUI"
 description: "通过 OpenAI 兼容 API 服务器将 Open WebUI 连接到 Hermes Agent"
@@ -20,7 +20,7 @@ flowchart LR
 
 Open WebUI 连接 Hermes Agent 的 API 服务器，方式与连接 OpenAI 完全相同。Hermes 使用其完整工具集——终端、文件操作、网络搜索、记忆、技能——处理请求并返回最终响应。
 
-:::important 运行时位置
+:::important[运行时位置]
 API 服务器是一个 **Hermes agent 运行时**，而非纯 LLM 代理。对于每个请求，Hermes 会在 API 服务器所在主机上创建一个服务端 `AIAgent`。工具调用在该 API 服务器运行的位置执行。
 
 例如，如果笔记本电脑将 Open WebUI 或其他 OpenAI 兼容客户端指向远程机器上的 Hermes API 服务器，则 `pwd`、文件工具、浏览器工具、本地 MCP 工具及其他工作区工具将在远程 API 服务器主机上运行，而非在笔记本电脑上。
@@ -87,7 +87,7 @@ docker run -d -p 3000:8080 \
 
 ### 5. 打开 UI
 
-访问 **http://localhost:3000** 。创建管理员账户（第一个用户将成为管理员）。你应该能在模型下拉列表中看到你的 agent（以你的 profile 命名，默认 profile 则显示为 **hermes-agent**）。开始聊天吧！
+访问 **http://localhost:3000** 。创建管理员账户（第一个用户将成为管理员）。你应该能在模型下拉列表中看到你的 agent（以智能体名称命名，默认智能体则显示为 **hermes-agent**）。开始聊天吧！
 
 ## Docker Compose 设置
 
@@ -134,7 +134,7 @@ docker compose up -d
 7. 点击**对勾**验证连接
 8. **保存**
 
-你的 agent 模型现在应出现在模型下拉列表中（以你的 profile 命名，默认 profile 则显示为 **hermes-agent**）。
+你的 agent 模型现在应出现在模型下拉列表中（以智能体名称命名，默认智能体则显示为 **hermes-agent**）。
 
 :::warning
 环境变量仅在 Open WebUI **首次启动**时生效。此后，连接设置存储在其内部数据库中。如需后续修改，请使用管理员 UI，或删除 Docker 卷后重新启动。
@@ -144,10 +144,10 @@ docker compose up -d
 
 Open WebUI 连接后端时支持两种 API 模式：
 
-| 模式                         | 格式                   | 使用场景                                         |
-| ---------------------------- | ---------------------- | ------------------------------------------------ |
-| **Chat Completions**（默认） | `/v1/chat/completions` | 推荐。开箱即用。                                 |
-| **Responses**（实验性）      | `/v1/responses`        | 通过 `previous_response_id` 实现服务端对话状态。 |
+| 模式 | 格式 | 使用场景 |
+|------|--------|-------------|
+| **Chat Completions**（默认） | `/v1/chat/completions` | 推荐。开箱即用。 |
+| **Responses**（实验性） | `/v1/responses` | 通过 `previous_response_id` 实现服务端对话状态。 |
 
 ### 使用 Chat Completions（推荐）
 
@@ -173,7 +173,7 @@ Open WebUI 目前即使在 Responses 模式下也在客户端管理对话历史�
 当你在 Open WebUI 中发送消息时：
 
 1. Open WebUI 发送包含你的消息和对话历史的 `POST /v1/chat/completions` 请求
-2. Hermes Agent 使用 API 服务器的 profile、模型/提供商配置、记忆、技能和已配置的 API 服务器工具集，在服务端创建一个 `AIAgent` 实例
+2. Hermes Agent 使用 API 服务器的智能体、模型/提供商配置、记忆、技能和已配置的 API 服务器工具集，在服务端创建一个 `AIAgent` 实例
 3. Agent 处理你的请求——它可能在 API 服务器主机上调用工具（终端、文件操作、网络搜索等）
 4. 工具执行时，**内联进度消息会流式传输到 UI**，让你实时看到 agent 的操作（例如 `` `💻 ls -la` ``、`` `🔍 Python 3.12 release` ``）
 5. Agent 的最终文本响应流式返回给 Open WebUI
@@ -183,7 +183,7 @@ Open WebUI 目前即使在 Responses 模式下也在客户端管理对话历史�
 
 如果你今天需要工具在**本地**工作区运行，请在本地运行 Hermes 并将其指向纯 LLM 提供商或纯 OpenAI 兼容模型代理（例如 vLLM、LiteLLM、Ollama、llama.cpp、OpenAI、OpenRouter 等）。"远程大脑、本地执行"的分离运行时模式正在 [#18715](https://github.com/NousResearch/hermes-agent/issues/18715) 中跟踪；这不是当前 API 服务器的行为。
 
-:::tip 工具进度
+:::tip[工具进度]
 启用流式传输（默认）后，工具运行时你会看到简短的内联指示——工具 emoji 及其关键参数。这些内容在 agent 最终答案之前出现在响应流中，让你了解后台正在发生的事情。
 :::
 
@@ -191,19 +191,19 @@ Open WebUI 目前即使在 Responses 模式下也在客户端管理对话历史�
 
 ### Hermes Agent（API 服务器）
 
-| 变量                 | 默认值      | 描述                                                          |
-| -------------------- | ----------- | ------------------------------------------------------------- |
-| `API_SERVER_ENABLED` | `false`     | 启用 API 服务器                                               |
-| `API_SERVER_PORT`    | `8642`      | HTTP 服务器端口                                               |
-| `API_SERVER_HOST`    | `127.0.0.1` | 绑定地址                                                      |
-| `API_SERVER_KEY`     | _（必填）_  | 用于认证的 Bearer token（令牌）。需与 `OPENAI_API_KEY` 匹配。 |
+| 变量 | 默认值 | 描述 |
+|----------|---------|-------------|
+| `API_SERVER_ENABLED` | `false` | 启用 API 服务器 |
+| `API_SERVER_PORT` | `8642` | HTTP 服务器端口 |
+| `API_SERVER_HOST` | `127.0.0.1` | 绑定地址 |
+| `API_SERVER_KEY` | _（必填）_ | 用于认证的 Bearer token（令牌）。需与 `OPENAI_API_KEY` 匹配。 |
 
 ### Open WebUI
 
-| 变量                  | 描述                                       |
-| --------------------- | ------------------------------------------ |
-| `OPENAI_API_BASE_URL` | Hermes Agent 的 API URL（包含 `/v1`）      |
-| `OPENAI_API_KEY`      | 不能为空。需与你的 `API_SERVER_KEY` 匹配。 |
+| 变量 | 描述 |
+|----------|-------------|
+| `OPENAI_API_BASE_URL` | Hermes Agent 的 API URL（包含 `/v1`） |
+| `OPENAI_API_KEY` | 不能为空。需与你的 `API_SERVER_KEY` 匹配。 |
 
 ## 故障排查
 
@@ -231,13 +231,13 @@ Hermes Agent 可能在生成最终响应之前执行了多次工具调用（读�
 Open WebUI 在首次启动后会将 OpenAI 兼容连接设置持久化到其自身数据库中。如果你在管理员 UI 中误保存了错误的密钥，仅修改环境变量是不够的——请在 **Admin Settings → Connections** 中更新或删除已保存的连接，或重置 Open WebUI 数据目录/数据库。
 :::
 
-## 多用户设置与 Profiles
+## 多用户设置与智能体 [#多用户设置与-profiles]
 
-要为每个用户运行独立的 Hermes 实例——各自拥有独立的配置、记忆和技能——请使用 [profiles](/user-guide/profiles)。每个 profile 在不同端口上运行自己的 API 服务器，并自动将 profile 名称作为模型名称公告给 Open WebUI。
+要为每个用户运行独立的 Hermes 实例——各自拥有独立的配置、记忆和技能——请使用 [智能体](../profiles.md)。每个智能体在不同端口上运行自己的 API 服务器，并自动将智能体名称作为模型名称公告给 Open WebUI。
 
-### 1. 创建 profiles 并配置 API 服务器
+### 1. 创建智能体并配置 API 服务器 [#1-创建-profiles-并配置-api-服务器]
 
-`API_SERVER_*` 是环境变量，而非 YAML 配置键，因此请将它们写入每个 profile 的 `.env`。选择默认平台范围之外的端口（`8644` 是 webhook 适配器，`8645` 是 wecom-callback，`8646` 是 msgraph-webhook），例如 `8650+`：
+`API_SERVER_*` 是环境变量，而非 YAML 配置键，因此请将它们写入每个智能体的 `.env`。选择默认平台范围之外的端口（`8644` 是 webhook 适配器，`8645` 是 wecom-callback，`8646` 是 msgraph-webhook），例如 `8650+`：
 
 ```bash
 hermes profile create alice
@@ -264,22 +264,20 @@ hermes -p bob gateway &
 
 ### 3. 在 Open WebUI 中添加连接
 
-在 **Admin Settings** → **Connections** → **OpenAI API** → **Manage** 中，为每个 profile 添加一个连接：
+在 **Admin Settings** → **Connections** → **OpenAI API** → **Manage** 中，为每个智能体添加一个连接：
 
-| 连接  | URL                                   | API Key        |
-| ----- | ------------------------------------- | -------------- |
+| 连接 | URL | API Key |
+|-----------|-----|---------|
 | Alice | `http://host.docker.internal:8650/v1` | `alice-secret` |
-| Bob   | `http://host.docker.internal:8651/v1` | `bob-secret`   |
+| Bob | `http://host.docker.internal:8651/v1` | `bob-secret` |
 
 模型下拉列表将显示 `alice` 和 `bob` 作为独立模型。你可以通过管理员面板将模型分配给 Open WebUI 用户，为每个用户提供其独立的 Hermes agent。
 
-:::tip 自定义模型名称
-模型名称默认为 profile 名称。如需覆盖，请在 profile 的 `.env` 中设置 `API_SERVER_MODEL_NAME`：
-
+:::tip[自定义模型名称]
+模型名称默认为智能体名称。如需覆盖，请在智能体的 `.env` 中设置 `API_SERVER_MODEL_NAME`：
 ```bash
 hermes -p alice config set API_SERVER_MODEL_NAME "Alice's Agent"
 ```
-
 :::
 
 ## Linux Docker（无 Docker Desktop）

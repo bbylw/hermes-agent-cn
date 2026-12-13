@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 17
 title: "LINE"
 description: "将 Hermes Agent 设置为 LINE Messaging API 机器人"
@@ -12,10 +12,10 @@ LINE 是日本、台湾和泰国的主流即时通讯应用。如果你的用户
 
 ## 机器人响应方式
 
-| 场景                        | 行为                     |
-| --------------------------- | ------------------------ |
-| **1:1 聊天**（`U` 开头 ID） | 响应每条消息             |
-| **群聊**（`C` 开头 ID）     | 仅当群组在白名单中时响应 |
+| 场景 | 行为 |
+|---------|----------|
+| **1:1 聊天**（`U` 开头 ID） | 响应每条消息 |
+| **群聊**（`C` 开头 ID） | 仅当群组在白名单中时响应 |
 | **多人房间**（`R` 开头 ID） | 仅当房间在白名单中时响应 |
 
 入站的文本、图片、音频、视频、文件、贴纸和位置信息均可处理。出站文本优先使用**免费 reply token**（单次使用，有效期约 60 秒），token 过期后回退至计费的 Push API。
@@ -156,23 +156,24 @@ LINE_HOME_CHANNEL=Uxxxxxxxxxxxxxxxxxxxx     # 默认推送目标
 
 ## 环境变量参考
 
-| 变量                           | 是否必填       | 默认值                                   | 说明                                              |
-| ------------------------------ | -------------- | ---------------------------------------- | ------------------------------------------------- |
-| `LINE_CHANNEL_ACCESS_TOKEN`    | 是             | —                                        | 长期有效的频道访问 token                          |
-| `LINE_CHANNEL_SECRET`          | 是             | —                                        | Channel secret（用于 HMAC-SHA256 webhook 验证）   |
-| `LINE_HOST`                    | 否             | `0.0.0.0`                                | Webhook 绑定主机                                  |
-| `LINE_PORT`                    | 否             | `8646`                                   | Webhook 绑定端口                                  |
-| `LINE_PUBLIC_URL`              | 媒体发送时必填 | —                                        | 公网 HTTPS 基础 URL；发送图片/音频/视频时必须设置 |
-| `LINE_ALLOWED_USERS`           | 三选一         | —                                        | 逗号分隔的用户 ID（U 开头）                       |
-| `LINE_ALLOWED_GROUPS`          | 三选一         | —                                        | 逗号分隔的群组 ID（C 开头）                       |
-| `LINE_ALLOWED_ROOMS`           | 三选一         | —                                        | 逗号分隔的房间 ID（R 开头）                       |
-| `LINE_ALLOW_ALL_USERS`         | 仅开发环境     | `false`                                  | 完全跳过白名单验证                                |
-| `LINE_HOME_CHANNEL`            | 否             | —                                        | 默认 cron / 通知推送目标                          |
-| `LINE_SLOW_RESPONSE_THRESHOLD` | 否             | `45`                                     | 触发 postback 按钮的等待秒数（`0` = 禁用）        |
-| `LINE_PENDING_TEXT`            | 否             | "🤔 Still thinking…"                     | postback 按钮旁显示的气泡文本                     |
-| `LINE_BUTTON_LABEL`            | 否             | "Get answer"                             | 按钮标签                                          |
-| `LINE_DELIVERED_TEXT`          | 否             | "Already replied ✅"                     | 再次点击已送达按钮时的回复                        |
-| `LINE_INTERRUPTED_TEXT`        | 否             | "Run was interrupted before completion." | 点击 `/stop` 孤立按钮时的回复                     |
+| 变量 | 是否必填 | 默认值 | 说明 |
+|---|---|---|---|
+| `LINE_CHANNEL_ACCESS_TOKEN` | 是 | — | 长期有效的频道访问 token |
+| `LINE_CHANNEL_SECRET` | 是 | — | Channel secret（用于 HMAC-SHA256 webhook 验证） |
+| `LINE_HOST` | 否 | `0.0.0.0` | Webhook 绑定主机 |
+| `LINE_PORT` | 否 | `8646` | Webhook 绑定端口 |
+| `LINE_PUBLIC_URL` | 媒体发送时必填 | — | 公网 HTTPS 基础 URL；发送图片/音频/视频时必须设置 |
+| `LINE_ALLOWED_USERS` | 三选一 | — | 逗号分隔的用户 ID（U 开头） |
+| `LINE_ALLOWED_GROUPS` | 三选一 | — | 逗号分隔的群组 ID（C 开头） |
+| `LINE_ALLOWED_ROOMS` | 三选一 | — | 逗号分隔的房间 ID（R 开头） |
+| `LINE_ALLOW_ALL_USERS` | 仅开发环境 | `false` | 完全跳过白名单验证 |
+| `LINE_HOME_CHANNEL` | 否 | — | 默认 cron / 通知推送目标 |
+| `LINE_SLOW_RESPONSE_THRESHOLD` | 否 | `45` | 触发 postback 按钮的等待秒数（`0` = 禁用） |
+| `LINE_PENDING_TEXT` | 否 | "🤔 Still thinking…" | postback 按钮旁显示的气泡文本 |
+| `LINE_BUTTON_LABEL` | 否 | "Get answer" | 按钮标签 |
+| `LINE_DELIVERED_TEXT` | 否 | "Already replied ✅" | 再次点击已送达按钮时的回复 |
+| `LINE_INTERRUPTED_TEXT` | 否 | "Run was interrupted before completion." | 点击 `/stop` 孤立按钮时的回复 |
+| `LINE_EXPIRED_TEXT` | 否 | "That request has expired — send your message again." | 点击缓存答案已失效的按钮时的回复 |
 
 ---
 
@@ -186,13 +187,13 @@ LINE_HOME_CHANNEL=Uxxxxxxxxxxxxxxxxxxxx     # 默认推送目标
 
 **postback 按钮始终不出现。** 要么 LLM 的响应速度快于 `LINE_SLOW_RESPONSE_THRESHOLD`，要么其他气泡（工具进度、流式输出）已提前消耗了 reply token。参见"LLM 响应缓慢"中的抑制配置。
 
-**"already in use by another profile"。** 同一个频道访问 token 已被另一个运行中的 Hermes profile 占用。请停止另一个 gateway，或使用独立的频道。
+**"already in use by another profile"。** 同一个频道访问 token 已被另一个运行中的 Hermes 智能体占用。请停止另一个 gateway，或使用独立的频道。
 
 ---
 
 ## 限制
 
-- **气泡与长度上限。** 每个 LINE 文本气泡最多 5000 个字符。超长响应会在每次 Reply/Push 调用中按约 4500 个字符智能分块（最多 5 个气泡），并尽可能在自然边界处切分。
-- **不支持原生消息编辑。** LINE 没有编辑消息的 API — 流式响应始终发送新气泡，不会编辑已有气泡。
-- **不支持 Markdown 渲染。** 粗体（`**`）、斜体（`*`）、代码块和标题均以字面字符显示。适配器在发送前会将其剥离；URL 会被保留（`[label](url)` 转换为 `label (url)`）。
-- **加载指示器仅限私聊。** LINE 对群组和房间拒绝 chat/loading API，因此输入指示器仅在 1:1 聊天中显示。
+* **气泡与长度上限。** 每个 LINE 文本气泡最多 5000 个字符。超长响应会在每次 Reply/Push 调用中按约 4500 个字符智能分块（最多 5 个气泡），并尽可能在自然边界处切分。
+* **不支持原生消息编辑。** LINE 没有编辑消息的 API — 流式响应始终发送新气泡，不会编辑已有气泡。
+* **不支持 Markdown 渲染。** 粗体（`**`）、斜体（`*`）、代码块和标题均以字面字符显示。适配器在发送前会将其剥离；URL 会被保留（`[label](url)` 转换为 `label (url)`）。
+* **加载指示器仅限私聊。** LINE 对群组和房间拒绝 chat/loading API，因此输入指示器仅在 1:1 聊天中显示。

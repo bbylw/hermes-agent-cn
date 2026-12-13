@@ -1,4 +1,4 @@
-﻿---
+---
 title: 电脑操控
 sidebar_position: 16
 ---
@@ -60,7 +60,7 @@ cua-driver 项目会定期发布修复（例如 v0.1.6 修复了 UTM 工作流�
 
 ## 快速示例
 
-用户 prompt（提示词）：_「找到我最近一封来自 Stripe 的邮件，总结他们希望我做什么。」_
+用户 prompt（提示词）：*「找到我最近一封来自 Stripe 的邮件，总结他们希望我做什么。」*
 
 Agent 的执行计划：
 
@@ -74,13 +74,13 @@ Agent 的执行计划：
 
 ## 提供商兼容性
 
-| 提供商                             | 支持视觉？ | 可用？     | 备注                                  |
-| ---------------------------------- | ---------- | ---------- | ------------------------------------- |
-| Anthropic（Claude Sonnet/Opus 3+） | ✅         | ✅         | 综合表现最佳；支持 SOM 与原始坐标。   |
-| OpenRouter（任意视觉模型）         | ✅         | ✅         | 支持多部分工具消息。                  |
-| OpenAI（GPT-4+、GPT-5）            | ✅         | ✅         | 同上。                                |
-| 本地 vLLM / LM Studio（视觉模型）  | ✅         | ✅         | 需模型支持多部分工具内容。            |
-| 纯文本模型                         | ❌         | ✅（降级） | 使用 `mode="ax"` 仅通过无障碍树操作。 |
+| 提供商 | 支持视觉？ | 可用？ | 备注 |
+|---|---|---|---|
+| Anthropic（Claude Sonnet/Opus 3+） | ✅ | ✅ | 综合表现最佳；支持 SOM 与原始坐标。 |
+| OpenRouter（任意视觉模型） | ✅ | ✅ | 支持多部分工具消息。 |
+| OpenAI（GPT-4+、GPT-5） | ✅ | ✅ | 同上。 |
+| 本地 vLLM / LM Studio（视觉模型） | ✅ | ✅ | 需模型支持多部分工具内容。 |
+| 纯文本模型 | ❌ | ✅（降级） | 使用 `mode="ax"` 仅通过无障碍树操作。 |
 
 截图以 OpenAI 风格的 `image_url` 部分内联在工具结果中发送。对于 Anthropic，适配器会将其转换为原生 `tool_result` 图像块。
 
@@ -121,11 +121,27 @@ Hermes 应用多层防护机制：
 HERMES_CUA_DRIVER_CMD=/opt/homebrew/bin/cua-driver
 ```
 
-完全替换后端（用于测试）：
+完全替换驱动：在 `config.yaml` 中用 `computer_use.backend` 指定后端（默认 `cua`，或已安装的 provider 插件目录名）。
+`hermes tools` → Computer Use 会列出所有已安装的后端。
 
+### Windows 自动启动（可选）
+
+在 Windows 上，cua-driver 可以通过开机计划任务（`cua-driver-serve`）常驻运行。该任务为
+**可选项**：默认情况下 Computer Use 按需、按会话启动驱动——与 macOS 和 Linux 完全一致，
+安装或启用工具集时不会注册任何计划任务（#97389）。
+
+在 `config.yaml` 中设置以下内容即可启用（下次安装驱动或启用工具集时会注册或修复该任务）：
+
+```yaml
+computer_use:
+  autostart: true   # 默认：false（按需启动；不注册计划任务）
 ```
-HERMES_COMPUTER_USE_BACKEND=noop   # records calls, no side effects
-```
+
+通过 SSH 远程驱动 Windows 时需要它：Session 0 没有交互式桌面，按需启动的驱动无法访问
+（参见 [windows-ssh](https://cua.ai/docs/how-to-guides/driver/windows-ssh)）。如果任务已
+存在但你不再需要它，可从管理员终端运行 `cua-driver autostart disable`（或
+`schtasks /Delete /TN cua-driver-serve`）删除——`computer_use.autostart` 为 false 时
+Hermes 不会重新注册。
 
 ## 故障排查
 

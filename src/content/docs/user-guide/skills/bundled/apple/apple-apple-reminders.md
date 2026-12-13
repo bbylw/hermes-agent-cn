@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Apple Reminders — 通过 remindctl 管理 Apple Reminders：添加、列出、完成"
 sidebar_label: "Apple Reminders"
 description: "通过 remindctl 管理 Apple Reminders：添加、列出、完成"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Apple Reminders
 
@@ -12,15 +12,15 @@ description: "通过 remindctl 管理 Apple Reminders：添加、列出、完成
 
 ## Skill 元数据
 
-|        |                                                |
-| ------ | ---------------------------------------------- |
-| 来源   | 内置（默认安装）                               |
-| 路径   | `skills/apple/apple-reminders`                 |
-| 版本   | `1.0.0`                                        |
-| 作者   | Hermes Agent                                   |
-| 许可证 | MIT                                            |
-| 平台   | macos                                          |
-| 标签   | `Reminders`, `tasks`, `todo`, `macOS`, `Apple` |
+| | |
+|---|---|
+| 来源 | 内置（默认安装） |
+| 路径 | `skills/apple/apple-reminders` |
+| 版本 | `1.0.0` |
+| 作者 | Hermes Agent |
+| 许可证 | MIT |
+| 平台 | macos |
+| 标签 | `Reminders`, `tasks`, `todo`, `macOS`, `Apple` |
 
 ## 参考：完整 SKILL.md
 
@@ -102,7 +102,6 @@ remindctl today --quiet      # 仅显示数量
 ## 日期格式
 
 `--due` 及日期筛选器接受以下格式：
-
 - `today`、`tomorrow`、`yesterday`
 - `YYYY-MM-DD`
 - `YYYY-MM-DD HH:mm`

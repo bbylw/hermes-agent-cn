@@ -1,10 +1,13 @@
-﻿---
+---
 sidebar_position: 15
 title: "Web Dashboard"
 description: "基于浏览器的仪表板，用于管理配置、API 密钥、会话、日志、分析、定时任务和技能"
 ---
 
 # Web Dashboard
+
+本页的 Python 依赖命令使用 [PM 准备的源码环境](../../reference/package-management.md#developer-workflow)。
+依赖变更后，请重新激活该 checkout 并重启 Hermes。
 
 Web Dashboard 是一个基于浏览器的 UI，用于管理你的 Hermes Agent 安装。无需编辑 YAML 文件或运行 CLI 命令，即可通过简洁的 Web 界面配置设置、管理 API 密钥并监控会话。
 
@@ -18,12 +21,13 @@ hermes dashboard
 
 ### 选项
 
-| 标志         | 默认值      | 描述                                                                                                                                                                                             |
-| ------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--port`     | `9119`      | Web 服务器运行端口                                                                                                                                                                               |
-| `--host`     | `127.0.0.1` | 绑定地址                                                                                                                                                                                         |
-| `--no-open`  | —           | 不自动打开浏览器                                                                                                                                                                                 |
-| `--insecure` | 关闭        | **已弃用 / 无实际作用。** 此参数曾用于在非回环绑定上绕过鉴权；自 2026 年 6 月安全加固后，公网绑定始终需要用户名/密码或 OAuth 鉴权提供方。若需保持仅本地访问，请绑定 `127.0.0.1` 并通过隧道连接。 |
+| 标志 | 默认值 | 描述 |
+|------|---------|-------------|
+| `--port` | `9119` | Web 服务器运行端口 |
+| `--host` | `127.0.0.1` | 绑定地址 |
+| `--no-open` | — | 不自动打开浏览器 |
+| `--insecure` | 关闭 | **已弃用 / 无实际作用。** 此参数曾用于在非回环绑定上绕过鉴权；自 2026 年 6 月安全加固后，公网绑定始终需要用户名/密码或 OAuth 鉴权提供方。若需保持仅本地访问，请绑定 `127.0.0.1` 并通过隧道连接。 |
+| `--isolated` | 关闭 | 从具名智能体 启动时（`worker dashboard`），运行该智能体专用的服务器，而不是路由到本机 Dashboard。它只列出该智能体。这只是路由/运维便利，**不是**安全边界：同一操作系统用户下的智能体可以互相读取（接受智能体选择参数的路由、`/api/fs/*` 以及 agent 自身的工具仍可访问同级智能体）；要隔离租户，请使用不同的操作系统用户或容器。 |
 
 ```bash
 # 自定义端口
@@ -38,15 +42,11 @@ hermes dashboard --no-open
 
 ## 前置条件
 
-默认的 `hermes-agent` 安装不包含 HTTP 栈或 PTY 辅助工具——这些是可选扩展。**Web Dashboard** 需要 FastAPI 和 Uvicorn（`web` 扩展）。**Chat** 标签页还需要 `ptyprocess` 来在伪终端（pseudo-terminal）后面启动嵌入式 TUI（POSIX 上的 `pty` 扩展）。使用以下命令同时安装：
+FastAPI、Uvicorn 和平台 PTY 辅助库是 Hermes 核心依赖。`web` extra 提供 HTTP 栈的精确约束，`pty` extra 为空。
+标准 PM 安装通过 `all` 选择 `web`；消息和语音功能仍需单独请求。
+如依赖损坏，请运行 `hermes pm repair` 并重启 Hermes。
 
-```bash
-cd ~/.hermes/hermes-agent && uv pip install -e ".[web,pty]"
-```
-
-`web` 扩展会引入 FastAPI/Uvicorn；`pty` 扩展会引入 `ptyprocess`（POSIX）或 `pywinpty`（原生 Windows——注意嵌入式 TUI 本身仍需要 WSL）。`cd ~/.hermes/hermes-agent && uv pip install -e ".[all]"` 包含两个扩展，如果你还需要消息/语音等功能，这是最简便的方式。
-
-在没有依赖项的情况下运行 `hermes dashboard` 时，它会告诉你需要安装什么。如果前端尚未构建且 `npm` 可用，则会在首次启动时自动构建。
+在没有依赖项的情况下运行 `hermes dashboard` 时，它会告诉你需要安装什么。如果前端尚未构建，首次启动时会使用 Hermes 提供的 Node 和 pnpm 自动构建。
 
 Chat 标签页是每次 `hermes dashboard` 启动的一部分——内嵌的浏览器聊天面板（通过 PTY/WebSocket 运行 TUI）始终可用，无需任何额外参数。
 
@@ -80,7 +80,7 @@ Chat 标签页是每次 `hermes dashboard` 启动的一部分——内嵌的浏�
 **前置条件：**
 
 - Node.js（与 `hermes --tui` 相同的要求；TUI 包在首次启动时构建）
-- `ptyprocess`——由 `pty` 扩展安装（`cd ~/.hermes/hermes-agent && uv pip install -e ".[web,pty]"`，或 `[all]` 同时包含两者）
+- `ptyprocess`——POSIX 上的核心依赖
 - POSIX 内核（Linux、macOS 或 WSL2）。`/chat` 终端面板特别需要 POSIX PTY——原生 Windows Python 没有等效实现，因此在原生 Windows 安装上，Dashboard 的其余部分（sessions、jobs、metrics、config editor）可以正常工作，但 `/chat` 标签页会显示提示，告知你需要使用 WSL2 才能使用该功能。
 
 关闭浏览器标签页后，PTY 会在服务器端被干净地回收。重新打开会启动一个新会话。
@@ -121,7 +121,6 @@ Chat 标签页是每次 `hermes dashboard` 启动的一部分——内嵌的浏�
 - **Agent Settings** — 非敏感环境变量，如 `API_SERVER_ENABLED`
 
 每个密钥显示：
-
 - 是否已设置（带有值的脱敏预览）
 - 用途说明
 - 提供商注册/密钥页面的链接
@@ -178,7 +177,7 @@ Chat 标签页是每次 `hermes dashboard` 启动的一部分——内嵌的浏�
 - **Toggle** — 使用开关启用或禁用单个技能。更改在下一次会话时生效。
 - **Toolsets** — 单独的部分显示内置工具集（文件操作、Web 浏览等），包含其活跃/非活跃状态、设置要求和包含的工具列表
 
-:::warning 安全提示
+:::warning[安全提示]
 Web Dashboard 会读写包含 API 密钥和机密的 `.env` 文件。它默认绑定到 `127.0.0.1`——只能从本机访问。如果绑定到 `0.0.0.0`，网络上的任何人都可以查看和修改你的凭据。Dashboard 本身没有任何认证机制。
 :::
 
@@ -313,8 +312,8 @@ hermes dashboard --no-open
 
 # 终端 2：启动带 HMR 的 Vite 开发服务器
 cd web/
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
 `http://localhost:5173` 上的 Vite 开发服务器会将 `/api` 请求代理到 `http://127.0.0.1:9119` 上的 FastAPI 后端。
@@ -323,7 +322,7 @@ npm run dev
 
 ## 更新时自动构建
 
-运行 `hermes update` 时，如果 `npm` 可用，Web 前端会自动重新构建。这使 Dashboard 与代码更新保持同步。如果未安装 `npm`，更新会跳过前端构建，`hermes dashboard` 将在首次启动时构建。
+运行 `hermes update` 时，Web 前端会使用 Hermes 提供的 Node 和 pnpm 自动重新构建。这使 Dashboard 与代码更新保持同步。如果更新无法提供它们（例如禁用了延迟安装），更新会跳过前端构建，`hermes dashboard` 将在首次启动时构建。
 
 ## 主题与插件
 
@@ -333,15 +332,15 @@ Dashboard 内置六个主题，并可通过用户自定义主题、插件标签�
 
 内置主题：
 
-| 主题                                      | 特点                                             |
-| ----------------------------------------- | ------------------------------------------------ |
-| **Hermes Teal** (`default`)               | 深青色 + 奶油色，系统字体，舒适间距              |
-| **Hermes Teal (Large)** (`default-large`) | 与 default 相同，但使用 18px 文字和更宽松的间距  |
-| **Midnight** (`midnight`)                 | 深蓝紫色，Inter + JetBrains Mono                 |
-| **Ember** (`ember`)                       | 暖深红 + 古铜色，Spectral 衬线体 + IBM Plex Mono |
-| **Mono** (`mono`)                         | 灰度，IBM Plex，紧凑                             |
-| **Cyberpunk** (`cyberpunk`)               | 黑底霓虹绿，Share Tech Mono                      |
-| **Rosé** (`rose`)                         | 粉色 + 象牙色，Fraunces 衬线体，宽松             |
+| 主题 | 特点 |
+|-------|-----------|
+| **Hermes Teal** (`default`) | 深青色 + 奶油色，系统字体，舒适间距 |
+| **Hermes Teal (Large)** (`default-large`) | 与 default 相同，但使用 18px 文字和更宽松的间距 |
+| **Midnight** (`midnight`) | 深蓝紫色，Inter + JetBrains Mono |
+| **Ember** (`ember`) | 暖深红 + 古铜色，Spectral 衬线体 + IBM Plex Mono |
+| **Mono** (`mono`) | 灰度，IBM Plex，紧凑 |
+| **Cyberpunk** (`cyberpunk`) | 黑底霓虹绿，Share Tech Mono |
+| **Rosé** (`rose`) | 粉色 + 象牙色，Fraunces 衬线体，宽松 |
 
 如需构建自定义主题、添加插件标签页、注入 shell 插槽或暴露插件专属 REST 端点，请参阅 **[扩展 Dashboard](./extending-the-dashboard)**——完整指南涵盖：
 

@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Drug Discovery — 药物发现工作流的制药研究助手"
 sidebar_label: "Drug Discovery"
 description: "药物发现工作流的制药研究助手"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Drug Discovery
 
@@ -12,15 +12,15 @@ description: "药物发现工作流的制药研究助手"
 
 ## Skill 元数据
 
-|        |                                                                           |
-| ------ | ------------------------------------------------------------------------- |
-| 来源   | 可选 — 通过 `hermes skills install official/research/drug-discovery` 安装 |
-| 路径   | `optional-skills/research/drug-discovery`                                 |
-| 版本   | `1.0.0`                                                                   |
-| 作者   | bennytimz                                                                 |
-| 许可证 | MIT                                                                       |
-| 平台   | linux, macos, windows                                                     |
-| 标签   | `science`, `chemistry`, `pharmacology`, `research`, `health`              |
+| | |
+|---|---|
+| 来源 | 可选 — 通过 `hermes skills install official/research/drug-discovery` 安装 |
+| 路径 | `optional-skills/research/drug-discovery` |
+| 版本 | `1.0.0` |
+| 作者 | bennytimz |
+| 许可证 | MIT |
+| 平台 | linux, macos, windows |
+| 标签 | `science`, `chemistry`, `pharmacology`, `research`, `health` |
 
 ## 参考：完整 SKILL.md
 
@@ -227,11 +227,11 @@ for row in assoc.get('rows',[]):
 
 ## 快速参考
 
-| 任务             | API         | 端点                                         |
-| ---------------- | ----------- | -------------------------------------------- |
-| 查找靶点         | ChEMBL      | `/api/data/target/search?q=`                 |
-| 获取生物活性数据 | ChEMBL      | `/api/data/activity?target_chembl_id=`       |
-| 分子性质         | PubChem     | `/rest/pug/compound/name/{name}/property/`   |
-| 药物相互作用     | OpenFDA     | `/drug/label.json?search=drug_interactions:` |
-| 不良事件         | OpenFDA     | `/drug/event.json?search=...&count=reaction` |
-| 基因-疾病关联    | OpenTargets | GraphQL POST `/api/v4/graphql`               |
+| 任务 | API | 端点 |
+|------|-----|------|
+| 查找靶点 | ChEMBL | `/api/data/target/search?q=` |
+| 获取生物活性数据 | ChEMBL | `/api/data/activity?target_chembl_id=` |
+| 分子性质 | PubChem | `/rest/pug/compound/name/{name}/property/` |
+| 药物相互作用 | OpenFDA | `/drug/label.json?search=drug_interactions:` |
+| 不良事件 | OpenFDA | `/drug/event.json?search=...&count=reaction` |
+| 基因-疾病关联 | OpenTargets | GraphQL POST `/api/v4/graphql` |

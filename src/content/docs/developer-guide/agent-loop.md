@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 3
 title: "Agent Loop 内部机制"
 description: "AIAgent 执行流程、API 模式、工具、回调及回退行为的详细说明"
@@ -42,16 +42,15 @@ result = agent.run_conversation(
 
 Hermes 支持三种 API 执行模式，通过 provider 选择、显式参数和 base URL 启发式规则来确定：
 
-| API 模式             | 用途                                                      | 客户端类型                             |
-| -------------------- | --------------------------------------------------------- | -------------------------------------- |
-| `chat_completions`   | 兼容 OpenAI 的端点（OpenRouter、自定义及大多数 provider） | `openai.OpenAI`                        |
-| `codex_responses`    | OpenAI Codex / Responses API                              | `openai.OpenAI`（使用 Responses 格式） |
-| `anthropic_messages` | 原生 Anthropic Messages API                               | 通过适配器使用 `anthropic.Anthropic`   |
+| API 模式 | 用途 | 客户端类型 |
+|----------|------|-----------|
+| `chat_completions` | 兼容 OpenAI 的端点（OpenRouter、自定义及大多数 provider） | `openai.OpenAI` |
+| `codex_responses` | OpenAI Codex / Responses API | `openai.OpenAI`（使用 Responses 格式） |
+| `anthropic_messages` | 原生 Anthropic Messages API | 通过适配器使用 `anthropic.Anthropic` |
 
 模式决定了消息的格式化方式、工具调用的结构、响应的解析方式，以及缓存/流式传输的工作方式。三种模式在 API 调用前后均收敛到相同的内部消息格式（OpenAI 风格的 `role`/`content`/`tool_calls` dict）。
 
 **模式解析顺序：**
-
 1. 显式 `api_mode` 构造函数参数（最高优先级）
 2. Provider 特定检测（例如 `anthropic` provider → `anthropic_messages`）
 3. Base URL 启发式规则（例如 `api.anthropic.com` → `anthropic_messages`）
@@ -120,7 +119,6 @@ API 请求被封装在 `_interruptible_api_call()` 中，该方法在后台线�
 ```
 
 当发生中断（用户发送新消息、`/stop` 命令或信号）时：
-
 - API 线程被放弃（响应被丢弃）
 - agent 可以处理新输入或干净地关闭
 - 不会将部分响应注入对话历史
@@ -142,7 +140,7 @@ API 请求被封装在 `_interruptible_api_call()` 中，该方法在后台线�
 for each tool_call in response.tool_calls:
     1. 从 tools/registry.py 解析处理器
     2. 触发 pre_tool_call 插件 hook
-    3. 检查是否为危险命令（tools/approval.py）
+    3. 检查是否为危险命令（approval/gate.py）
        - 若危险：调用 approval_callback，等待用户确认
     4. 使用参数 + task_id 执行处理器
     5. 触发 post_tool_call 插件 hook
@@ -153,12 +151,12 @@ for each tool_call in response.tool_calls:
 
 部分工具在到达 `handle_function_call()` 之前，由 `run_agent.py` *提前*拦截：
 
-| 工具             | 拦截原因                                   |
-| ---------------- | ------------------------------------------ |
-| `todo`           | 读写 agent 本地任务状态                    |
-| `memory`         | 向持久化内存文件写入内容（有字符限制）     |
+| 工具 | 拦截原因 |
+|------|---------|
+| `todo` | 读写 agent 本地任务状态 |
+| `memory` | 向持久化内存文件写入内容（有字符限制） |
 | `session_search` | 通过 agent 的 session DB 查询 session 历史 |
-| `delegate_task`  | 以隔离上下文生成子 agent                   |
+| `delegate_task` | 以隔离上下文生成子 agent |
 
 这些工具直接修改 agent 状态，并返回合成的工具结果，不经过注册表。
 
@@ -166,16 +164,16 @@ for each tool_call in response.tool_calls:
 
 `AIAgent` 支持平台特定的回调，用于在 CLI、gateway 和 ACP 集成中实现实时进度展示：
 
-| 回调                     | 触发时机                   | 使用方                         |
-| ------------------------ | -------------------------- | ------------------------------ |
-| `tool_progress_callback` | 每次工具执行前后           | CLI spinner、gateway 进度消息  |
-| `thinking_callback`      | 模型开始/停止思考时        | CLI "thinking..." 指示器       |
-| `reasoning_callback`     | 模型返回推理内容时         | CLI 推理展示、gateway 推理块   |
-| `clarify_callback`       | 调用 `clarify` 工具时      | CLI 输入提示、gateway 交互消息 |
-| `step_callback`          | 每次完整 agent 轮次结束后  | Gateway 步骤追踪、ACP 进度     |
-| `stream_delta_callback`  | 每个流式 token（启用时）   | CLI 流式展示                   |
-| `tool_gen_callback`      | 从流中解析出工具调用时     | CLI spinner 中的工具预览       |
-| `status_callback`        | 状态变更时（思考、执行等） | ACP 状态更新                   |
+| 回调 | 触发时机 | 使用方 |
+|------|---------|--------|
+| `tool_progress_callback` | 每次工具执行前后 | CLI spinner、gateway 进度消息 |
+| `thinking_callback` | 模型开始/停止思考时 | CLI "thinking..." 指示器 |
+| `reasoning_callback` | 模型返回推理内容时 | CLI 推理展示、gateway 推理块 |
+| `clarify_callback` | 调用 `clarify` 工具时 | CLI 输入提示、gateway 交互消息 |
+| `step_callback` | 每次完整 agent 轮次结束后 | Gateway 步骤追踪、ACP 进度 |
+| `stream_delta_callback` | 每个流式 token（启用时） | CLI 流式展示 |
+| `tool_gen_callback` | 从流中解析出工具调用时 | CLI spinner 中的工具预览 |
+| `status_callback` | 状态变更时（思考、执行等） | ACP 状态更新 |
 
 ## 预算与回退行为
 
@@ -184,7 +182,7 @@ for each tool_call in response.tool_calls:
 agent 通过 `IterationBudget` 追踪迭代次数：
 
 - 默认：500 次迭代（可通过 `agent.max_turns` 配置）
-- 每个 agent 拥有独立预算。子 agent 获得独立预算，上限为 `delegation.max_iterations`（默认 50）——父 agent 与子 agent 的总迭代次数可超过父 agent 的上限
+- 每个 agent 拥有独立预算。子 agent 获得独立预算，来自 `delegation.max_iterations`，与 `agent.max_turns` 使用同一个 `resolve_turn_limit` 解析（默认不限；正整数为上限）——父 agent 与子 agent 的总迭代次数可超过父 agent 的上限
 - 达到 100% 时，agent 停止并返回已完成工作的摘要
 
 ### 回退模型
@@ -196,7 +194,7 @@ agent 通过 `IterationBudget` 追踪迭代次数：
 3. 成功后，使用新 provider 继续对话
 4. 遇到 401/403 时，在故障转移前尝试刷新凭据
 
-回退系统也独立覆盖辅助任务——视觉、压缩和网页提取各自拥有独立的回退链，可通过 `auxiliary.*` 配置节进行配置。
+回退系统也独立覆盖辅助任务——视觉、压缩和标题生成各自拥有独立的回退链，可通过 `auxiliary.*` 配置节进行配置。
 
 ## 压缩与持久化
 
@@ -216,22 +214,21 @@ agent 通过 `IterationBudget` 追踪迭代次数：
 ### Session 持久化
 
 每轮结束后：
-
-- 消息保存到 session 存储（通过 `hermes_state.py` 使用 SQLite）
+- 消息保存到 session 存储（通过 `persistence/` 存储接口使用 SQLite）
 - 内存变更刷写到 `MEMORY.md` / `USER.md`
 - 可通过 `/resume` 或 `hermes chat --resume` 恢复 session
 
 ## 关键源文件
 
-| 文件                          | 用途                                            |
-| ----------------------------- | ----------------------------------------------- |
-| `run_agent.py`                | AIAgent 类——完整的 agent loop                   |
-| `agent/prompt_builder.py`     | 从内存、技能、上下文文件和个性组装系统 prompt   |
-| `agent/context_engine.py`     | ContextEngine ABC——可插拔的上下文管理           |
-| `agent/context_compressor.py` | 默认引擎——有损摘要算法                          |
-| `agent/prompt_caching.py`     | Anthropic prompt 缓存标记和缓存指标             |
-| `agent/auxiliary_client.py`   | 用于辅助任务的辅助 LLM 客户端（视觉、摘要）     |
-| `model_tools.py`              | 工具 schema 集合，`handle_function_call()` 分发 |
+| 文件 | 用途 |
+|------|------|
+| `run_agent.py` | AIAgent 类——完整的 agent loop |
+| `agent/prompt_builder.py` | 从内存、技能、上下文文件和个性组装系统 prompt |
+| `agent/context_engine.py` | ContextEngine ABC——可插拔的上下文管理 |
+| `agent/context_compressor.py` | 默认引擎——有损摘要算法 |
+| `agent/prompt_caching.py` | Anthropic prompt 缓存标记和缓存指标 |
+| `agent/auxiliary_client.py` | 用于辅助任务的辅助 LLM 客户端（视觉、摘要） |
+| `tools/schemas.py`, `tools/calls.py` | 工具 schema 集合，`handle_function_call()` 分发 |
 
 ## 相关文档
 

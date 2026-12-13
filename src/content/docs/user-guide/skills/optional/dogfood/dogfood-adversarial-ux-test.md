@@ -1,10 +1,10 @@
-﻿---
+---
 title: "对抗性 UX 测试 — 扮演产品最难搞的技术抵触用户"
 sidebar_label: "对抗性 UX 测试"
 description: "扮演产品最难搞的技术抵触用户"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # 对抗性 UX 测试
 
@@ -12,15 +12,15 @@ description: "扮演产品最难搞的技术抵触用户"
 
 ## Skill 元数据
 
-|            |                                                                                           |
-| ---------- | ----------------------------------------------------------------------------------------- |
-| 来源       | 可选 — 通过 `hermes skills install official/dogfood/adversarial-ux-test` 安装             |
-| 路径       | `optional-skills/dogfood/adversarial-ux-test`                                             |
-| 版本       | `1.0.0`                                                                                   |
-| 作者       | Omni @ Comelse                                                                            |
-| 许可证     | MIT                                                                                       |
-| 平台       | linux, macos, windows                                                                     |
-| 标签       | `qa`, `ux`, `testing`, `adversarial`, `dogfood`, `personas`, `user-testing`               |
+| | |
+|---|---|
+| 来源 | 可选 — 通过 `hermes skills install official/dogfood/adversarial-ux-test` 安装 |
+| 路径 | `optional-skills/dogfood/adversarial-ux-test` |
+| 版本 | `1.0.0` |
+| 作者 | Omni @ Comelse |
+| 许可证 | MIT |
+| 平台 | linux, macos, windows |
+| 标签 | `qa`, `ux`, `testing`, `adversarial`, `dogfood`, `personas`, `user-testing` |
 | 相关 skill | [`dogfood`](/user-guide/skills/bundled/software-development/software-development-dogfood) |
 
 ## 参考：完整 SKILL.md
@@ -38,7 +38,6 @@ description: "扮演产品最难搞的技术抵触用户"
 ## 为什么有效
 
 大多数 QA 找的是 bug。这个方法找的是**摩擦点**。一个技术上正确的应用对真实用户来说仍可能无法使用。对抗性角色（persona）能捕捉到：
-
 - 对开发者有意义但用户看不懂的术语
 - 完成基本任务需要太多步骤
 - 缺少引导或"顿悟时刻"
@@ -51,7 +50,6 @@ description: "扮演产品最难搞的技术抵触用户"
 ## 使用方法
 
 告诉 agent：
-
 ```
 "Run an adversarial UX test on [URL]"
 "Be a grumpy [persona type] and test [app name]"
@@ -71,11 +69,9 @@ description: "扮演产品最难搞的技术抵触用户"
 5. **他们沮丧时怎么说话？**（直接、带脏话、不屑一顾、叹气）
 
 ### 好的 Persona 示例
-
 > **"大迈克"麦卡利斯特** — 58 岁的力量与体能教练。只用 WhatsApp，仅此而已。他的"电子表格"是一本纸质笔记本。"如果我 10 秒内搞不明白，我就回去用我的笔记本。"需要记录 25 名球员的训练结果。讨厌小字、术语和密码。
 
 ### 差的 Persona 示例
-
 > "一个不喜欢这个应用的用户"——太模糊，没有约束，没有声音。
 
 Persona 必须**足够具体，能在 20 分钟的测试中保持角色一致性**。
@@ -140,7 +136,6 @@ VERDICT: "[one-line persona quote summarizing their experience]"
 - **绿色：功能需求** — 投诉中隐藏的好想法。考虑一下。
 
 ### 过滤标准
-
 1. 一个 35 岁、有能力但很忙的用户会有同样的投诉吗？→ 红色
 2. 这是真实的无障碍问题（字体大小、对比度、点击目标）吗？→ 红色
 3. 这是"我想让它像纸一样工作"的数字化抵触吗？→ 白色
@@ -153,7 +148,6 @@ VERDICT: "[one-line persona quote summarizing their experience]"
 ## 第五步：创建工单
 
 仅针对**红色**和**绿色**条目：
-
 - 清晰、可执行的标题
 - 包含 persona 的原话（有趣且令人印象深刻）
 - 其背后的真实 UX 问题（客观）
@@ -169,7 +163,6 @@ VERDICT: "[one-line persona quote summarizing their experience]"
 ## 第六步：报告
 
 交付内容：
-
 1. Persona 发泄内容（第三步）——有趣且直击痛点
 2. 过滤后的评估（第四步）——务实且可执行
 3. 已创建的工单（第五步）——附链接
@@ -194,16 +187,16 @@ VERDICT: "[one-line persona quote summarizing their experience]"
 
 以下是起点——请根据你的具体产品进行定制：
 
-| 产品类型   | Persona        | 年龄 | 关键特征                       |
-| ---------- | -------------- | ---- | ------------------------------ |
-| CRM        | 养老院院长     | 68   | 文件柜就是现在的 CRM           |
-| 摄影 SaaS  | 农村婚礼摄影师 | 62   | 电话接单，纸质开票             |
-| AI/ML 工具 | 百货公司采购   | 55   | 被 3 个失败的科技创业公司坑过  |
-| 健身应用   | 老派健身教练   | 58   | 纸质笔记本、手指粗、眼睛不好   |
-| 会计       | 家庭面包店老板 | 64   | 一鞋盒收据，讨厌订阅制         |
-| 电商       | 集市摊主       | 60   | 只收现金，智能手机只用来打电话 |
-| 医疗       | 资深全科医生   | 63   | 口述笔记，护士负责操作电脑     |
-| 教育       | 资深教师       | 57   | 粉笔加讲授，活页夹里的讲义     |
+| 产品类型 | Persona | 年龄 | 关键特征 |
+|-------------|---------|-----|-----------|
+| CRM | 养老院院长 | 68 | 文件柜就是现在的 CRM |
+| 摄影 SaaS | 农村婚礼摄影师 | 62 | 电话接单，纸质开票 |
+| AI/ML 工具 | 百货公司采购 | 55 | 被 3 个失败的科技创业公司坑过 |
+| 健身应用 | 老派健身教练 | 58 | 纸质笔记本、手指粗、眼睛不好 |
+| 会计 | 家庭面包店老板 | 64 | 一鞋盒收据，讨厌订阅制 |
+| 电商 | 集市摊主 | 60 | 只收现金，智能手机只用来打电话 |
+| 医疗 | 资深全科医生 | 63 | 口述笔记，护士负责操作电脑 |
+| 教育 | 资深教师 | 57 | 粉笔加讲授，活页夹里的讲义 |
 
 ## 规则
 

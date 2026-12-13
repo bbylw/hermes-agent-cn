@@ -1,11 +1,11 @@
-﻿# SimpleX Chat
+# SimpleX Chat
 
 [SimpleX Chat](https://simplex.chat/) 是一个私密的去中心化即时通讯平台，用户完全掌控自己的联系人和群组。与其他平台不同，SimpleX 不分配任何持久用户 ID——每个联系人在建立连接时由系统生成一个不透明的内部 ID，这使其成为目前隐私性最强的即时通讯工具之一。
 
 ## 前提条件
 
 - 已安装并以守护进程方式运行的 **simplex-chat** CLI
-- Python 包 **websockets**（`pip install websockets`）
+- Python 包 **websockets**（`hermes pm repair`）
 
 ## 安装 simplex-chat
 
@@ -47,17 +47,17 @@ SIMPLEX_ALLOWED_USERS=<contact-id-1>,<contact-id-2>
 SIMPLEX_HOME_CHANNEL=<contact-id>
 ```
 
-| 变量                        | 是否必填 | 说明                                       |
-| --------------------------- | -------- | ------------------------------------------ |
-| `SIMPLEX_WS_URL`            | 是       | simplex-chat 守护进程的 WebSocket URL      |
-| `SIMPLEX_ALLOWED_USERS`     | 建议填写 | 允许使用 Agent 的联系人 ID，以逗号分隔     |
-| `SIMPLEX_ALLOW_ALL_USERS`   | 可选     | 设为 `true` 以允许所有联系人（请谨慎使用） |
-| `SIMPLEX_HOME_CHANNEL`      | 可选     | cron 任务投递的默认联系人 ID               |
-| `SIMPLEX_HOME_CHANNEL_NAME` | 可选     | 主频道的可读标签                           |
+| 变量 | 是否必填 | 说明 |
+|---|---|---|
+| `SIMPLEX_WS_URL` | 是 | simplex-chat 守护进程的 WebSocket URL |
+| `SIMPLEX_ALLOWED_USERS` | 建议填写 | 允许使用 Agent 的联系人 ID，以逗号分隔 |
+| `SIMPLEX_ALLOW_ALL_USERS` | 可选 | 设为 `true` 以允许所有联系人（请谨慎使用） |
+| `SIMPLEX_HOME_CHANNEL` | 可选 | cron 任务投递的默认联系人 ID |
+| `SIMPLEX_HOME_CHANNEL_NAME` | 可选 | 主频道的可读标签 |
 
 ## 查找联系人 ID
 
-启动守护进程后，与你的 Agent 联系人开启一段对话。联系人 ID 将出现在会话日志中，或通过 `hermes send_message action=list` 查看。
+启动守护进程后，与你的 Agent 联系人开启一段对话。联系人 ID 将出现在会话日志中（或在守护进程中运行 `/contacts`）。
 
 ## 授权
 
@@ -93,6 +93,6 @@ send_message(target="simplex:<contact-id>", message="Done!")
 
 **"Cannot reach daemon"** — 确保 `simplex-chat -p 5225` 正在运行，且端口与 `SIMPLEX_WS_URL` 一致。
 
-**"websockets not installed"** — 运行 `pip install websockets`。
+**"websockets not installed"** — 运行 `hermes pm repair`。
 
 **消息未收到** — 检查该联系人的 ID 是否已加入 `SIMPLEX_ALLOWED_USERS`，或通过 DM 配对方式批准该联系人。

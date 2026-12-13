@@ -1,10 +1,13 @@
-﻿---
+---
 sidebar_position: 9
 title: "Matrix"
 description: "将 Hermes Agent 设置为 Matrix 机器人"
 ---
 
 # Matrix 设置
+
+本页的 Python 依赖命令使用 [PM 准备的源码环境](../../reference/package-management.md#developer-workflow)。
+依赖变更后，请重新激活该 checkout 并重启 Hermes。
 
 Hermes Agent 与 Matrix 集成，Matrix 是一种开放的联邦消息协议。Matrix 允许你运行自己的 homeserver，也可以使用 matrix.org 等公共 homeserver——无论哪种方式，你都保持对通信的控制权。机器人通过 `mautrix` Python SDK 连接，通过 Hermes Agent 管道（包括工具调用、记忆和推理）处理消息，并实时响应。它支持文本、文件附件、图片、音频、视频，以及可选的端对端加密（E2EE）。
 
@@ -14,13 +17,14 @@ Hermes 兼容任何 Matrix homeserver——Synapse、Conduit、Dendrite 或 matr
 
 ## Hermes 的行为方式
 
-| 场景               | 行为                                                                                                                                                                                                                                                                                   |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **私聊（DM）**     | Hermes 响应每条消息，无需 `@提及`。每个 DM 有独立的会话。设置 `MATRIX_DM_MENTION_THREADS=true` 可在 DM 中被 `@提及` 时创建线程。                                                                                                                                                       |
-| **房间**           | 默认情况下，Hermes 需要 `@提及` 才会响应。设置 `MATRIX_REQUIRE_MENTION=false` 或将房间 ID 添加到 `MATRIX_FREE_RESPONSE_ROOMS` 可开启自由响应模式。房间邀请会被自动接受。                                                                                                               |
-| **线程**           | Hermes 支持 Matrix 线程（MSC3440）。在线程中回复时，Hermes 会将线程上下文与主房间时间线隔离。机器人已参与的线程无需提及即可响应。                                                                                                                                                      |
-| **自动线程**       | 默认情况下，Hermes 会为其在房间中响应的每条消息自动创建线程，以保持对话隔离。设置 `MATRIX_AUTO_THREAD=false` 可禁用此功能。设置 `MATRIX_DM_AUTO_THREAD=true`（默认 false）可同时为私聊消息自动创建线程——这与 `MATRIX_DM_MENTION_THREADS` 不同，后者仅在私聊中 @提及 Bot 时才创建线程。 |
-| **多用户共享房间** | 默认情况下，Hermes 在房间内按用户隔离会话历史。同一房间中的两个人不会共享同一对话记录，除非你明确禁用该功能。                                                                                                                                                                          |
+| 场景 | 行为 |
+|---------|----------|
+| **私聊（DM）** | Hermes 响应每条消息，无需 `@提及`。每个 DM 有独立的会话。设置 `MATRIX_DM_MENTION_THREADS=true` 可在 DM 中被 `@提及` 时创建线程。 |
+| **房间** | 默认情况下，Hermes 需要 `@提及` 才会响应。设置 `MATRIX_REQUIRE_MENTION=false` 或将房间 ID 添加到 `MATRIX_FREE_RESPONSE_ROOMS` 可开启自由响应模式。房间邀请会被自动接受。 |
+| **线程** | Hermes 支持 Matrix 线程（MSC3440）。在线程中回复时，Hermes 会将线程上下文与主房间时间线隔离。机器人已参与的线程无需提及即可响应。 |
+| **自动线程** | 默认情况下，Hermes 会为其在房间中响应的每条消息自动创建线程，以保持对话隔离。设置 `MATRIX_AUTO_THREAD=false` 可禁用此功能。设置 `MATRIX_DM_AUTO_THREAD=true`（默认 false）可同时为私聊消息自动创建线程——这与 `MATRIX_DM_MENTION_THREADS` 不同，后者仅在私聊中 @提及 Bot 时才创建线程。 |
+| **多用户共享房间** | 默认情况下，Hermes 在房间内按用户隔离会话历史。同一房间中的两个人不会共享同一对话记录，除非你明确禁用该功能。 |
+| **LaTeX 数学公式** | 回复中的 `$...$`（行内）和 `$$...$$`（独立行）会以 Element 的 `data-mx-maths` 标记发送，启用了 **设置 → 实验室 → 渲染消息中的 LaTeX 数学公式** 的客户端会用 KaTeX 排版。未配对的美元符号（`$5 or $10`）保持原样，纯文本 `body` 仍保留原始 TeX 供其他客户端显示。 |
 
 :::tip
 机器人在被邀请时会自动加入房间。只需将机器人的 Matrix 用户邀请到任意房间，它就会加入并开始响应。
@@ -58,11 +62,11 @@ group_sessions_per_user: false
 
 ```yaml
 matrix:
-  require_mention: true # 在房间中要求 @提及（默认：true）
-  free_response_rooms: # 免除提及要求的房间
+  require_mention: true           # 在房间中要求 @提及（默认：true）
+  free_response_rooms:            # 免除提及要求的房间
     - "!abc123:matrix.org"
-  auto_thread: true # 自动为响应创建线程（默认：true）
-  dm_mention_threads: false # 在 DM 中被 @提及时创建线程（默认：false）
+  auto_thread: true               # 自动为响应创建线程（默认：true）
+  dm_mention_threads: false       # 在 DM 中被 @提及时创建线程（默认：false）
 ```
 
 或通过环境变量：
@@ -75,7 +79,7 @@ MATRIX_DM_MENTION_THREADS=false
 MATRIX_REACTIONS=true          # 默认：true——处理过程中发送 emoji 反应
 ```
 
-:::tip 禁用反应
+:::tip[禁用反应]
 `MATRIX_REACTIONS=false` 会关闭机器人在收到消息时发布的处理生命周期 emoji 反应（👀/✅/❌）。适用于反应事件较为嘈杂或部分参与客户端不支持的房间。
 :::
 
@@ -120,7 +124,6 @@ Hermes 需要访问令牌（access token）来向 homeserver 进行身份验证�
 获取令牌最可靠的方式：
 
 **通过 Element：**
-
 1. 使用机器人账户登录 [Element](https://app.element.io)。
 2. 前往 **设置** → **帮助与关于**。
 3. 向下滚动并展开 **高级**——访问令牌显示在那里。
@@ -240,15 +243,18 @@ Hermes 支持 Matrix 端对端加密，你可以在加密房间中与机器人�
 
 ### 前提条件
 
-E2EE 需要带有加密扩展的 `mautrix` 库以及 `libolm` C 库：
+E2EE 需要带有加密扩展的 `mautrix` 库（即 `[matrix-e2ee]` extra）以及 `libolm` C 库：
 
 ```bash
-# 安装带 E2EE 支持的 mautrix
-pip install 'mautrix[encryption]'
+# 安装 E2EE 依赖闭包（mautrix[encryption] → python-olm；仅限 Linux）
+python -c "import pm; pm.sync_venv(['matrix-e2ee'], explicit=True)"
 
 # 或通过 hermes extras 安装
-cd ~/.hermes/hermes-agent && uv pip install -e ".[matrix]"
+cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['matrix-e2ee'], explicit=True)"
 ```
+
+单独的 `[matrix]` extra 只是普通客户端——它不会解析 `python-olm`，因此关闭 E2EE 的部署
+不会安装任何加密依赖，也不需要 C++ 工具链。
 
 你还需要在系统上安装 `libolm`：
 
@@ -300,7 +306,6 @@ Hermes 在启动时会检测到此情况并拒绝启用 E2EE，日志显示：`d
 **手动恢复**（高级——保留相同设备 ID）：
 
 1. 停止 Synapse 并从其数据库中删除旧设备：
-
    ```bash
    sudo systemctl stop matrix-synapse
    sudo sqlite3 /var/lib/matrix-synapse/homeserver.db "
@@ -311,14 +316,11 @@ Hermes 在启动时会检测到此情况并拒绝启用 E2EE，日志显示：`d
    "
    sudo systemctl start matrix-synapse
    ```
-
    或通过 Synapse 管理员 API（注意 URL 编码的用户 ID）：
-
    ```bash
    curl -X DELETE -H "Authorization: Bearer ADMIN_TOKEN" \
      'https://your-server/_synapse/admin/v2/users/%40hermes%3Ayour-server/devices/DEVICE_ID'
    ```
-
    注意：通过管理员 API 删除设备也可能使关联的访问令牌失效。之后你可能需要生成新令牌。
 
 2. 删除本地加密存储并重启 Hermes：
@@ -331,7 +333,7 @@ Hermes 在启动时会检测到此情况并拒绝启用 E2EE，日志显示：`d
 :::
 
 :::info
-如果未安装 `mautrix[encryption]` 或缺少 `libolm`，机器人会自动回退到普通（未加密）客户端。你会在日志中看到警告。
+如果无法安装 `mautrix[encryption]`（`[matrix-e2ee]` extra）或缺少 `libolm`：`optional` 模式会回退到普通（未加密）客户端，并在日志中记录警告；`required` 模式（包括 `MATRIX_ENCRYPTION=true`）会报错并拒绝启动 Matrix 适配器。默认的 `MATRIX_E2EE_MODE=off` 下不会安装任何相关依赖，也不会记录警告。
 :::
 
 ## 主房间
@@ -375,7 +377,7 @@ MATRIX_ALLOWED_ROOMS="!abc123def456:matrix.example.org,!opsroom789:matrix.exampl
 - 非空 → 房间 ID 必须在列表中。该检查在所有其他门控（提及要求、发送者白名单等）**之前**运行。
 - 使用房间的**内部 ID**（`!abc...:server`），而非别名（`#room:server`）。你可以在 Element 中通过 房间 → 设置 → 高级 找到房间的内部 ID。
 
-另请参阅：[管理员/用户斜杠命令分离](../../reference/slash-commands.md#permissions-and-adminuser-split)。
+另请参阅：[管理员/用户斜杠命令分离](../../reference/slash-commands.md#权限与管理员用户分级)。
 
 :::tip
 查找房间 ID：在 Element 中，进入房间 → **设置** → **高级** → **内部房间 ID**（以 `!` 开头）。
@@ -426,13 +428,13 @@ curl -H "Authorization: Bearer YOUR_TOKEN" \
 **解决方法**：安装它：
 
 ```bash
-pip install 'mautrix[encryption]'
+python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
 ```
 
 或通过 Hermes extras：
 
 ```bash
-cd ~/.hermes/hermes-agent && uv pip install -e ".[matrix]"
+cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
 ```
 
 ### 加密错误/"无法解密事件"
@@ -440,7 +442,6 @@ cd ~/.hermes/hermes-agent && uv pip install -e ".[matrix]"
 **原因**：缺少加密密钥、未安装 `libolm`，或机器人设备未被信任。
 
 **解决方法**：
-
 1. 确认系统上已安装 `libolm`（参见上方 E2EE 章节）。
 2. 确保 `.env` 中设置了 `MATRIX_ENCRYPTION=true`。
 3. 在你的 Matrix 客户端（Element）中，进入机器人的个人资料 → 会话 → 验证/信任机器人的设备。
@@ -589,29 +590,17 @@ services:
       - ./matrix-store:/root/.hermes/platforms/matrix/store
 ```
 
-**`Dockerfile`：**
-
-```dockerfile
-FROM python:3.11-slim
-
-RUN apt-get update && apt-get install -y libolm-dev && rm -rf /var/lib/apt/lists/*
-RUN cd ~/.hermes/hermes-agent && uv pip install -e ".[matrix]"
-
-CMD ["hermes", "gateway"]
-```
-
-这就是整个容器。无需 OpenRouter、Anthropic 或任何推理提供商的 API 密钥。
+使用仓库的 [Docker 构建](../docker.md)。它在兼容的 Linux 目标上包含 Matrix extra 和所需的本机库。
+不要在运行时向密封镜像安装依赖。容器需要 Matrix 凭据和代理访问，不需要推理提供商的 API 密钥。
 
 ### 第三步：同时启动
 
 1. 先启动主机 gateway：
-
    ```bash
    hermes gateway
    ```
 
 2. 启动 Docker 容器：
-
    ```bash
    docker compose up -d
    ```
@@ -622,20 +611,20 @@ CMD ["hermes", "gateway"]
 
 代理模式在**容器侧**（精简 gateway）配置：
 
-| 设置                | 说明                                                                |
-| ------------------- | ------------------------------------------------------------------- |
-| `GATEWAY_PROXY_URL` | 远程 Hermes API 服务器的 URL（例如 `http://192.168.1.100:8642`）    |
+| 设置 | 说明 |
+|---------|-------------|
+| `GATEWAY_PROXY_URL` | 远程 Hermes API 服务器的 URL（例如 `http://192.168.1.100:8642`） |
 | `GATEWAY_PROXY_KEY` | 用于身份验证的 Bearer token（必须与主机上的 `API_SERVER_KEY` 匹配） |
-| `gateway.proxy_url` | 与 `GATEWAY_PROXY_URL` 相同，但在 `config.yaml` 中配置              |
+| `gateway.proxy_url` | 与 `GATEWAY_PROXY_URL` 相同，但在 `config.yaml` 中配置 |
 
 主机侧需要：
 
-| 设置                 | 说明                            |
-| -------------------- | ------------------------------- |
-| `API_SERVER_ENABLED` | 设置为 `true`                   |
-| `API_SERVER_KEY`     | Bearer token（与容器共享）      |
-| `API_SERVER_HOST`    | 设置为 `0.0.0.0` 以允许网络访问 |
-| `API_SERVER_PORT`    | 端口号（默认：`8642`）          |
+| 设置 | 说明 |
+|---------|-------------|
+| `API_SERVER_ENABLED` | 设置为 `true` |
+| `API_SERVER_KEY` | Bearer token（与容器共享） |
+| `API_SERVER_HOST` | 设置为 `0.0.0.0` 以允许网络访问 |
+| `API_SERVER_PORT` | 端口号（默认：`8642`） |
 
 ### 适用于任何平台
 

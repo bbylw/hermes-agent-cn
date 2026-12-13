@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 16
 title: "xAI Grok OAuth（SuperGrok / X Premium+）"
 description: "使用 SuperGrok 或 X Premium+ 订阅登录，在 Hermes Agent 中使用 Grok 模型——无需 API 密钥"
@@ -16,17 +16,17 @@ Hermes Agent 通过基于浏览器的 OAuth 登录流程支持 xAI Grok，认证
 
 ## 概览
 
-| 项目         | 值                                                                                          |
-| ------------ | ------------------------------------------------------------------------------------------- |
-| Provider ID  | `xai-oauth`                                                                                 |
-| 显示名称     | xAI Grok OAuth (SuperGrok / X Premium+)                                                     |
-| 认证类型     | 浏览器 OAuth 2.0 设备代码                                                                   |
-| 传输层       | xAI Responses API（`codex_responses`）                                                      |
-| 默认模型     | `grok-4.6`                                                                                  |
-| 端点         | `https://api.x.ai/v1`                                                                       |
-| 认证服务器   | `https://accounts.x.ai`                                                                     |
-| 需要环境变量 | 否（此 provider 不使用 `XAI_API_KEY`）                                                      |
-| 订阅要求     | [SuperGrok](https://x.ai/grok) 或 [X Premium+](https://x.com/i/premium_sign_up)——见下方说明 |
+| 项目 | 值 |
+|------|-------|
+| Provider ID | `xai-oauth` |
+| 显示名称 | xAI Grok OAuth (SuperGrok / X Premium+) |
+| 认证类型 | 浏览器 OAuth 2.0 设备代码 |
+| 传输层 | xAI Responses API（`codex_responses`） |
+| 默认模型 | `grok-4.6` |
+| 端点 | `https://api.x.ai/v1` |
+| 认证服务器 | `https://accounts.x.ai` |
+| 需要环境变量 | 否（此 provider 不使用 `XAI_API_KEY`） |
+| 订阅要求 | [SuperGrok](https://x.ai/grok) 或 [X Premium+](https://x.com/i/premium_sign_up)——见下方说明 |
 
 ## 前提条件
 
@@ -35,7 +35,7 @@ Hermes Agent 通过基于浏览器的 OAuth 登录流程支持 xAI Grok，认证
 - 你的 xAI 账号拥有有效的 **SuperGrok** 订阅，**或**你登录所用的 X 账号拥有 **X Premium+** 订阅（xAI 会自动关联订阅）
 - 任意可打开打印出的验证 URL 的浏览器
 
-:::warning xAI 可能按套餐限制 OAuth API 访问
+:::warning[xAI 可能按套餐限制 OAuth API 访问]
 xAI 的后端对 OAuth API 接口维护自己的白名单，已有记录显示即使应用内订阅处于激活状态，标准 SuperGrok 订阅者也会收到 `HTTP 403`（见 issue [#26847](https://github.com/NousResearch/hermes-agent/issues/26847)）。如果浏览器中 OAuth 登录成功但推理返回 403，请设置 `XAI_API_KEY` 并切换到 API 密钥路径（`provider: xai`）——该接口目前不受相同限制。
 :::
 
@@ -142,37 +142,37 @@ hermes tools
 
 如果 OAuth token 已存储，选择器会确认并跳过凭据提示。如果既没有 OAuth 也没有设置 `XAI_API_KEY`，选择器会提供三选一菜单：OAuth 登录、粘贴 API 密钥或跳过。
 
-:::note 视频生成默认关闭
+:::note[视频生成默认关闭]
 `video_gen` 工具集默认禁用。在 `hermes tools` → `🎬 Video Generation`（按空格键）中启用后，agent 才能调用 `video_generate`。否则 agent 可能回退到内置的 ComfyUI 技能，该技能同样标记为视频生成。
 :::
 
-:::note 配置 xAI 凭据后 X 搜索自动启用
+:::note[配置 xAI 凭据后 X 搜索自动启用]
 只要配置了 xAI 凭据（SuperGrok / X Premium+ OAuth token 或 `XAI_API_KEY`），`x_search` 工具集就会自动启用。如不需要，请通过 `hermes tools` → `🐦 X (Twitter) Search`（按空格键）显式禁用。该工具通过 xAI 内置的 `x_search` Responses API 路由——支持 **SuperGrok / X Premium+ OAuth 登录**或付费 `XAI_API_KEY`，两者同时配置时优先使用 OAuth（消耗订阅配额而非 API 费用）。未配置任何 xAI 凭据时，无论工具集是否启用，工具 schema 都对模型隐藏。
 :::
 
 ### 模型
 
-| 工具 | 模型                             | 说明                                                     |
-| ---- | -------------------------------- | -------------------------------------------------------- |
-| 对话 | `grok-4.6`                       | 默认；固定在 OAuth 选择器顶部                            |
-| 对话 | `grok-build-0.1`                 | 面向编程的 Grok Build 模型                               |
-| 对话 | `grok-4.3`                       | 之前的默认                                               |
-| 对话 | `grok-4.20-0309-reasoning`       | 推理变体                                                 |
-| 对话 | `grok-4.20-0309-non-reasoning`   | 非推理变体                                               |
-| 对话 | `grok-4.20-multi-agent-0309`     | 多 agent 变体                                            |
-| 图像 | `grok-imagine-image`             | 默认；约 5–10 秒                                         |
-| 图像 | `grok-imagine-image-2.0`         | 版式/排版感知；最强画质；约 10–20 秒                     |
-| 图像 | `grok-imagine-image-quality`     | 更高保真度；约 10–20 秒                                  |
-| 视频 | `grok-imagine-video`             | 文本转视频                                               |
+| 工具 | 模型 | 说明 |
+|------|-------|-------|
+| 对话 | `grok-4.6` | 默认；固定在 OAuth 选择器顶部 |
+| 对话 | `grok-build-0.1` | 面向编程的 Grok Build 模型 |
+| 对话 | `grok-4.3` | 之前的默认 |
+| 对话 | `grok-4.20-0309-reasoning` | 推理变体 |
+| 对话 | `grok-4.20-0309-non-reasoning` | 非推理变体 |
+| 对话 | `grok-4.20-multi-agent-0309` | 多 agent 变体 |
+| 图像 | `grok-imagine-image` | 默认；约 5–10 秒 |
+| 图像 | `grok-imagine-image-2.0` | 版式/排版感知；最强画质；约 10–20 秒 |
+| 图像 | `grok-imagine-image-quality` | 更高保真度；约 10–20 秒 |
+| 视频 | `grok-imagine-video` | 文本转视频 |
 | 视频 | `grok-imagine-video-1.5-preview` | 图像转视频；日期别名 `grok-imagine-video-1.5-2026-05-30` |
-| TTS  | （默认音色）                     | xAI `/v1/tts` 端点                                       |
+| TTS | （默认音色） | xAI `/v1/tts` 端点 |
 
 对话模型目录从磁盘上的 `models.dev` 缓存实时获取；缓存刷新后，新的 xAI 模型会自动出现。`grok-4.6` 始终固定在列表顶部。
 
 ## 环境变量
 
-| 变量           | 作用                                                |
-| -------------- | --------------------------------------------------- |
+| 变量 | 作用 |
+|----------|--------|
 | `XAI_BASE_URL` | 覆盖默认的 `https://api.x.ai/v1` 端点（极少需要）。 |
 
 要将 xAI 设为活跃 provider，请在 `config.yaml` 中设置 `model.provider: xai-oauth`（使用 `hermes setup` 进行引导配置），或在单次调用时传入 `--provider xai-oauth`。
@@ -205,7 +205,7 @@ hermes auth add xai-oauth --no-browser
 
 ### 登录成功后 HTTP 403（套餐 / 权限问题）
 
-浏览器中 OAuth 完成，token 已保存，但推理或 token 刷新返回 `HTTP 403`，消息类似于 _"The caller does not have permission to execute the specified operation"_。
+浏览器中 OAuth 完成，token 已保存，但推理或 token 刷新返回 `HTTP 403`，消息类似于 *"The caller does not have permission to execute the specified operation"*。
 
 这**不是** token 过期问题——重新运行 `hermes model` 不会改变结果。xAI 的后端已被观察到将 OAuth API 访问限制在特定 SuperGrok 套餐，即使应用内订阅处于激活状态（issue [#26847](https://github.com/NousResearch/hermes-agent/issues/26847)）。
 
@@ -239,5 +239,5 @@ hermes auth logout xai-oauth
 - [OAuth over SSH / Remote Hosts](./oauth-over-ssh.md) — 如果 Hermes 与浏览器不在同一台机器上，必读
 - [AI Providers 参考](../integrations/providers.md)
 - [环境变量](../reference/environment-variables.md)
-- [配置](../user-guide/configuration.md)
+- [配置](../user-guide/configuration.mdx)
 - [语音与 TTS](../user-guide/features/tts.md)

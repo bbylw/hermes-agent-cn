@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 8
 title: "扩展 CLI"
 description: "构建包装 CLI，通过自定义 widget、快捷键和布局变更来扩展 Hermes TUI"
@@ -12,13 +12,13 @@ Hermes 在 `HermesCLI` 上暴露了受保护的扩展 hook（钩子），使包�
 
 共有五个扩展接缝可用：
 
-| Hook                                                 | 用途                       | 何时覆盖                                       |
-| ---------------------------------------------------- | -------------------------- | ---------------------------------------------- |
-| `_get_extra_tui_widgets()`                           | 向布局注入 widget          | 需要持久 UI 元素（面板、状态栏、迷你播放器）时 |
-| `_register_extra_tui_keybindings(kb, *, input_area)` | 添加键盘快捷键             | 需要热键（切换面板、传输控制、模态快捷键）时   |
-| `_build_tui_layout_children(**widgets)`              | 完全控制 widget 排序       | 需要重新排序或包装现有 widget 时（少见）       |
-| `process_command()`                                  | 添加自定义斜杠命令         | 需要处理 `/mycommand` 时（已有 hook）          |
-| `_build_tui_style_dict()`                            | 自定义 prompt_toolkit 样式 | 需要自定义颜色或样式时（已有 hook）            |
+| Hook | 用途 | 何时覆盖 |
+|------|---------|------------------|
+| `_get_extra_tui_widgets()` | 向布局注入 widget | 需要持久 UI 元素（面板、状态栏、迷你播放器）时 |
+| `_register_extra_tui_keybindings(kb, *, input_area)` | 添加键盘快捷键 | 需要热键（切换面板、传输控制、模态快捷键）时 |
+| `_build_tui_layout_children(**widgets)` | 完全控制 widget 排序 | 需要重新排序或包装现有 widget 时（少见） |
+| `process_command()` | 添加自定义斜杠命令 | 需要处理 `/mycommand` 时（已有 hook） |
+| `_build_tui_style_dict()` | 自定义 prompt_toolkit 样式 | 需要自定义颜色或样式时（已有 hook） |
 
 前三个是新增的受保护 hook，后两个已存在。
 
@@ -73,11 +73,11 @@ if __name__ == "__main__":
     cli.run()
 ```
 
-运行：
+按照 [PM 开发流程](../reference/package-management.md#developer-workflow)选择独立开发数据目录，
+然后从源码检出运行：
 
 ```bash
-cd ~/.hermes/hermes-agent
-source .venv/bin/activate
+source ./activate
 python my_cli.py
 ```
 
@@ -117,7 +117,6 @@ def _register_extra_tui_keybindings(self, kb, *, input_area):
 ```
 
 参数：
-
 - **`kb`** — prompt_toolkit 应用的 `KeyBindings` 实例
 - **`input_area`** — 主 `TextArea` widget，用于读取或操作用户输入
 

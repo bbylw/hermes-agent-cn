@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Solana"
 sidebar_label: "Solana"
 description: "使用 USD 定价查询 Solana 区块链数据——钱包余额、带价值的代币投资组合、交易详情、NFT、巨鲸检测及实时网络状态..."
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Solana
 
@@ -12,15 +12,15 @@ description: "使用 USD 定价查询 Solana 区块链数据——钱包余额�
 
 ## Skill 元数据
 
-|        |                                                                     |
-| ------ | ------------------------------------------------------------------- |
-| 来源   | 可选 — 通过 `hermes skills install official/blockchain/solana` 安装 |
-| 路径   | `optional-skills/blockchain/solana`                                 |
-| 版本   | `0.2.0`                                                             |
-| 作者   | Deniz Alagoz (gizdusum)，由 Hermes Agent 增强                       |
-| 许可证 | MIT                                                                 |
-| 平台   | linux, macos, windows                                               |
-| 标签   | `Solana`, `Blockchain`, `Crypto`, `Web3`, `RPC`, `DeFi`, `NFT`      |
+| | |
+|---|---|
+| 来源 | 可选 — 通过 `hermes skills install official/blockchain/solana` 安装 |
+| 路径 | `optional-skills/blockchain/solana` |
+| 版本 | `0.2.0` |
+| 作者 | Deniz Alagoz (gizdusum)，由 Hermes Agent 增强 |
+| 许可证 | MIT |
+| 平台 | linux, macos, windows |
+| 标签 | `Solana`, `Blockchain`, `Crypto`, `Web3`, `RPC`, `DeFi`, `NFT` |
 
 ## 参考：完整 SKILL.md
 
@@ -103,7 +103,6 @@ python3 ~/.hermes/skills/blockchain/solana/scripts/solana_client.py \
 ```
 
 标志说明：
-
 - `--limit N` — 显示前 N 个代币（默认：20）
 - `--all` — 显示所有代币，不过滤粉尘，不限数量
 - `--no-prices` — 跳过 CoinGecko 价格查询（更快，仅 RPC）

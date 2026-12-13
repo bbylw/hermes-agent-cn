@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Faiss — Facebook 用于高效相似性搜索和密集向量聚类的库"
 sidebar_label: "Faiss"
 description: "Facebook 用于高效相似性搜索和密集向量聚类的库"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Faiss
 
@@ -12,16 +12,16 @@ Facebook 用于高效相似性搜索和密集向量聚类的库。支持数十�
 
 ## Skill 元数据
 
-|        |                                                                                                                                                             |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 来源   | 可选 — 通过 `hermes skills install official/mlops/faiss` 安装                                                                                               |
-| 路径   | `optional-skills/mlops/faiss`                                                                                                                               |
-| 版本   | `1.0.0`                                                                                                                                                     |
-| 作者   | Orchestra Research                                                                                                                                          |
-| 许可证 | MIT                                                                                                                                                         |
-| 依赖项 | `faiss-cpu`, `faiss-gpu`, `numpy`                                                                                                                           |
-| 平台   | linux, macos                                                                                                                                                |
-| 标签   | `RAG`, `FAISS`, `Similarity Search`, `Vector Search`, `Facebook AI`, `GPU Acceleration`, `Billion-Scale`, `K-NN`, `HNSW`, `High Performance`, `Large Scale` |
+| | |
+|---|---|
+| 来源 | 可选 — 通过 `hermes skills install official/mlops/faiss` 安装 |
+| 路径 | `optional-skills/mlops/faiss` |
+| 版本 | `1.0.0` |
+| 作者 | Orchestra Research |
+| 许可证 | MIT |
+| 依赖项 | `faiss-cpu`, `faiss-gpu`, `numpy` |
+| 平台 | linux, macos |
+| 标签 | `RAG`, `FAISS`, `Similarity Search`, `Vector Search`, `Facebook AI`, `GPU Acceleration`, `Billion-Scale`, `K-NN`, `HNSW`, `High Performance`, `Large Scale` |
 
 ## 参考：完整 SKILL.md
 
@@ -36,7 +36,6 @@ Facebook AI 用于十亿级向量相似性搜索的库。
 ## 何时使用 FAISS
 
 **在以下情况下使用 FAISS：**
-
 - 需要对大型向量数据集（百万/十亿级）进行快速相似性搜索
 - 需要 GPU 加速
 - 纯向量相似性搜索（无需元数据过滤）
@@ -44,14 +43,12 @@ Facebook AI 用于十亿级向量相似性搜索的库。
 - 对 embedding（嵌入向量）进行离线/批量处理
 
 **指标**：
-
 - **GitHub 31,700+ 星**
 - Meta/Facebook AI Research 出品
 - **支持数十亿向量**
 - **C++** 并提供 Python 绑定
 
 **以下情况请使用替代方案**：
-
 - **Chroma/Pinecone**：需要元数据过滤
 - **Weaviate**：需要完整数据库功能
 - **Annoy**：更简单，功能较少
@@ -229,12 +226,12 @@ vector_store = FaissVectorStore(faiss_index=faiss_index)
 
 ## 性能对比
 
-| 索引类型 | 构建时间 | 搜索时间 | 内存占用 | 精度   |
-| -------- | -------- | -------- | -------- | ------ |
-| Flat     | 快       | 慢       | 高       | 100%   |
-| IVF      | 中等     | 快       | 中等     | 95-99% |
-| HNSW     | 慢       | 最快     | 高       | 99%    |
-| PQ       | 中等     | 快       | 低       | 90-95% |
+| 索引类型 | 构建时间 | 搜索时间 | 内存占用 | 精度 |
+|----------|----------|----------|----------|------|
+| Flat | 快 | 慢 | 高 | 100% |
+| IVF | 中等 | 快 | 中等 | 95-99% |
+| HNSW | 慢 | 最快 | 高 | 99% |
+| PQ | 中等 | 快 | 低 | 90-95% |
 
 ## 资源
 

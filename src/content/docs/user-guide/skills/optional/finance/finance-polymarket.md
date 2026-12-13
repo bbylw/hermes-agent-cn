@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Polymarket — 查询 Polymarket：市场、价格、订单簿、历史记录"
 sidebar_label: "Polymarket"
 description: "查询 Polymarket：市场、价格、订单簿、历史记录"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Polymarket
 
@@ -12,13 +12,13 @@ description: "查询 Polymarket：市场、价格、订单簿、历史记录"
 
 ## Skill 元数据
 
-|      |                                                                      |
-| ---- | -------------------------------------------------------------------- |
+| | |
+|---|---|
 | 来源 | 可选 — 通过 `hermes skills install official/finance/polymarket` 安装 |
-| 路径 | `optional-skills/finance/polymarket`                                 |
-| 版本 | `1.0.0`                                                              |
-| 作者 | Hermes Agent + Teknium                                               |
-| 平台 | linux, macos, windows                                                |
+| 路径 | `optional-skills/finance/polymarket` |
+| 版本 | `1.0.0` |
+| 作者 | Hermes Agent + Teknium |
+| 平台 | linux, macos, windows |
 
 ## 参考：完整 SKILL.md
 
@@ -69,7 +69,6 @@ description: "查询 Polymarket：市场、价格、订单簿、历史记录"
 ## 结果展示
 
 将价格格式化为百分比以提高可读性：
-
 - `outcomePrices` 为 `["0.652", "0.348"]` 时，展示为"Yes: 65.2%，No: 34.8%"
 - 始终显示市场问题和概率
 - 有成交量时一并展示
@@ -83,7 +82,6 @@ Gamma API 返回的 `outcomePrices`、`outcomes` 和 `clobTokenIds` 是 JSON 响
 ## 速率限制
 
 限制宽松，正常使用基本不会触发：
-
 - Gamma：每 10 秒 4,000 次请求（通用）
 - CLOB：每 10 秒 9,000 次请求（通用）
 - Data：每 10 秒 1,000 次请求（通用）

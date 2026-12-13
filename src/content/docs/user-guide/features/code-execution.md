@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 8
 title: "代码执行"
 description: "通过 RPC 工具访问实现程序化 Python 执行——将多步骤工作流压缩至单次对话轮次"
@@ -130,10 +130,10 @@ print(json.dumps(report, indent=2))
 
 `execute_code` 有两种执行模式，通过 `~/.hermes/config.yaml` 中的 `code_execution.mode` 控制：
 
-| 模式                  | 工作目录                               | Python 解释器                                                             |
-| --------------------- | -------------------------------------- | ------------------------------------------------------------------------- |
+| 模式 | 工作目录 | Python 解释器 |
+|------|----------|---------------|
 | **`project`**（默认） | 会话的工作目录（与 `terminal()` 相同） | 活跃的 `VIRTUAL_ENV` / `CONDA_PREFIX` python，回退至 Hermes 自身的 python |
-| `strict`              | 与用户项目隔离的临时暂存目录           | `sys.executable`（Hermes 自身的 python）                                  |
+| `strict` | 与用户项目隔离的临时暂存目录 | `sys.executable`（Hermes 自身的 python） |
 
 **何时保持 `project` 模式：** 当你希望 `import pandas`、`from my_project import foo` 或 `open(".env")` 等相对路径与 `terminal()` 中的行为一致时。这几乎是你始终想要的模式。
 
@@ -142,7 +142,7 @@ print(json.dumps(report, indent=2))
 ```yaml
 # ~/.hermes/config.yaml
 code_execution:
-  mode: project # or "strict"
+  mode: project   # or "strict"
 ```
 
 `project` 模式的回退行为：若 `VIRTUAL_ENV` / `CONDA_PREFIX` 未设置、已损坏或指向低于 3.8 的 Python，解析器会干净地回退至 `sys.executable`——agent 始终有可用的解释器。
@@ -157,20 +157,20 @@ code_execution:
 
 ## 资源限制
 
-| 资源         | 限制             | 说明                                             |
-| ------------ | ---------------- | ------------------------------------------------ |
-| **超时**     | 5 分钟（300 秒） | 脚本先收到 SIGTERM，5 秒宽限期后收到 SIGKILL     |
-| **Stdout**   | 50 KB            | 输出截断并附加 `[output truncated at 50KB]` 提示 |
-| **Stderr**   | 10 KB            | 非零退出时包含在输出中，用于调试                 |
-| **工具调用** | 每次执行 50 次   | 达到上限时返回错误                               |
+| 资源 | 限制 | 说明 |
+|------|------|------|
+| **超时** | 5 分钟（300 秒） | 脚本先收到 SIGTERM，5 秒宽限期后收到 SIGKILL |
+| **Stdout** | 50 KB | 输出截断并附加 `[output truncated at 50KB]` 提示 |
+| **Stderr** | 10 KB | 非零退出时包含在输出中，用于调试 |
+| **工具调用** | 每次执行 50 次 | 达到上限时返回错误 |
 
 所有限制均可通过 `config.yaml` 配置：
 
 ```yaml
 # In ~/.hermes/config.yaml
 code_execution:
-  mode: project # project (default) | strict
-  timeout: 300 # Max seconds per script (default: 300)
+  mode: project      # project (default) | strict
+  timeout: 300       # Max seconds per script (default: 300)
   max_tool_calls: 50 # Max tool calls per execution (default: 50)
 ```
 
@@ -198,7 +198,7 @@ code_execution:
 
 ## 安全性
 
-:::danger 安全模型
+:::danger[安全模型]
 子进程在**最小化环境**中运行。API key、token 和凭据默认被剥离。脚本只能通过 RPC 通道访问工具——除非显式允许，否则无法从环境变量中读取密钥。
 :::
 
@@ -217,21 +217,21 @@ terminal:
     - ANOTHER_TOKEN
 ```
 
-详情参见[安全指南](/user-guide/security#environment-variable-passthrough)。
+详情参见[安全指南](../security.md#environment-variable-passthrough)。
 
 Hermes 始终将脚本和自动生成的 `hermes_tools.py` RPC 存根写入临时暂存目录，执行完成后清理。在 `strict` 模式下，脚本也在该目录中*运行*；在 `project` 模式下，脚本在会话的工作目录中运行（暂存目录保留在 `PYTHONPATH` 中以确保导入正常解析）。子进程在独立的进程组中运行，以便在超时或中断时干净地终止。
 
 ## execute_code 与 terminal 对比
 
-| 使用场景                     | execute_code                                                           | terminal           |
-| ---------------------------- | ---------------------------------------------------------------------- | ------------------ |
-| 调用之间含逻辑的多步骤工作流 | ✅                                                                     | ❌                 |
-| 简单 shell 命令              | ❌                                                                     | ✅                 |
-| 过滤/处理大量工具输出        | ✅                                                                     | ❌                 |
-| 运行构建或测试套件           | ❌                                                                     | ✅                 |
-| 对搜索结果进行循环处理       | ✅                                                                     | ❌                 |
-| 交互式/后台进程              | ❌                                                                     | ✅                 |
-| 需要环境变量中的 API key     | ⚠️ 仅通过[透传](/user-guide/security#environment-variable-passthrough) | ✅（大多数可透传） |
+| 使用场景 | execute_code | terminal |
+|----------|-------------|----------|
+| 调用之间含逻辑的多步骤工作流 | ✅ | ❌ |
+| 简单 shell 命令 | ❌ | ✅ |
+| 过滤/处理大量工具输出 | ✅ | ❌ |
+| 运行构建或测试套件 | ❌ | ✅ |
+| 对搜索结果进行循环处理 | ✅ | ❌ |
+| 交互式/后台进程 | ❌ | ✅ |
+| 需要环境变量中的 API key | ⚠️ 仅通过[透传](../security.md#environment-variable-passthrough) | ✅（大多数可透传） |
 
 **经验法则：** 需要在调用之间含逻辑地程序化调用 Hermes 工具时，使用 `execute_code`。运行 shell 命令、构建和进程时，使用 `terminal`。
 

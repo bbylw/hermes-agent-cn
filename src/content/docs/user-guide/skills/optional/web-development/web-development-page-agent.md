@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Page Agent"
 sidebar_label: "Page Agent"
 description: "将 alibaba/page-agent 嵌入你自己的 Web 应用——一个纯 JavaScript 页内 GUI agent，以单个 <script> 标签或 npm 包形式发布，让你网站的终端用户能用自然语言驱动 UI（如'点击登录，将用户名填为 John'）。"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Page Agent
 
@@ -12,15 +12,15 @@ description: "将 alibaba/page-agent 嵌入你自己的 Web 应用——一个�
 
 ## Skill 元数据
 
-|        |                                                                                       |
-| ------ | ------------------------------------------------------------------------------------- |
-| 来源   | 可选——通过 `hermes skills install official/web-development/page-agent` 安装           |
-| 路径   | `optional-skills/web-development/page-agent`                                          |
-| 版本   | `1.0.0`                                                                               |
-| 作者   | Hermes Agent                                                                          |
-| 许可证 | MIT                                                                                   |
-| 平台   | linux, macos, windows                                                                 |
-| 标签   | `web`, `javascript`, `agent`, `browser`, `gui`, `alibaba`, `embed`, `copilot`, `saas` |
+| | |
+|---|---|
+| 来源 | 可选——通过 `hermes skills install official/web-development/page-agent` 安装 |
+| 路径 | `optional-skills/web-development/page-agent` |
+| 版本 | `1.0.0` |
+| 作者 | Hermes Agent |
+| 许可证 | MIT |
+| 平台 | linux, macos, windows |
+| 标签 | `web`, `javascript`, `agent`, `browser`, `gui`, `alibaba`, `embed`, `copilot`, `saas` |
 
 ## 参考：完整 SKILL.md
 
@@ -44,7 +44,7 @@ alibaba/page-agent（https://github.com/alibaba/page-agent，17k+ stars，MIT）
 
 ## 何时不应使用此 skill
 
-- 用户希望 **Hermes 本身驱动浏览器** → 使用 Hermes 内置的浏览器工具（Browserbase / Camofox）。page-agent 是*相反*的方向。
+- 用户希望 **Hermes 本身驱动浏览器** → 使用 Hermes 内置的 `browser_exec` 工具（本地 Chromium 或云端浏览器）。page-agent 是*相反*的方向。
 - 用户希望**在不嵌入的情况下实现跨标签页自动化** → 使用 Playwright、browser-use 或 page-agent Chrome 扩展
 - 用户需要**视觉定位 / 截图** → page-agent 仅支持文本 DOM；请改用多模态浏览器 agent
 
@@ -61,10 +61,7 @@ alibaba/page-agent（https://github.com/alibaba/page-agent，17k+ stars，MIT）
 添加到任意 HTML 页面（或粘贴到开发者工具控制台作为书签脚本）：
 
 ```html
-<script
-  src="https://cdn.jsdelivr.net/npm/page-agent@1.8.0/dist/iife/page-agent.demo.js"
-  crossorigin="true"
-></script>
+<script src="https://cdn.jsdelivr.net/npm/page-agent@1.8.0/dist/iife/page-agent.demo.js" crossorigin="true"></script>
 ```
 
 面板随即出现。输入指令。完成。
@@ -72,11 +69,7 @@ alibaba/page-agent（https://github.com/alibaba/page-agent，17k+ stars，MIT）
 书签脚本形式（拖入书签栏，在任意页面点击）：
 
 ```javascript
-javascript: (function () {
-  var s = document.createElement("script");
-  s.src = "https://cdn.jsdelivr.net/npm/page-agent@1.8.0/dist/iife/page-agent.demo.js";
-  document.head.appendChild(s);
-})();
+javascript:(function(){var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/page-agent@1.8.0/dist/iife/page-agent.demo.js';document.head.appendChild(s);})();
 ```
 
 ## 路径 2——npm 安装到你自己的 Web 应用（生产使用）
@@ -90,30 +83,30 @@ npm install page-agent
 使用你自己的 LLM 端点进行配置——**切勿将演示 CDN 用于真实用户**：
 
 ```javascript
-import { PageAgent } from "page-agent";
+import { PageAgent } from 'page-agent'
 
 const agent = new PageAgent({
-  model: "qwen3.5-plus",
-  baseURL: "https://dashscope.aliyuncs.com/compatible-mode/v1",
-  apiKey: process.env.LLM_API_KEY, // never hardcode
-  language: "en-US",
-});
+    model: 'qwen3.5-plus',
+    baseURL: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+    apiKey: process.env.LLM_API_KEY,   // never hardcode
+    language: 'en-US',
+})
 
 // 为终端用户显示面板：
-agent.panel.show();
+agent.panel.show()
 
 // 或以编程方式驱动：
-await agent.execute("Click submit button, then fill username as John");
+await agent.execute('Click submit button, then fill username as John')
 ```
 
 Provider 示例（任何兼容 OpenAI 的端点均可使用）：
 
-| Provider         | `baseURL`                                           | `model`                       |
-| ---------------- | --------------------------------------------------- | ----------------------------- |
-| Qwen / DashScope | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen3.5-plus`                |
-| OpenAI           | `https://api.openai.com/v1`                         | `gpt-4o-mini`                 |
-| Ollama（本地）   | `http://localhost:11434/v1`                         | `qwen3:14b`                   |
-| OpenRouter       | `https://openrouter.ai/api/v1`                      | `anthropic/claude-sonnet-4.6` |
+| Provider | `baseURL` | `model` |
+|----------|-----------|---------|
+| Qwen / DashScope | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen3.5-plus` |
+| OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` |
+| Ollama（本地） | `http://localhost:11434/v1` | `qwen3:14b` |
+| OpenRouter | `https://openrouter.ai/api/v1` | `anthropic/claude-sonnet-4.6` |
 
 **关键配置字段**（传入 `new PageAgent({...})`）：
 
@@ -162,12 +155,7 @@ npm run build:ext   # build the extension
 **在任意网站上测试**，使用本地 IIFE bundle。添加此书签脚本：
 
 ```javascript
-javascript: (function () {
-  var s = document.createElement("script");
-  s.src = `http://localhost:5174/page-agent.demo.js?t=${Math.random()}`;
-  s.onload = () => console.log("PageAgent ready!");
-  document.head.appendChild(s);
-})();
+javascript:(function(){var s=document.createElement('script');s.src=`http://localhost:5174/page-agent.demo.js?t=${Math.random()}`;s.onload=()=>console.log('PageAgent ready!');document.head.appendChild(s);})();
 ```
 
 然后：运行 `npm run dev:demo`，在任意页面点击书签脚本，本地构建即注入页面。保存后自动重新构建。
@@ -178,28 +166,26 @@ javascript: (function () {
 
 使用 npm workspaces 的 monorepo。核心包：
 
-| 包                 | 路径                        | 用途                   |
-| ------------------ | --------------------------- | ---------------------- |
-| `page-agent`       | `packages/page-agent/`      | 带 UI 面板的主入口     |
-| `@page-agent/core` | `packages/core/`            | 核心 agent 逻辑，无 UI |
-| `@page-agent/mcp`  | `packages/mcp/`             | MCP server（beta）     |
-| —                  | `packages/llms/`            | LLM 客户端             |
-| —                  | `packages/page-controller/` | DOM 操作 + 视觉反馈    |
-| —                  | `packages/ui/`              | 面板 + 国际化          |
-| —                  | `packages/extension/`       | Chrome/Firefox 扩展    |
-| —                  | `packages/website/`         | 文档 + 落地页          |
+| 包 | 路径 | 用途 |
+|---------|------|---------|
+| `page-agent` | `packages/page-agent/` | 带 UI 面板的主入口 |
+| `@page-agent/core` | `packages/core/` | 核心 agent 逻辑，无 UI |
+| `@page-agent/mcp` | `packages/mcp/` | MCP server（beta） |
+| — | `packages/llms/` | LLM 客户端 |
+| — | `packages/page-controller/` | DOM 操作 + 视觉反馈 |
+| — | `packages/ui/` | 面板 + 国际化 |
+| — | `packages/extension/` | Chrome/Firefox 扩展 |
+| — | `packages/website/` | 文档 + 落地页 |
 
 ## 验证是否正常工作
 
 路径 1 或路径 2 完成后：
-
 1. 在浏览器中打开页面并开启开发者工具
 2. 应看到一个浮动面板。若未出现，检查控制台报错（最常见原因：LLM 端点 CORS 问题、错误的 `baseURL`，或无效的 API key）
 3. 输入一条与页面可见内容匹配的简单指令（"click the Login link"）
 4. 观察 Network 标签页——应看到发往你的 `baseURL` 的请求
 
 路径 3 完成后：
-
 1. `npm run dev:demo` 输出 `Accepting connections at http://localhost:5174`
 2. `curl -I http://localhost:5174/page-agent.demo.js` 返回 `HTTP/1.1 200 OK`，`Content-Type: application/javascript`
 3. 在任意网站点击书签脚本，面板出现

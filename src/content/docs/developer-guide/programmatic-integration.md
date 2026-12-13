@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 8
 title: "程序化集成"
 description: "从外部程序驱动 hermes-agent 的三种协议：ACP、TUI gateway JSON-RPC 以及兼容 OpenAI 的 HTTP API"
@@ -8,11 +8,11 @@ description: "从外部程序驱动 hermes-agent 的三种协议：ACP、TUI gat
 
 Hermes 提供三种协议，供外部程序驱动 agent——IDE 插件、自定义 UI、CI 流水线、嵌入式子 agent。根据你的传输方式和消费端选择合适的协议。
 
-| 协议            | 传输方式                            | 适用场景                                                                                                                         | 定义位置                          |
-| --------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| **ACP**         | JSON-RPC over stdio                 | 已支持 [Agent Client Protocol](https://github.com/zed-industries/agent-client-protocol) 的 IDE 客户端（VS Code、Zed、JetBrains） | `acp_adapter/`                    |
-| **TUI gateway** | JSON-RPC over stdio（或 WebSocket） | 需要精细控制会话、slash 命令、审批及流式事件的自定义宿主                                                                         | `tui_gateway/server.py`           |
-| **API server**  | HTTP + Server-Sent Events           | 兼容 OpenAI 的前端（Open WebUI、LobeChat、LibreChat……）及语言无关的 Web 客户端                                                   | `gateway/platforms/api_server.py` |
+| 协议 | 传输方式 | 适用场景 | 定义位置 |
+|----------|-----------|----------|------------|
+| **ACP** | JSON-RPC over stdio | 已支持 [Agent Client Protocol](https://github.com/zed-industries/agent-client-protocol) 的 IDE 客户端（VS Code、Zed、JetBrains） | `acp_adapter/` |
+| **TUI gateway** | JSON-RPC over stdio（或 WebSocket） | 需要精细控制会话、slash 命令、审批及流式事件的自定义宿主 | `tui_gateway/server.py` |
+| **API server** | HTTP + Server-Sent Events | 兼容 OpenAI 的前端（Open WebUI、LobeChat、LibreChat……）及语言无关的 Web 客户端 | `gateway/platforms/api_server.py` |
 
 三种协议均驱动同一个 `AIAgent` 核心，区别仅在于线路格式和所暴露的功能集。
 
@@ -60,19 +60,19 @@ terminal.resize         clipboard.paste         image.attach
 
 Pi-mono RPC 规范（[issue #360](https://github.com/NousResearch/hermes-agent/issues/360)）中的每条命令均有对应的 TUI gateway 等价项：
 
-| Pi 命令                      | Hermes 等价项                                                                  |
-| ---------------------------- | ------------------------------------------------------------------------------ |
-| `prompt`                     | `prompt.submit`（或 ACP `session/prompt`）                                     |
-| `steer`                      | `session.steer`                                                                |
-| `follow_up`                  | 在当前轮次结束后排队的 `prompt.submit`                                         |
-| `abort`                      | `session.interrupt`                                                            |
-| `set_model`                  | 通过 `command.dispatch` 执行 `/model <provider:model>`（会话中途生效，持久化） |
-| `compact`                    | `session.compress`                                                             |
-| `get_state`                  | `session.status`                                                               |
-| `get_messages`               | `session.history`                                                              |
-| `switch_session`             | `session.resume`                                                               |
-| `fork`                       | `session.branch`                                                               |
-| `ui_request` / `ui_response` | `clarify.respond` / `sudo.respond` / `secret.respond` / `approval.respond`     |
+| Pi 命令 | Hermes 等价项 |
+|------------|-------------------|
+| `prompt` | `prompt.submit`（或 ACP `session/prompt`） |
+| `steer` | `session.steer` |
+| `follow_up` | 在当前轮次结束后排队的 `prompt.submit` |
+| `abort` | `session.interrupt` |
+| `set_model` | 通过 `command.dispatch` 执行 `/model <provider:model>`（会话中途生效，持久化） |
+| `compact` | `session.compress` |
+| `get_state` | `session.status` |
+| `get_messages` | `session.history` |
+| `switch_session` | `session.resume` |
+| `fork` | `session.branch` |
+| `ui_request` / `ui_response` | `clarify.respond` / `sudo.respond` / `secret.respond` / `approval.respond` |
 
 ---
 

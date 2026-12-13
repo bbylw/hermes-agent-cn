@@ -142,7 +142,7 @@ export default function InstallSection() {
               <br />
               <span className="c-dim">$</span> hermes --version
               <br />
-              <span style={{ color: "var(--green)" }}>Hermes Agent v0.20.5</span>
+              <span style={{ color: "var(--green)" }}>Hermes Agent v1.0.3</span>
             </div>
           </div>
         </div>

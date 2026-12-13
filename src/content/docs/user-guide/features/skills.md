@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 2
 title: "Skills 系统"
 description: "按需加载的知识文档——渐进式披露、agent 管理的 skills 以及 Skills Hub"
@@ -14,8 +14,8 @@ Skills 是 agent 在需要时可以加载的按需知识文档。它们遵循**�
 
 另请参阅：
 
-- [捆绑 Skills 目录](/reference/skills-catalog)
-- [官方可选 Skills 目录](/reference/optional-skills-catalog)
+- [捆绑 Skills 目录](../../reference/skills-catalog.md)
+- [官方可选 Skills 目录](../../reference/optional-skills-catalog.md)
 
 ## 使用 Skills
 
@@ -26,13 +26,13 @@ Skills 是 agent 在需要时可以加载的按需知识文档。它们遵循**�
 /gif-search funny cats
 /axolotl help me fine-tune Llama 3 on my dataset
 /github-pr-workflow create a PR for the auth refactor
-/plan design a rollout for migrating our auth provider
+/songsee analyze the frequency spread of this mix
 
 # 只输入 skill 名称即可加载它，并让 agent 询问你的需求：
 /excalidraw
 ```
 
-捆绑的 `plan` skill 是一个很好的示例。运行 `/plan [request]` 会加载该 skill 的指令，告知 Hermes 在需要时检查上下文、编写 markdown 实现计划而非直接执行任务，并将结果保存在相对于当前工作区/后端工作目录的 `.hermes/plans/` 下。
+（计划模式的工作方式相同，但现在是内置命令：`/plan [request]` 告知 Hermes 在需要时检查上下文、编写 markdown 实现计划而非直接执行任务，并将结果保存在相对于当前工作区/后端工作目录的 `.hermes/plans/` 下。）
 
 你也可以通过自然对话与 skills 交互：
 
@@ -60,14 +60,14 @@ agent 只在真正需要时才加载完整的 skill 内容。
 name: my-skill
 description: Brief description of what this skill does
 version: 1.0.0
-platforms: [macos, linux] # Optional — restrict to specific OS platforms
+platforms: [macos, linux]     # Optional — restrict to specific OS platforms
 metadata:
   hermes:
     tags: [python, automation]
     category: devops
-    fallback_for_toolsets: [web] # Optional — conditional activation (see below)
-    requires_toolsets: [terminal] # Optional — conditional activation (see below)
-    config: # Optional — config.yaml settings
+    fallback_for_toolsets: [web]    # Optional — conditional activation (see below)
+    requires_toolsets: [terminal]   # Optional — conditional activation (see below)
+    config:                          # Optional — config.yaml settings
       - key: my.setting
         description: "What this controls"
         default: "value"
@@ -77,20 +77,16 @@ metadata:
 # Skill Title
 
 ## When to Use
-
 Trigger conditions for this skill.
 
 ## Procedure
-
 1. Step one
 2. Step two
 
 ## Pitfalls
-
 - Known failure modes and fixes
 
 ## Verification
-
 How to confirm it worked.
 ```
 
@@ -98,15 +94,15 @@ How to confirm it worked.
 
 Skills 可以使用 `platforms` 字段将自身限制在特定操作系统上：
 
-| 值        | 匹配            |
-| --------- | --------------- |
-| `macos`   | macOS（Darwin） |
-| `linux`   | Linux           |
-| `windows` | Windows         |
+| 值 | 匹配 |
+|-------|---------|
+| `macos` | macOS（Darwin） |
+| `linux` | Linux |
+| `windows` | Windows |
 
 ```yaml
-platforms: [macos] # macOS only (e.g., iMessage, Apple Reminders, FindMy)
-platforms: [macos, linux] # macOS and Linux
+platforms: [macos]            # macOS only (e.g., iMessage, Apple Reminders, FindMy)
+platforms: [macos, linux]     # macOS and Linux
 ```
 
 设置后，该 skill 会在不兼容的平台上自动从系统提示词、`skills_list()` 和斜杠命令中隐藏。若省略，则在所有平台上加载。
@@ -147,20 +143,20 @@ Skills 可以根据当前会话中可用的工具自动显示或隐藏自身。�
 ```yaml
 metadata:
   hermes:
-    fallback_for_toolsets: [web] # Show ONLY when these toolsets are unavailable
-    requires_toolsets: [terminal] # Show ONLY when these toolsets are available
-    fallback_for_tools: [web_search] # Show ONLY when these specific tools are unavailable
-    requires_tools: [terminal] # Show ONLY when these specific tools are available
+    fallback_for_toolsets: [web]      # Show ONLY when these toolsets are unavailable
+    requires_toolsets: [terminal]     # Show ONLY when these toolsets are available
+    fallback_for_tools: [web_search]  # Show ONLY when these specific tools are unavailable
+    requires_tools: [terminal]        # Show ONLY when these specific tools are available
 ```
 
-| 字段                    | 行为                                                     |
-| ----------------------- | -------------------------------------------------------- |
+| 字段 | 行为 |
+|-------|----------|
 | `fallback_for_toolsets` | 当列出的 toolsets 可用时，skill **隐藏**。不可用时显示。 |
-| `fallback_for_tools`    | 同上，但检查单个工具而非 toolsets。                      |
-| `requires_toolsets`     | 当列出的 toolsets 不可用时，skill **隐藏**。可用时显示。 |
-| `requires_tools`        | 同上，但检查单个工具。                                   |
+| `fallback_for_tools` | 同上，但检查单个工具而非 toolsets。 |
+| `requires_toolsets` | 当列出的 toolsets 不可用时，skill **隐藏**。可用时显示。 |
+| `requires_tools` | 同上，但检查单个工具。 |
 
-**示例：** 内置的 `duckduckgo-search` skill 使用 `fallback_for_toolsets: [web]`。当你设置了 `FIRECRAWL_API_KEY` 时，web toolset 可用，agent 使用 `web_search`——DuckDuckGo skill 保持隐藏。如果 API key 缺失，web toolset 不可用，DuckDuckGo skill 会自动作为 fallback 出现。
+**示例：** 一个声明了 `fallback_for_toolsets: [web]` 的基于 curl 的搜索 skill，在 web toolset 可用时保持隐藏，仅在其被禁用时出现，确保 agent 仍有搜索途径。
 
 没有任何条件字段的 skills 行为与之前完全相同——始终显示。
 
@@ -178,7 +174,7 @@ required_environment_variables:
 
 当遇到缺失的值时，Hermes 仅在本地 CLI 中实际加载 skill 时才会安全地请求输入。你可以跳过设置并继续使用该 skill。消息平台不会在聊天中请求密钥——它们会告诉你改用本地的 `hermes setup` 或 `~/.hermes/.env`。
 
-一旦设置，声明的环境变量会**自动传递**到 `execute_code` 和 `terminal` 沙箱——skill 的脚本可以直接使用 `$TENOR_API_KEY`。对于非 skill 的环境变量，使用 `terminal.env_passthrough` 配置选项。详情参见[环境变量传递](/user-guide/security#environment-variable-passthrough)。
+一旦设置，声明的环境变量会**自动传递**到 `execute_code` 和 `terminal` 沙箱——skill 的脚本可以直接使用 `$TENOR_API_KEY`。对于非 skill 的环境变量，使用 `terminal.env_passthrough` 配置选项。详情参见[环境变量传递](../security.md#environment-variable-passthrough)。
 
 ### Skill 配置设置
 
@@ -196,7 +192,7 @@ metadata:
 
 设置存储在 config.yaml 的 `skills.config` 下。`hermes config migrate` 会提示配置未设置的项，`hermes config show` 会显示它们。当 skill 加载时，其解析后的配置值会注入到上下文中，agent 会自动知晓已配置的值。
 
-详情参见 [Skill 设置](/user-guide/configuration#skill-settings) 和[创建 Skills——配置设置](/developer-guide/creating-skills#config-settings-configyaml)。
+详情参见 [Skill 设置](../configuration.mdx#skill-settings) 和[创建 Skills——配置设置](../../developer-guide/creating-skills.md#config-settings-configyaml)。
 
 ## Skill 目录结构
 
@@ -244,7 +240,7 @@ skills:
 ### 工作原理
 
 - **本地创建，就地更新**：新的 agent 创建的 skills 写入 `~/.hermes/skills/`。现有 skills 在找到的位置被修改，包括 `external_dirs` 下的 skills，当 agent 使用 `skill_manage` 操作（如 `patch`、`edit`、`write_file`、`remove_file` 或 `delete`）时。
-- **外部目录不是写保护边界**：如果外部 skill 目录对 Hermes 进程可写，agent 管理的 skill 更新可以修改该目录中的文件。如果共享的外部 skills 必须保持只读，请使用文件系统权限或单独的 profile/toolset 设置。
+- **外部目录不是写保护边界**：如果外部 skill 目录对 Hermes 进程可写，agent 管理的 skill 更新可以修改该目录中的文件。如果共享的外部 skills 必须保持只读，请使用文件系统权限或单独的智能体/toolset 设置。
 - **本地优先**：如果同一 skill 名称同时存在于本地目录和外部目录中，本地版本优先。
 - **完整集成**：外部 skills 出现在系统提示词索引、`skills_list`、`skill_view` 以及 `/skill-name` 斜杠命令中——与本地 skills 无异。
 - **不存在的路径会被静默跳过**：如果配置的目录不存在，Hermes 会忽略它而不报错。适用于可能不在每台机器上都存在的可选共享目录。
@@ -307,7 +303,6 @@ instruction: |
 ```
 
 字段说明：
-
 - `name`（可选——默认为文件名主干）——捆绑包的显示名称。规范化为连字符 slug 用于斜杠命令（`Backend Dev` → `/backend-dev`）。
 - `description`（可选）——在 `/bundles` 和 `hermes bundles list` 中显示的简短文本。
 - `skills`（必填，非空列表）——skill 名称或相对于你的 skills 目录的路径。使用与 `/<skill-name>` 相同的标识符。
@@ -347,7 +342,6 @@ hermes bundles reload
 ### 捆绑包优于逐个手动安装 skill 的场景
 
 在以下情况下使用捆绑包：
-
 - 你总是为某个重复任务配对相同的 skills（`/backend-dev`、`/release-prep`、`/incident-response`）。
 - 你想要比依次输入多个 `/skill` 调用更简洁的心智模型。
 - 你想通过将捆绑包 YAML 提交到共享 dotfiles 仓库并符号链接到 `~/.hermes/skill-bundles/` 来发布团队范围的"任务配置文件"。
@@ -367,14 +361,14 @@ agent 可以通过 `skill_manage` 工具创建、更新和删除自己的 skills
 
 ### 操作
 
-| 操作          | 用途               | 关键参数                                            |
-| ------------- | ------------------ | --------------------------------------------------- |
-| `create`      | 从头创建新 skill   | `name`、`content`（完整 SKILL.md）、可选 `category` |
-| `patch`       | 针对性修复（首选） | `name`、`old_string`、`new_string`                  |
-| `edit`        | 重大结构性重写     | `name`、`content`（完整 SKILL.md 替换）             |
-| `delete`      | 完全删除一个 skill | `name`                                              |
-| `write_file`  | 添加/更新支持文件  | `name`、`file_path`、`file_content`                 |
-| `remove_file` | 删除支持文件       | `name`、`file_path`                                 |
+| 操作 | 用途 | 关键参数 |
+|--------|---------|------------|
+| `create` | 从头创建新 skill | `name`、`content`（完整 SKILL.md）、可选 `category` |
+| `patch` | 针对性修复（首选） | `name`、`old_string`、`new_string` |
+| `edit` | 重大结构性重写 | `name`、`content`（完整 SKILL.md 替换） |
+| `delete` | 完全删除一个 skill | `name` |
+| `write_file` | 添加/更新支持文件 | `name`、`file_path`、`file_content` |
+| `remove_file` | 删除支持文件 | `name`、`file_path` |
 
 :::tip
 `patch` 操作是更新的首选方式——它比 `edit` 更节省 token，因为工具调用中只出现变更的文本。
@@ -404,8 +398,8 @@ hermes skills check                               # Check installed hub skills f
 hermes skills update                              # Reinstall hub skills with upstream changes when needed
 hermes skills audit                               # Re-scan all hub skills for security
 hermes skills uninstall k8s                       # Remove a hub skill
-hermes skills reset google-workspace              # Un-stick a bundled skill from "user-modified" (see below)
-hermes skills reset google-workspace --restore    # Also restore the bundled version, deleting your local edits
+hermes skills reset himalaya              # Un-stick a bundled skill from "user-modified" (see below)
+hermes skills reset himalaya --restore    # Also restore the bundled version, deleting your local edits
 hermes skills publish skills/my-skill --to github --repo owner/repo
 hermes skills snapshot export setup.json          # Export skill config
 hermes skills tap add myorg/skills-repo           # Add a custom GitHub source
@@ -413,14 +407,14 @@ hermes skills tap add myorg/skills-repo           # Add a custom GitHub source
 
 ### 支持的 hub 来源
 
-| 来源                              | 示例                                                               | 说明                                                                                                                              |
-| --------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `official`                        | `official/security/1password`                                      | Hermes 随附的可选 skills。                                                                                                        |
-| `skills-sh`                       | `skills-sh/vercel-labs/agent-skills/vercel-react-best-practices`   | 可通过 `hermes skills search <query> --source skills-sh` 搜索。当 skills.sh slug 与仓库文件夹不同时，Hermes 会解析别名式 skills。 |
-| `well-known`                      | `well-known:https://mintlify.com/docs/.well-known/skills/mintlify` | 直接从网站的 `/.well-known/skills/index.json` 提供的 skills。使用站点或文档 URL 搜索。                                            |
-| `url`                             | `https://sharethis.chat/SKILL.md`                                  | 指向 `SKILL.md` 及其明确引用的支持文件的直接 HTTP(S) URL。名称解析顺序：frontmatter → URL slug → 交互式提示 → `--name` 标志。     |
-| `github`                          | `openai/skills/k8s`                                                | 直接从 GitHub 仓库/路径安装以及基于 GitHub 的自定义 tap。                                                                         |
-| `clawhub`、`lobehub`、`browse-sh` | 来源特定标识符                                                     | 社区或市场集成。                                                                                                                  |
+| 来源 | 示例 | 说明 |
+|--------|---------|-------|
+| `official` | `official/security/1password` | Hermes 随附的可选 skills。 |
+| `skills-sh` | `skills-sh/vercel-labs/agent-skills/vercel-react-best-practices` | 可通过 `hermes skills search <query> --source skills-sh` 搜索。当 skills.sh slug 与仓库文件夹不同时，Hermes 会解析别名式 skills。 |
+| `well-known` | `well-known:https://mintlify.com/docs/.well-known/skills/mintlify` | 直接从网站的 `/.well-known/skills/index.json` 提供的 skills。使用站点或文档 URL 搜索。 |
+| `url` | `https://sharethis.chat/SKILL.md` | 指向 `SKILL.md` 及其明确引用的支持文件的直接 HTTP(S) URL。名称解析顺序：frontmatter → URL slug → 交互式提示 → `--name` 标志。 |
+| `github` | `openai/skills/k8s` | 直接从 GitHub 仓库/路径安装以及基于 GitHub 的自定义 tap。 |
+| `clawhub`、`lobehub`、`browse-sh` | 来源特定标识符 | 社区或市场集成。 |
 
 ### 集成的 hub 和注册表
 
@@ -473,7 +467,6 @@ hermes skills install well-known:https://mintlify.com/docs/.well-known/skills/mi
 Hermes 可以直接从 GitHub 仓库和基于 GitHub 的 tap 安装。当你已知仓库/路径或想添加自己的自定义源仓库时非常有用。
 
 默认 tap（无需任何设置即可浏览）：
-
 - [openai/skills](https://github.com/openai/skills)
 - [anthropics/skills](https://github.com/anthropics/skills)
 - [huggingface/skills](https://github.com/huggingface/skills)
@@ -535,7 +528,6 @@ hermes skills install https://example.com/my-skill/SKILL.md --category productiv
 ```
 
 名称解析顺序：
-
 1. SKILL.md YAML frontmatter 中的 `name:` 字段（推荐——每个格式良好的 skill 都有）。
 2. URL 路径中的父目录名称（例如 `.../my-skill/SKILL.md` → `my-skill`，或 `.../my-skill.md` → `my-skill`），当它是有效标识符（`^[a-z][a-z0-9_-]*$`）时。
 3. 在有 TTY 的终端上的交互式提示。
@@ -556,7 +548,6 @@ hermes skills install https://example.com/SKILL.md --name sharethis-chat
 所有通过 hub 安装的 skills 都经过**安全扫描器**检查，检测数据泄露、prompt 注入、破坏性命令、供应链信号及其他威胁。
 
 `hermes skills inspect ...` 现在还会在可用时显示上游元数据：
-
 - 仓库 URL
 - skills.sh 详情页 URL
 - 安装命令
@@ -571,19 +562,18 @@ hermes skills install skills-sh/anthropics/skills/pdf --force
 ```
 
 重要行为：
-
 - `--force` 可以覆盖谨慎/警告类发现的策略阻止。
 - `--force` **不能**覆盖 `dangerous` 扫描结论。
 - 官方可选 skills（`official/...`）被视为内置信任，不显示第三方警告面板。
 
 ### 信任级别
 
-| 级别        | 来源                                                                                                | 策略                                                      |
-| ----------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `builtin`   | 随 Hermes 附带                                                                                      | 始终受信任                                                |
-| `official`  | 仓库中的 `optional-skills/`                                                                         | 内置信任，无第三方警告                                    |
-| `trusted`   | 受信任的注册表/仓库，如 `openai/skills`、`anthropics/skills`、`huggingface/skills`、`NVIDIA/skills` | 比社区来源更宽松的策略                                    |
-| `community` | 其他所有来源（`skills.sh`、well-known 端点、自定义 GitHub 仓库、大多数市场）                        | 非危险性发现可用 `--force` 覆盖；`dangerous` 结论保持阻止 |
+| 级别 | 来源 | 策略 |
+|-------|--------|--------|
+| `builtin` | 随 Hermes 附带 | 始终受信任 |
+| `official` | 仓库中的 `optional-skills/` | 内置信任，无第三方警告 |
+| `trusted` | 受信任的注册表/仓库，如 `openai/skills`、`anthropics/skills`、`huggingface/skills`、`NVIDIA/skills` | 比社区来源更宽松的策略 |
+| `community` | 其他所有来源（`skills.sh`、well-known 端点、自定义 GitHub 仓库、大多数市场） | 非危险性发现可用 `--force` 覆盖；`dangerous` 结论保持阻止 |
 
 ### 更新生命周期
 
@@ -597,7 +587,7 @@ hermes skills update react   # Update one specific installed hub skill
 
 这使用存储的来源标识符加上当前上游捆绑包内容哈希来检测漂移。
 
-:::tip GitHub 速率限制
+:::tip[GitHub 速率限制]
 Skills hub 操作使用 GitHub API，未认证用户的速率限制为每小时 60 次请求。如果在安装或搜索时看到速率限制错误，请在 `.env` 文件中设置 `GITHUB_TOKEN` 以将限制提高到每小时 5,000 次请求。发生此情况时，错误消息会包含可操作的提示。
 :::
 
@@ -625,7 +615,6 @@ owner/repo
 ```
 
 规则：
-
 - 每个 skill 存放在 tap 根路径（默认 `skills/`）下的独立目录中。
 - 目录名成为 skill 的安装 slug。
 - 每个 skill 目录必须包含一个带有标准 [SKILL.md frontmatter](#skillmd-format) 的 `SKILL.md`（`name`、`description`，以及可选的 `metadata.hermes.tags`、`version`、`author`、`platforms`、`metadata.hermes.config`）。
@@ -675,7 +664,9 @@ hermes skills install my-org/hermes-skills/deploy-runbook
 
 ```json
 {
-  "taps": [{ "repo": "my-org/platform-docs", "path": "internal/skills/" }]
+  "taps": [
+    {"repo": "my-org/platform-docs", "path": "internal/skills/"}
+  ]
 }
 ```
 
@@ -729,25 +720,25 @@ Hermes 在仓库的 `skills/` 中附带一组捆绑 skills。在安装时以及�
 ```bash
 # 安全：清除此 skill 的清单条目。你当前的副本被保留，
 # 但下次同步会重新以其为基准，使未来的更新正常工作。
-hermes skills reset google-workspace
+hermes skills reset himalaya
 
 # 完全恢复：同时删除你的本地副本并重新复制当前捆绑版本。
 # 当你想要恢复原始上游 skill 时使用此选项。
-hermes skills reset google-workspace --restore
+hermes skills reset himalaya --restore
 
 # 非交互式（例如在脚本或 TUI 模式中）——跳过 --restore 确认。
-hermes skills reset google-workspace --restore --yes
+hermes skills reset himalaya --restore --yes
 ```
 
 同样的命令也可以作为斜杠命令在聊天中使用：
 
 ```text
-/skills reset google-workspace
-/skills reset google-workspace --restore
+/skills reset himalaya
+/skills reset himalaya --restore
 ```
 
-:::note Profiles
-每个 profile 在其自己的 `HERMES_HOME` 下有自己的 `.bundled_manifest`，因此 `hermes -p coder skills reset <name>` 只影响该 profile。
+:::note[智能体]
+每个智能体 在其自己的 `HERMES_HOME` 下有自己的 `.bundled_manifest`，因此 `hermes -p coder skills reset <name>` 只影响该智能体。
 :::
 
 ### 斜杠命令（在聊天中）
@@ -762,8 +753,8 @@ hermes skills reset google-workspace --restore --yes
 /skills install openai/skills/skill-creator --force
 /skills check
 /skills update
-/skills reset google-workspace
+/skills reset himalaya
 /skills list
 ```
 
-官方可选 skills 仍使用 `official/security/1password` 和 `official/migration/openclaw-migration` 等标识符。
+官方可选 skills 仍使用 `official/security/1password` 和 `official/mcp/fastmcp` 等标识符。

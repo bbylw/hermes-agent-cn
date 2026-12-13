@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Qmd"
 sidebar_label: "Qmd"
 description: "使用 qmd 在本地搜索个人知识库、笔记、文档和会议记录 — 一个集成 BM25、向量搜索和 LLM 重排序的混合检索引擎"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Qmd
 
@@ -12,15 +12,15 @@ description: "使用 qmd 在本地搜索个人知识库、笔记、文档和会�
 
 ## Skill 元数据
 
-|            |                                                                                                                                                                                                                                               |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 来源       | 可选 — 通过 `hermes skills install official/research/qmd` 安装                                                                                                                                                                                |
-| 路径       | `optional-skills/research/qmd`                                                                                                                                                                                                                |
-| 版本       | `1.0.0`                                                                                                                                                                                                                                       |
-| 作者       | Hermes Agent + Teknium                                                                                                                                                                                                                        |
-| 许可证     | MIT                                                                                                                                                                                                                                           |
-| 平台       | macos, linux                                                                                                                                                                                                                                  |
-| 标签       | `Search`, `Knowledge-Base`, `RAG`, `Notes`, `MCP`, `Local-AI`                                                                                                                                                                                 |
+| | |
+|---|---|
+| 来源 | 可选 — 通过 `hermes skills install official/research/qmd` 安装 |
+| 路径 | `optional-skills/research/qmd` |
+| 版本 | `1.0.0` |
+| 作者 | Hermes Agent + Teknium |
+| 许可证 | MIT |
+| 平台 | macos, linux |
+| 标签 | `Search`, `Knowledge-Base`, `RAG`, `Notes`, `MCP`, `Local-AI` |
 | 相关 skill | [`obsidian`](/user-guide/skills/bundled/note-taking/note-taking-obsidian), [`hermes-agent`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent), [`arxiv`](/user-guide/skills/bundled/research/research-arxiv) |
 
 ## 参考：完整 SKILL.md
@@ -80,11 +80,11 @@ bun install -g @tobilu/qmd
 
 首次运行会自动下载 3 个本地 GGUF 模型（共约 2GB）：
 
-| 模型                     | 用途                   | 大小   |
-| ------------------------ | ---------------------- | ------ |
+| 模型 | 用途 | 大小 |
+|-------|---------|------|
 | embeddinggemma-300M-Q8_0 | 向量 embedding（嵌入） | ~300MB |
-| qwen3-reranker-0.6b-q8_0 | 结果重排序             | ~640MB |
-| qmd-query-expansion-1.7B | 查询扩展               | ~1.1GB |
+| qwen3-reranker-0.6b-q8_0 | 结果重排序 | ~640MB |
+| qmd-query-expansion-1.7B | 查询扩展 | ~1.1GB |
 
 ### 验证安装
 
@@ -95,19 +95,19 @@ qmd status
 
 ## 快速参考
 
-| 命令                                   | 功能                                    | 速度                      |
-| -------------------------------------- | --------------------------------------- | ------------------------- |
-| `qmd search "query"`                   | BM25 关键词搜索（无需模型）             | ~0.2s                     |
-| `qmd vsearch "query"`                  | 语义向量搜索（1 个模型）                | ~3s                       |
-| `qmd query "query"`                    | 混合搜索 + 重排序（全部 3 个模型）      | 热启动 ~2-3s，冷启动 ~19s |
-| `qmd get <docid>`                      | 获取完整文档内容                        | 即时                      |
-| `qmd multi-get "glob"`                 | 批量获取文件                            | 即时                      |
-| `qmd collection add <path> --name <n>` | 将目录添加为集合                        | 即时                      |
-| `qmd context add <path> "description"` | 添加上下文元数据以提升检索效果          | 即时                      |
-| `qmd embed`                            | 生成/更新向量 embedding                 | 不定                      |
-| `qmd status`                           | 显示索引健康状态和集合信息              | 即时                      |
-| `qmd mcp`                              | 启动 MCP 服务器（stdio）                | 持久运行                  |
-| `qmd mcp --http --daemon`              | 启动 MCP 服务器（HTTP，模型保持热启动） | 持久运行                  |
+| 命令 | 功能 | 速度 |
+|---------|-------------|-------|
+| `qmd search "query"` | BM25 关键词搜索（无需模型） | ~0.2s |
+| `qmd vsearch "query"` | 语义向量搜索（1 个模型） | ~3s |
+| `qmd query "query"` | 混合搜索 + 重排序（全部 3 个模型） | 热启动 ~2-3s，冷启动 ~19s |
+| `qmd get <docid>` | 获取完整文档内容 | 即时 |
+| `qmd multi-get "glob"` | 批量获取文件 | 即时 |
+| `qmd collection add <path> --name <n>` | 将目录添加为集合 | 即时 |
+| `qmd context add <path> "description"` | 添加上下文元数据以提升检索效果 | 即时 |
+| `qmd embed` | 生成/更新向量 embedding | 不定 |
+| `qmd status` | 显示索引健康状态和集合信息 | 即时 |
+| `qmd mcp` | 启动 MCP 服务器（stdio） | 持久运行 |
+| `qmd mcp --http --daemon` | 启动 MCP 服务器（HTTP，模型保持热启动） | 持久运行 |
 
 ## 设置流程
 
@@ -198,11 +198,11 @@ qmd query $'expand: database migration plan\nlex: "schema change"'
 
 ### 查询语法（lex/BM25 模式）
 
-| 语法       | 效果     | 示例                      |
-| ---------- | -------- | ------------------------- |
-| `term`     | 前缀匹配 | `perf` 匹配 "performance" |
-| `"phrase"` | 精确短语 | `"rate limiter"`          |
-| `-term`    | 排除词语 | `performance -sports`     |
+| 语法 | 效果 | 示例 |
+|--------|--------|---------|
+| `term` | 前缀匹配 | `perf` 匹配 "performance" |
+| `"phrase"` | 精确短语 | `"rate limiter"` |
+| `-term` | 排除词语 | `performance -sports` |
 
 ### HyDE（假设文档 Embedding）
 
@@ -337,21 +337,21 @@ systemctl --user status qmd-daemon
 
 连接后，以下工具以 `mcp_qmd_*` 形式可用：
 
-| MCP 工具              | 对应命令      | 描述                   |
-| --------------------- | ------------- | ---------------------- |
-| `mcp_qmd_search`      | `qmd search`  | BM25 关键词搜索        |
-| `mcp_qmd_vsearch`     | `qmd vsearch` | 语义向量搜索           |
-| `mcp_qmd_deep_search` | `qmd query`   | 混合搜索 + 重排序      |
-| `mcp_qmd_get`         | `qmd get`     | 通过 ID 或路径获取文档 |
-| `mcp_qmd_status`      | `qmd status`  | 索引健康状态和统计信息 |
+| MCP 工具 | 对应命令 | 描述 |
+|----------|---------|-------------|
+| `mcp_qmd_search` | `qmd search` | BM25 关键词搜索 |
+| `mcp_qmd_vsearch` | `qmd vsearch` | 语义向量搜索 |
+| `mcp_qmd_deep_search` | `qmd query` | 混合搜索 + 重排序 |
+| `mcp_qmd_get` | `qmd get` | 通过 ID 或路径获取文档 |
+| `mcp_qmd_status` | `qmd status` | 索引健康状态和统计信息 |
 
 MCP 工具接受结构化 JSON 查询以支持多模式搜索：
 
 ```json
 {
   "searches": [
-    { "type": "lex", "query": "authentication middleware" },
-    { "type": "vec", "query": "how user login is verified" }
+    {"type": "lex", "query": "authentication middleware"},
+    {"type": "vec", "query": "how user login is verified"}
   ],
   "collections": ["project-docs"],
   "limit": 10
@@ -400,32 +400,25 @@ terminal(command="qmd status")
 ## 故障排查
 
 ### "首次运行时模型正在下载"
-
 正常现象 — qmd 首次使用时会自动下载约 2GB 的 GGUF 模型。
 这是一次性操作。
 
 ### 冷启动延迟（约 19s）
-
 模型未加载到内存时会出现此情况。解决方案：
-
 - 使用 HTTP daemon 模式（`qmd mcp --http --daemon`）保持热启动
 - 不需要模型时使用 `qmd search`（仅 BM25）
 - MCP stdio 模式在首次搜索时加载模型，会话期间保持热启动
 
 ### macOS："unable to load extension"
-
 安装 Homebrew SQLite：`brew install sqlite`
 然后确保其在系统 SQLite 之前出现在 PATH 中。
 
 ### "未找到集合"
-
 运行 `qmd collection add <path> --name <name>` 添加目录，
 然后运行 `qmd embed` 进行索引。
 
 ### Embedding 模型覆盖（CJK/多语言）
-
 为非英语内容设置 `QMD_EMBED_MODEL` 环境变量：
-
 ```bash
 export QMD_EMBED_MODEL="your-multilingual-model"
 ```

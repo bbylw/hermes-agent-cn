@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 11
 title: "Cron 内部机制"
 description: "Hermes 如何存储、调度、编辑、暂停、加载技能以及投递 cron 任务"
@@ -10,24 +10,24 @@ cron 子系统提供定时任务执行能力——从简单的单次延迟到带
 
 ## 关键文件
 
-| 文件                     | 用途                                         |
-| ------------------------ | -------------------------------------------- |
-| `cron/jobs.py`           | 任务模型、存储、对 `jobs.json` 的原子读写    |
-| `cron/scheduler.py`      | 调度器循环——到期任务检测、执行、重复计数跟踪 |
-| `tools/cronjob_tools.py` | 面向模型的 `cronjob` 工具注册与处理器        |
-| `gateway/run.py`         | Gateway 集成——在长运行循环中触发 cron tick   |
-| `hermes_cli/cron.py`     | CLI `hermes cron` 子命令                     |
+| 文件 | 用途 |
+|------|---------|
+| `cron/jobs.py` | 任务模型、存储、对 `jobs.json` 的原子读写 |
+| `cron/scheduler.py` | 调度器循环——到期任务检测、执行、重复计数跟踪 |
+| `tools/cronjob_tools.py` | 面向模型的 `cronjob` 工具注册与处理器 |
+| `gateway/run.py` | Gateway 集成——在长运行循环中触发 cron tick |
+| `hermes_cli/cron.py` | CLI `hermes cron` 子命令 |
 
 ## 调度模型
 
 支持四种调度格式：
 
-| 格式            | 示例                    | 行为                                              |
-| --------------- | ----------------------- | ------------------------------------------------- |
-| **相对延迟**    | `30m`、`2h`、`1d`       | 单次触发，在指定时长后执行                        |
-| **间隔**        | `every 2h`、`every 30m` | 周期触发，按固定间隔执行                          |
-| **Cron 表达式** | `0 9 * * *`             | 标准 5 字段 cron 语法（分钟、小时、日、月、星期） |
-| **ISO 时间戳**  | `2025-01-15T09:00:00`   | 单次触发，在精确时间点执行                        |
+| 格式 | 示例 | 行为 |
+|--------|---------|----------|
+| **相对延迟** | `30m`、`2h`、`1d` | 单次触发，在指定时长后执行 |
+| **间隔** | `every 2h`、`every 30m` | 周期触发，按固定间隔执行 |
+| **Cron 表达式** | `0 9 * * *` | 标准 5 字段 cron 语法（分钟、小时、日、月、星期） |
+| **ISO 时间戳** | `2025-01-15T09:00:00` | 单次触发，在精确时间点执行 |
 
 面向模型的接口是单个 `cronjob` 工具，支持以下操作：`create`、`list`、`update`、`pause`、`resume`、`run`、`remove`。
 
@@ -65,12 +65,12 @@ cron 子系统提供定时任务执行能力——从简单的单次延迟到带
 
 ### 任务生命周期状态
 
-| 状态        | 含义                             |
-| ----------- | -------------------------------- |
-| `scheduled` | 活跃，将在下次计划时间触发       |
-| `paused`    | 已暂停——恢复前不会触发           |
+| 状态 | 含义 |
+|-------|---------|
+| `scheduled` | 活跃，将在下次计划时间触发 |
+| `paused` | 已暂停——恢复前不会触发 |
 | `completed` | 重复次数已耗尽，或单次任务已执行 |
-| `running`   | 正在执行（瞬态状态）             |
+| `running` | 正在执行（瞬态状态） |
 
 ### 向后兼容性
 
@@ -165,26 +165,26 @@ Cron 任务结果可投递到任何受支持的平台。
 
 大多数平台还支持以第三段指定可选的话题/线程：`platform:<chat_id>:<thread_id>`。
 
-| 目标           | 语法                                                                                      | 示例                                  |
-| -------------- | ----------------------------------------------------------------------------------------- | ------------------------------------- |
-| 来源聊天       | `origin`                                                                                  | 投递到创建该任务的聊天                |
-| 本地文件       | `local`                                                                                   | 保存到 `~/.hermes/cron/output/`       |
-| Telegram       | `telegram`、`telegram:<chat_id>`、`telegram:<chat_id>:<thread_id>`、`telegram:@username`  | `telegram:-1001234567890:17585`       |
-| Discord        | `discord`、`discord:#channel`、`discord:<channel_id>`、`discord:<channel_id>:<thread_id>` | `discord:#engineering`                |
-| Slack          | `slack`、`slack:#channel`、`slack:<channel_id>`、`slack:<channel_id>:<thread_ts>`         | `slack:#engineering`                  |
-| Matrix         | `matrix`、`matrix:<!room_id:server>`、`matrix:<@user:server>`                             | `matrix:!abc123:example.org`          |
-| Feishu         | `feishu`、`feishu:<chat_id>`、`feishu:<chat_id>:<thread_id>`                              | `feishu:oc_abc123def`                 |
-| WhatsApp       | `whatsapp`、`whatsapp:<jid>`、`whatsapp:+<E.164>`                                         | `whatsapp:123456@g.us`                |
-| Signal         | `signal`、`signal:group:<id>`、`signal:+<E.164>`                                          | `signal:group:aBcD==`                 |
-| SMS            | `sms`、`sms:+<E.164>`                                                                     | `sms:+<E.164 号码>`                   |
-| Email          | `email`、`email:<address>`                                                                | `email:alerts@example.com`            |
-| Weixin         | `weixin`、`weixin:<wxid>`                                                                 | `weixin:wxid_abc123`                  |
-| Mattermost     | `mattermost` 或 `mattermost:<channel_id>`                                                 | 裸名投递到 Mattermost 主频道          |
-| Home Assistant | `homeassistant` 或 `homeassistant:<conversation>`                                         | 裸名投递到 HA 对话                    |
-| DingTalk       | `dingtalk` 或 `dingtalk:<chat_id>`                                                        | 裸名投递到钉钉                        |
-| WeCom          | `wecom` 或 `wecom:<chat_id>`                                                              | 裸名投递到企业微信                    |
-| BlueBubbles    | `bluebubbles` 或 `bluebubbles:<chat_guid>`                                                | 裸名通过 BlueBubbles 投递到 iMessage  |
-| QQ Bot         | `qqbot` 或 `qqbot:<chat_id>`                                                              | 裸名通过官方 API v2 投递到 QQ（腾讯） |
+| 目标 | 语法 | 示例 |
+|--------|--------|---------|
+| 来源聊天 | `origin` | 投递到创建该任务的聊天 |
+| 本地文件 | `local` | 保存到 `~/.hermes/cron/output/` |
+| Telegram | `telegram`、`telegram:<chat_id>`、`telegram:<chat_id>:<thread_id>`、`telegram:@username` | `telegram:-1001234567890:17585` |
+| Discord | `discord`、`discord:#channel`、`discord:<channel_id>`、`discord:<channel_id>:<thread_id>` | `discord:#engineering` |
+| Slack | `slack`、`slack:#channel`、`slack:<channel_id>`、`slack:<channel_id>:<thread_ts>` | `slack:#engineering` |
+| Matrix | `matrix`、`matrix:<!room_id:server>`、`matrix:<@user:server>` | `matrix:!abc123:example.org` |
+| Feishu | `feishu`、`feishu:<chat_id>`、`feishu:<chat_id>:<thread_id>` | `feishu:oc_abc123def` |
+| WhatsApp | `whatsapp`、`whatsapp:<jid>`、`whatsapp:+<E.164>` | `whatsapp:123456@g.us` |
+| Signal | `signal`、`signal:group:<id>`、`signal:+<E.164>` | `signal:group:aBcD==` |
+| SMS | `sms`、`sms:+<E.164>` | `sms:+<E.164 号码>` |
+| Email | `email`、`email:<address>` | `email:alerts@example.com` |
+| Weixin | `weixin`、`weixin:<wxid>` | `weixin:wxid_abc123` |
+| Mattermost | `mattermost` 或 `mattermost:<channel_id>` | 裸名投递到 Mattermost 主频道 |
+| Home Assistant（插件） | `homeassistant` 或 `homeassistant:<notify target>` | 裸名投递到 `HASS_HOME_CHANNEL`；需要插件目录中的 `homeassistant` 插件 |
+| DingTalk | `dingtalk` 或 `dingtalk:<chat_id>` | 裸名投递到钉钉 |
+| WeCom | `wecom` 或 `wecom:<chat_id>` | 裸名投递到企业微信 |
+| BlueBubbles | `bluebubbles` 或 `bluebubbles:<chat_guid>` | 裸名通过 BlueBubbles 投递到 iMessage |
+| QQ Bot | `qqbot` 或 `qqbot:<chat_id>` | 裸名通过官方 API v2 投递到 QQ（腾讯） |
 
 第一组平台具有显式、经校验的目标语法——具名频道（`#channel`）、话题/线程、房间/用户 ID、群组 ID 或电话号码。其余平台接受通用的 `platform:<chat_id>` 形式（冒号后的值原样用作目标 ID）；裸平台名始终投递到主频道。
 
@@ -195,7 +195,6 @@ Cron 任务结果可投递到任何受支持的平台。
 ### 响应包装
 
 默认情况下（`cron.wrap_response: true`），cron 投递内容会被包装：
-
 - 头部标识 cron 任务名称和任务内容
 - 尾部说明 agent 无法在对话中看到已投递的消息
 
@@ -208,7 +207,6 @@ Cron 投递**不会**镜像到 gateway 会话的对话历史中。它们仅存�
 ## 递归防护
 
 Cron 运行的会话已禁用 `cronjob` 工具集。这可防止：
-
 - 定时任务创建新的 cron 任务
 - 可能导致 token 用量爆炸的递归调度
 - 在任务内部意外修改任务调度
@@ -233,6 +231,6 @@ hermes cron remove <job_id>         # 删除任务
 
 ## 相关文档
 
-- [Cron 功能指南](/user-guide/features/cron)
+- [Cron 功能指南](../user-guide/features/cron.md)
 - [Gateway 内部机制](./gateway-internals.md)
 - [Agent 循环内部机制](./agent-loop.md)

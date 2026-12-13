@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 9
 title: "Context Engine 插件"
 description: "如何构建替换内置 ContextCompressor 的 context engine 插件"
@@ -17,8 +17,8 @@ Agent 的上下文管理基于 `ContextEngine` ABC（`agent/context_engine.py`�
 ```yaml
 # config.yaml
 context:
-  engine: "compressor" # 默认内置
-  engine: "lcm" # 激活名为 "lcm" 的插件引擎
+  engine: "compressor"    # 默认内置
+  engine: "lcm"           # 激活名为 "lcm" 的插件引擎
 ```
 
 插件引擎**永远不会自动激活** — 用户必须显式将 `context.engine` 设置为插件名称。
@@ -86,16 +86,16 @@ compression_count: int = 0       # compress() 已运行的次数
 
 这些方法在 ABC 中有合理的默认实现，按需覆盖：
 
-| 方法                                       | 默认行为                   | 何时覆盖                                         |
-| ------------------------------------------ | -------------------------- | ------------------------------------------------ |
-| `on_session_start(session_id, **kwargs)`   | 空操作                     | 需要加载持久化状态（DAG、DB）时                  |
-| `on_session_end(session_id, messages)`     | 空操作                     | 需要刷新状态、关闭连接时                         |
-| `on_session_reset()`                       | 重置 token 计数器          | 有需要清除的会话级状态时                         |
-| `update_model(model, context_length, ...)` | 更新 context_length 和阈值 | 需要在切换模型时重新计算预算时                   |
-| `get_tool_schemas()`                       | 返回 `[]`                  | 引擎提供 agent 可调用的工具时（例如 `lcm_grep`） |
-| `handle_tool_call(name, args, **kwargs)`   | 返回错误 JSON              | 实现工具处理器时                                 |
-| `should_compress_preflight(messages)`      | 返回 `False`               | 可在 API 调用前进行低成本预估时                  |
-| `get_status()`                             | 标准 token/阈值字典        | 有自定义指标需要暴露时                           |
+| 方法 | 默认行为 | 何时覆盖 |
+|--------|---------|--------------|
+| `on_session_start(session_id, **kwargs)` | 空操作 | 需要加载持久化状态（DAG、DB）时 |
+| `on_session_end(session_id, messages)` | 空操作 | 需要刷新状态、关闭连接时 |
+| `on_session_reset()` | 重置 token 计数器 | 有需要清除的会话级状态时 |
+| `update_model(model, context_length, ...)` | 更新 context_length 和阈值 | 需要在切换模型时重新计算预算时 |
+| `get_tool_schemas()` | 返回 `[]` | 引擎提供 agent 可调用的工具时（例如 `lcm_grep`） |
+| `handle_tool_call(name, args, **kwargs)` | 返回错误 JSON | 实现工具处理器时 |
+| `should_compress_preflight(messages)` | 返回 `False` | 可在 API 调用前进行低成本预估时 |
+| `get_status()` | 标准 token/阈值字典 | 有自定义指标需要暴露时 |
 
 ## 引擎工具
 
@@ -161,7 +161,7 @@ def register(ctx):
 
 ```yaml
 context:
-  engine: "lcm" # 必须与引擎的 name 属性匹配
+  engine: "lcm"   # 必须与引擎的 name 属性匹配
 ```
 
 `compression` 配置块（`compression.threshold`、`compression.protect_last_n` 等）专属于内置的 `ContextCompressor`。如有需要，你的引擎应定义自己的配置格式，并在初始化期间从 `config.yaml` 读取。
@@ -188,6 +188,6 @@ def test_compress_returns_valid_messages():
 
 ## 另请参阅
 
-- [上下文压缩与缓存](/developer-guide/context-compression-and-caching) — 内置压缩器的工作原理
-- [Memory Provider 插件](/developer-guide/memory-provider-plugin) — 类似的单选插件系统（用于内存）
-- [插件](/user-guide/features/plugins) — 通用插件系统概述
+- [上下文压缩与缓存](./context-compression-and-caching.md) — 内置压缩器的工作原理
+- [Memory Provider 插件](./memory-provider-plugin.md) — 类似的单选插件系统（用于内存）
+- [插件](../user-guide/features/plugins.md) — 通用插件系统概述

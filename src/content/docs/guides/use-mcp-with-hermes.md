@@ -1,10 +1,13 @@
-﻿---
+---
 sidebar_position: 6
 title: "在 Hermes 中使用 MCP"
 description: "将 MCP 服务器连接到 Hermes Agent、过滤其工具并在实际工作流中安全使用的实践指南"
 ---
 
 # 在 Hermes 中使用 MCP
+
+本页的 Python 依赖命令使用 [PM 准备的源码环境](../reference/package-management.md#developer-workflow)。
+依赖变更后，请重新激活该 checkout 并重启 Hermes。
 
 本指南介绍如何在日常工作流中实际使用 Hermes Agent 的 MCP 功能。
 
@@ -13,14 +16,12 @@ description: "将 MCP 服务器连接到 Hermes Agent、过滤其工具并在实
 ## 何时应该使用 MCP？
 
 在以下情况下使用 MCP：
-
 - 工具已以 MCP 形式存在，且你不想构建原生 Hermes 工具
 - 你希望 Hermes 通过干净的 RPC 层操作本地或远程系统
 - 你需要细粒度的按服务器暴露控制
 - 你希望将 Hermes 连接到内部 API、数据库或公司系统，而无需修改 Hermes 核心
 
 在以下情况下不要使用 MCP：
-
 - 内置 Hermes 工具已能很好地完成该工作
 - 服务器暴露了大量危险工具，而你没有准备好对其进行过滤
 - 你只需要一个非常窄的集成，原生工具会更简单、更安全
@@ -39,13 +40,13 @@ description: "将 MCP 服务器连接到 Hermes Agent、过滤其工具并在实
 
 ## 第一步：安装 MCP 支持
 
-如果你使用标准安装脚本安装了 Hermes，MCP 支持已包含在内（安装程序会运行 `uv pip install -e ".[all]"`）。
+如果你使用标准安装脚本安装了 Hermes，MCP 支持已包含在内。PM 选择声明的 `all` extra。
 
 如果你在没有附加组件的情况下安装，需要单独添加 MCP：
 
 ```bash
 cd ~/.hermes/hermes-agent
-uv pip install -e ".[mcp]"
+python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 ```
 
 对于基于 npm 的服务器，请确保 Node.js 和 `npx` 可用。
@@ -83,7 +84,7 @@ Inspect this project and summarize the repo layout.
 
 - 配置后 Hermes 横幅/状态应显示 MCP 集成
 - 询问 Hermes 当前有哪些可用工具
-- 配置更改后使用 `/reload-mcp`
+- 配置更改后使用 `/reload mcp`
 - 如果服务器连接失败，检查日志
 
 一个实用的测试 prompt（提示词）：
@@ -111,7 +112,7 @@ mcp_servers:
 
 对于敏感系统，这通常是最佳默认设置。
 
-## WSL2：将 WSL 中的 Hermes 桥接到 Windows Chrome {#wsl2-bridge-hermes-in-wsl-to-windows-chrome}
+## WSL2：将 WSL 中的 Hermes 桥接到 Windows Chrome [#wsl2-bridge-hermes-in-wsl-to-windows-chrome]
 
 以下是适用场景的实际配置：
 
@@ -157,7 +158,7 @@ hermes mcp test chrome-devtools-win
 然后启动一个新的 Hermes 会话或运行：
 
 ```text
-/reload-mcp
+/reload mcp
 ```
 
 ### 典型 prompt
@@ -214,13 +215,11 @@ mcp_servers:
 Hermes 中 MCP 暴露的功能分为两类：
 
 1. 服务器原生 MCP 工具
-
 - 通过以下方式过滤：
   - `tools.include`
   - `tools.exclude`
 
 2. Hermes 添加的实用工具包装器
-
 - 通过以下方式过滤：
   - `tools.resources`
   - `tools.prompts`
@@ -228,17 +227,14 @@ Hermes 中 MCP 暴露的功能分为两类：
 ### 你可能看到的实用工具包装器
 
 Resources（资源）：
-
 - `list_resources`
 - `read_resource`
 
 Prompts（提示词）：
-
 - `list_prompts`
 - `get_prompt`
 
 这些包装器仅在以下情况下出现：
-
 - 你的配置允许它们，且
 - MCP 服务器会话实际支持这些能力
 
@@ -378,7 +374,7 @@ tools:
 然后重新加载：
 
 ```text
-/reload-mcp
+/reload mcp
 ```
 
 ### 阶段 3：添加具有不同策略的第二个服务器
@@ -413,7 +409,6 @@ Inspect the local project files, then create a GitHub issue summarizing the bug 
 ### 对危险系统优先使用白名单
 
 对于任何涉及财务、面向客户或具有破坏性的系统：
-
 - 使用 `tools.include`
 - 从尽可能小的集合开始
 
@@ -430,7 +425,6 @@ tools:
 ### 保持服务器范围狭窄
 
 示例：
-
 - 文件系统服务器根目录指向一个项目目录，而非整个主目录
 - git 服务器指向一个仓库
 - 内部 API 服务器默认以读取为主的工具暴露
@@ -438,11 +432,10 @@ tools:
 ### 配置更改后重新加载
 
 ```text
-/reload-mcp
+/reload mcp
 ```
 
 在更改以下内容后执行此操作：
-
 - include/exclude 列表
 - enabled 标志
 - resources/prompts 开关
@@ -453,7 +446,6 @@ tools:
 ### "服务器已连接，但我期望的工具不见了"
 
 可能原因：
-
 - 被 `tools.include` 过滤
 - 被 `tools.exclude` 排除
 - 实用工具包装器通过 `resources: false` 或 `prompts: false` 禁用
@@ -462,7 +454,6 @@ tools:
 ### "服务器已配置，但什么都没加载"
 
 检查：
-
 - 配置中是否遗留了 `enabled: false`
 - 命令/运行时是否存在（`npx`、`uvx` 等）
 - HTTP 端点是否可达
@@ -485,7 +476,6 @@ enabled: false
 ## 推荐的首批 MCP 配置
 
 适合大多数用户的首选服务器：
-
 - filesystem
 - git
 - GitHub
@@ -493,12 +483,11 @@ enabled: false
 - 一个范围窄的内部 API
 
 不适合作为首选的服务器：
-
 - 具有大量破坏性操作且未经过滤的大型业务系统
 - 任何你不够了解、无法加以约束的系统
 
 ## 相关文档
 
-- [MCP（模型上下文协议）](/user-guide/features/mcp)
-- [FAQ](/reference/faq)
-- [斜杠命令](/reference/slash-commands)
+- [MCP（模型上下文协议）](../user-guide/features/mcp.md)
+- [FAQ](../reference/faq.md)
+- [斜杠命令](../reference/slash-commands.md)

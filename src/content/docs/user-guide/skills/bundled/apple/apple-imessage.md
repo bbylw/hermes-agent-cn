@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Imessage — 通过 macOS 上的 imsg CLI 发送和接收 iMessages/SMS"
 sidebar_label: "Imessage"
 description: "通过 macOS 上的 imsg CLI 发送和接收 iMessages/SMS"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Imessage
 
@@ -12,15 +12,15 @@ description: "通过 macOS 上的 imsg CLI 发送和接收 iMessages/SMS"
 
 ## Skill 元数据
 
-|        |                                                  |
-| ------ | ------------------------------------------------ |
-| 来源   | 内置（默认安装）                                 |
-| 路径   | `skills/apple/imessage`                          |
-| 版本   | `1.0.0`                                          |
-| 作者   | Hermes Agent                                     |
-| 许可证 | MIT                                              |
-| 平台   | macos                                            |
-| 标签   | `iMessage`, `SMS`, `messaging`, `macOS`, `Apple` |
+| | |
+|---|---|
+| 来源 | 内置（默认安装） |
+| 路径 | `skills/apple/imessage` |
+| 版本 | `1.0.0` |
+| 作者 | Hermes Agent |
+| 许可证 | MIT |
+| 平台 | macos |
+| 标签 | `iMessage`, `SMS`, `messaging`, `macOS`, `Apple` |
 
 ## 参考：完整 SKILL.md
 

@@ -316,7 +316,7 @@ export default function DocsSidebar() {
       </div>
 
       <div className="docs-sidebar-foot">
-        <span className="docs-ver-tag">Hermes Agent v0.20.5</span>
+        <span className="docs-ver-tag">Hermes Agent v1.0.3</span>
         <span className="docs-license-tag">MIT 开源</span>
       </div>
     </nav>

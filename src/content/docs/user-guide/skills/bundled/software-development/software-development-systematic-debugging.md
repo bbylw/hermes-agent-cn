@@ -1,10 +1,10 @@
-﻿---
+---
 title: "系统化调试 — 4阶段根因调试：先理解缺陷再修复"
 sidebar_label: "系统化调试"
 description: "4阶段根因调试：先理解缺陷再修复"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # 系统化调试
 
@@ -12,16 +12,16 @@ description: "4阶段根因调试：先理解缺陷再修复"
 
 ## Skill 元数据
 
-|            |                                                                                                                                                                                                                                                                                                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 来源       | 内置（默认安装）                                                                                                                                                                                                                                                                                                                                                    |
-| 路径       | `skills/software-development/systematic-debugging`                                                                                                                                                                                                                                                                                                                  |
-| 版本       | `1.1.0`                                                                                                                                                                                                                                                                                                                                                             |
-| 作者       | Hermes Agent（改编自 obra/superpowers）                                                                                                                                                                                                                                                                                                                             |
-| 许可证     | MIT                                                                                                                                                                                                                                                                                                                                                                 |
-| 平台       | linux, macos, windows                                                                                                                                                                                                                                                                                                                                               |
-| 标签       | `debugging`, `troubleshooting`, `problem-solving`, `root-cause`, `investigation`                                                                                                                                                                                                                                                                                    |
-| 相关 skill | [`test-driven-development`](/user-guide/skills/bundled/software-development/software-development-test-driven-development), [`writing-plans`](/user-guide/skills/bundled/software-development/software-development-writing-plans), [`subagent-driven-development`](/user-guide/skills/bundled/software-development/software-development-subagent-driven-development) |
+| | |
+|---|---|
+| 来源 | 内置（默认安装） |
+| 路径 | `skills/software-development/systematic-debugging` |
+| 版本 | `1.1.0` |
+| 作者 | Hermes Agent（改编自 obra/superpowers） |
+| 许可证 | MIT |
+| 平台 | linux, macos, windows |
+| 标签 | `debugging`, `troubleshooting`, `problem-solving`, `root-cause`, `investigation` |
+| 相关 skill | [`test-driven-development`](/user-guide/skills/bundled/software-development/software-development-test-driven-development), [`subagent-driven-development`](/user-guide/skills/optional/software-development/software-development-subagent-driven-development) |
 
 ## 参考：完整 SKILL.md
 
@@ -50,7 +50,6 @@ description: "4阶段根因调试：先理解缺陷再修复"
 ## 适用场景
 
 适用于任何技术问题：
-
 - 测试失败
 - 生产环境缺陷
 - 非预期行为
@@ -59,7 +58,6 @@ description: "4阶段根因调试：先理解缺陷再修复"
 - 集成问题
 
 **尤其在以下情况下使用：**
-
 - 时间紧迫（紧急情况容易诱发猜测）
 - "只需一个快速修复"看似显而易见
 - 已经尝试了多次修复
@@ -67,7 +65,6 @@ description: "4阶段根因调试：先理解缺陷再修复"
 - 对问题尚未完全理解
 
 **以下情况不得跳过：**
-
 - 问题看似简单（简单的缺陷同样有根因）
 - 时间紧迫（仓促只会导致返工）
 - 有人要求立即修复（系统化比反复折腾更快）
@@ -134,7 +131,6 @@ git log -p --follow src/problematic_file.py | head -100
 **在提出修复方案之前，添加诊断埋点：**
 
 对每个组件边界：
-
 - 记录进入该组件的数据
 - 记录离开该组件的数据
 - 验证环境/配置的传播
@@ -281,13 +277,11 @@ pytest tests/ -q
 ### 5. 若 3 次以上修复均失败：质疑架构
 
 **表明存在架构问题的模式：**
-
 - 每次修复都在不同位置暴露出新的共享状态/耦合
 - 修复需要"大规模重构"才能实施
 - 每次修复都在其他地方产生新症状
 
 **停止并质疑根本问题：**
-
 - 此模式从根本上是否合理？
 - 我们是否"出于惯性而坚持"？
 - 应该重构架构，还是继续修复症状？
@@ -301,7 +295,6 @@ pytest tests/ -q
 ## 红色警报——停止并遵循流程
 
 如果你发现自己在想：
-
 - "先快速修复，之后再调查"
 - "试着改一下 X，看看是否有效"
 - "添加多处变更，运行测试"
@@ -320,25 +313,25 @@ pytest tests/ -q
 
 ## 常见借口
 
-| 借口                             | 现实                                            |
-| -------------------------------- | ----------------------------------------------- |
-| "问题很简单，不需要流程"         | 简单问题同样有根因。流程对简单缺陷而言很快。    |
-| "紧急情况，没时间走流程"         | 系统化调试比猜测式反复折腾更快。                |
-| "先试试这个，再调查"             | 第一次修复奠定了模式。从一开始就做对。          |
-| "确认修复有效后再写测试"         | 未经测试的修复无法持久。先写测试才能证明有效。  |
-| "同时做多处修复节省时间"         | 无法隔离有效的那个。会引入新缺陷。              |
-| "参考太长，我来调整模式"         | 理解不完整必然导致缺陷。完整阅读。              |
-| "我看到问题了，让我修复"         | 看到症状 ≠ 理解根因。                           |
+| 借口 | 现实 |
+|--------|---------|
+| "问题很简单，不需要流程" | 简单问题同样有根因。流程对简单缺陷而言很快。 |
+| "紧急情况，没时间走流程" | 系统化调试比猜测式反复折腾更快。 |
+| "先试试这个，再调查" | 第一次修复奠定了模式。从一开始就做对。 |
+| "确认修复有效后再写测试" | 未经测试的修复无法持久。先写测试才能证明有效。 |
+| "同时做多处修复节省时间" | 无法隔离有效的那个。会引入新缺陷。 |
+| "参考太长，我来调整模式" | 理解不完整必然导致缺陷。完整阅读。 |
+| "我看到问题了，让我修复" | 看到症状 ≠ 理解根因。 |
 | "再试一次修复"（2 次以上失败后） | 3 次以上失败 = 架构问题。质疑模式，不要再修复。 |
 
 ## 快速参考
 
-| 阶段        | 关键活动                                       | 成功标准                 |
-| ----------- | ---------------------------------------------- | ------------------------ |
-| **1. 根因** | 阅读错误、复现、检查变更、收集证据、追踪数据流 | 理解是什么以及为什么     |
-| **2. 模式** | 查找可用示例、对比、识别差异                   | 知道差异所在             |
-| **3. 假设** | 形成理论、最小化测试、每次一个变量             | 已确认或形成新假设       |
-| **4. 实施** | 创建回归测试、修复根因、验证                   | 缺陷已解决，所有测试通过 |
+| 阶段 | 关键活动 | 成功标准 |
+|-------|---------------|------------------|
+| **1. 根因** | 阅读错误、复现、检查变更、收集证据、追踪数据流 | 理解是什么以及为什么 |
+| **2. 模式** | 查找可用示例、对比、识别差异 | 知道差异所在 |
+| **3. 假设** | 形成理论、最小化测试、每次一个变量 | 已确认或形成新假设 |
+| **4. 实施** | 创建回归测试、修复根因、验证 | 缺陷已解决，所有测试通过 |
 
 ## Hermes Agent 集成
 
@@ -376,7 +369,6 @@ delegate_task(
 ### 与 test-driven-development 配合使用
 
 修复缺陷时：
-
 1. 编写能复现缺陷的测试（RED）
 2. 系统化调试以找到根因
 3. 修复根因（GREEN）
@@ -385,7 +377,6 @@ delegate_task(
 ## 实际影响
 
 来自调试会话的数据：
-
 - 系统化方法：15–30 分钟完成修复
 - 随机修复方法：2–3 小时反复折腾
 - 首次修复成功率：95% vs 40%

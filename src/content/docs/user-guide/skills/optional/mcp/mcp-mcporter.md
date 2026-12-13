@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Mcporter"
 sidebar_label: "Mcporter"
 description: "使用 mcporter CLI 列出、配置、认证并直接调用 MCP 服务器/工具（HTTP 或 stdio），包括临时服务器、配置编辑及 CLI/类型生成等功能。"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Mcporter
 
@@ -12,15 +12,15 @@ description: "使用 mcporter CLI 列出、配置、认证并直接调用 MCP �
 
 ## Skill 元数据
 
-|        |                                                                |
-| ------ | -------------------------------------------------------------- |
-| 来源   | 可选 — 通过 `hermes skills install official/mcp/mcporter` 安装 |
-| 路径   | `optional-skills/mcp/mcporter`                                 |
-| 版本   | `1.0.0`                                                        |
-| 作者   | community                                                      |
-| 许可证 | MIT                                                            |
-| 平台   | linux, macos, windows                                          |
-| 标签   | `MCP`, `Tools`, `API`, `Integrations`, `Interop`               |
+| | |
+|---|---|
+| 来源 | 可选 — 通过 `hermes skills install official/mcp/mcporter` 安装 |
+| 路径 | `optional-skills/mcp/mcporter` |
+| 版本 | `1.0.0` |
+| 作者 | community |
+| 许可证 | MIT |
+| 平台 | linux, macos, windows |
+| 标签 | `MCP`, `Tools`, `API`, `Integrations`, `Interop` |
 
 ## 参考：完整 SKILL.md
 
@@ -35,7 +35,6 @@ description: "使用 mcporter CLI 列出、配置、认证并直接调用 MCP �
 ## 前置条件
 
 需要 Node.js：
-
 ```bash
 # 无需安装（通过 npx 运行）
 npx mcporter list
@@ -110,7 +109,6 @@ mcporter config import <path>
 ## Daemon（守护进程）
 
 用于持久化服务器连接：
-
 ```bash
 mcporter daemon start
 mcporter daemon status

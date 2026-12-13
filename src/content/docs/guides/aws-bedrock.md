@@ -1,10 +1,13 @@
-﻿---
+---
 sidebar_position: 14
 title: "AWS Bedrock"
 description: "将 Hermes Agent 与 Amazon Bedrock 配合使用——原生 Converse API、IAM 身份验证、Guardrails 及跨区域推理"
 ---
 
 # AWS Bedrock
+
+本页的 Python 依赖命令使用 [PM 准备的源码环境](../reference/package-management.md#developer-workflow)。
+依赖变更后，请重新激活该 checkout 并重启 Hermes。
 
 Hermes Agent 通过 **Converse API** 原生支持 Amazon Bedrock——而非 OpenAI 兼容端点。这让你可以完整访问 Bedrock 生态系统：IAM 身份验证、Guardrails、跨区域推理配置文件以及所有基础模型。
 
@@ -15,12 +18,12 @@ Hermes Agent 通过 **Converse API** 原生支持 Amazon Bedrock——而非 Ope
   - `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` 环境变量
   - `AWS_PROFILE`（用于 SSO 或命名配置文件）
   - `aws configure`（用于本地开发）
-- **boto3** — 通过 `cd ~/.hermes/hermes-agent && uv pip install -e ".[bedrock]"` 安装
+- **boto3** — 通过 `cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['bedrock'], explicit=True)"` 安装
 - **IAM 权限** — 至少需要：
   - `bedrock:InvokeModel` 和 `bedrock:InvokeModelWithResponseStream`（用于推理）
   - `bedrock:ListFoundationModels` 和 `bedrock:ListInferenceProfiles`（用于模型发现）
 
-:::tip EC2 / ECS / Lambda
+:::tip[EC2 / ECS / Lambda]
 在 AWS 计算环境中，为实例附加带有 `AmazonBedrockFullAccess` 的 IAM 角色即可。无需 API 密钥，无需 `.env` 配置——Hermes 会自动检测实例角色。
 :::
 
@@ -28,7 +31,7 @@ Hermes Agent 通过 **Converse API** 原生支持 Amazon Bedrock——而非 Ope
 
 ```bash
 # 安装并启用 Bedrock 支持
-cd ~/.hermes/hermes-agent && uv pip install -e ".[bedrock]"
+cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['bedrock'], explicit=True)"
 
 # 选择 Bedrock 作为提供商
 hermes model
@@ -70,10 +73,10 @@ bedrock:
 bedrock:
   region: us-east-2
   guardrail:
-    guardrail_identifier: "abc123def456" # 来自 Bedrock 控制台
-    guardrail_version: "1" # 版本号或 "DRAFT"
-    stream_processing_mode: "async" # "sync" 或 "async"
-    trace: "disabled" # "enabled"、"disabled" 或 "enabled_full"
+    guardrail_identifier: "abc123def456"  # 来自 Bedrock 控制台
+    guardrail_version: "1"                # 版本号或 "DRAFT"
+    stream_processing_mode: "async"       # "sync" 或 "async"
+    trace: "disabled"                     # "enabled"、"disabled" 或 "enabled_full"
 ```
 
 ### 模型发现
@@ -84,25 +87,25 @@ Hermes 通过 Bedrock 控制平面自动发现可用模型。你可以自定义�
 bedrock:
   discovery:
     enabled: true
-    provider_filter: ["anthropic", "amazon"] # 仅显示这些提供商
-    refresh_interval: 3600 # 缓存 1 小时
+    provider_filter: ["anthropic", "amazon"]  # 仅显示这些提供商
+    refresh_interval: 3600                     # 缓存 1 小时
 ```
 
 ## 可用模型
 
 Bedrock 模型使用**推理配置文件 ID** 进行按需调用。`hermes model` 选择器会自动显示这些 ID，并将推荐模型置于顶部：
 
-| 模型              | ID                                            | 备注                       |
-| ----------------- | --------------------------------------------- | -------------------------- |
-| Claude Sonnet 4.6 | `us.anthropic.claude-sonnet-4-6`              | 推荐——速度与能力的最佳平衡 |
-| Claude Opus 4.6   | `us.anthropic.claude-opus-4-6-v1`             | 能力最强                   |
-| Claude Haiku 4.5  | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | 最快的 Claude              |
-| Amazon Nova Pro   | `us.amazon.nova-pro-v1:0`                     | Amazon 旗舰模型            |
-| Amazon Nova Micro | `us.amazon.nova-micro-v1:0`                   | 最快、最经济               |
-| DeepSeek V3.2     | `deepseek.v3.2`                               | 强大的开源模型             |
-| Llama 4 Scout 17B | `us.meta.llama4-scout-17b-instruct-v1:0`      | Meta 最新模型              |
+| 模型 | ID | 备注 |
+|-------|-----|-------|
+| Claude Sonnet 4.6 | `us.anthropic.claude-sonnet-4-6` | 推荐——速度与能力的最佳平衡 |
+| Claude Opus 4.6 | `us.anthropic.claude-opus-4-6-v1` | 能力最强 |
+| Claude Haiku 4.5 | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | 最快的 Claude |
+| Amazon Nova Pro | `us.amazon.nova-pro-v1:0` | Amazon 旗舰模型 |
+| Amazon Nova Micro | `us.amazon.nova-micro-v1:0` | 最快、最经济 |
+| DeepSeek V3.2 | `deepseek.v3.2` | 强大的开源模型 |
+| Llama 4 Scout 17B | `us.meta.llama4-scout-17b-instruct-v1:0` | Meta 最新模型 |
 
-:::info 跨区域推理
+:::info[跨区域推理]
 以 `us.` 为前缀的模型使用跨区域推理配置文件，可在多个 AWS 区域间提供更好的容量保障和自动故障转移。以 `global.` 为前缀的模型则在全球所有可用区域间路由。
 :::
 
@@ -123,7 +126,6 @@ hermes doctor
 ```
 
 诊断工具会检查：
-
 - AWS 凭证是否可用（环境变量、IAM 角色、SSO）
 - `boto3` 是否已安装
 - Bedrock API 是否可达（ListFoundationModels）
@@ -145,7 +147,6 @@ Gateway 读取 `config.yaml` 并使用相同的 Bedrock 提供商配置。
 ### "No API key found" / "No AWS credentials"
 
 Hermes 按以下顺序检查凭证：
-
 1. `AWS_BEARER_TOKEN_BEDROCK`
 2. `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY`
 3. `AWS_PROFILE`
@@ -158,7 +159,6 @@ Hermes 按以下顺序检查凭证：
 ### "Invocation of model ID ... with on-demand throughput isn't supported"
 
 请使用**推理配置文件 ID**（以 `us.` 或 `global.` 为前缀），而非裸基础模型 ID。例如：
-
 - ❌ `anthropic.claude-sonnet-4-6`
 - ✅ `us.anthropic.claude-sonnet-4-6`
 

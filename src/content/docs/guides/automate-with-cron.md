@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 11
 title: "用 Cron 自动化一切"
 description: "使用 Hermes cron 的真实自动化模式——监控、报告、数据管道与多技能工作流"
@@ -6,19 +6,18 @@ description: "使用 Hermes cron 的真实自动化模式——监控、报告�
 
 # 用 Cron 自动化一切
 
-[每日简报机器人教程](/guides/daily-briefing-bot)涵盖了基础内容。本指南更进一步——五种真实的自动化模式，可直接改造用于你自己的工作流。
+[每日简报机器人教程](./daily-briefing-bot.md)涵盖了基础内容。本指南更进一步——五种真实的自动化模式，可直接改造用于你自己的工作流。
 
-完整功能参考请见 [定时任务（Cron）](/user-guide/features/cron)。
+完整功能参考请见 [定时任务（Cron）](../user-guide/features/cron.md)。
 
-:::info 核心概念
+:::info[核心概念]
 Cron 任务在全新的 agent 会话中运行，不保留当前对话的任何记忆。Prompt（提示词）必须**完全自包含**——把 agent 需要知道的一切都写进去。
 :::
 
-:::tip 不需要 LLM？你有两种零 token 方案。
-
-- **循环看门狗**：脚本本身已能生成精确消息（内存告警、磁盘告警、心跳）时，使用 [纯脚本 cron 任务](/guides/cron-script-only)。相同的调度器，无需 LLM。你可以在对话中让 Hermes 帮你设置——`cronjob` 工具知道何时选择 `no_agent=True` 并为你编写脚本。
-- **已在运行的脚本发起的一次性通知**（CI 步骤、post-commit hook、部署脚本、外部调度的监控）：使用 [`hermes send`](/guides/pipe-script-output) 将 stdout 或文件直接推送到 Telegram / Discord / Slack 等，无需设置 cron 条目。
-  :::
+:::tip[不需要 LLM？你有两种零 token 方案。]
+- **循环看门狗**：脚本本身已能生成精确消息（内存告警、磁盘告警、心跳）时，使用 [纯脚本 cron 任务](./cron-script-only.md)。相同的调度器，无需 LLM。你可以在对话中让 Hermes 帮你设置——`cronjob` 工具知道何时选择 `no_agent=True` 并为你编写脚本。
+- **已在运行的脚本发起的一次性通知**（CI 步骤、post-commit hook、部署脚本、外部调度的监控）：使用 [`hermes send`](./pipe-script-output.md) 将 stdout 或文件直接推送到 Telegram / Discord / Slack 等，无需设置 cron 条目。
+:::
 
 ---
 
@@ -71,7 +70,7 @@ else:
 /cron add "every 1h" "If the script output says CHANGE DETECTED, summarize what changed on the page and why it might matter. If it says NO_CHANGE, respond with just [SILENT]." --script ~/.hermes/scripts/watch-site.py --name "Pricing monitor" --deliver telegram
 ```
 
-:::tip `[SILENT]` 技巧
+:::tip[`[SILENT]` 技巧]
 当 agent 的最终响应包含 `[SILENT]` 时，投递会被抑制。这意味着只有在真正发生变化时你才会收到通知——安静时段不会产生垃圾消息。
 :::
 
@@ -123,7 +122,7 @@ Filter to only items from the last 6 hours. If nothing new, respond with [SILENT
 Otherwise, provide a concise summary of the activity." --name "Repo watcher" --deliver discord
 ```
 
-:::warning 自包含的 Prompt
+:::warning[自包含的 Prompt]
 注意 prompt 中包含了精确的 `gh` 命令。cron agent 不记得之前的运行记录或你的偏好——把所有内容都明确写出来。
 :::
 
@@ -238,15 +237,15 @@ Skill 按顺序加载——先加载 `arxiv`（教 agent 如何搜索论文）�
 
 `--deliver` 标志控制结果发送到哪里：
 
-| 目标       | 示例                                      | 使用场景                 |
-| ---------- | ----------------------------------------- | ------------------------ |
-| `origin`   | `--deliver origin`                        | 创建该任务的对话（默认） |
-| `local`    | `--deliver local`                         | 仅保存到本地文件         |
-| `telegram` | `--deliver telegram`                      | 你的 Telegram 主频道     |
-| `discord`  | `--deliver discord`                       | 你的 Discord 主频道      |
-| `slack`    | `--deliver slack`                         | 你的 Slack 主频道        |
-| 指定对话   | `--deliver telegram:-1001234567890`       | 特定 Telegram 群组       |
-| 线程投递   | `--deliver telegram:-1001234567890:17585` | 特定 Telegram 话题线程   |
+| 目标 | 示例 | 使用场景 |
+|--------|---------|----------|
+| `origin` | `--deliver origin` | 创建该任务的对话（默认） |
+| `local` | `--deliver local` | 仅保存到本地文件 |
+| `telegram` | `--deliver telegram` | 你的 Telegram 主频道 |
+| `discord` | `--deliver discord` | 你的 Discord 主频道 |
+| `slack` | `--deliver slack` | 你的 Slack 主频道 |
+| 指定对话 | `--deliver telegram:-1001234567890` | 特定 Telegram 群组 |
+| 线程投递 | `--deliver telegram:-1001234567890:17585` | 特定 Telegram 话题线程 |
 
 ---
 
@@ -264,4 +263,4 @@ Skill 按顺序加载——先加载 `arxiv`（教 agent 如何搜索论文）�
 
 ---
 
-_完整的 cron 参考——所有参数、边界情况和内部机制——请见 [定时任务（Cron）](/user-guide/features/cron)。_
+*完整的 cron 参考——所有参数、边界情况和内部机制——请见 [定时任务（Cron）](../user-guide/features/cron.md)。*

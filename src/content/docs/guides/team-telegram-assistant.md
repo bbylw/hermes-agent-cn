@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 4
 title: "教程：团队 Telegram 助手"
 description: "逐步指南：为整个团队搭建一个 Telegram 机器人，用于代码帮助、研究、系统管理等"
@@ -24,7 +24,7 @@ description: "逐步指南：为整个团队搭建一个 Telegram 机器人，�
 
 开始前，请确保你已具备：
 
-- **已在服务器或 VPS 上安装 Hermes Agent**（不是你的笔记本——机器人需要持续运行）。如尚未安装，请参阅[安装指南](/getting-started/installation)。
+- **已在服务器或 VPS 上安装 Hermes Agent**（不是你的笔记本——机器人需要持续运行）。如尚未安装，请参阅[安装指南](../getting-started/installation.md)。
 - **一个 Telegram 账号**（机器人所有者）
 - **已配置 LLM 提供商**——至少在 `~/.hermes/.env` 中配置了 OpenAI、Anthropic 或其他受支持提供商的 API 密钥
 
@@ -45,22 +45,17 @@ description: "逐步指南：为整个团队搭建一个 Telegram 机器人，�
    - **用户名**——必须以 `bot` 结尾（例如 `myteam_hermes_bot`）
 
 3. **复制机器人 token**——BotFather 会回复类似内容：
-
    ```
    Use this token to access the HTTP API:
    7123456789:AAH1bGciOiJSUzI1NiIsInR5cCI6Ikp...
    ```
-
    保存此 token——下一步会用到。
 
 4. **设置描述**（可选，但推荐）：
-
    ```
    /setdescription
    ```
-
    选择你的机器人，然后输入类似内容：
-
    ```
    Team AI assistant powered by Hermes Agent. DM me for help with code, research, debugging, and more.
    ```
@@ -178,7 +173,7 @@ hermes gateway stop
 tail -f ~/.hermes/logs/gateway.log
 ```
 
-:::tip macOS PATH
+:::tip[macOS PATH]
 launchd plist 在安装时捕获你的 Shell PATH，以便 gateway 子进程能找到 Node.js 和 ffmpeg 等工具。如果之后安装了新工具，请重新运行 `hermes gateway install` 以更新 plist。
 :::
 
@@ -216,7 +211,6 @@ hermes gateway stop && hermes gateway start
 私信配对更灵活——无需提前收集用户 ID。工作流程如下：
 
 1. **队友私信机器人**——由于不在白名单中，机器人会回复一次性配对码：
-
    ```
    🔐 Pairing code: XKGH5N7P
    Send this code to the bot owner for approval.
@@ -225,7 +219,6 @@ hermes gateway stop && hermes gateway start
 2. **队友将配对码发给你**（通过任何渠道——Slack、邮件或当面）
 
 3. **你在服务器上审批**：
-
    ```bash
    hermes pairing approve telegram XKGH5N7P
    ```
@@ -282,15 +275,15 @@ TELEGRAM_HOME_CHANNEL_NAME="Team Updates"
 
 ```yaml
 display:
-  tool_progress: new # off | new | all | verbose
+  tool_progress: new    # off | new | all | verbose
 ```
 
-| 模式      | 显示内容                                     |
-| --------- | -------------------------------------------- |
-| `off`     | 仅显示干净的回复——无工具活动                 |
-| `new`     | 每次新工具调用的简短状态（推荐用于消息场景） |
-| `all`     | 每次工具调用及其详情                         |
-| `verbose` | 完整工具输出，包括命令结果                   |
+| 模式 | 显示内容 |
+|------|-------------|
+| `off` | 仅显示干净的回复——无工具活动 |
+| `new` | 每次新工具调用的简短状态（推荐用于消息场景） |
+| `all` | 每次工具调用及其详情 |
+| `verbose` | 完整工具输出，包括命令结果 |
 
 用户也可以在聊天中使用 `/verbose` 命令按会话更改此设置。
 
@@ -298,11 +291,10 @@ display:
 
 通过编辑 `~/.hermes/SOUL.md` 自定义机器人的沟通方式：
 
-完整指南请参阅[在 Hermes 中使用 SOUL.md](/guides/use-soul-with-hermes)。
+完整指南请参阅[在 Hermes 中使用 SOUL.md](./use-soul-with-hermes.md)。
 
 ```markdown
 # Soul
-
 You are a helpful team assistant. Be concise and technical.
 Use code blocks for any code. Skip pleasantries — the team
 values directness. When debugging, always ask for error logs
@@ -315,9 +307,7 @@ before guessing at solutions.
 
 ```markdown
 <!-- ~/.hermes/AGENTS.md -->
-
 # Team Context
-
 - We use Python 3.12 with FastAPI and SQLAlchemy
 - Frontend is React with TypeScript
 - CI/CD runs on GitHub Actions
@@ -424,13 +414,13 @@ hermes gateway stop && hermes gateway start
 
 ### 日志位置
 
-| 内容          | 位置                                                                                   |
-| ------------- | -------------------------------------------------------------------------------------- |
-| Gateway 日志  | `journalctl --user -u hermes-gateway`（Linux）或 `~/.hermes/logs/gateway.log`（macOS） |
-| Cron 任务输出 | `~/.hermes/cron/output/{job_id}/{timestamp}.md`                                        |
-| Cron 任务定义 | `~/.hermes/cron/jobs.json`                                                             |
-| 配对数据      | `~/.hermes/pairing/`                                                                   |
-| 会话历史      | `~/.hermes/sessions/`                                                                  |
+| 内容 | 位置 |
+|------|----------|
+| Gateway 日志 | `journalctl --user -u hermes-gateway`（Linux）或 `~/.hermes/logs/gateway.log`（macOS） |
+| Cron 任务输出 | `~/.hermes/cron/output/{job_id}/{timestamp}.md` |
+| Cron 任务定义 | `~/.hermes/cron/jobs.json` |
+| 配对数据 | `~/.hermes/pairing/` |
+| 会话历史 | `~/.hermes/sessions/` |
 
 ---
 
@@ -438,14 +428,14 @@ hermes gateway stop && hermes gateway start
 
 你已经拥有一个可用的团队 Telegram 助手。以下是一些后续步骤：
 
-- **[安全指南](/user-guide/security)**——深入了解授权、容器隔离和命令审批
-- **[消息 Gateway](/user-guide/messaging)**——gateway 架构、会话管理和聊天命令的完整参考
-- **[Telegram 设置](/user-guide/messaging/telegram)**——平台专属详情，包括语音消息和 TTS
-- **[定时任务](/user-guide/features/cron)**——高级 cron 调度，含投递选项和 cron 表达式
-- **[上下文文件](/user-guide/features/context-files)**——用于项目知识的 AGENTS.md、SOUL.md 和 .cursorrules
-- **[个性设置](/user-guide/features/personality)**——内置个性预设和自定义角色定义
-- **添加更多平台**——同一 gateway 可同时运行 [Discord](/user-guide/messaging/discord)、[Slack](/user-guide/messaging/slack) 和 [WhatsApp](/user-guide/messaging/whatsapp)
+- **[安全指南](../user-guide/security.md)**——深入了解授权、容器隔离和命令审批
+- **[消息 Gateway](../user-guide/messaging/index.md)**——gateway 架构、会话管理和聊天命令的完整参考
+- **[Telegram 设置](../user-guide/messaging/telegram.md)**——平台专属详情，包括语音消息和 TTS
+- **[定时任务](../user-guide/features/cron.md)**——高级 cron 调度，含投递选项和 cron 表达式
+- **[上下文文件](../user-guide/features/context-files.md)**——用于项目知识的 AGENTS.md、SOUL.md 和 .cursorrules
+- **[个性设置](../user-guide/features/personality.md)**——内置个性预设和自定义角色定义
+- **添加更多平台**——同一 gateway 可同时运行 [Discord](../user-guide/messaging/discord.md)、[Slack](../user-guide/messaging/slack.md) 和 [WhatsApp](../user-guide/messaging/whatsapp.md)
 
 ---
 
-_有问题或遇到问题？请在 GitHub 上提 issue——欢迎贡献。_
+*有问题或遇到问题？请在 GitHub 上提 issue——欢迎贡献。*

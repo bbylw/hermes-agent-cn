@@ -1,4 +1,4 @@
-﻿# ntfy
+# ntfy
 
 [ntfy](https://ntfy.sh/) 是一个简单的基于 HTTP 的发布-订阅通知服务。它可与 `ntfy.sh` 上的免费公共服务器或任何自托管实例配合使用，支持任何能发起 HTTP 请求的客户端——手机、浏览器、脚本、手表。
 
@@ -32,17 +32,17 @@ NTFY_ALLOWED_USERS=hermes-myname-2026
 NTFY_HOME_CHANNEL=hermes-myname-2026
 ```
 
-| 变量                     | 是否必填 | 说明                                                                 |
-| ------------------------ | -------- | -------------------------------------------------------------------- |
-| `NTFY_TOPIC`             | 是       | 要订阅的 topic（接收消息）                                           |
-| `NTFY_SERVER_URL`        | 可选     | 服务器 URL（默认：`https://ntfy.sh`）——指向自托管 ntfy 以保护隐私    |
-| `NTFY_TOKEN`             | 可选     | Bearer token（如 `tk_xyz`）或用于 Basic 认证的 `user:pass`           |
-| `NTFY_PUBLISH_TOPIC`     | 可选     | 用于发送回复的不同 topic（默认与 `NTFY_TOPIC` 相同）                 |
-| `NTFY_MARKDOWN`          | 可选     | 设为 `true` 以使用 `X-Markdown: true` 请求头发送回复                 |
-| `NTFY_ALLOWED_USERS`     | 推荐     | 允许的 topic 名称（逗号分隔，视为用户 ID；见下文）                   |
-| `NTFY_ALLOW_ALL_USERS`   | 可选     | 设为 `true` 以允许所有发布者——仅在具有读取 token 的私有 topic 下安全 |
-| `NTFY_HOME_CHANNEL`      | 可选     | cron 任务/通知投递的默认 topic                                       |
-| `NTFY_HOME_CHANNEL_NAME` | 可选     | 主渠道的可读标签                                                     |
+| 变量 | 是否必填 | 说明 |
+|---|---|---|
+| `NTFY_TOPIC` | 是 | 要订阅的 topic（接收消息） |
+| `NTFY_SERVER_URL` | 可选 | 服务器 URL（默认：`https://ntfy.sh`）——指向自托管 ntfy 以保护隐私 |
+| `NTFY_TOKEN` | 可选 | Bearer token（如 `tk_xyz`）或用于 Basic 认证的 `user:pass` |
+| `NTFY_PUBLISH_TOPIC` | 可选 | 用于发送回复的不同 topic（默认与 `NTFY_TOPIC` 相同） |
+| `NTFY_MARKDOWN` | 可选 | 设为 `true` 以使用 `X-Markdown: true` 请求头发送回复 |
+| `NTFY_ALLOWED_USERS` | 推荐 | 允许的 topic 名称（逗号分隔，视为用户 ID；见下文） |
+| `NTFY_ALLOW_ALL_USERS` | 可选 | 设为 `true` 以允许所有发布者——仅在具有读取 token 的私有 topic 下安全 |
+| `NTFY_HOME_CHANNEL` | 可选 | cron 任务/通知投递的默认 topic |
+| `NTFY_HOME_CHANNEL_NAME` | 可选 | 主渠道的可读标签 |
 
 ## 身份模型——部署前请阅读
 

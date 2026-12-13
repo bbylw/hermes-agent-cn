@@ -1,4 +1,4 @@
-﻿---
+---
 title: 视觉与图像粘贴
 description: 将剪贴板中的图像粘贴到 Hermes CLI，进行多模态视觉分析。
 sidebar_label: 视觉与图像粘贴
@@ -38,7 +38,6 @@ Hermes Agent 支持**多模态视觉**——你可以直接将剪贴板中的图
 ### Ctrl+V / Cmd+V
 
 Hermes 现在将粘贴处理为分层流程：
-
 - 优先进行普通文本粘贴
 - 若终端未能正常传递文本，则回退到原生剪贴板 / OSC52 文本
 - 当剪贴板或粘贴内容解析为图像或图像路径时，附加图像
@@ -61,16 +60,16 @@ Hermes 现在将粘贴处理为分层流程：
 
 ## 平台兼容性
 
-| 环境                                    | `/paste` | Cmd/Ctrl+V | `/terminal-setup` | 备注                                                        |
-| --------------------------------------- | :------: | :--------: | :---------------: | ----------------------------------------------------------- |
-| **macOS Terminal / iTerm2**             |    ✅    |     ✅     |        n/a        | 最佳体验——原生剪贴板 + 截图路径恢复                         |
-| **Apple Terminal**                      |    ✅    |     ✅     |        n/a        | 若 Cmd+←/→/⌫ 被重写，使用 Ctrl+A / Ctrl+E / Ctrl+U 备用方案 |
-| **Linux X11 桌面**                      |    ✅    |     ✅     |        n/a        | 需要 `xclip`（`apt install xclip`）                         |
-| **Linux Wayland 桌面**                  |    ✅    |     ✅     |        n/a        | 需要 `wl-paste`（`apt install wl-clipboard`）               |
-| **WSL2（Windows Terminal）**            |    ✅    |     ✅     |        n/a        | 使用 `powershell.exe`——无需额外安装                         |
-| **VS Code / Cursor / Windsurf（本地）** |    ✅    |     ✅     |        ✅         | 推荐，以获得更好的 Cmd+Enter / 撤销 / 重做一致性            |
-| **VS Code / Cursor / Windsurf（SSH）**  |   ❌²    |    ❌²     |        ❌³        | 请在本地机器上运行 `/terminal-setup`                        |
-| **SSH 终端（任意）**                    |   ❌²    |    ❌²     |        n/a        | 无法访问远程剪贴板                                          |
+| 环境 | `/paste` | Cmd/Ctrl+V | `/terminal-setup` | 备注 |
+|---|:---:|:---:|:---:|---|
+| **macOS Terminal / iTerm2** | ✅ | ✅ | n/a | 最佳体验——原生剪贴板 + 截图路径恢复 |
+| **Apple Terminal** | ✅ | ✅ | n/a | 若 Cmd+←/→/⌫ 被重写，使用 Ctrl+A / Ctrl+E / Ctrl+U 备用方案 |
+| **Linux X11 桌面** | ✅ | ✅ | n/a | 需要 `xclip`（`apt install xclip`） |
+| **Linux Wayland 桌面** | ✅ | ✅ | n/a | 需要 `wl-paste`（`apt install wl-clipboard`） |
+| **WSL2（Windows Terminal）** | ✅ | ✅ | n/a | 使用 `powershell.exe`——无需额外安装 |
+| **VS Code / Cursor / Windsurf（本地）** | ✅ | ✅ | ✅ | 推荐，以获得更好的 Cmd+Enter / 撤销 / 重做一致性 |
+| **VS Code / Cursor / Windsurf（SSH）** | ❌² | ❌² | ❌³ | 请在本地机器上运行 `/terminal-setup` |
+| **SSH 终端（任意）** | ❌² | ❌² | n/a | 无法访问远程剪贴板 |
 
 ² 参见下方 [SSH 与远程会话](#ssh--remote-sessions)
 ³ 该命令写入本地 IDE 快捷键绑定，不应从远程主机运行
@@ -115,13 +114,11 @@ sudo dnf install wl-clipboard
 sudo pacman -S wl-clipboard
 ```
 
-:::tip 如何检查是否在使用 Wayland
-
+:::tip[如何检查是否在使用 Wayland]
 ```bash
 echo $XDG_SESSION_TYPE
 # "wayland" = Wayland，"x11" = X11，"tty" = 无显示服务器
 ```
-
 :::
 
 ### WSL2
@@ -130,7 +127,7 @@ echo $XDG_SESSION_TYPE
 
 剪贴板数据通过 stdout 以 base64 编码的 PNG 格式传输，无需路径转换或临时文件。
 
-:::info WSLg 说明
+:::info[WSLg 说明]
 如果你使用的是 WSLg（带 GUI 支持的 WSL2），Hermes 会优先尝试 PowerShell 路径，然后回退到 `wl-paste`。WSLg 的剪贴板桥接仅支持 BMP 格式的图像——Hermes 会使用 Pillow（如已安装）或 ImageMagick 的 `convert` 命令自动将 BMP 转换为 PNG。
 :::
 
@@ -156,7 +153,7 @@ powershell.exe -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms;
 
 ### SSH 的变通方案
 
-1. **上传图像文件**——在本地保存图像，通过 `scp`、VSCode 文件浏览器（拖放）或任何文件传输方式上传到远程服务器，然后通过路径引用。_（计划在未来版本中提供 `/attach <filepath>` 命令。）_
+1. **上传图像文件**——在本地保存图像，通过 `scp`、VSCode 文件浏览器（拖放）或任何文件传输方式上传到远程服务器，然后通过路径引用。*（计划在未来版本中提供 `/attach <filepath>` 命令。）*
 
 2. **使用 URL**——如果图像可在线访问，直接在消息中粘贴 URL。Agent 可使用 `vision_analyze` 直接查看任意图像 URL。
 
@@ -197,17 +194,30 @@ powershell.exe -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms;
 
 当用户附加图像时——无论来自 CLI 剪贴板、gateway（Telegram/Discord 图片）还是其他入口——Hermes 会根据当前模型是否支持视觉进行路由：
 
-| 你的模型                                                                      | 图像处理方式                                                                 |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| **支持视觉的模型**（GPT-4V、Claude with vision、Gemini、Qwen-VL、MiMo-VL 等） | 使用上述提供商原生图像内容格式，以**真实像素**发送。无文本摘要层。           |
-| **纯文本模型**（DeepSeek V3、较小的开源模型、旧版纯对话端点）                 | 通过 `vision_analyze` 辅助工具路由——辅助视觉模型描述图像，文本描述注入对话。 |
+| 你的模型 | 图像处理方式 |
+|---|---|
+| **支持视觉的模型**（GPT-4V、Claude with vision、Gemini、Qwen-VL、MiMo-VL、DeepSeek Flash / V4.1-Flash 等） | 使用上述提供商原生图像内容格式，以**真实像素**发送。无文本摘要层。 |
+| **纯文本模型**（DeepSeek V4 Pro、DeepSeek V3、较小的开源模型、旧版纯对话端点） | 通过 `vision_analyze` 辅助工具路由——辅助视觉模型描述图像，文本描述注入对话。 |
 
 无需手动配置——Hermes 在提供商元数据中查找当前模型的能力并自动选择正确路径。实际效果：你可以在会话中途切换视觉模型与非视觉模型，图像处理"开箱即用"，无需更改工作流。纯文本模型会获得关于图像的连贯上下文，而不是一个会被拒绝的损坏多模态载荷。
 
-处理文本描述路径的辅助模型可在 `auxiliary.vision` 下配置——参见[辅助模型](/user-guide/configuration#auxiliary-models)。
+处理文本描述路径的辅助模型可在 `auxiliary.vision` 下配置——参见[辅助模型](../configuration.mdx#auxiliary-models)。
 
 ### `vision_analyze` 具有相同的双重行为
 
 `vision_analyze` 工具本身遵循相同的路由逻辑。当当前主模型支持视觉，**且**其提供商支持在工具结果中包含图像内容（目前为 Anthropic、OpenAI、Azure-OpenAI 和 Gemini 3.x 技术栈），`vision_analyze` 会跳过辅助描述器，直接将原始图像像素作为多模态工具结果信封返回。主模型在下一轮会原生看到图像——无辅助调用、无文本摘要信息损失、无额外延迟。
 
 对于纯文本主模型（或工具结果通道不支持图像的提供商），`vision_analyze` 回退到旧路径：请求已配置的辅助视觉模型描述图像，并以纯文本形式返回描述。无论哪种情况，调用工具的签名相同——工具在运行时根据当前模型决定采用哪条路径。
+
+### 原生嵌入伴随整个会话：`vision.embed_target_bytes` 与 `vision.max_calls_per_image`
+
+原生 `vision_analyze` 的结果会把图片烘焙进工具结果，而该结果会在本会话之后的每一次 API 调用中重复发送。`config.yaml` 中的两个键用于限制这笔反复产生的开销：
+
+```yaml
+vision:
+  embed_target_bytes: 262144   # 单次嵌入的字节预算；限制在 64 KiB..4 MiB（默认 256 KB）
+  max_calls_per_image: 3       # 未设置 = 委派子代理内为 3，主代理不限
+```
+
+- **`embed_target_bytes`** — 超过预算（或宽于 1568 px）的图片会被缩小为能放进预算的 JPEG。256 KB 足以让普通截图保持廉价，但密集的手机表格截图在这个大小下可能无法辨认；当模型不断称数字"无法读取"时，请调高该值（例如 `1048576`）。原生传递的浏览器截图使用同一预算。
+- **`max_calls_per_image`** — *同一张*图片（包括其区域裁剪；本地路径按解析后的路径比较）在一个会话中最多可被嵌入的次数。达到上限后，工具返回 `"vision_analyze refused: this image has already been loaded into context N time(s) …"` 而不是再次嵌入，让模型基于已看到的内容作答。未设置时只有 `delegate_task` 委派的子代理受限（上限 3）：它们无人值守，无法在循环中途从 CLI 被引导，曾有一次重复加载循环在五个文件上烧掉了 158 次调用。设置一个数字可限制所有会话，`0` 则表示完全不限。

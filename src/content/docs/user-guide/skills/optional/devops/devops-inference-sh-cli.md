@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Inference Sh Cli — 通过 inference 运行 150+ AI 应用"
 sidebar_label: "Inference Sh Cli"
 description: "通过 inference 运行 150+ AI 应用"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Inference Sh Cli
 
@@ -12,15 +12,15 @@ description: "通过 inference 运行 150+ AI 应用"
 
 ## Skill 元数据
 
-|        |                                                                                          |
-| ------ | ---------------------------------------------------------------------------------------- |
-| 来源   | 可选——使用 `hermes skills install official/devops/inference-sh-cli` 安装                 |
-| 路径   | `optional-skills/devops/inference-sh-cli`                                                |
-| 版本   | `1.0.0`                                                                                  |
-| 作者   | okaris                                                                                   |
-| 许可证 | MIT                                                                                      |
-| 平台   | linux, macos, windows                                                                    |
-| 标签   | `AI`, `image-generation`, `video`, `LLM`, `search`, `inference`, `FLUX`, `Veo`, `Claude` |
+| | |
+|---|---|
+| 来源 | 可选——使用 `hermes skills install official/devops/inference-sh-cli` 安装 |
+| 路径 | `optional-skills/devops/inference-sh-cli` |
+| 版本 | `1.0.0` |
+| 作者 | okaris |
+| 许可证 | MIT |
+| 平台 | linux, macos, windows |
+| 标签 | `AI`, `image-generation`, `video`, `LLM`, `search`, `inference`, `FLUX`, `Veo`, `Claude` |
 
 ## 参考：完整 SKILL.md
 

@@ -1,10 +1,13 @@
-﻿---
+---
 sidebar_position: 3
 title: "常见问题与故障排查"
 description: "Hermes Agent 常见问题解答及常见问题解决方案"
 ---
 
 # 常见问题与故障排查
+
+本页的 Python 依赖命令使用 [PM 准备的源码环境](./package-management.md#developer-workflow)。
+依赖变更后，请重新激活该 checkout 并重启 Hermes。
 
 针对最常见问题的快速解答与修复方法。
 
@@ -33,7 +36,7 @@ Hermes Agent 可与任何兼容 OpenAI 的 API 配合使用。支持的提供商
 **原生不支持。** Hermes Agent 需要类 Unix 环境。在 Windows 上，请安装 [WSL2](https://learn.microsoft.com/en-us/windows/wsl/install) 并在其中运行 Hermes。标准安装命令在 WSL2 中可完美运行：
 
 ```bash
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+curl -fsSL https://hermesagent.com/install.sh | bash
 ```
 
 ### 我在 WSL2 中运行 Hermes，如何控制 Windows 上的普通 Chrome？
@@ -52,21 +55,11 @@ curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
 参见：
 
 - [在 Hermes 中使用 MCP](../guides/use-mcp-with-hermes.md#wsl2-bridge-hermes-in-wsl-to-windows-chrome)
-- [浏览器自动化](../user-guide/features/browser.md#wsl2--windows-chrome-prefer-mcp-over-browser-connect)
+- [浏览器自动化](../user-guide/features/browser.md#wsl2--windows-chrome优先使用-mcp-而非-browser-connect)
 
-### 支持 Android / Termux 吗？
+### 支持 Android 吗？
 
-支持 — Hermes 现已为 Android 手机提供经过测试的 Termux 安装路径。
-
-快速安装：
-
-```bash
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
-```
-
-完整的手动步骤、支持的扩展及当前限制，请参阅 [Termux 指南](../getting-started/termux.md)。
-
-重要说明：完整的 `.[all]` 扩展目前在 Android 上不可用，因为 `voice` 扩展依赖 `faster-whisper` → `ctranslate2`，而 `ctranslate2` 未发布 Android wheel 包。请改用经过测试的 `.[termux]` 扩展。
+aarch64 设备可使用预发布的 Termux APT 软件包。请参阅 [Termux 指南](../getting-started/termux.md)了解签名仓库、安装步骤和限制。请使用 `pkg upgrade hermes-agent` 更新，不要使用 `hermes update` 或桌面和服务器的安装脚本。
 
 ### 我的数据会被发送到哪里？
 
@@ -96,14 +89,14 @@ model:
 
 Hermes 会将端点、提供商和 base URL 持久化到 `config.yaml`，重启后仍然有效。如果您的本地服务器只加载了一个模型，`/model custom` 会自动检测到它。您也可以在 config.yaml 中设置 `provider: custom` — 这是一个一等提供商，不是其他任何东西的别名。
 
-此方式适用于 Ollama、vLLM、llama.cpp server、SGLang、LocalAI 等。详情请参阅[配置指南](../user-guide/configuration.md)。
+此方式适用于 Ollama、vLLM、llama.cpp server、SGLang、LocalAI 等。详情请参阅[配置指南](../user-guide/configuration.mdx)。
 
-:::tip Ollama 用户
+:::tip[Ollama 用户]
 如果您在 Ollama 中设置了自定义 `num_ctx`（例如 `ollama run --num_ctx 16384`），请确保在 Hermes 中设置匹配的上下文长度 — Ollama 的 `/api/show` 报告的是模型的*最大*上下文，而非您配置的实际 `num_ctx`。
 :::
 
-:::tip 本地模型超时问题
-Hermes 会自动检测本地端点并放宽流式传输超时（读取超时从 120s 提升至 1800s，禁用停滞流检测）。如果在非常大的上下文下仍然超时，请在 `.env` 中设置 `HERMES_STREAM_READ_TIMEOUT=1800`。详情请参阅[本地 LLM 指南](../guides/local-llm-on-mac.md#timeouts)。
+:::tip[本地模型超时问题]
+Hermes 会自动检测本地端点并放宽流式传输超时（读取超时从 120s 提升至 1800s，禁用停滞流检测）。如果在非常大的上下文下仍然超时，请在 `.env` 中设置 `HERMES_STREAM_READ_TIMEOUT=1800`。详情请参阅[本地 LLM 指南](../guides/local-llm-on-mac.md#超时设置)。
 :::
 
 ### 费用是多少？
@@ -145,7 +138,6 @@ response = agent.chat("Explain quantum computing briefly")
 **原因：** Shell 未重新加载更新后的 PATH。
 
 **解决方案：**
-
 ```bash
 # 重新加载 shell 配置文件
 source ~/.bashrc    # bash
@@ -155,7 +147,6 @@ source ~/.zshrc     # zsh
 ```
 
 如果仍然无效，请验证安装位置：
-
 ```bash
 which hermes
 ls ~/.local/bin/hermes
@@ -165,21 +156,12 @@ ls ~/.local/bin/hermes
 安装程序会将 `~/.local/bin` 添加到您的 PATH。如果您使用非标准 shell 配置，请手动添加 `export PATH="$HOME/.local/bin:$PATH"`。
 :::
 
-#### Python 版本过旧
+#### Python 版本不受支持
 
-**原因：** Hermes 需要 Python 3.11 或更新版本。
-
-**解决方案：**
-
-```bash
-python3 --version   # 检查当前版本
-
-# 安装更新的 Python
-sudo apt install python3.12   # Ubuntu/Debian
-brew install python@3.12      # macOS
-```
-
-安装程序会自动处理此问题 — 如果在手动安装时看到此错误，请先升级 Python。
+Hermes 要求 Python 3.14（`>=3.14,<3.15`），不是任意更新版本。
+源码安装脚本和软件包会提供相应的运行时。
+手动开发环境请按照 [开发指南](../developer-guide/contributing.md)准备。
+不要在签名应用或容器内部替换 Python 来修复版本错误。
 
 #### 终端命令提示 `node: command not found`（或 `nvm`、`pyenv`、`asdf` 等）
 
@@ -190,9 +172,9 @@ brew install python@3.12      # macOS
 ```yaml
 terminal:
   shell_init_files:
-    - ~/.zshrc # zsh 用户：将 zsh 管理的 PATH 引入 bash 快照
-    - ~/.nvm/nvm.sh # 直接初始化 nvm（不依赖 shell 类型）
-    - /etc/profile.d/cargo.sh # 系统级 rc 文件
+    - ~/.zshrc                     # zsh 用户：将 zsh 管理的 PATH 引入 bash 快照
+    - ~/.nvm/nvm.sh                # 直接初始化 nvm（不依赖 shell 类型）
+    - /etc/profile.d/cargo.sh      # 系统级 rc 文件
   # 设置此列表后，默认的 ~/.bashrc 自动 source 不会被添加 —
   # 如需同时保留，请显式包含：
   #   - ~/.bashrc
@@ -213,7 +195,6 @@ terminal:
 **原因：** `uv` 包管理器未安装或不在 PATH 中。
 
 **解决方案：**
-
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
 source ~/.bashrc
@@ -224,13 +205,12 @@ source ~/.bashrc
 **原因：** 对安装目录的写入权限不足。
 
 **解决方案：**
-
 ```bash
 # 不要对安装程序使用 sudo — 它安装到 ~/.local/bin
 # 如果之前使用 sudo 安装，请先清理：
 sudo rm /usr/local/bin/hermes
 # 然后重新运行标准安装程序
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+curl -fsSL https://hermesagent.com/install.sh | bash
 ```
 
 ---
@@ -254,22 +234,20 @@ hermes model
 
 通过 `hermes model` 添加新提供商后，启动新的聊天会话 — `/model` 将显示所有已配置的提供商。
 
-:::tip 快速参考
-
-| 目标                     | 使用方式                          |
-| ------------------------ | --------------------------------- |
-| 添加新提供商             | `hermes model`（从终端）          |
-| 输入/更改 API key        | `hermes model`（从终端）          |
-| 会话中途切换模型         | `/model <name>`（会话内）         |
+:::tip[快速参考]
+| 目标 | 使用方式 |
+|-----------|-----|
+| 添加新提供商 | `hermes model`（从终端） |
+| 输入/更改 API key | `hermes model`（从终端） |
+| 会话中途切换模型 | `/model <name>`（会话内） |
 | 切换到其他已配置的提供商 | `/model provider:model`（会话内） |
-| :::                      |
+:::
 
 #### API key 不起作用
 
 **原因：** key 缺失、已过期、设置错误或属于错误的提供商。
 
 **解决方案：**
-
 ```bash
 # 检查您的配置
 hermes config show
@@ -290,7 +268,6 @@ hermes config set OPENROUTER_API_KEY sk-or-v1-xxxxxxxxxxxx
 **原因：** 模型标识符不正确，或该模型在您的提供商上不可用。
 
 **解决方案：**
-
 ```bash
 # 列出您的提供商可用的模型
 hermes model
@@ -307,7 +284,6 @@ hermes chat --model openrouter/meta-llama/llama-3.1-70b-instruct
 **原因：** 您已超出提供商的速率限制。
 
 **解决方案：** 稍等片刻后重试。对于持续使用，请考虑：
-
 - 升级您的提供商套餐
 - 切换到其他模型或提供商
 - 使用 `hermes chat --provider <alternative>` 路由到其他后端
@@ -317,7 +293,6 @@ hermes chat --model openrouter/meta-llama/llama-3.1-70b-instruct
 **原因：** 对话内容超出模型的上下文窗口，或 Hermes 检测到的模型上下文长度有误。
 
 **解决方案：**
-
 ```bash
 # 压缩当前会话
 /compress
@@ -339,7 +314,7 @@ hermes chat --model openrouter/google/gemini-3-flash-preview
 # 在 ~/.hermes/config.yaml 中
 model:
   default: your-model-name
-  context_length: 131072 # 您模型的实际上下文窗口
+  context_length: 131072  # 您模型的实际上下文窗口
 ```
 
 或对于自定义端点，按模型添加：
@@ -353,7 +328,7 @@ custom_providers:
         context_length: 32768
 ```
 
-有关自动检测的工作原理及所有覆盖选项，请参阅[上下文长度检测](../integrations/providers.md#context-length-detection)。
+有关自动检测的工作原理及所有覆盖选项，请参阅[上下文长度检测](../integrations/providers.md#上下文长度检测)。
 
 ---
 
@@ -364,7 +339,6 @@ custom_providers:
 **原因：** Hermes 检测到潜在的破坏性命令（例如 `rm -rf`、`DROP TABLE`）。这是一项安全功能。
 
 **解决方案：** 出现提示时，检查命令并输入 `y` 批准执行。您也可以：
-
 - 要求智能体使用更安全的替代方案
 - 在[安全文档](../user-guide/security.md)中查看完整的危险模式列表
 
@@ -377,7 +351,6 @@ custom_providers:
 **原因：** 消息网关在没有交互式终端的情况下运行，因此 `sudo` 无法提示输入密码。
 
 **解决方案：**
-
 - 在消息中避免使用 `sudo` — 请智能体寻找替代方案
 - 如果必须使用 `sudo`，在 `/etc/sudoers` 中为特定命令配置免密 sudo
 - 或切换到终端界面执行管理任务：`hermes chat`
@@ -387,7 +360,6 @@ custom_providers:
 **原因：** Docker 守护进程未运行，或用户缺少相应权限。
 
 **解决方案：**
-
 ```bash
 # 检查 Docker 是否在运行
 docker info
@@ -409,7 +381,6 @@ docker run hello-world
 **原因：** Bot 未运行、未授权，或您的用户不在白名单中。
 
 **解决方案：**
-
 ```bash
 # 检查网关是否在运行
 hermes gateway status
@@ -426,7 +397,6 @@ cat ~/.hermes/logs/gateway.log | tail -50
 **原因：** 网络问题、bot token 已过期，或平台 webhook 配置错误。
 
 **解决方案：**
-
 - 使用 `hermes gateway setup` 验证您的 bot token 是否有效
 - 检查网关日志：`cat ~/.hermes/logs/gateway.log | tail -50`
 - 对于基于 webhook 的平台（Slack、WhatsApp），确保您的服务器可公开访问
@@ -437,11 +407,11 @@ cat ~/.hermes/logs/gateway.log | tail -50
 
 **解决方案：**
 
-| 模式         | 工作方式                                 |
-| ------------ | ---------------------------------------- |
-| **白名单**   | 只有配置中列出的用户 ID 可以交互         |
+| 模式 | 工作方式 |
+|------|-------------|
+| **白名单** | 只有配置中列出的用户 ID 可以交互 |
 | **私信配对** | 第一个在私信中发消息的用户获得独占访问权 |
-| **开放**     | 任何人都可以交互（不建议用于生产环境）   |
+| **开放** | 任何人都可以交互（不建议用于生产环境） |
 
 在 `~/.hermes/config.yaml` 中您的网关设置下进行配置。请参阅[消息文档](../user-guide/messaging/index.md)。
 
@@ -450,10 +420,9 @@ cat ~/.hermes/logs/gateway.log | tail -50
 **原因：** 缺少依赖项、端口冲突或 token 配置错误。
 
 **解决方案：**
-
 ```bash
 # 安装核心消息网关依赖项
-cd ~/.hermes/hermes-agent && uv pip install -e ".[messaging]"  # Telegram、Discord、Slack 及共享网关依赖
+cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"  # Telegram、Discord、Slack 及共享网关依赖
 
 # 检查端口冲突
 lsof -i :8080
@@ -492,12 +461,11 @@ nohup hermes gateway run > ~/.hermes/logs/gateway.log 2>&1 &
 4. 重新打开 WSL 终端
 5. 验证：`systemctl is-system-running` 应显示 "running" 或 "degraded"
 
-:::tip Windows 开机自启
+:::tip[Windows 开机自启]
 如需可靠的自启动，使用 Windows 任务计划程序在登录时启动 WSL + 网关：
-
 1. 创建一个任务，运行 `wsl -d Ubuntu -- bash -lc 'hermes gateway run'`
 2. 设置在用户登录时触发
-   :::
+:::
 
 #### macOS：网关找不到 Node.js / ffmpeg / 其他工具
 
@@ -511,7 +479,6 @@ hermes gateway start      # 检测到更新的 plist 并重新加载
 ```
 
 您可以验证 plist 中的 PATH 是否正确：
-
 ```bash
 /usr/libexec/PlistBuddy -c "Print :EnvironmentVariables:PATH" \
   ~/Library/LaunchAgents/ai.hermes.gateway.plist
@@ -526,7 +493,6 @@ hermes gateway start      # 检测到更新的 plist 并重新加载
 **原因：** 模型较大、API 服务器距离较远，或系统 prompt（提示词）包含过多工具。
 
 **解决方案：**
-
 - 尝试更快/更小的模型：`hermes chat --model openrouter/meta-llama/llama-3.1-8b-instruct`
 - 减少激活的工具集：`hermes chat -t "terminal"`
 - 检查到提供商的网络延迟
@@ -537,7 +503,6 @@ hermes gateway start      # 检测到更新的 plist 并重新加载
 **原因：** 对话过长、系统 prompt 冗长，或大量工具调用积累了上下文。
 
 **解决方案：**
-
 ```bash
 # 压缩对话以减少 token
 /compress
@@ -555,7 +520,6 @@ hermes gateway start      # 检测到更新的 plist 并重新加载
 **原因：** 长时间对话积累了大量消息和工具输出，接近上下文限制。
 
 **解决方案：**
-
 ```bash
 # 压缩当前会话（保留关键上下文）
 /compress
@@ -576,10 +540,9 @@ hermes chat --continue
 **原因：** 找不到服务器二进制文件、命令路径错误或缺少运行时。
 
 **解决方案：**
-
 ```bash
 # 确保 MCP 依赖项已安装（标准安装中已包含）
-cd ~/.hermes/hermes-agent && uv pip install -e ".[mcp]"
+cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 
 # 对于基于 npm 的服务器，确保 Node.js 可用
 node --version
@@ -590,7 +553,6 @@ npx -y @modelcontextprotocol/server-filesystem /tmp
 ```
 
 验证您的 `~/.hermes/config.yaml` 中的 MCP 配置：
-
 ```yaml
 mcp_servers:
   filesystem:
@@ -603,12 +565,11 @@ mcp_servers:
 **原因：** 服务器已启动但工具发现失败、工具被配置过滤掉，或服务器不支持您期望的 MCP 能力。
 
 **解决方案：**
-
 - 检查网关/智能体日志中的 MCP 连接错误
 - 确保服务器响应 `tools/list` RPC 方法
 - 检查该服务器下的 `tools.include`、`tools.exclude`、`tools.resources`、`tools.prompts` 或 `enabled` 设置
 - 请注意，资源/prompt 工具仅在会话实际支持相应能力时才会注册
-- 更改配置后使用 `/reload-mcp`
+- 更改配置后使用 `/reload mcp`
 
 ```bash
 # 验证 MCP 服务器已配置
@@ -619,17 +580,15 @@ hermes chat
 ```
 
 另请参阅：
-
-- [MCP（模型上下文协议）](/user-guide/features/mcp)
-- [在 Hermes 中使用 MCP](/guides/use-mcp-with-hermes)
-- [MCP 配置参考](/reference/mcp-config-reference)
+- [MCP（模型上下文协议）](../user-guide/features/mcp.md)
+- [在 Hermes 中使用 MCP](../guides/use-mcp-with-hermes.md)
+- [MCP 配置参考](./mcp-config-reference.md)
 
 #### MCP 超时错误
 
 **原因：** MCP 服务器响应时间过长，或在执行过程中崩溃。
 
 **解决方案：**
-
 - 如果 MCP 服务器配置支持，增加超时时间
 - 检查 MCP 服务器进程是否仍在运行
 - 对于远程 HTTP MCP 服务器，检查网络连接
@@ -640,27 +599,27 @@ hermes chat
 
 ---
 
-## Profiles（配置文件）
+## 智能体 [#profiles配置文件]
 
-### Profiles 与直接设置 HERMES_HOME 有何不同？
+### 智能体与直接设置 HERMES_HOME 有何不同？ [#profiles-与直接设置-hermes_home-有何不同]
 
-Profiles 是构建在 `HERMES_HOME` 之上的托管层。您*可以*在每次命令前手动设置 `HERMES_HOME=/some/path`，但 profiles 会为您处理所有底层工作：创建目录结构、生成 shell 别名（`hermes-work`）、在 `~/.hermes/active_profile` 中跟踪活动 profile，以及自动跨所有 profiles 同步技能更新。它们还与 tab 补全集成，让您无需记忆路径。
+智能体是构建在 `HERMES_HOME` 之上的托管层。您*可以*在每次命令前手动设置 `HERMES_HOME=/some/path`，但智能体会为您处理所有底层工作：创建目录结构、生成 shell 别名（`hermes-work`）、在 `~/.hermes/active_profile` 中跟踪活动智能体，以及自动跨所有智能体同步技能更新。它们还与 tab 补全集成，让您无需记忆路径。
 
-### 两个 profiles 可以共享同一个 bot token 吗？
+### 两个智能体可以共享同一个 bot token 吗？ [#两个-profiles-可以共享同一个-bot-token-吗]
 
-不可以。每个消息平台（Telegram、Discord 等）都需要对 bot token 的独占访问权。如果两个 profiles 同时尝试使用同一个 token，第二个网关将无法连接。请为每个 profile 创建单独的 bot — 对于 Telegram，请与 [@BotFather](https://t.me/BotFather) 对话以创建额外的 bot。
+不可以。每个消息平台（Telegram、Discord 等）都需要对 bot token 的独占访问权。如果两个智能体同时尝试使用同一个 token，第二个网关将无法连接。请为每个智能体创建单独的 bot — 对于 Telegram，请与 [@BotFather](https://t.me/BotFather) 对话以创建额外的 bot。
 
-### Profiles 共享记忆或会话吗？
+### 智能体共享记忆或会话吗？ [#profiles-共享记忆或会话吗]
 
-不共享。每个 profile 都有自己独立的记忆存储、会话数据库和技能目录，完全隔离。如果您想用现有的记忆和会话创建新 profile，请使用 `hermes profile create newname --clone-all` 从当前 profile 复制所有内容，或添加 `--clone-from <profile>` 从指定源 profile 复制。
+不共享。每个智能体都有自己独立的记忆存储、会话数据库和技能目录，完全隔离。如果您想用现有的记忆和会话创建新智能体，请使用 `hermes profile create newname --clone-all` 从当前智能体复制所有内容，或添加 `--clone-from <profile>` 从指定源智能体复制。
 
 ### 运行 `hermes update` 时会发生什么？
 
-`hermes update` 拉取最新代码并重新安装依赖项**一次**（不是每个 profile 各一次）。然后自动将更新的技能同步到所有 profiles。您只需运行一次 `hermes update` — 它覆盖机器上的每个 profile。
+`hermes update` 拉取最新代码并重新安装依赖项**一次**（不是每个智能体各一次）。然后自动将更新的技能同步到所有智能体。您只需运行一次 `hermes update` — 它覆盖机器上的每个智能体。
 
-### 可以运行多少个 profiles？
+### 可以运行多少个智能体？ [#可以运行多少个-profiles]
 
-没有硬性限制。每个 profile 只是 `~/.hermes/profiles/` 下的一个目录。实际限制取决于您的磁盘空间以及系统能处理多少个并发网关（每个网关是一个轻量级 Python 进程）。运行数十个 profiles 完全没问题；每个空闲的 profile 不占用任何资源。
+没有硬性限制。每个智能体只是 `~/.hermes/profiles/` 下的一个目录。实际限制取决于您的磁盘空间以及系统能处理多少个并发网关（每个网关是一个轻量级 Python 进程）。运行数十个智能体完全没问题；每个空闲的智能体不占用任何资源。
 
 ---
 
@@ -674,13 +633,13 @@ Profiles 是构建在 `HERMES_HOME` 之上的托管层。您*可以*在每次命
 
 ```yaml
 delegation:
-  model: "google/gemini-3-flash-preview" # 子智能体使用此模型
-  provider: "openrouter" # 子智能体的提供商
+  model: "google/gemini-3-flash-preview"   # 子智能体使用此模型
+  provider: "openrouter"                    # 子智能体的提供商
 ```
 
 现在当您告诉 Hermes "帮我写一个关于 X 的 Twitter 帖子"并生成 `delegate_task` 子智能体时，该子智能体将在 Gemini 上运行，而非您的主模型。您的主对话仍在 GPT-5.4 上进行。
 
-您也可以在 prompt 中明确指定：_"委托一个任务来撰写关于我们产品发布的社交媒体帖子。让你的子智能体负责实际写作。"_ 智能体将使用 `delegate_task`，它会自动读取委托配置。
+您也可以在 prompt 中明确指定：*"委托一个任务来撰写关于我们产品发布的社交媒体帖子。让你的子智能体负责实际写作。"* 智能体将使用 `delegate_task`，它会自动读取委托配置。
 
 如需一次性切换模型而不使用委托，请在 CLI 中使用 `/model`：
 
@@ -696,19 +655,19 @@ delegation:
 
 **场景：** 在 OpenClaw 中，您可以将多个独立智能体绑定到特定的 WhatsApp 聊天 — 一个用于家庭购物清单群组，另一个用于您的私聊。Hermes 能做到吗？
 
-**当前限制：** Hermes 的每个 profile 都需要自己的 WhatsApp 号码/会话。您无法将多个 profiles 绑定到同一个 WhatsApp 号码上的不同聊天 — WhatsApp bridge（Baileys）每个号码使用一个已认证的会话。
+**当前限制：** Hermes 的每个智能体都需要自己的 WhatsApp 号码/会话。您无法将多个智能体绑定到同一个 WhatsApp 号码上的不同聊天 — WhatsApp bridge（Baileys）每个号码使用一个已认证的会话。
 
 **变通方案：**
 
-1. **使用单个 profile 配合人格切换。** 创建不同的 `AGENTS.md` 上下文文件或使用 `/personality` 命令按聊天更改行为。智能体能感知当前所在的聊天并进行适应。
+1. **使用单个智能体配合人格切换。** 创建不同的 `AGENTS.md` 上下文文件或使用 `/personality` 命令按聊天更改行为。智能体能感知当前所在的聊天并进行适应。
 
 2. **使用 cron 作业处理专项任务。** 对于购物清单跟踪器，设置一个监控特定聊天并管理清单的 cron 作业 — 无需单独的智能体。
 
-3. **使用独立号码。** 如果您需要真正独立的智能体，将每个 profile 与其自己的 WhatsApp 号码配对。Google Voice 等服务提供的虚拟号码可用于此目的。
+3. **使用独立号码。** 如果您需要真正独立的智能体，将每个智能体与其自己的 WhatsApp 号码配对。Google Voice 等服务提供的虚拟号码可用于此目的。
 
-4. **改用 Telegram 或 Discord。** 这些平台更自然地支持按聊天绑定 — 每个 Telegram 群组或 Discord 频道获得自己的会话，您可以在同一账户上运行多个 bot token（每个 profile 一个）。
+4. **改用 Telegram 或 Discord。** 这些平台更自然地支持按聊天绑定 — 每个 Telegram 群组或 Discord 频道获得自己的会话，您可以在同一账户上运行多个 bot token（每个智能体一个）。
 
-详情请参阅 [Profiles](../user-guide/profiles.md) 和 [WhatsApp 设置](../user-guide/messaging/whatsapp.md)。
+详情请参阅 [智能体](../user-guide/profiles.md) 和 [WhatsApp 设置](../user-guide/messaging/whatsapp.md)。
 
 ### 控制 Telegram 中显示的内容（隐藏日志和推理过程）
 
@@ -718,7 +677,7 @@ delegation:
 
 ```yaml
 display:
-  tool_progress: "off" # 选项：off、new、all、verbose
+  tool_progress: "off"   # 选项：off、new、all、verbose
 ```
 
 - **`off`** — 仅显示最终响应。无工具调用、无推理过程、无日志。
@@ -732,7 +691,7 @@ display:
 
 ```yaml
 display:
-  tool_progress_command: true # 在网关中启用 /verbose
+  tool_progress_command: true   # 在网关中启用 /verbose
 ```
 
 ### 在 Telegram 上管理技能（slash 命令限制）
@@ -743,9 +702,9 @@ display:
 
 ```yaml
 skills:
-  disabled: [] # 全局禁用的技能
+  disabled: []                    # 全局禁用的技能
   platform_disabled:
-    telegram: [skill-a, skill-b] # 仅在 telegram 上禁用
+    telegram: [skill-a, skill-b]  # 仅在 telegram 上禁用
 ```
 
 更改后，**重启网关**（`hermes gateway restart` 或终止并重新启动）。Telegram bot 命令菜单在启动时重建。
@@ -775,21 +734,19 @@ skills:
 **解决方案：**
 
 1. 在新机器上安装 Hermes Agent：
-
    ```bash
-   curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+   curl -fsSL https://hermesagent.com/install.sh | bash
    ```
 
 2. 在**源机器**上创建完整备份：
-
    ```bash
    hermes backup
    ```
-
-   这会将您整个 `~/.hermes/` 目录（配置、API key、记忆、技能、会话和 profiles）打包为 zip 文件，保存到主目录 `~/hermes-backup-<timestamp>.zip`。
+   归档保存到 `~/hermes-backup-<timestamp>.zip`。
+   完整备份涵盖 Hermes 数据根目录中的配置、凭据、记忆、技能、会话和智能体。
+   它不是应用程序或运行时的完整镜像。
 
 3. 将 zip 文件复制到新机器并导入：
-
    ```bash
    # 在源机器上
    scp ~/hermes-backup-<timestamp>.zip newmachine:~/
@@ -800,9 +757,9 @@ skills:
 
 4. 在新机器上运行 `hermes setup` 以验证 API key 和提供商配置是否正常工作。
 
-### 将单个 profile 迁移到另一台机器
+### 将单个智能体迁移到另一台机器 [#将单个-profile-迁移到另一台机器]
 
-**场景：** 您想迁移或共享某个特定 profile，而非整个安装。
+**场景：** 您想迁移或共享某个特定智能体，而非整个安装。
 
 ```bash
 # 在源机器上
@@ -812,20 +769,34 @@ hermes profile export work ./work-backup.tar.gz
 hermes profile import ./work-backup.tar.gz work
 ```
 
-导入的 profile 将包含导出时的所有配置、记忆、会话和技能。如果新机器的设置不同，您可能需要更新路径或重新向提供商进行身份验证。
+导入的智能体将包含导出时的所有配置、记忆、会话和技能。如果新机器的设置不同，您可能需要更新路径或重新向提供商进行身份验证。
 
-### `hermes backup` 与 `hermes profile export` 的对比
+### `hermes backup` 与 `hermes profile export` 的对比 [#hermes-backup-vs-hermes-profile-export]
 
-| 功能         | `hermes backup`                        | `hermes profile export`                 |
-| :----------- | :------------------------------------- | :-------------------------------------- |
-| **使用场景** | **整机迁移**                           | **移植/共享特定 profile**               |
-| **范围**     | 全局（整个 `~/.hermes` 目录）          | 局部（单个 profile 目录）               |
-| **包含内容** | 所有 profiles、全局配置、API key、会话 | 单个 profile：SOUL.md、记忆、会话、技能 |
-| **凭据**     | **包含**（`.env` 和 `auth.json`）      | **排除**（为安全共享而剥离）            |
-| **格式**     | `.zip`                                 | `.tar.gz`                               |
+| 功能 | `hermes backup` | `hermes profile export` |
+| :--- | :--- | :--- |
+| **使用场景** | **整机迁移** | **移植/共享特定智能体** |
+| **范围** | Hermes 数据根目录，下列排除项除外 | 单个智能体目录 |
+| **包含内容** | 所有智能体、全局配置、API key、会话 | 单个智能体：SOUL.md、记忆、会话、技能 |
+| **凭据** | **包含**（`.env` 和 `auth.json`） | **排除**（为安全共享而剥离） |
+| **格式** | `.zip` | `.tar.gz` |
+
+完整备份不包含以下内容：
+
+- 源代码仓库、依赖环境，以及下载的工具、模型和运行时。
+- 构建缓存、checkpoints、旧备份和快速快照。
+- 浏览器配置目录，包括真实浏览器凭据的副本。
+- 字节码、SQLite 辅助文件，以及 `gateway.pid`、`cron.pid` 和 `.backup.lock`。
+
+`hermes backup --quick` 只保存指定的状态文件，不生成完整归档。
+迁移机器前，它不能替代完整备份。
+
+完整备份会报告复制失败的文件。因此，即使归档已生成，也可能缺少部分数据。
+删除源安装前，请检查跳过文件的报告。
+还原后的软件包声明可让 PM 再次下载依赖项。字节码和 SQLite 辅助文件在本地重新生成。
+上述排除项不会把 `.env` 和 `auth.json` 排除在完整备份之外。
 
 **手动备选方案（rsync）：** 如果您倾向于直接复制文件，请排除代码仓库：
-
 ```bash
 rsync -av --exclude='hermes-agent' ~/.hermes/ newmachine:~/.hermes/
 ```
@@ -841,7 +812,6 @@ rsync -av --exclude='hermes-agent' ~/.hermes/ newmachine:~/.hermes/
 **原因：** 这通常发生在 `~/.zshrc`（或 `~/.bashrc`）文件权限不正确，或安装程序无法干净写入时。这不是 Hermes 特有的问题 — 而是 shell 配置权限问题。
 
 **解决方案：**
-
 ```bash
 # 检查权限
 ls -la ~/.zshrc
@@ -856,7 +826,6 @@ source ~/.zshrc
 ```
 
 如果安装程序已添加 PATH 行但权限有误，您可以手动添加：
-
 ```bash
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
 ```
@@ -868,7 +837,6 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
 **原因：** 通常是模型名称不匹配 — 配置的模型在您的提供商上不存在，或 API key 没有访问该模型的权限。
 
 **解决方案：**
-
 ```bash
 # 检查已配置的模型和提供商
 hermes config show | head -20

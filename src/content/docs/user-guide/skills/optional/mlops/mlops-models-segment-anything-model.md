@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Segment Anything Model — SAM：通过点、框、掩码实现零样本图像分割"
 sidebar_label: "Segment Anything Model"
 description: "SAM：通过点、框、掩码实现零样本图像分割"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Segment Anything Model
 
@@ -12,16 +12,16 @@ SAM：通过点、框、掩码实现零样本图像分割。
 
 ## Skill 元数据
 
-|        |                                                                           |
-| ------ | ------------------------------------------------------------------------- |
-| 来源   | 可选 — 通过 `hermes skills install official/mlops/segment-anything` 安装  |
-| 路径   | `optional-skills/mlops/models/segment-anything-model`                     |
-| 版本   | `1.0.0`                                                                   |
-| 作者   | Orchestra Research                                                        |
-| 许可证 | MIT                                                                       |
-| 依赖项 | `segment-anything`, `transformers>=4.30.0`, `torch>=1.7.0`                |
-| 平台   | linux, macos, windows                                                     |
-| 标签   | `Multimodal`, `Image Segmentation`, `Computer Vision`, `SAM`, `Zero-Shot` |
+| | |
+|---|---|
+| 来源 | 可选 — 通过 `hermes skills install official/mlops/segment-anything` 安装 |
+| 路径 | `optional-skills/mlops/models/segment-anything-model` |
+| 版本 | `1.0.0` |
+| 作者 | Orchestra Research |
+| 许可证 | MIT |
+| 依赖项 | `segment-anything`, `transformers>=4.30.0`, `torch>=1.7.0` |
+| 平台 | linux, macos, windows |
+| 标签 | `Multimodal`, `Image Segmentation`, `Computer Vision`, `SAM`, `Zero-Shot` |
 
 ## 参考：完整 SKILL.md
 
@@ -36,7 +36,6 @@ Meta AI Segment Anything Model 零样本图像分割综合使用指南。
 ## 何时使用 SAM
 
 **在以下情况使用 SAM：**
-
 - 需要在无需任务特定训练的情况下分割图像中的任意对象
 - 构建支持点/框 prompt（提示词）的交互式标注工具
 - 为其他视觉模型生成训练数据
@@ -45,7 +44,6 @@ Meta AI Segment Anything Model 零样本图像分割综合使用指南。
 - 处理医学、卫星或特定领域图像
 
 **核心特性：**
-
 - **零样本分割**：无需微调即可适用于任意图像域
 - **灵活的 prompt**：支持点、边界框或先前掩码
 - **自动分割**：自动生成所有对象掩码
@@ -54,7 +52,6 @@ Meta AI Segment Anything Model 零样本图像分割综合使用指南。
 - **ONNX 导出**：可在浏览器和边缘设备上部署
 
 **以下情况请使用替代方案：**
-
 - **YOLO/Detectron2**：用于带类别的实时目标检测
 - **Mask2Former**：用于带类别的语义/全景分割
 - **GroundingDINO + SAM**：用于文本 prompt 驱动的分割
@@ -157,7 +154,6 @@ masks = processor.image_processor.post_process_masks(
 
 <!-- ascii-guard-ignore -->
 <!-- ascii-guard-ignore -->
-
 ```
 SAM Architecture:
 ┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
@@ -168,26 +164,25 @@ SAM Architecture:
    Image Embeddings      Prompt Embeddings         Masks + IoU
    (computed once)       (per prompt)             predictions
 ```
-
 <!-- ascii-guard-ignore-end -->
 <!-- ascii-guard-ignore-end -->
 
 ### 模型变体
 
-| 模型  | 检查点  | 大小   | 速度 | 精度 |
-| ----- | ------- | ------ | ---- | ---- |
+| 模型 | 检查点 | 大小 | 速度 | 精度 |
+|-------|------------|------|-------|----------|
 | ViT-H | `vit_h` | 2.4 GB | 最慢 | 最佳 |
 | ViT-L | `vit_l` | 1.2 GB | 中等 | 良好 |
 | ViT-B | `vit_b` | 375 MB | 最快 | 良好 |
 
 ### Prompt 类型
 
-| Prompt     | 描述             | 使用场景   |
-| ---------- | ---------------- | ---------- |
-| 点（前景） | 点击对象         | 单对象选择 |
-| 点（背景） | 点击对象外部     | 排除区域   |
-| 边界框     | 对象周围的矩形   | 较大对象   |
-| 先前掩码   | 低分辨率掩码输入 | 迭代精化   |
+| Prompt | 描述 | 使用场景 |
+|--------|-------------|----------|
+| 点（前景） | 点击对象 | 单对象选择 |
+| 点（背景） | 点击对象外部 | 排除区域 |
+| 边界框 | 对象周围的矩形 | 较大对象 |
+| 先前掩码 | 低分辨率掩码输入 | 迭代精化 |
 
 ## 交互式分割
 
@@ -508,13 +503,13 @@ mask_generator = SamAutomaticMaskGenerator(
 
 ## 常见问题
 
-| 问题       | 解决方案                         |
-| ---------- | -------------------------------- |
-| 内存不足   | 使用 ViT-B 模型，缩小图像尺寸    |
-| 推理缓慢   | 使用 ViT-B，减小 points_per_side |
+| 问题 | 解决方案 |
+|-------|----------|
+| 内存不足 | 使用 ViT-B 模型，缩小图像尺寸 |
+| 推理缓慢 | 使用 ViT-B，减小 points_per_side |
 | 掩码质量差 | 尝试不同 prompt，使用框 + 点组合 |
-| 边缘伪影   | 使用 stability_score 过滤        |
-| 小对象漏检 | 增大 points_per_side             |
+| 边缘伪影 | 使用 stability_score 过滤 |
+| 小对象漏检 | 增大 points_per_side |
 
 ## 参考资料
 

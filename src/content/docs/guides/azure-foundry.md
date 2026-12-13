@@ -1,10 +1,13 @@
-﻿---
+---
 sidebar_position: 15
 title: "Microsoft Foundry"
 description: "将 Hermes Agent 与 Microsoft Foundry 配合使用——OpenAI 风格与 Anthropic 风格端点、传输协议与已部署模型的自动检测"
 ---
 
 # Microsoft Foundry
+
+本页的 Python 依赖命令使用 [PM 准备的源码环境](../reference/package-management.md#developer-workflow)。
+依赖变更后，请重新激活该 checkout 并重启 Hermes。
 
 Hermes Agent 的 `azure-foundry` provider 支持 Microsoft Foundry（原 Azure AI Foundry）和 Azure OpenAI。单个 Foundry 资源可以托管两种不同传输格式的模型：
 
@@ -101,7 +104,7 @@ hermes model
 `azure-identity` 在首次使用时通过 Hermes 的懒加载安装路径自动安装。如需预先安装：
 
 ```bash
-pip install azure-identity
+python -c "import pm; pm.sync_venv(['azure-identity'], explicit=True)"
 ```
 
 ### 写入 `config.yaml` 的配置
@@ -115,7 +118,7 @@ model:
   default: gpt-4o
   context_length: 128000
   entra:
-    scope: https://ai.azure.com/.default # 仅在覆盖默认值时使用
+    scope: https://ai.azure.com/.default        # 仅在覆盖默认值时使用
 ```
 
 Hermes 在 `config.yaml` 中只管理一个 Entra 专属配置项：
@@ -144,7 +147,6 @@ Entra 模式下不会将任何密钥写入 `~/.hermes/.env`——`azure-identity
 ### 部署模式
 
 **本地开发：**
-
 ```bash
 az login
 hermes model   # 选择 Azure Foundry → Entra ID
@@ -152,27 +154,22 @@ hermes         # 使用你的 az login 令牌
 ```
 
 **Azure VM / Functions / App Service / Container Apps（系统分配的托管标识）：**
-
 1. 在计算资源上启用系统分配的标识。
 2. 在 Foundry 资源上为该标识授予 `Azure AI User`（或 `Foundry User`）角色。
 3. 在 config.yaml 中设置 `model.auth_mode: entra_id`——无需环境变量。
 
 **Azure VM / Functions / App Service / Container Apps（用户分配的托管标识）：**
-
 - 将 `AZURE_CLIENT_ID` 设置为用户分配标识的客户端 ID，以便 `DefaultAzureCredential` 选择正确的标识。
 
 **Foundry Agent Service 托管 Agent：**
-
 - 创建托管 Agent 并在 Foundry 资源上为该 Agent 的标识授予 `Azure AI User`（或 `Foundry User`）角色。Hermes 在托管 Agent 内部使用 `ManagedIdentityCredential`；角色分配应针对 Agent 标识，而非仅针对父项目或你的用户。
 
 **AKS 工作负载标识（替代 AAD Pod Identity）：**
-
 - 使用工作负载标识客户端 ID 注解 Pod 的服务账户。
 - Pod 的联合令牌文件通过 `AZURE_FEDERATED_TOKEN_FILE` 自动检测。
 - `model.auth_mode: entra_id` 无需进一步修改配置即可使用。
 
 **CI 中的服务主体：**
-
 - 在 runner 环境中设置 `AZURE_TENANT_ID`、`AZURE_CLIENT_ID`、`AZURE_CLIENT_SECRET`。
 
 #### 主权云（政府云、中国云）
@@ -206,9 +203,9 @@ azure-foundry (Microsoft Entra ID):
 model:
   provider: azure-foundry
   base_url: https://my-resource.openai.azure.com/openai/v1
-  api_mode: chat_completions # 或 "anthropic_messages"
-  default: gpt-5.4-mini # 你的部署 / 模型名称
-  context_length: 400000 # 自动检测
+  api_mode: chat_completions         # 或 "anthropic_messages"
+  default: gpt-5.4-mini              # 你的部署 / 模型名称
+  context_length: 400000             # 自动检测
 ```
 
 以及在 `~/.hermes/.env` 中：
@@ -285,18 +282,18 @@ Hermes 能做的：
 
 ## 环境变量
 
-| 变量                                 | 用途                                                                         |
-| ------------------------------------ | ---------------------------------------------------------------------------- |
-| `AZURE_FOUNDRY_API_KEY`              | Microsoft Foundry / Azure OpenAI 的主 API 密钥（api_key 模式）               |
-| `AZURE_FOUNDRY_BASE_URL`             | 端点 URL（通过 `hermes model` 设置；环境变量作为回退）                       |
-| `AZURE_ANTHROPIC_KEY`                | 由 `provider: anthropic` + Azure base URL 使用（`ANTHROPIC_API_KEY` 的替代） |
-| `AZURE_TENANT_ID`                    | 服务主体流程的 Entra ID 租户                                                 |
-| `AZURE_CLIENT_ID`                    | Entra ID 客户端 ID（服务主体、工作负载标识或用户分配的托管标识）             |
-| `AZURE_CLIENT_SECRET`                | 服务主体密钥                                                                 |
-| `AZURE_CLIENT_CERTIFICATE_PATH`      | 服务主体证书（密钥的替代方案）                                               |
-| `AZURE_FEDERATED_TOKEN_FILE`         | 工作负载标识联合令牌路径（AKS）                                              |
-| `AZURE_AUTHORITY_HOST`               | 主权云 authority 主机覆盖                                                    |
-| `IDENTITY_ENDPOINT` / `MSI_ENDPOINT` | App Service、Functions 和 Container Apps 的托管标识端点；VM 通常改用 IMDS    |
+| 变量 | 用途 |
+|----------|---------|
+| `AZURE_FOUNDRY_API_KEY` | Microsoft Foundry / Azure OpenAI 的主 API 密钥（api_key 模式） |
+| `AZURE_FOUNDRY_BASE_URL` | 端点 URL（通过 `hermes model` 设置；环境变量作为回退） |
+| `AZURE_ANTHROPIC_KEY` | 由 `provider: anthropic` + Azure base URL 使用（`ANTHROPIC_API_KEY` 的替代） |
+| `AZURE_TENANT_ID` | 服务主体流程的 Entra ID 租户 |
+| `AZURE_CLIENT_ID` | Entra ID 客户端 ID（服务主体、工作负载标识或用户分配的托管标识） |
+| `AZURE_CLIENT_SECRET` | 服务主体密钥 |
+| `AZURE_CLIENT_CERTIFICATE_PATH` | 服务主体证书（密钥的替代方案） |
+| `AZURE_FEDERATED_TOKEN_FILE` | 工作负载标识联合令牌路径（AKS） |
+| `AZURE_AUTHORITY_HOST` | 主权云 authority 主机覆盖 |
+| `IDENTITY_ENDPOINT` / `MSI_ENDPOINT` | App Service、Functions 和 Container Apps 的托管标识端点；VM 通常改用 IMDS |
 
 Azure SDK 直接读取 `AZURE_*` 环境变量。Hermes 除在 `hermes doctor` 输出中报告哪些来源存在外，不会检查这些变量。
 
@@ -317,11 +314,10 @@ Azure 在 `/chat/completions` 上提供 gpt-5.x，而非 `/responses`。当 URL 
 ```yaml
 model:
   provider: azure-foundry
-  api_mode: anthropic_messages # 或 chat_completions
+  api_mode: anthropic_messages   # 或 chat_completions
 ```
 
 **Entra ID："credential chain exhausted" 或切换到 `auth_mode: entra_id` 后返回 401 Unauthorized。**
-
 - 运行 `az login` 刷新你的开发者会话（缓存的令牌可能已过期）。
 - 验证 `Azure AI User`（或 `Foundry User`）角色分配是否已生效：`az role assignment list --assignee <user-or-identity-id>` 应在你的 Foundry 资源上列出该角色。角色传播最多需要 5 分钟。
 - 对于用户分配的托管标识，请仔细检查 `AZURE_CLIENT_ID` 是否与附加到计算资源的标识匹配。
@@ -335,7 +331,7 @@ model:
 
 ## 相关链接
 
-- [环境变量](/reference/environment-variables)
-- [配置](/user-guide/configuration)
-- [AWS Bedrock](/guides/aws-bedrock) — 另一个主要的云 provider 集成
+- [环境变量](../reference/environment-variables.md)
+- [配置](../user-guide/configuration.mdx)
+- [AWS Bedrock](./aws-bedrock.md) — 另一个主要的云 provider 集成
 - [Microsoft：为 Foundry 配置 Entra ID](https://learn.microsoft.com/azure/ai-foundry/foundry-models/how-to/configure-entra-id) — 无密钥路径的上游文档

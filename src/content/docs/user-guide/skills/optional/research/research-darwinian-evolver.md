@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Darwinian Evolver — 使用 Imbue 的进化循环来优化 prompt/正则/SQL/代码"
 sidebar_label: "Darwinian Evolver"
 description: "使用 Imbue 的进化循环来优化 prompt/正则/SQL/代码"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Darwinian Evolver
 
@@ -12,15 +12,15 @@ description: "使用 Imbue 的进化循环来优化 prompt/正则/SQL/代码"
 
 ## Skill 元数据
 
-|            |                                                                                                                                                             |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 来源       | 可选 — 通过 `hermes skills install official/research/darwinian-evolver` 安装                                                                                |
-| 路径       | `optional-skills/research/darwinian-evolver`                                                                                                                |
-| 版本       | `0.1.0`                                                                                                                                                     |
-| 作者       | Bihruze (Asahi0x), Hermes Agent                                                                                                                             |
-| 许可证     | MIT                                                                                                                                                         |
-| 平台       | linux, macos                                                                                                                                                |
-| 标签       | `evolution`, `optimization`, `prompt-engineering`, `research`                                                                                               |
+| | |
+|---|---|
+| 来源 | 可选 — 通过 `hermes skills install official/research/darwinian-evolver` 安装 |
+| 路径 | `optional-skills/research/darwinian-evolver` |
+| 版本 | `0.1.0` |
+| 作者 | Bihruze (Asahi0x), Hermes Agent |
+| 许可证 | MIT |
+| 平台 | linux, macos |
+| 标签 | `evolution`, `optimization`, `prompt-engineering`, `research` |
 | 相关 skill | [`arxiv`](/user-guide/skills/bundled/research/research-arxiv), [`jupyter-notebook`](/user-guide/skills/optional/data-science/data-science-jupyter-notebook) |
 
 ## 参考：完整 SKILL.md
@@ -48,7 +48,6 @@ description: "使用 Imbue 的进化循环来优化 prompt/正则/SQL/代码"
 - 成本可接受：一次典型运行需要 50–500 次 LLM 调用。使用 gpt-4o-mini 只需几美分；使用 Claude Sonnet 可能需要几美元。
 
 **不适用**的情况：
-
 - 优化目标可微分（请使用梯度下降 / DSPy）。
 - 只需尝试 2–3 个变体 —— 直接手写即可。
 - 适应度信号纯粹主观，没有可量化的标准。
@@ -93,7 +92,6 @@ uv run darwinian_evolver parrot \
 ```
 
 输出：
-
 - `/tmp/parrot_demo/snapshots/iteration_N.pkl` —— 每次迭代的 pickle 序列化种群
 - `/tmp/parrot_demo/<jsonl>` —— 每次迭代的 JSON 日志（路径在结束时打印）
 
@@ -148,16 +146,16 @@ uv run --with openai python "$SKILL_DIR/scripts/show_snapshot.py" \
 
 ## 实际影响较大的超参数
 
-| 参数                          | 默认值 | 何时调整                                                          |
-| ----------------------------- | ------ | ----------------------------------------------------------------- |
-| `--num_iterations`            | 5      | 一旦信任 evaluator，调高至 10–20                                  |
-| `--num_parents_per_iteration` | 4      | 降至 2 以进行低成本探索                                           |
-| `--mutator_concurrency`       | 10     | 降至 2–4 以避免速率限制                                           |
-| `--evaluator_concurrency`     | 10     | 同上；evaluator 也会调用 LLM                                      |
-| `--batch_size`                | 1      | 一旦 mutator 能处理多个失败案例，调高至 3–5                       |
-| `--verify_mutations`          | 关闭   | 一旦 mutator 浪费严重时开启（据 Imbue，后续运行可节省 >10× 成本） |
-| `--midpoint_score`            | `p75`  | 除非分数聚集，否则保持不变                                        |
-| `--sharpness`                 | 10     | 保持不变                                                          |
+| 参数 | 默认值 | 何时调整 |
+|---|---|---|
+| `--num_iterations` | 5 | 一旦信任 evaluator，调高至 10–20 |
+| `--num_parents_per_iteration` | 4 | 降至 2 以进行低成本探索 |
+| `--mutator_concurrency` | 10 | 降至 2–4 以避免速率限制 |
+| `--evaluator_concurrency` | 10 | 同上；evaluator 也会调用 LLM |
+| `--batch_size` | 1 | 一旦 mutator 能处理多个失败案例，调高至 3–5 |
+| `--verify_mutations` | 关闭 | 一旦 mutator 浪费严重时开启（据 Imbue，后续运行可节省 >10× 成本） |
+| `--midpoint_score` | `p75` | 除非分数聚集，否则保持不变 |
+| `--sharpness` | 10 | 保持不变 |
 
 ## 常见陷阱
 

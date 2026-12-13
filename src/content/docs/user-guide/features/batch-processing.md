@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 12
 title: "批量处理"
 description: "大规模生成 agent 轨迹——并行处理、断点续跑与工具集分布"
@@ -34,8 +34,8 @@ python batch_runner.py \
 python batch_runner.py --list_distributions
 ```
 
-:::tip 大规模运行下的可预测成本
-批量运行会启动大量并发 agent 会话，每个会话都会调用模型和工具。[Nous Portal](/user-guide/features/tool-gateway) 订阅将模型访问、网页搜索、图像生成、TTS 以及云端浏览器统一计费——当你希望在不同供应商账户间稳定控制每条轨迹成本、避免触碰速率限制时非常实用。使用 `hermes setup --portal` 完成配置，然后将 `--model` 指向 Nous 模型。
+:::tip[大规模运行下的可预测成本]
+批量运行会启动大量并发 agent 会话，每个会话都会调用模型和工具。[Nous Portal](./tool-gateway.md) 订阅将模型访问、网页搜索、图像生成、TTS 以及云端浏览器统一计费——当你希望在不同供应商账户间稳定控制每条轨迹成本、避免触碰速率限制时非常实用。使用 `hermes setup --portal` 完成配置，然后将 `--model` 指向 Nous 模型。
 :::
 
 ## 数据集格式
@@ -49,51 +49,49 @@ python batch_runner.py --list_distributions
 ```
 
 记录还可以选填以下字段：
-
 - `image` 或 `docker_image`：用于该 prompt 沙箱的容器镜像（适用于 Docker、Modal 和 Singularity 后端）
 - `cwd`：任务终端会话的工作目录覆盖值
 
 ## 配置选项
 
-| 参数             | 默认值                         | 说明                                     |
-| ---------------- | ------------------------------ | ---------------------------------------- |
-| `--dataset_file` | （必填）                       | JSONL 数据集路径                         |
-| `--batch_size`   | （必填）                       | 每批处理的 prompt 数量                   |
-| `--run_name`     | （必填）                       | 本次运行的名称（用于输出目录和断点续跑） |
-| `--distribution` | `"default"`                    | 采样所用的工具集分布                     |
-| `--model`        | `claude-sonnet-4.6`            | 使用的模型                               |
-| `--base_url`     | `https://openrouter.ai/api/v1` | API 基础 URL                             |
-| `--api_key`      | （环境变量）                   | 模型的 API 密钥                          |
-| `--max_turns`    | `10`                           | 每条 prompt 的最大工具调用轮次           |
-| `--num_workers`  | `4`                            | 并行工作进程数                           |
-| `--resume`       | `false`                        | 从断点恢复                               |
-| `--verbose`      | `false`                        | 启用详细日志                             |
-| `--max_samples`  | 全部                           | 仅处理数据集中前 N 条样本                |
-| `--max_tokens`   | 模型默认值                     | 每次模型响应的最大 token 数              |
+| 参数 | 默认值 | 说明 |
+|-----------|---------|-------------|
+| `--dataset_file` | （必填） | JSONL 数据集路径 |
+| `--batch_size` | （必填） | 每批处理的 prompt 数量 |
+| `--run_name` | （必填） | 本次运行的名称（用于输出目录和断点续跑） |
+| `--distribution` | `"default"` | 采样所用的工具集分布 |
+| `--model` | `claude-sonnet-4.6` | 使用的模型 |
+| `--base_url` | `https://openrouter.ai/api/v1` | API 基础 URL |
+| `--api_key` | （环境变量） | 模型的 API 密钥 |
+| `--max_turns` | `10` | 每条 prompt 的最大工具调用轮次 |
+| `--num_workers` | `4` | 并行工作进程数 |
+| `--resume` | `false` | 从断点恢复 |
+| `--verbose` | `false` | 启用详细日志 |
+| `--max_samples` | 全部 | 仅处理数据集中前 N 条样本 |
 
 ### 供应商路由（OpenRouter）
 
-| 参数                  | 说明                                                  |
-| --------------------- | ----------------------------------------------------- |
-| `--providers_allowed` | 允许的供应商，逗号分隔（例如 `"anthropic,openai"`）   |
+| 参数 | 说明 |
+|-----------|-------------|
+| `--providers_allowed` | 允许的供应商，逗号分隔（例如 `"anthropic,openai"`） |
 | `--providers_ignored` | 忽略的供应商，逗号分隔（例如 `"together,deepinfra"`） |
-| `--providers_order`   | 首选供应商顺序，逗号分隔                              |
-| `--provider_sort`     | 按 `"price"`、`"throughput"` 或 `"latency"` 排序      |
+| `--providers_order` | 首选供应商顺序，逗号分隔 |
+| `--provider_sort` | 按 `"price"`、`"throughput"` 或 `"latency"` 排序 |
 
 ### 推理控制
 
-| 参数                   | 说明                                                                          |
-| ---------------------- | ----------------------------------------------------------------------------- |
-| `--reasoning_effort`   | 推理力度：`none`、`minimal`、`low`、`medium`、`high`、`xhigh`、`max`、`ultra` |
-| `--reasoning_disabled` | 完全禁用推理/思考 token                                                       |
+| 参数 | 说明 |
+|-----------|-------------|
+| `--reasoning_effort` | 推理力度：`none`、`minimal`、`low`、`medium`、`high`、`xhigh`、`max`、`ultra` |
+| `--reasoning_disabled` | 完全禁用推理/思考 token |
 
 ### 高级选项
 
-| 参数                        | 说明                                        |
-| --------------------------- | ------------------------------------------- |
+| 参数 | 说明 |
+|-----------|-------------|
 | `--ephemeral_system_prompt` | 执行时使用但**不**保存到轨迹中的系统 prompt |
-| `--log_prefix_chars`        | 日志预览中显示的字符数（默认：100）         |
-| `--prefill_messages_file`   | 包含 few-shot 预填充消息的 JSON 文件路径    |
+| `--log_prefix_chars` | 日志预览中显示的字符数（默认：100） |
+| `--prefill_messages_file` | 包含 few-shot 预填充消息的 JSON 文件路径 |
 
 ## 工具集分布
 

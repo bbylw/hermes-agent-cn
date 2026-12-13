@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Scrapling"
 sidebar_label: "Scrapling"
 description: "使用 Scrapling 进行网页抓取——HTTP 获取、隐身浏览器自动化、Cloudflare 绕过及通过 CLI 和 Python 进行爬虫抓取"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Scrapling
 
@@ -12,16 +12,16 @@ description: "使用 Scrapling 进行网页抓取——HTTP 获取、隐身浏�
 
 ## Skill 元数据
 
-|            |                                                                                                                                                                      |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 来源       | 可选——使用 `hermes skills install official/research/scrapling` 安装                                                                                                  |
-| 路径       | `optional-skills/research/scrapling`                                                                                                                                 |
-| 版本       | `1.0.0`                                                                                                                                                              |
-| 作者       | FEUAZUR                                                                                                                                                              |
-| 许可证     | MIT                                                                                                                                                                  |
-| 平台       | linux, macos, windows                                                                                                                                                |
-| 标签       | `Web Scraping`, `Browser`, `Cloudflare`, `Stealth`, `Crawling`, `Spider`                                                                                             |
-| 相关 skill | [`duckduckgo-search`](/user-guide/skills/optional/research/research-duckduckgo-search), [`domain-intel`](/user-guide/skills/optional/research/research-domain-intel) |
+| | |
+|---|---|
+| 来源 | 可选——使用 `hermes skills install official/research/scrapling` 安装 |
+| 路径 | `optional-skills/research/scrapling` |
+| 版本 | `1.0.0` |
+| 作者 | FEUAZUR |
+| 许可证 | MIT |
+| 平台 | linux, macos, windows |
+| 标签 | `Web Scraping`, `Browser`, `Cloudflare`, `Stealth`, `Crawling`, `Spider` |
+| 相关 skill | [`domain-intel`](/user-guide/skills/optional/research/research-domain-intel) |
 
 ## 参考：完整 SKILL.md
 
@@ -51,13 +51,11 @@ scrapling install
 ```
 
 最小安装（仅 HTTP，无浏览器）：
-
 ```bash
 pip install scrapling
 ```
 
 仅含浏览器自动化：
-
 ```bash
 pip install "scrapling[fetchers]"
 scrapling install
@@ -65,12 +63,12 @@ scrapling install
 
 ## 快速参考
 
-| 方式 | 类                                    | 使用场景                     |
-| ---- | ------------------------------------- | ---------------------------- |
-| HTTP | `Fetcher` / `FetcherSession`          | 静态页面、API、快速批量请求  |
-| 动态 | `DynamicFetcher` / `DynamicSession`   | JS 渲染内容、SPA             |
+| 方式 | 类 | 使用场景 |
+|----------|-------|----------|
+| HTTP | `Fetcher` / `FetcherSession` | 静态页面、API、快速批量请求 |
+| 动态 | `DynamicFetcher` / `DynamicSession` | JS 渲染内容、SPA |
 | 隐身 | `StealthyFetcher` / `StealthySession` | Cloudflare、反机器人保护站点 |
-| 爬虫 | `Spider`                              | 跟随链接的多页面抓取         |
+| 爬虫 | `Spider` | 跟随链接的多页面抓取 |
 
 ## CLI 用法
 
@@ -116,7 +114,6 @@ scrapling extract post 'https://example.com/api' output.json \
 ### 输出格式
 
 输出格式由文件扩展名决定：
-
 - `.html` —— 原始 HTML
 - `.md` —— 转换为 Markdown
 - `.txt` —— 纯文本

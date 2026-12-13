@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Parallel Cli"
 sidebar_label: "Parallel Cli"
 description: "可选的供应商技能，用于 Parallel CLI — 面向 agent 的网络搜索、提取、深度研究、数据丰富、FindAll 和监控"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Parallel Cli
 
@@ -12,16 +12,16 @@ description: "可选的供应商技能，用于 Parallel CLI — 面向 agent �
 
 ## 技能元数据
 
-|          |                                                                                                                                                    |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 来源     | 可选 — 使用 `hermes skills install official/research/parallel-cli` 安装                                                                            |
-| 路径     | `optional-skills/research/parallel-cli`                                                                                                            |
-| 版本     | `1.1.0`                                                                                                                                            |
-| 作者     | Hermes Agent                                                                                                                                       |
-| 许可证   | MIT                                                                                                                                                |
-| 平台     | linux, macos, windows                                                                                                                              |
-| 标签     | `Research`, `Web`, `Search`, `Deep-Research`, `Enrichment`, `CLI`                                                                                  |
-| 相关技能 | [`duckduckgo-search`](/user-guide/skills/optional/research/research-duckduckgo-search), [`mcporter`](/user-guide/skills/optional/mcp/mcp-mcporter) |
+| | |
+|---|---|
+| 来源 | 可选 — 使用 `hermes skills install official/research/parallel-cli` 安装 |
+| 路径 | `optional-skills/research/parallel-cli` |
+| 版本 | `1.1.0` |
+| 作者 | Hermes Agent |
+| 许可证 | MIT |
+| 平台 | linux, macos, windows |
+| 标签 | `Research`, `Web`, `Search`, `Deep-Research`, `Enrichment`, `CLI` |
+| 相关技能 | [`mcporter`](/user-guide/skills/optional/mcp/mcp-mcporter) |
 
 ## 参考：完整 SKILL.md
 
@@ -36,13 +36,11 @@ description: "可选的供应商技能，用于 Parallel CLI — 面向 agent �
 这是一个可选的第三方工作流，不是 Hermes 的核心能力。
 
 重要说明：
-
 - Parallel 是付费服务，提供免费套餐，并非完全免费的本地工具。
 - 它与 Hermes 原生的 `web_search` / `web_extract` 存在功能重叠，因此不要在普通查询中优先使用它。
 - 当用户明确提及 Parallel，或需要 Parallel 特有的数据丰富、FindAll 或监控工作流时，优先使用此技能。
 
 `parallel-cli` 专为 agent 设计：
-
 - 通过 `--json` 输出 JSON
 - 非交互式命令执行
 - 使用 `--no-wait`、`status` 和 `poll` 处理异步长时任务
@@ -52,7 +50,6 @@ description: "可选的供应商技能，用于 Parallel CLI — 面向 agent �
 ## 使用时机
 
 在以下情况下优先使用此技能：
-
 - 用户明确提及 Parallel 或 `parallel-cli`
 - 任务需要比简单单次搜索/提取更丰富的工作流
 - 需要可启动并稍后轮询的异步深度研究任务
@@ -136,7 +133,6 @@ parallel-cli auth
 ## 快速参考
 
 <!-- ascii-guard-ignore -->
-
 ```text
 parallel-cli
 ├── auth
@@ -149,13 +145,11 @@ parallel-cli
 ├── findall run|ingest|status|poll|result|enrich|extend|schema|cancel
 └── monitor create|list|get|update|delete|events|event-group|simulate
 ```
-
 <!-- ascii-guard-ignore-end -->
 
 ## 常用标志与模式
 
 常用标志：
-
 - `--json` 用于结构化输出
 - `--no-wait` 用于异步任务
 - `--previous-interaction-id <id>` 用于复用早期上下文的后续任务
@@ -185,7 +179,6 @@ parallel-cli search "AI coding agent enterprise reviews" --mode agentic --json
 ```
 
 常用约束：
-
 - `--include-domains` 缩小可信来源范围
 - `--exclude-domains` 过滤噪声域名
 - `--after-date` 按时效性过滤
@@ -198,7 +191,6 @@ parallel-cli search "latest React 19 changes" --json -o /tmp/react-19-search.jso
 ```
 
 汇总结果时：
-
 - 以答案开头
 - 包含日期、名称和具体事实
 - 仅引用返回的来源
@@ -222,7 +214,6 @@ parallel-cli fetch https://example.com --json
 用于可能耗时的多步骤深度研究任务。
 
 常用处理器级别：
-
 - `lite` / `base` 用于更快、更经济的处理
 - `core` / `pro` 用于更全面的综合分析
 - `ultra` 用于最重量级的研究任务
@@ -261,7 +252,6 @@ parallel-cli research run \
 ```
 
 推荐的 Hermes 工作流：
-
 1. 使用 `--no-wait --json` 启动
 2. 捕获返回的运行/任务 ID
 3. 如果用户希望继续其他工作，继续推进
@@ -357,26 +347,22 @@ parallel-cli monitor create --help
 ## 推荐的 Hermes 使用模式
 
 ### 快速答案与引用
-
 1. 运行 `parallel-cli search ... --json`
 2. 解析标题、URL、日期、摘录
 3. 仅使用返回的 URL 进行内联引用并汇总
 
 ### URL 调查
-
 1. 运行 `parallel-cli extract URL --json`
 2. 如有需要，使用 `--objective` 或 `--full-content` 重新运行
 3. 引用或汇总提取的 markdown
 
 ### 长时研究工作流
-
 1. 运行 `parallel-cli research run ... --no-wait --json`
 2. 存储返回的 ID
 3. 继续其他工作或定期轮询
 4. 使用引用汇总最终报告
 
 ### 结构化数据丰富工作流
-
 1. 检查输入文件和列
 2. 使用 `enrich suggest` 或提供显式的丰富列定义
 3. 运行 `enrich run`
@@ -386,7 +372,6 @@ parallel-cli monitor create --help
 ## 错误处理与退出码
 
 CLI 文档中定义的退出码：
-
 - `0` 成功
 - `2` 输入错误
 - `3` 认证错误
@@ -394,7 +379,6 @@ CLI 文档中定义的退出码：
 - `5` 超时
 
 遇到认证错误时：
-
 1. 检查 `parallel-cli auth`
 2. 确认 `PARALLEL_API_KEY` 已设置，或运行 `parallel-cli login` / `parallel-cli login --device`
 3. 验证 `parallel-cli` 在 `PATH` 中

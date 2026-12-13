@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 6
 title: "Signal"
 description: "通过 signal-cli 守护进程将 Hermes Agent 设置为 Signal 机器人"
@@ -10,7 +10,7 @@ Hermes 通过以 HTTP 模式运行的 [signal-cli](https://github.com/AsamK/sign
 
 Signal 是隐私保护最完善的主流即时通讯工具——默认端对端加密、开源协议、极少的元数据收集。这使其非常适合对安全性要求较高的 Agent 工作流。
 
-:::info 无需新增 Python 依赖
+:::info[无需新增 Python 依赖]
 Signal 适配器使用 `httpx`（已是 Hermes 的核心依赖）进行所有通信，无需安装额外的 Python 包。你只需在外部安装 signal-cli。
 :::
 
@@ -135,11 +135,11 @@ sudo hermes gateway install --system   # 仅 Linux：开机自启系统服务
 
 群组访问由 `SIGNAL_GROUP_ALLOWED_USERS` 环境变量控制：
 
-| 配置           | 行为                                         |
-| -------------- | -------------------------------------------- |
-| 未设置（默认） | 忽略所有群组消息，机器人仅响应私信。         |
-| 设置群组 ID    | 仅监听列出的群组（如 `groupId1,groupId2`）。 |
-| 设置为 `*`     | 机器人在其所在的任意群组中均会响应。         |
+| 配置 | 行为 |
+|------|------|
+| 未设置（默认） | 忽略所有群组消息，机器人仅响应私信。 |
+| 设置群组 ID | 仅监听列出的群组（如 `groupId1,groupId2`）。 |
+| 设置为 `*` | 机器人在其所在的任意群组中均会响应。 |
 
 ---
 
@@ -182,6 +182,10 @@ Signal 消息以**原生格式**渲染，而非显示原始 markdown 字符。�
 
 以上功能无需额外配置——在近期的 signal-cli 版本中默认启用。若你的 `signal-cli` 版本过旧，Hermes 会回退到纯文本投递，并记录一次性警告日志。
 
+### 长消息
+
+Signal 单条消息上限为 **8,000 字符**。Hermes 会自动将更长的回复拆分为带编号的分段（`(1/3)`、`(2/3)`……）发送，而不是截断内容。此行为覆盖所有投递路径——实时对话回复、cron 任务投递、`hermes send` 以及 MCP `send_message` 调用——且原生格式（加粗、斜体、代码、剧透）在分段边界处保持不变。
+
 ### 正在输入指示器
 
 机器人在处理消息时会发送正在输入指示器，每 8 秒刷新一次。
@@ -189,7 +193,6 @@ Signal 消息以**原生格式**渲染，而非显示原始 markdown 字符。�
 ### 手机号脱敏
 
 所有手机号在日志中自动脱敏：
-
 - `+15551234567` → `+155****4567`
 - 适用于 Hermes gateway 日志和全局脱敏系统
 
@@ -200,7 +203,6 @@ Signal 消息以**原生格式**渲染，而非显示原始 markdown 字符。�
 只需从手机向自己发送消息——signal-cli 会接收到该消息，Hermes 在同一会话中响应。
 
 **工作原理：**
-
 - "给自己发消息"以 `syncMessage.sentMessage` 信封形式到达
 - 适配器检测到这些消息是发给机器人自身账号的，并将其作为普通入站消息处理
 - 回声保护（已发时间戳追踪）防止无限循环——机器人自身的回复会被自动过滤
@@ -210,7 +212,6 @@ Signal 消息以**原生格式**渲染，而非显示原始 markdown 字符。�
 ### 健康监控
 
 适配器监控 SSE 连接，并在以下情况自动重连：
-
 - 连接断开（指数退避：2s → 60s）
 - 120 秒内无任何活动（向 signal-cli 发送 ping 以验证连通性）
 
@@ -218,15 +219,16 @@ Signal 消息以**原生格式**渲染，而非显示原始 markdown 字符。�
 
 ## 故障排查
 
-| 问题                                     | 解决方案                                                                                                 |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| 配置时提示 **"Cannot reach signal-cli"** | 确保 signal-cli 守护进程正在运行：`signal-cli --account +YOUR_NUMBER daemon --http 127.0.0.1:8080`       |
-| **消息未收到**                           | 检查 `SIGNAL_ALLOWED_USERS` 是否包含发送方号码（E.164 格式，带 `+` 前缀）                                |
-| **"signal-cli not found on PATH"**       | 安装 signal-cli 并确保其在 PATH 中，或使用 Docker                                                        |
-| **连接持续断开**                         | 检查 signal-cli 日志中的错误信息，确保已安装 Java 17+。                                                  |
-| **群组消息被忽略**                       | 使用具体群组 ID 配置 `SIGNAL_GROUP_ALLOWED_USERS`，或设为 `*` 允许所有群组。                             |
-| **机器人对所有人无响应**                 | 配置 `SIGNAL_ALLOWED_USERS`，使用私信配对，或通过 gateway 策略显式允许所有用户（如需更广泛的访问权限）。 |
-| **消息重复**                             | 确保只有一个 signal-cli 实例在监听你的手机号                                                             |
+| 问题 | 解决方案 |
+|------|----------|
+| 配置时提示 **"Cannot reach signal-cli"** | 确保 signal-cli 守护进程正在运行：`signal-cli --account +YOUR_NUMBER daemon --http 127.0.0.1:8080` |
+| **通过 SSH 回环隧道访问时 HTTP 请求被拒绝** | 本地转发端口、远端回环监听端口和 Hermes 的 Signal HTTP URL（`SIGNAL_HTTP_URL`）使用同一个显式端口，例如 `ssh -L 18080:127.0.0.1:18080 ...`、`daemon --http 127.0.0.1:18080` 和 `SIGNAL_HTTP_URL=http://127.0.0.1:18080`。signal-cli 0.14.4 会校验 HTTP 授权（Host）中的显式端口是否等于守护进程的监听端口。如果该端口在本地已被占用，请在两端同时换用另一个端口，而不要改写 Host 头或放宽监听地址。 |
+| **消息未收到** | 检查 `SIGNAL_ALLOWED_USERS` 是否包含发送方号码（E.164 格式，带 `+` 前缀） |
+| **"signal-cli not found on PATH"** | 安装 signal-cli 并确保其在 PATH 中，或使用 Docker |
+| **连接持续断开** | 检查 signal-cli 日志中的错误信息，确保已安装 Java 17+。 |
+| **群组消息被忽略** | 使用具体群组 ID 配置 `SIGNAL_GROUP_ALLOWED_USERS`，或设为 `*` 允许所有群组。 |
+| **机器人对所有人无响应** | 配置 `SIGNAL_ALLOWED_USERS`，使用私信配对，或通过 gateway 策略显式允许所有用户（如需更广泛的访问权限）。 |
+| **消息重复** | 确保只有一个 signal-cli 实例在监听你的手机号 |
 
 ---
 
@@ -246,11 +248,11 @@ Signal 消息以**原生格式**渲染，而非显示原始 markdown 字符。�
 
 ## 环境变量参考
 
-| 变量                         | 必填 | 默认值  | 说明                                               |
-| ---------------------------- | ---- | ------- | -------------------------------------------------- |
-| `SIGNAL_HTTP_URL`            | 是   | —       | signal-cli HTTP 端点                               |
-| `SIGNAL_ACCOUNT`             | 是   | —       | 机器人手机号（E.164）                              |
-| `SIGNAL_ALLOWED_USERS`       | 否   | —       | 逗号分隔的手机号/UUID                              |
-| `SIGNAL_GROUP_ALLOWED_USERS` | 否   | —       | 要监听的群组 ID，或 `*` 表示全部（省略则禁用群组） |
-| `SIGNAL_ALLOW_ALL_USERS`     | 否   | `false` | 允许任意用户交互（跳过白名单）                     |
-| `SIGNAL_HOME_CHANNEL`        | 否   | —       | cron 任务的默认投递目标                            |
+| 变量 | 必填 | 默认值 | 说明 |
+|------|------|--------|------|
+| `SIGNAL_HTTP_URL` | 是 | — | signal-cli HTTP 端点 |
+| `SIGNAL_ACCOUNT` | 是 | — | 机器人手机号（E.164） |
+| `SIGNAL_ALLOWED_USERS` | 否 | — | 逗号分隔的手机号/UUID |
+| `SIGNAL_GROUP_ALLOWED_USERS` | 否 | — | 要监听的群组 ID，或 `*` 表示全部（省略则禁用群组） |
+| `SIGNAL_ALLOW_ALL_USERS` | 否 | `false` | 允许任意用户交互（跳过白名单） |
+| `SIGNAL_HOME_CHANNEL` | 否 | — | cron 任务的默认投递目标 |

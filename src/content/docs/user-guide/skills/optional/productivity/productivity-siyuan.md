@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Siyuan"
 sidebar_label: "Siyuan"
 description: "通过 curl 调用 SiYuan Note API，在自托管知识库中搜索、读取、创建和管理块与文档"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Siyuan
 
@@ -12,16 +12,16 @@ description: "通过 curl 调用 SiYuan Note API，在自托管知识库中搜�
 
 ## Skill 元数据
 
-|            |                                                                                                                                                    |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 来源       | 可选 — 使用 `hermes skills install official/productivity/siyuan` 安装                                                                              |
-| 路径       | `optional-skills/productivity/siyuan`                                                                                                              |
-| 版本       | `1.0.0`                                                                                                                                            |
-| 作者       | FEUAZUR                                                                                                                                            |
-| 许可证     | MIT                                                                                                                                                |
-| 平台       | linux, macos, windows                                                                                                                              |
-| 标签       | `SiYuan`, `Notes`, `Knowledge Base`, `PKM`, `API`                                                                                                  |
-| 相关 skill | [`obsidian`](/user-guide/skills/bundled/note-taking/note-taking-obsidian), [`notion`](/user-guide/skills/bundled/productivity/productivity-notion) |
+| | |
+|---|---|
+| 来源 | 可选 — 使用 `hermes skills install official/productivity/siyuan` 安装 |
+| 路径 | `optional-skills/productivity/siyuan` |
+| 版本 | `1.0.0` |
+| 作者 | FEUAZUR |
+| 许可证 | MIT |
+| 平台 | linux, macos, windows |
+| 标签 | `SiYuan`, `Notes`, `Knowledge Base`, `PKM`, `API` |
+| 相关 skill | [`obsidian`](/user-guide/skills/bundled/note-taking/note-taking-obsidian) |
 
 ## 参考：完整 SKILL.md
 
@@ -56,36 +56,34 @@ curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/..." \
 ```
 
 响应为 JSON，结构如下：
-
 ```json
 {"code": 0, "msg": "", "data": { ... }}
 ```
-
 `code: 0` 表示成功。其他值均为错误 — 请检查 `msg` 获取详情。
 
 **ID 格式：** SiYuan ID 形如 `20210808180117-6v0mkxr`（14 位时间戳 + 7 位字母数字字符）。
 
 ## 快速参考
 
-| 操作            | 端点                              |
-| --------------- | --------------------------------- |
-| 全文搜索        | `/api/search/fullTextSearchBlock` |
-| SQL 查询        | `/api/query/sql`                  |
-| 读取块          | `/api/block/getBlockKramdown`     |
-| 读取子块        | `/api/block/getChildBlocks`       |
-| 获取路径        | `/api/filetree/getHPathByID`      |
-| 获取属性        | `/api/attr/getBlockAttrs`         |
-| 列出笔记本      | `/api/notebook/lsNotebooks`       |
-| 列出文档        | `/api/filetree/listDocsByPath`    |
-| 创建笔记本      | `/api/notebook/createNotebook`    |
-| 创建文档        | `/api/filetree/createDocWithMd`   |
-| 追加块          | `/api/block/appendBlock`          |
-| 更新块          | `/api/block/updateBlock`          |
-| 重命名文档      | `/api/filetree/renameDocByID`     |
-| 设置属性        | `/api/attr/setBlockAttrs`         |
-| 删除块          | `/api/block/deleteBlock`          |
-| 删除文档        | `/api/filetree/removeDocByID`     |
-| 导出为 Markdown | `/api/export/exportMdContent`     |
+| 操作 | 端点 |
+|-----------|----------|
+| 全文搜索 | `/api/search/fullTextSearchBlock` |
+| SQL 查询 | `/api/query/sql` |
+| 读取块 | `/api/block/getBlockKramdown` |
+| 读取子块 | `/api/block/getChildBlocks` |
+| 获取路径 | `/api/filetree/getHPathByID` |
+| 获取属性 | `/api/attr/getBlockAttrs` |
+| 列出笔记本 | `/api/notebook/lsNotebooks` |
+| 列出文档 | `/api/filetree/listDocsByPath` |
+| 创建笔记本 | `/api/notebook/createNotebook` |
+| 创建文档 | `/api/filetree/createDocWithMd` |
+| 追加块 | `/api/block/appendBlock` |
+| 更新块 | `/api/block/updateBlock` |
+| 重命名文档 | `/api/filetree/renameDocByID` |
+| 设置属性 | `/api/attr/setBlockAttrs` |
+| 删除块 | `/api/block/deleteBlock` |
+| 删除文档 | `/api/filetree/removeDocByID` |
+| 导出为 Markdown | `/api/export/exportMdContent` |
 
 ## 常用操作
 
@@ -268,19 +266,19 @@ curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/export/exportMdContent
 
 SQL 查询中常见的 `type` 值：
 
-| 类型   | 描述         |
-| ------ | ------------ |
-| `d`    | 文档（根块） |
-| `p`    | 段落         |
-| `h`    | 标题         |
-| `l`    | 列表         |
-| `i`    | 列表项       |
-| `c`    | 代码块       |
-| `m`    | 数学块       |
-| `t`    | 表格         |
-| `b`    | 引用块       |
-| `s`    | 超级块       |
-| `html` | HTML 块      |
+| 类型 | 描述 |
+|------|-------------|
+| `d` | 文档（根块） |
+| `p` | 段落 |
+| `h` | 标题 |
+| `l` | 列表 |
+| `i` | 列表项 |
+| `c` | 代码块 |
+| `m` | 数学块 |
+| `t` | 表格 |
+| `b` | 引用块 |
+| `s` | 超级块 |
+| `html` | HTML 块 |
 
 ## 注意事项
 

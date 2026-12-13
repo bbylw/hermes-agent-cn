@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Watchers — 使用水印去重轮询 RSS、JSON API 和 GitHub"
 sidebar_label: "Watchers"
 description: "使用水印去重轮询 RSS、JSON API 和 GitHub"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Watchers
 
@@ -12,15 +12,15 @@ description: "使用水印去重轮询 RSS、JSON API 和 GitHub"
 
 ## Skill 元数据
 
-|        |                                                                        |
-| ------ | ---------------------------------------------------------------------- |
-| 来源   | 可选 — 通过 `hermes skills install official/devops/watchers` 安装      |
-| 路径   | `optional-skills/devops/watchers`                                      |
-| 版本   | `1.0.0`                                                                |
-| 作者   | Hermes Agent                                                           |
-| 许可证 | MIT                                                                    |
-| 平台   | linux, macos                                                           |
-| 标签   | `cron`, `polling`, `rss`, `github`, `http`, `automation`, `monitoring` |
+| | |
+|---|---|
+| 来源 | 可选 — 通过 `hermes skills install official/devops/watchers` 安装 |
+| 路径 | `optional-skills/devops/watchers` |
+| 版本 | `1.0.0` |
+| 作者 | Hermes Agent |
+| 许可证 | MIT |
+| 平台 | linux, macos |
+| 标签 | `cron`, `polling`, `rss`, `github`, `http`, `automation`, `monitoring` |
 
 ## 参考：完整 SKILL.md
 
@@ -54,11 +54,11 @@ description: "使用水印去重轮询 RSS、JSON API 和 GitHub"
 
 安装 skill 后，三个脚本均位于 `$HERMES_HOME/skills/devops/watchers/scripts/`。每个脚本读取 `WATCHER_STATE_DIR`（默认为 `$HERMES_HOME/watcher-state/`）作为状态文件目录，以 `--name` 参数作为键名。
 
-| 脚本                 | 监控对象                                          | 去重键            |
-| -------------------- | ------------------------------------------------- | ----------------- |
-| `watch_rss.py`       | RSS 2.0 或 Atom feed URL                          | `<guid>` / `<id>` |
-| `watch_http_json.py` | 任意返回对象列表的 JSON 端点                      | 可配置的 id 字段  |
-| `watch_github.py`    | GitHub 仓库的 issues / pulls / releases / commits | `id` / `sha`      |
+| 脚本 | 监控对象 | 去重键 |
+|---|---|---|
+| `watch_rss.py` | RSS 2.0 或 Atom feed URL | `<guid>` / `<id>` |
+| `watch_http_json.py` | 任意返回对象列表的 JSON 端点 | 可配置的 id 字段 |
+| `watch_github.py` | GitHub 仓库的 issues / pulls / releases / commits | `id` / `sha` |
 
 三个脚本的共同特性：
 

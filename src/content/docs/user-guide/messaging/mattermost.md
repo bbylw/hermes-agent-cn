@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 8
 title: "Mattermost"
 description: "将 Hermes Agent 配置为 Mattermost 机器人"
@@ -14,11 +14,11 @@ Hermes Agent 以机器人身份集成到 Mattermost，让你可以通过私信�
 
 ## Hermes 的行为方式
 
-| 场景               | 行为                                                                                                            |
-| ------------------ | --------------------------------------------------------------------------------------------------------------- |
-| **私信（DM）**     | Hermes 响应每一条消息，无需 `@提及`。每个私信有独立的会话。                                                     |
-| **公开/私有频道**  | Hermes 仅在被 `@提及` 时响应。未被提及时，Hermes 忽略消息。                                                     |
-| **线程（Thread）** | 若设置 `MATTERMOST_REPLY_MODE=thread`，Hermes 在你的消息下方以线程形式回复。线程上下文与父频道隔离。            |
+| 场景 | 行为 |
+|---------|----------|
+| **私信（DM）** | Hermes 响应每一条消息，无需 `@提及`。每个私信有独立的会话。 |
+| **公开/私有频道** | Hermes 仅在被 `@提及` 时响应。未被提及时，Hermes 忽略消息。 |
+| **线程（Thread）** | 若设置 `MATTERMOST_REPLY_MODE=thread`，Hermes 在你的消息下方以线程形式回复。线程上下文与父频道隔离。 |
 | **多用户共享频道** | 默认情况下，Hermes 在频道内按用户隔离会话历史。同一频道中的两个人不会共享同一份对话记录，除非你明确禁用该设置。 |
 
 :::tip
@@ -100,23 +100,27 @@ group_sessions_per_user: false
 
 ## 第四步：查找你的 Mattermost 用户 ID
 
-Hermes Agent 使用你的 Mattermost 用户 ID 来控制谁可以与机器人交互。查找方式：
+Hermes Agent 使用你的 Mattermost 用户 ID 来控制谁可以与机器人交互。个人资料对话框（头像 → 个人资料）里没有这个 ID。
 
-1. 点击左上角的**头像** → **个人资料**。
-2. 用户 ID 显示在个人资料对话框中——点击即可复制。
+可以用以下任一方式查找（见 Mattermost 文档 [Identify a user's ID](https://docs.mattermost.com/administration-guide/configure/user-management-configuration-settings#identify-a-users-id)）：
+
+1. **System Console**（系统管理员）：**User Management** → **Users** → 打开你自己的用户。ID 在 User Configuration 页面上。
+2. **浏览器**（任何用户）：在已登录 Mattermost 的浏览器中新开标签页，打开 `https://your-mattermost-server/api/v4/users/me`。返回里的 `id` 就是你的用户 ID。
+3. **用 bot token 调用 API**：按你的用户名查询。返回里的 `id` 是你的：
+
+   ```bash
+   curl -s -H "Authorization: Bearer YOUR_BOT_TOKEN" \
+     https://your-mattermost-server/api/v4/users/username/YOUR_USERNAME
+   ```
+
+   不要用 bot token 调用 `/api/v4/users/me`：那返回的是 **bot** 的 ID，不是你的。
+4. **mmctl**（系统管理员）：`mmctl user list --all` 会为每个用户输出一行 `<id>: <username> (<email>)`。
 
 你的用户 ID 是一个 26 位字母数字字符串，例如 `3uo8dkh1p7g1mfk49ear5fzs5c`。
 
 :::warning
 你的用户 ID **不是**你的用户名。用户名是 `@` 后面显示的内容（例如 `@alice`）。用户 ID 是 Mattermost 内部使用的长字母数字标识符。
 :::
-
-**替代方法**：你也可以通过 API 获取用户 ID：
-
-```bash
-curl -H "Authorization: Bearer YOUR_TOKEN" \
-  https://your-mattermost-server/api/v4/users/me | jq .id
-```
 
 :::tip
 要获取**频道 ID**：点击频道名称 → **查看信息**。频道 ID 显示在信息面板中。如果你想手动设置主频道，需要用到它。
@@ -201,10 +205,10 @@ MATTERMOST_HOME_CHANNEL=abc123def456ghi789jkl012mn
 
 `MATTERMOST_REPLY_MODE` 设置控制 Hermes 发布响应的方式：
 
-| 模式          | 行为                                                                    |
-| ------------- | ----------------------------------------------------------------------- |
-| `off`（默认） | Hermes 在频道中发送普通消息，与普通用户一样。                           |
-| `thread`      | Hermes 在你的原始消息下方以线程形式回复。在大量来回交流时保持频道整洁。 |
+| 模式 | 行为 |
+|------|----------|
+| `off`（默认） | Hermes 在频道中发送普通消息，与普通用户一样。 |
+| `thread` | Hermes 在你的原始消息下方以线程形式回复。在大量来回交流时保持频道整洁。 |
 
 在你的 `~/.hermes/.env` 中设置：
 
@@ -216,9 +220,9 @@ MATTERMOST_REPLY_MODE=thread
 
 默认情况下，机器人仅在频道中被 `@提及` 时响应。你可以更改此行为：
 
-| 变量                                | 默认值   | 描述                                                                                       |
-| ----------------------------------- | -------- | ------------------------------------------------------------------------------------------ |
-| `MATTERMOST_REQUIRE_MENTION`        | `true`   | 设为 `false` 可响应频道中的所有消息（私信始终有效）。                                      |
+| 变量 | 默认值 | 描述 |
+|----------|---------|-------------|
+| `MATTERMOST_REQUIRE_MENTION` | `true` | 设为 `false` 可响应频道中的所有消息（私信始终有效）。 |
 | `MATTERMOST_FREE_RESPONSE_CHANNELS` | _（无）_ | 逗号分隔的频道 ID，机器人在这些频道中无需 `@提及` 即可响应，即使 require_mention 为 true。 |
 
 在 Mattermost 中查找频道 ID：打开频道，点击频道名称标题，在 URL 或频道详情中查找 ID。
@@ -234,8 +238,8 @@ MATTERMOST_REPLY_MODE=thread
 ```yaml
 mattermost:
   allowed_channels:
-    - "abc123def456ghi789jkl012mno" # #ops
-    - "xyz987uvw654rst321opq098nml" # #incident-response
+    - "abc123def456ghi789jkl012mno"   # #ops
+    - "xyz987uvw654rst321opq098nml"   # #incident-response
 ```
 
 或通过环境变量设置（逗号分隔）：

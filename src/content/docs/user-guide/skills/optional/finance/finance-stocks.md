@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Stocks — 通过 Yahoo 获取股票报价、历史、搜索、比较及加密货币数据"
 sidebar_label: "Stocks"
 description: "通过 Yahoo 获取股票报价、历史、搜索、比较及加密货币数据"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Stocks
 
@@ -12,15 +12,15 @@ description: "通过 Yahoo 获取股票报价、历史、搜索、比较及加�
 
 ## Skill 元数据
 
-|            |                                                                                                                                                                                                                            |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 来源       | 可选 — 使用 `hermes skills install official/finance/stocks` 安装                                                                                                                                                           |
-| 路径       | `optional-skills/finance/stocks`                                                                                                                                                                                           |
-| 版本       | `0.1.0`                                                                                                                                                                                                                    |
-| 作者       | Mibay (Mibayy), Hermes Agent                                                                                                                                                                                               |
-| 许可证     | MIT                                                                                                                                                                                                                        |
-| 平台       | linux, macos, windows                                                                                                                                                                                                      |
-| 标签       | `Stocks`, `Finance`, `Market`, `Crypto`, `Investing`                                                                                                                                                                       |
+| | |
+|---|---|
+| 来源 | 可选 — 使用 `hermes skills install official/finance/stocks` 安装 |
+| 路径 | `optional-skills/finance/stocks` |
+| 版本 | `0.1.0` |
+| 作者 | Mibay (Mibayy), Hermes Agent |
+| 许可证 | MIT |
+| 平台 | linux, macos, windows |
+| 标签 | `Stocks`, `Finance`, `Market`, `Crypto`, `Investing` |
 | 相关 skill | [`dcf-model`](/user-guide/skills/optional/finance/finance-dcf-model), [`comps-analysis`](/user-guide/skills/optional/finance/finance-comps-analysis), [`lbo-model`](/user-guide/skills/optional/finance/finance-lbo-model) |
 
 ## 参考：完整 SKILL.md

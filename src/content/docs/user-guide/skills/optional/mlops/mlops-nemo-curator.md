@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Nemo Curator — 用于 LLM 训练的 GPU 加速数据整理工具"
 sidebar_label: "Nemo Curator"
 description: "用于 LLM 训练的 GPU 加速数据整理工具"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Nemo Curator
 
@@ -12,16 +12,16 @@ description: "用于 LLM 训练的 GPU 加速数据整理工具"
 
 ## Skill 元数据
 
-|        |                                                                                                                                                                                      |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 来源   | 可选 — 通过 `hermes skills install official/mlops/nemo-curator` 安装                                                                                                                 |
-| 路径   | `optional-skills/mlops/nemo-curator`                                                                                                                                                 |
-| 版本   | `1.0.0`                                                                                                                                                                              |
-| 作者   | Orchestra Research                                                                                                                                                                   |
-| 许可证 | MIT                                                                                                                                                                                  |
-| 依赖项 | `nemo-curator`, `cudf`, `dask`, `rapids`                                                                                                                                             |
-| 平台   | linux, macos                                                                                                                                                                         |
-| 标签   | `Data Processing`, `NeMo Curator`, `Data Curation`, `GPU Acceleration`, `Deduplication`, `Quality Filtering`, `NVIDIA`, `RAPIDS`, `PII Redaction`, `Multimodal`, `LLM Training Data` |
+| | |
+|---|---|
+| 来源 | 可选 — 通过 `hermes skills install official/mlops/nemo-curator` 安装 |
+| 路径 | `optional-skills/mlops/nemo-curator` |
+| 版本 | `1.0.0` |
+| 作者 | Orchestra Research |
+| 许可证 | MIT |
+| 依赖项 | `nemo-curator`, `cudf`, `dask`, `rapids` |
+| 平台 | linux, macos |
+| 标签 | `Data Processing`, `NeMo Curator`, `Data Curation`, `GPU Acceleration`, `Deduplication`, `Quality Filtering`, `NVIDIA`, `RAPIDS`, `PII Redaction`, `Multimodal`, `LLM Training Data` |
 
 ## 参考：完整 SKILL.md
 
@@ -36,7 +36,6 @@ NVIDIA 用于为 LLM 准备高质量训练数据的工具包。
 ## 何时使用 NeMo Curator
 
 **在以下情况下使用 NeMo Curator：**
-
 - 从网络抓取数据（Common Crawl）准备 LLM 训练数据
 - 需要快速去重（比 CPU 快 16×）
 - 整理多模态数据集（文本、图像、视频、音频）
@@ -44,13 +43,11 @@ NVIDIA 用于为 LLM 准备高质量训练数据的工具包。
 - 跨 GPU 集群扩展数据处理
 
 **性能**：
-
 - **16× 更快**的模糊去重（8TB RedPajama v2）
 - **降低 40% TCO**（总拥有成本），优于 CPU 方案
 - **近线性扩展**，跨 GPU 节点
 
 **以下情况请使用替代方案**：
-
 - **datatrove**：基于 CPU 的开源数据处理
 - **dolma**：Allen AI 的数据工具包
 - **Ray Data**：通用 ML 数据处理（无数据整理专项功能）
@@ -123,7 +120,6 @@ dataset = dataset.filter(UrlRatioFilter(max_url_ratio=0.2))
 ### 阶段 2：去重
 
 **精确去重**：
-
 ```python
 from nemo_curator.modules import ExactDuplicates
 
@@ -132,7 +128,6 @@ deduped = ExactDuplicates(id_field="id", text_field="text")(dataset)
 ```
 
 **模糊去重**（GPU 上速度提升 16×）：
-
 ```python
 from nemo_curator.modules import FuzzyDuplicates
 
@@ -149,7 +144,6 @@ deduped = fuzzy_dedup(dataset)
 ```
 
 **语义去重**：
-
 ```python
 from nemo_curator.modules import SemanticDuplicates
 
@@ -199,11 +193,11 @@ high_quality = dataset.filter(lambda doc: quality_clf(doc["text"]) > 0.5)
 
 ### GPU 与 CPU 性能对比
 
-| 操作            | CPU（16 核） | GPU（A100） | 加速比 |
-| --------------- | ------------ | ----------- | ------ |
-| 模糊去重（8TB） | 120 小时     | 7.5 小时    | 16×    |
-| 精确去重（1TB） | 8 小时       | 0.5 小时    | 16×    |
-| 质量过滤        | 2 小时       | 0.2 小时    | 10×    |
+| 操作 | CPU（16 核） | GPU（A100） | 加速比 |
+|-----------|----------------|------------|---------|
+| 模糊去重（8TB） | 120 小时 | 7.5 小时 | 16× |
+| 精确去重（1TB） | 8 小时 | 0.5 小时 | 16× |
+| 质量过滤 | 2 小时 | 0.2 小时 | 10× |
 
 ### 多 GPU 扩展
 
@@ -371,13 +365,11 @@ cluster.close()
 ## 成本对比
 
 **基于 CPU 的数据整理**（AWS c5.18xlarge × 10）：
-
 - 费用：$3.60/小时 × 10 = $36/小时
 - 处理 8TB 耗时：120 小时
 - **合计**：$4,320
 
 **基于 GPU 的数据整理**（AWS p4d.24xlarge × 2）：
-
 - 费用：$32.77/小时 × 2 = $65.54/小时
 - 处理 8TB 耗时：7.5 小时
 - **合计**：$491.55
@@ -393,7 +385,6 @@ cluster.close()
 ## 使用场景
 
 **生产部署**：
-
 - NVIDIA 使用 NeMo Curator 准备 Nemotron-4 训练数据
 - 已整理的开源数据集：RedPajama v2、The Pile
 

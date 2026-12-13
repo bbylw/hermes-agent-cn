@@ -1,4 +1,4 @@
-﻿# Bitwarden Secrets Manager
+# Bitwarden Secrets Manager
 
 在进程启动时从 [Bitwarden Secrets Manager](https://bitwarden.com/products/secrets-manager/) 拉取 API 密钥，而不是以明文形式存储在 `~/.hermes/.env` 中。一个引导密钥（机器账户访问令牌）替代了 N 个提供商密钥，轮换凭据只需在 Bitwarden Web 应用中修改一次即可。
 
@@ -65,15 +65,15 @@ hermes secrets bitwarden status
 
 ## CLI
 
-| 命令                                    | 功能                                                             |
-| --------------------------------------- | ---------------------------------------------------------------- |
-| `hermes secrets bitwarden setup`        | 交互式向导（安装二进制文件、提示输入令牌、选择项目、测试拉取）   |
-| `hermes secrets bitwarden status`       | 显示配置、二进制版本，以及令牌是否存在/是否通过校验              |
-| `hermes secrets bitwarden token`        | 轮换访问令牌：先向 Bitwarden 验证新令牌，验证通过后再写入 `.env` |
-| `hermes secrets bitwarden sync`         | 演习模式：立即拉取 secret 并显示将应用的内容                     |
-| `hermes secrets bitwarden sync --apply` | 拉取并导出到当前 shell 的环境中                                  |
-| `hermes secrets bitwarden install`      | 仅下载固定版本的 `bws` 二进制文件（无需认证）                    |
-| `hermes secrets bitwarden disable`      | 将 `enabled` 设为 `false`；保留令牌和项目 ID                     |
+| 命令 | 功能 |
+|---|---|
+| `hermes secrets bitwarden setup` | 交互式向导（安装二进制文件、提示输入令牌、选择项目、测试拉取） |
+| `hermes secrets bitwarden status` | 显示配置、二进制版本，以及令牌是否存在/是否通过校验 |
+| `hermes secrets bitwarden token` | 轮换访问令牌：先向 Bitwarden 验证新令牌，验证通过后再写入 `.env` |
+| `hermes secrets bitwarden sync` | 演习模式：立即拉取 secret 并显示将应用的内容 |
+| `hermes secrets bitwarden sync --apply` | 拉取并导出到当前 shell 的环境中 |
+| `hermes secrets bitwarden install` | 仅下载固定版本的 `bws` 二进制文件（无需认证） |
+| `hermes secrets bitwarden disable` | 将 `enabled` 设为 `false`；保留令牌和项目 ID |
 
 ## 轮换已过期或已吊销的令牌
 
@@ -102,28 +102,28 @@ secrets:
     auto_install: true
 ```
 
-| 键                  | 默认值             | 功能                                                                                                                                                                                                           |
-| ------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `enabled`           | `false`            | 主开关。为 false 时，永不联系 Bitwarden。                                                                                                                                                                      |
-| `access_token_env`  | `BWS_ACCESS_TOKEN` | 存储引导令牌的环境变量名。如果你已将 `BWS_ACCESS_TOKEN` 用于其他用途，可修改此项。                                                                                                                             |
-| `project_id`        | `""`               | 要同步的项目 UUID。                                                                                                                                                                                            |
-| `server_url`        | `""`               | Bitwarden 区域或自托管端点。为空时使用 `bws` 默认值（US Cloud，`https://vault.bitwarden.com`）。欧盟云设为 `https://vault.bitwarden.eu`，自托管则填写自己的 URL。以 `BWS_SERVER_URL` 形式传递给 `bws` 子进程。 |
-| `cache_ttl_seconds` | `300`              | 进程内拉取结果的复用时长。设为 `0` 可禁用缓存。缓存按进程隔离；新的 `hermes` 调用从头开始。                                                                                                                    |
-| `override_existing` | `true`             | 为 true 时，Bitwarden 的值会覆盖环境中已有的任何值（使 Web 应用中的轮换真正生效）。如果希望本地 `.env` / shell 导出优先，设为 `false`。                                                                        |
-| `auto_install`      | `true`             | 为 true 时，首次使用时自动将 `bws` 下载到 `~/.hermes/bin/`。                                                                                                                                                   |
+| 键 | 默认值 | 功能 |
+|---|---|---|
+| `enabled` | `false` | 主开关。为 false 时，永不联系 Bitwarden。 |
+| `access_token_env` | `BWS_ACCESS_TOKEN` | 存储引导令牌的环境变量名。如果你已将 `BWS_ACCESS_TOKEN` 用于其他用途，可修改此项。 |
+| `project_id` | `""` | 要同步的项目 UUID。 |
+| `server_url` | `""` | Bitwarden 区域或自托管端点。为空时使用 `bws` 默认值（US Cloud，`https://vault.bitwarden.com`）。欧盟云设为 `https://vault.bitwarden.eu`，自托管则填写自己的 URL。以 `BWS_SERVER_URL` 形式传递给 `bws` 子进程。 |
+| `cache_ttl_seconds` | `300` | 进程内拉取结果的复用时长。设为 `0` 可禁用缓存。缓存按进程隔离；新的 `hermes` 调用从头开始。 |
+| `override_existing` | `true` | 为 true 时，Bitwarden 的值会覆盖环境中已有的任何值（使 Web 应用中的轮换真正生效）。如果希望本地 `.env` / shell 导出优先，设为 `false`。 |
+| `auto_install` | `true` | 为 true 时，首次使用时自动将 `bws` 下载到 `~/.hermes/bin/`。 |
 
 ## 故障模式
 
 Bitwarden 永远不会阻塞 Hermes 启动。如果出现任何问题，stderr 会显示一行警告，Hermes 继续使用 `.env` 中已有的凭据：
 
-| 现象                                                                   | 原因                                                                                         | 修复方法                                                                                                                              |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `BWS_ACCESS_TOKEN is not set`                                          | 配置中已启用，但令牌已从 `.env` 中清除                                                       | 重新运行 `hermes secrets bitwarden setup`                                                                                             |
+| 现象 | 原因 | 修复方法 |
+|---|---|---|
+| `BWS_ACCESS_TOKEN is not set` | 配置中已启用，但令牌已从 `.env` 中清除 | 重新运行 `hermes secrets bitwarden setup` |
 | `Bitwarden rejected the machine-account access token … invalid_client` | 令牌已吊销、过期、机器账户被删除——或令牌属于其他区域（例如欧盟令牌访问了美国 identity 端点） | 运行 `hermes secrets bitwarden token` 粘贴新令牌；区域不匹配时重新运行 setup 选择欧盟/自托管（或设置 `secrets.bitwarden.server_url`） |
-| `bws exited 1: invalid access token`                                   | 令牌已吊销或有误                                                                             | 运行 `hermes secrets bitwarden token` 提供新令牌                                                                                      |
-| `bws timed out`                                                        | 网络受阻或 Bitwarden API 响应缓慢                                                            | 检查到 `api.bitwarden.com`（或你的 `server_url`）的连通性                                                                             |
-| `bws binary not available`                                             | `auto_install: false` 且 `bws` 不在 PATH 中                                                  | 从 [github.com/bitwarden/sdk-sm/releases](https://github.com/bitwarden/sdk-sm/releases) 手动安装，或重新开启 `auto_install`           |
-| `Checksum mismatch`                                                    | 下载内容损坏或被篡改                                                                         | 重新运行，将自动重试；如持续出现，请提交 issue                                                                                        |
+| `bws exited 1: invalid access token` | 令牌已吊销或有误 | 运行 `hermes secrets bitwarden token` 提供新令牌 |
+| `bws timed out` | 网络受阻或 Bitwarden API 响应缓慢 | 检查到 `api.bitwarden.com`（或你的 `server_url`）的连通性 |
+| `bws binary not available` | `auto_install: false` 且 `bws` 不在 PATH 中 | 从 [github.com/bitwarden/sdk-sm/releases](https://github.com/bitwarden/sdk-sm/releases) 手动安装，或重新开启 `auto_install` |
+| `Checksum mismatch` | 下载内容损坏或被篡改 | 重新运行，将自动重试；如持续出现，请提交 issue |
 
 启动警告现在会附带一行 `→` 修复提示，直接告诉你运行哪条命令即可修复。
 

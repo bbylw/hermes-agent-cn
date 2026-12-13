@@ -11,7 +11,7 @@ const SCRIPT: ScriptItem[] = [
   {
     cmd: "curl -fsSL hermes-agent.nousresearch.com/install.sh | bash",
     out: [
-      ["t-ok", "✓ Hermes Agent v0.20.5 · 安装完成"],
+      ["t-ok", "✓ Hermes Agent v1.0.3 · 安装完成"],
       ["t-dim", "— 依赖就绪 · 记忆库已初始化"],
     ],
   },

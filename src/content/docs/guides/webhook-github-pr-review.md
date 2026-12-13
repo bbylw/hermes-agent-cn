@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 11
 sidebar_label: "通过 Webhook 进行 GitHub PR 审查"
 title: "使用 Webhook 自动发布 GitHub PR 评论"
@@ -11,15 +11,15 @@ description: "将 Hermes 连接到 GitHub，使其自动获取 PR diff、审查�
 
 当 PR 被打开或更新时，GitHub 会向你的 Hermes 实例发送一个 webhook POST 请求。Hermes 使用一个 prompt 运行 agent，该 prompt 指示其通过 `gh` CLI 获取 diff，并将响应发布回 PR 线程。
 
-:::tip 想要无需公网端点的更简单配置？
+:::tip[想要无需公网端点的更简单配置？]
 如果你没有公网 URL，或只是想快速上手，请查看 [构建 GitHub PR 审查 Agent](./github-pr-review-agent.md) —— 使用 cron 作业按计划轮询 PR，可在 NAT 和防火墙后运行。
 :::
 
-:::info 参考文档
-完整的 webhook 平台参考（所有配置选项、投递类型、动态订阅、安全模型），请参阅 [Webhooks](/user-guide/messaging/webhooks)。
+:::info[参考文档]
+完整的 webhook 平台参考（所有配置选项、投递类型、动态订阅、安全模型），请参阅 [Webhooks](../user-guide/messaging/webhooks.mdx)。
 :::
 
-:::warning Prompt 注入风险
+:::warning[Prompt 注入风险]
 Webhook payload 包含攻击者可控的数据——PR 标题、commit 消息和描述中可能包含恶意指令。当你的 webhook 端点暴露在公网时，请在沙箱环境（Docker、SSH 后端）中运行 gateway。请参阅下方的[安全说明](#security-notes)。
 :::
 
@@ -43,12 +43,13 @@ platforms:
   webhook:
     enabled: true
     extra:
-      port: 8644 # 默认值；如果该端口被其他服务占用，请修改
-      rate_limit: 30 # 每条路由每分钟最大请求数（非全局上限）
+      port: 8644          # 默认值；如果该端口被其他服务占用，请修改
+      rate_limit: 30      # 每条路由每分钟最大请求数（非全局上限）
 
       routes:
         github-pr-review:
-          secret: "your-webhook-secret-here" # 必须与 GitHub webhook secret 完全一致
+          secret: "your-webhook-secret-here"   # 必须与 GitHub webhook secret 完全一致
+          signature: github                    # 此路由仅接受 X-Hub-Signature-256
           events:
             - pull_request
 
@@ -78,16 +79,16 @@ platforms:
 
 **关键字段：**
 
-| 字段                      | 说明                                                                    |
-| ------------------------- | ----------------------------------------------------------------------- |
-| `secret`（路由级别）      | 该路由的 HMAC secret。如果省略，则回退到 `extra.secret` 全局配置。      |
-| `events`                  | 要接受的 `X-GitHub-Event` 请求头值列表。空列表 = 接受所有。             |
-| `prompt`                  | 模板；`{field}` 和 `{nested.field}` 从 GitHub payload 中解析。          |
-| `deliver`                 | `github_comment` 通过 `gh pr comment` 发布。`log` 仅写入 gateway 日志。 |
-| `deliver_extra.repo`      | 从 payload 中解析为例如 `org/repo`。                                    |
-| `deliver_extra.pr_number` | 从 payload 中解析为 PR 编号。                                           |
+| 字段 | 说明 |
+|---|---|
+| `secret`（路由级别） | 该路由的 HMAC secret。如果省略，则回退到 `extra.secret` 全局配置。 |
+| `events` | 要接受的 `X-GitHub-Event` 请求头值列表。空列表 = 接受所有。 |
+| `prompt` | 模板；`{field}` 和 `{nested.field}` 从 GitHub payload 中解析。 |
+| `deliver` | `github_comment` 通过 `gh pr comment` 发布。`log` 仅写入 gateway 日志。 |
+| `deliver_extra.repo` | 从 payload 中解析为例如 `org/repo`。 |
+| `deliver_extra.pr_number` | 从 payload 中解析为 PR 编号。 |
 
-:::note Payload 中不包含代码
+:::note[Payload 中不包含代码]
 GitHub webhook payload 包含 PR 元数据（标题、描述、分支名、URL），但**不包含 diff**。上方的 prompt 指示 agent 运行 `gh pr diff` 来获取实际变更。`terminal` 工具已包含在默认的 `hermes-webhook` 工具集中，无需额外配置。
 :::
 
@@ -152,7 +153,7 @@ ngrok http 8644
 
 你可以直接用 `curl` 对静态路由进行冒烟测试——无需 GitHub 账户或真实 PR。
 
-:::tip 本地测试时使用 `deliver: log`
+:::tip[本地测试时使用 `deliver: log`]
 在测试时，将配置中的 `deliver: github_comment` 改为 `deliver: log`。否则 agent 将尝试向测试 payload 中的假 `org/repo#99` 仓库发布评论，这将会失败。对 prompt 输出满意后，再切换回 `deliver: github_comment`。
 :::
 
@@ -170,7 +171,6 @@ curl -s -X POST http://localhost:8644/webhooks/github-pr-review \
 ```
 
 然后观察 agent 运行：
-
 ```bash
 tail -f "${HERMES_HOME:-$HOME/.hermes}/logs/gateway.log"
 ```
@@ -187,7 +187,7 @@ GitHub 会针对多种 action 发送 `pull_request` 事件：`opened`、`synchro
 
 第一步中的 prompt 已通过指示 agent 对 `closed` 和 `labeled` 事件提前停止来处理这一问题。
 
-:::warning Agent 仍会运行并消耗 token（令牌）
+:::warning[Agent 仍会运行并消耗 token（令牌）]
 "stop here" 指令会阻止有意义的审查，但无论 action 如何，agent 仍会对每个 `pull_request` 事件运行至完成。GitHub webhook 只能按事件类型（`pull_request`、`push`、`issues` 等）过滤——无法按 action 子类型（`opened`、`closed`、`labeled`）过滤。路由级别没有针对子 action 的过滤器。对于高流量仓库，请接受这一成本，或通过 GitHub Actions workflow 在上游进行过滤，有条件地调用你的 webhook URL。
 :::
 
@@ -197,7 +197,7 @@ GitHub 会针对多种 action 发送 `pull_request` 事件：`opened`、`synchro
 
 ## 使用 skill 保持一致的审查风格
 
-加载一个 [Hermes skill](/user-guide/features/skills) 以赋予 agent 一致的审查风格。在 `config.yaml` 的 `platforms.webhook.extra.routes` 中，向你的路由添加 `skills`：
+加载一个 [Hermes skill](../user-guide/features/skills.md) 以赋予 agent 一致的审查风格。在 `config.yaml` 的 `platforms.webhook.extra.routes` 中，向你的路由添加 `skills`：
 
 ```yaml
 platforms:
@@ -207,6 +207,7 @@ platforms:
       routes:
         github-pr-review:
           secret: "your-webhook-secret-here"
+          signature: github
           events: [pull_request]
           prompt: |
             A pull request event was received (action: {action}).
@@ -241,12 +242,12 @@ platforms:
 # Slack
 deliver: slack
 deliver_extra:
-  chat_id: "C0123456789" # Slack 频道 ID（省略则使用配置的默认频道）
+  chat_id: "C0123456789"   # Slack 频道 ID（省略则使用配置的默认频道）
 
 # Discord
 deliver: discord
 deliver_extra:
-  chat_id: "987654321012345678" # Discord 频道 ID（省略则使用默认频道）
+  chat_id: "987654321012345678"  # Discord 频道 ID（省略则使用默认频道）
 ```
 
 目标平台也必须在 gateway 中启用并连接。如果省略 `chat_id`，响应将发送到该平台配置的默认频道。
@@ -257,11 +258,12 @@ deliver_extra:
 
 ## GitLab 支持
 
-同一适配器也适用于 GitLab。GitLab 使用 `X-Gitlab-Token` 进行认证（纯字符串匹配，非 HMAC）——Hermes 会自动处理两者。
+同一适配器也适用于 GitLab。GitLab 使用 `X-Gitlab-Token` 进行认证（纯字符串匹配，非 HMAC），配置了签名令牌时则使用 Standard Webhooks 的 `webhook-signature`。请把路由的 pin 改为 `signature: gitlab`：仍为 `signature: github` 的路由会以 `404` 拒绝所有 GitLab 投递，即使 secret 正确。
 
 对于事件过滤，GitLab 将 `X-GitLab-Event` 设置为 `Merge Request Hook`、`Push Hook`、`Pipeline Hook` 等值。在 `events` 中使用精确的请求头值：
 
 ```yaml
+signature: gitlab
 events:
   - Merge Request Hook
 ```
@@ -282,16 +284,15 @@ GitLab 的 payload 字段与 GitHub 不同——例如，MR 标题使用 `{objec
 
 ## 故障排查
 
-| 现象                         | 检查项                                                                                                                                                             |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `401 Invalid signature`      | config.yaml 中的 secret 与 GitHub webhook secret 不匹配                                                                                                            |
-| `404 Unknown route`          | URL 中的路由名称与 `routes:` 中的键不匹配                                                                                                                          |
-| `429 Rate limit exceeded`    | 每条路由每分钟 30 次请求已超出——在 GitHub UI 中重新投递测试事件时常见；等待一分钟或提高 `extra.rate_limit`                                                         |
-| 未发布评论                   | `gh` 未安装、不在 PATH 中，或未完成认证（`gh auth login`）                                                                                                         |
-| Agent 运行但无评论           | 检查 gateway 日志——如果 agent 输出为空或仅为"SKIP"，投递仍会被尝试                                                                                                 |
-| 端口已被占用                 | 在 config.yaml 中修改 `extra.port`                                                                                                                                 |
-| Agent 运行但仅审查了 PR 描述 | prompt 中未包含 `gh pr diff` 指令——diff 不在 webhook payload 中                                                                                                    |
-| 看不到 ping 事件             | 被忽略的事件仅在 DEBUG 日志级别返回 `{"status":"ignored","event":"ping"}`——检查 GitHub 的投递日志（仓库 → Settings → Webhooks → 你的 webhook → Recent Deliveries） |
+| 现象 | 检查项 |
+|---|---|
+| `404 Unknown route` | URL 中的路由名称与 `routes:` 中的键不匹配，或 config.yaml 中的 secret 与 GitHub webhook secret 不匹配（签名错误返回同样的 404，防止探测路由名；gateway 日志会显示 `Invalid signature`） |
+| `429 Rate limit exceeded` | 每条路由每分钟 30 次请求已超出——在 GitHub UI 中重新投递测试事件时常见；等待一分钟或提高 `extra.rate_limit` |
+| 未发布评论 | `gh` 未安装、不在 PATH 中，或未完成认证（`gh auth login`） |
+| Agent 运行但无评论 | 检查 gateway 日志——如果 agent 输出为空或仅为"SKIP"，投递仍会被尝试 |
+| 端口已被占用 | 在 config.yaml 中修改 `extra.port` |
+| Agent 运行但仅审查了 PR 描述 | prompt 中未包含 `gh pr diff` 指令——diff 不在 webhook payload 中 |
+| 看不到 ping 事件 | 被忽略的事件仅在 DEBUG 日志级别返回 `{"status":"ignored","event":"ping"}`——检查 GitHub 的投递日志（仓库 → Settings → Webhooks → 你的 webhook → Recent Deliveries） |
 
 **GitHub 的 Recent Deliveries 标签页**（仓库 → Settings → Webhooks → 你的 webhook）显示每次投递的精确请求头、payload、HTTP 状态和响应体。这是无需查看服务器日志即可诊断故障的最快方式。
 
@@ -304,20 +305,20 @@ platforms:
   webhook:
     enabled: true
     extra:
-      host: "0.0.0.0" # 绑定地址（默认：0.0.0.0）
-      port: 8644 # 监听端口（默认：8644）
-      secret: "" # 可选的全局回退 secret
-      rate_limit: 30 # 每条路由每分钟请求数
-      max_body_bytes: 1048576 # payload 大小限制，单位字节（默认：1 MB）
+      host: "0.0.0.0"         # 绑定地址（默认：0.0.0.0）
+      port: 8644               # 监听端口（默认：8644）
+      secret: ""               # 可选的全局回退 secret
+      rate_limit: 30           # 每条路由每分钟请求数
+      max_body_bytes: 1048576  # payload 大小限制，单位字节（默认：1 MB）
 
       routes:
         <route-name>:
           secret: "required-per-route"
-          events: [] # [] = 接受所有；否则列出 X-GitHub-Event 值
-          prompt: "" # {field} / {nested.field} 从 payload 中解析
-          skills: [] # 加载第一个匹配的 skill（仅一个）
-          deliver: "log" # log | github_comment | telegram | discord | slack | signal | sms
-          deliver_extra: {} # github_comment 需要 repo + pr_number；其他平台需要 chat_id
+          events: []            # [] = 接受所有；否则列出 X-GitHub-Event 值
+          prompt: ""            # {field} / {nested.field} 从 payload 中解析
+          skills: []            # 加载第一个匹配的 skill（仅一个）
+          deliver: "log"        # log | github_comment | telegram | discord | slack | signal | sms
+          deliver_extra: {}     # github_comment 需要 repo + pr_number；其他平台需要 chat_id
 ```
 
 ---
@@ -325,6 +326,6 @@ platforms:
 ## 下一步
 
 - **[基于 Cron 的 PR 审查](./github-pr-review-agent.md)** —— 按计划轮询 PR，无需公网端点
-- **[Webhook 参考](/user-guide/messaging/webhooks)** —— webhook 平台的完整配置参考
-- **[构建 Plugin](/developer-guide/plugins)** —— 将审查逻辑打包为可共享的 plugin
-- **[Profiles](/user-guide/profiles)** —— 运行一个拥有独立内存和配置的专属审查者 profile
+- **[Webhook 参考](../user-guide/messaging/webhooks.mdx)** —— webhook 平台的完整配置参考
+- **[构建 Plugin](../developer-guide/plugins/index.md)** —— 将审查逻辑打包为可共享的 plugin
+- **[智能体](../user-guide/profiles.md)** —— 运行一个拥有独立内存和配置的专属审查者智能体

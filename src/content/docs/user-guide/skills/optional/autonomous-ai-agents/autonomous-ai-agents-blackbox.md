@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Blackbox — 将编码任务委托给 Blackbox AI CLI 代理"
 sidebar_label: "Blackbox"
 description: "将编码任务委托给 Blackbox AI CLI 代理"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Blackbox
 
@@ -12,15 +12,15 @@ description: "将编码任务委托给 Blackbox AI CLI 代理"
 
 ## Skill 元数据
 
-|            |                                                                                                                                                                                                                                                                                               |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 来源       | 可选 — 通过 `hermes skills install official/autonomous-ai-agents/blackbox` 安装                                                                                                                                                                                                               |
-| 路径       | `optional-skills/autonomous-ai-agents/blackbox`                                                                                                                                                                                                                                               |
-| 版本       | `1.0.0`                                                                                                                                                                                                                                                                                       |
-| 作者       | Hermes Agent (Nous Research)                                                                                                                                                                                                                                                                  |
-| 许可证     | MIT                                                                                                                                                                                                                                                                                           |
-| 平台       | linux, macos, windows                                                                                                                                                                                                                                                                         |
-| 标签       | `Coding-Agent`, `Blackbox`, `Multi-Agent`, `Judge`, `Multi-Model`                                                                                                                                                                                                                             |
+| | |
+|---|---|
+| 来源 | 可选 — 通过 `hermes skills install official/autonomous-ai-agents/blackbox` 安装 |
+| 路径 | `optional-skills/autonomous-ai-agents/blackbox` |
+| 版本 | `1.0.0` |
+| 作者 | Hermes Agent (Nous Research) |
+| 许可证 | MIT |
+| 平台 | linux, macos, windows |
+| 标签 | `Coding-Agent`, `Blackbox`, `Multi-Agent`, `Judge`, `Multi-Model` |
 | 相关 skill | [`claude-code`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code), [`codex`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex), [`hermes-agent`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent) |
 
 ## 参考：完整 SKILL.md
@@ -55,7 +55,6 @@ terminal(command="blackbox --prompt 'Add JWT authentication with refresh tokens 
 ```
 
 快速临时工作：
-
 ```
 terminal(command="cd $(mktemp -d) && git init && blackbox --prompt 'Build a REST API for todos with SQLite'", pty=true)
 ```
@@ -94,12 +93,12 @@ terminal(command="blackbox --resume-checkpoint 'task-abc123-2026-03-06' --prompt
 
 在交互式会话中，可使用以下命令：
 
-| 命令        | 效果                     |
-| ----------- | ------------------------ |
+| 命令 | 效果 |
+|---------|--------|
 | `/compress` | 压缩对话历史以节省 token |
-| `/clear`    | 清除历史并重新开始       |
-| `/stats`    | 查看当前 token 用量      |
-| `Ctrl+C`    | 取消当前操作             |
+| `/clear` | 清除历史并重新开始 |
+| `/stats` | 查看当前 token 用量 |
+| `Ctrl+C` | 取消当前操作 |
 
 ## PR 审查
 
@@ -127,19 +126,18 @@ Blackbox 的独特功能是将同一任务分发给多个模型并对结果进�
 
 ## 关键参数
 
-| 参数                        | 效果                       |
-| --------------------------- | -------------------------- |
-| `--prompt "task"`           | 非交互式单次执行           |
-| `--resume-checkpoint "tag"` | 从已保存的检查点恢复       |
-| `--yolo`                    | 自动批准所有操作和模型切换 |
-| `blackbox session`          | 启动交互式聊天会话         |
-| `blackbox configure`        | 更改设置、提供商、模型     |
-| `blackbox info`             | 显示系统信息               |
+| 参数 | 效果 |
+|------|--------|
+| `--prompt "task"` | 非交互式单次执行 |
+| `--resume-checkpoint "tag"` | 从已保存的检查点恢复 |
+| `--yolo` | 自动批准所有操作和模型切换 |
+| `blackbox session` | 启动交互式聊天会话 |
+| `blackbox configure` | 更改设置、提供商、模型 |
+| `blackbox info` | 显示系统信息 |
 
 ## 视觉支持
 
 Blackbox 自动检测输入中的图像，并可切换至多模态分析。VLM 模式：
-
 - `"once"` — 仅针对当前查询切换模型
 - `"session"` — 在整个会话期间切换
 - `"persist"` — 保持当前模型（不切换）
@@ -147,7 +145,6 @@ Blackbox 自动检测输入中的图像，并可切换至多模态分析。VLM �
 ## Token 限制
 
 通过 `.blackboxcli/settings.json` 控制 token 用量：
-
 ```json
 {
   "sessionTokenLimit": 32000

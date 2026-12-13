@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Canvas — Canvas LMS 集成 — 使用 API token 认证获取已注册课程和作业"
 sidebar_label: "Canvas"
 description: "Canvas LMS 集成 — 使用 API token 认证获取已注册课程和作业"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Canvas
 
@@ -12,15 +12,15 @@ Canvas LMS 集成 — 使用 API token（令牌）认证获取已注册课程和
 
 ## Skill 元数据
 
-|        |                                                                       |
-| ------ | --------------------------------------------------------------------- |
-| 来源   | 可选 — 通过 `hermes skills install official/productivity/canvas` 安装 |
-| 路径   | `optional-skills/productivity/canvas`                                 |
-| 版本   | `1.0.0`                                                               |
-| 作者   | community                                                             |
-| 许可证 | MIT                                                                   |
-| 平台   | linux, macos, windows                                                 |
-| 标签   | `Canvas`, `LMS`, `Education`, `Courses`, `Assignments`                |
+| | |
+|---|---|
+| 来源 | 可选 — 通过 `hermes skills install official/productivity/canvas` 安装 |
+| 路径 | `optional-skills/productivity/canvas` |
+| 版本 | `1.0.0` |
+| 作者 | community |
+| 许可证 | MIT |
+| 平台 | linux, macos, windows |
+| 标签 | `Canvas`, `LMS`, `Education`, `Courses`, `Assignments` |
 
 ## 参考：完整 SKILL.md
 
@@ -72,35 +72,13 @@ $CANVAS list_assignments 12345 --order-by due_at
 ## 输出格式
 
 **list_courses** 返回：
-
 ```json
-[
-  {
-    "id": 12345,
-    "name": "Intro to CS",
-    "course_code": "CS101",
-    "workflow_state": "available",
-    "start_at": "...",
-    "end_at": "..."
-  }
-]
+[{"id": 12345, "name": "Intro to CS", "course_code": "CS101", "workflow_state": "available", "start_at": "...", "end_at": "..."}]
 ```
 
 **list_assignments** 返回：
-
 ```json
-[
-  {
-    "id": 67890,
-    "name": "Homework 1",
-    "due_at": "2025-02-15T23:59:00Z",
-    "points_possible": 100,
-    "submission_types": ["online_upload"],
-    "html_url": "...",
-    "description": "...",
-    "course_id": 12345
-  }
-]
+[{"id": 67890, "name": "Homework 1", "due_at": "2025-02-15T23:59:00Z", "points_possible": 100, "submission_types": ["online_upload"], "html_url": "...", "description": "...", "course_id": 12345}]
 ```
 
 注意：作业描述截断为 500 个字符。`html_url` 字段链接到 Canvas 中完整的作业页面。
@@ -127,10 +105,10 @@ Canvas 使用 `Link` 响应头进行分页。Python 脚本会自动处理分页�
 
 ## 故障排查
 
-| 问题             | 解决方法                                                    |
-| ---------------- | ----------------------------------------------------------- |
-| 401 Unauthorized | Token 无效或已过期 — 在 Canvas Settings 中重新生成          |
-| 403 Forbidden    | Token 无权访问此课程                                        |
-| 课程列表为空     | 尝试 `--enrollment-state active` 或省略该参数以查看所有状态 |
-| 机构错误         | 确认 `CANVAS_BASE_URL` 与浏览器中的地址一致                 |
-| 超时错误         | 检查与 Canvas 实例的网络连接                                |
+| 问题 | 解决方法 |
+|---------|-----|
+| 401 Unauthorized | Token 无效或已过期 — 在 Canvas Settings 中重新生成 |
+| 403 Forbidden | Token 无权访问此课程 |
+| 课程列表为空 | 尝试 `--enrollment-state active` 或省略该参数以查看所有状态 |
+| 机构错误 | 确认 `CANVAS_BASE_URL` 与浏览器中的地址一致 |
+| 超时错误 | 检查与 Canvas 实例的网络连接 |

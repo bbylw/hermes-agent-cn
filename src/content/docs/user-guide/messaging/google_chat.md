@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 12
 title: "Google Chat"
 description: "使用 Cloud Pub/Sub 将 Hermes Agent 设置为 Google Chat 机器人"
@@ -8,19 +8,19 @@ description: "使用 Cloud Pub/Sub 将 Hermes Agent 设置为 Google Chat 机器
 
 将 Hermes Agent 作为机器人接入 Google Chat。该集成使用 Cloud Pub/Sub 拉取订阅接收入站事件，使用 Chat REST API 发送出站消息。与 Slack Socket Mode 或 Telegram 长轮询的使用体验相当：Hermes 进程无需公网 URL、隧道或 TLS 证书。它直接连接、认证并监听订阅——就像 Telegram 机器人通过 token 监听一样。
 
-:::note Workspace 版本
+:::note[Workspace 版本]
 Google Chat 是 Google Workspace 的一部分。你可以在个人 Workspace（通过 Google 注册的 `@yourdomain.com`）或拥有管理员权限可发布应用的企业 Workspace 中使用此集成。仅有 Gmail 账号的用户无法托管 Chat 应用。
 :::
 
 ## 概览
 
-| 组件         | 值                                                               |
-| ------------ | ---------------------------------------------------------------- |
-| **依赖库**   | `google-cloud-pubsub`、`google-api-python-client`、`google-auth` |
-| **入站传输** | Cloud Pub/Sub 拉取订阅（无需公网端点）                           |
-| **出站传输** | Chat REST API（`chat.googleapis.com`）                           |
-| **认证**     | 在订阅上具有 `roles/pubsub.subscriber` 的 Service Account JSON   |
-| **用户标识** | Chat 资源名称（`users/{id}`）+ 邮箱                              |
+| 组件 | 值 |
+|-----------|-------|
+| **依赖库** | `google-cloud-pubsub`、`google-api-python-client`、`google-auth` |
+| **入站传输** | Cloud Pub/Sub 拉取订阅（无需公网端点） |
+| **出站传输** | Chat REST API（`chat.googleapis.com`） |
+| **认证** | 在订阅上具有 `roles/pubsub.subscriber` 的 Service Account JSON |
+| **用户标识** | Chat 资源名称（`users/{id}`）+ 邮箱 |
 
 ---
 
@@ -52,7 +52,7 @@ Google Chat 是 Google Workspace 的一部分。你可以在个人 Workspace（�
 
 创建完成后，打开该 SA，进入 **Keys → Add Key → Create new key → JSON**，下载文件。将其保存到只有 Hermes 可读的位置（例如 `~/.hermes/google-chat-sa.json`，`chmod 600`）。
 
-:::caution 不存在"Chat Bot Caller"角色
+:::caution[不存在"Chat Bot Caller"角色]
 一个常见错误是搜索 Chat 专属 IAM 角色并在项目级别授予。该角色并不存在。Chat 机器人的权限来自被安装到某个 space（空间），而非 IAM。你的 SA 只需要在下一步创建的订阅上具有 Pub/Sub subscriber 权限。
 :::
 
@@ -144,6 +144,8 @@ GOOGLE_CHAT_MAX_BYTES=16777216                  # 16 MiB — 在途消息字节�
 python -m plugins.platforms.google_chat.oauth --install-deps
 ```
 
+`--install-deps` 通过 PM 将 `google-chat` extra 加入受管理的 Python 环境；完成后重启 gateway。Docker / hosted 镜像中的 venv 只读，且禁用了按需安装，无法在容器内执行此步骤。发布镜像已预装 `[google-chat]` extra。
+
 启动 gateway（网关）：
 
 ```bash
@@ -165,11 +167,11 @@ hermes gateway
 
 Google Chat 支持有限的 Markdown 子集：
 
-| 支持                                             | 不支持                                  |
-| ------------------------------------------------ | --------------------------------------- |
-| `*粗体*`、`_斜体_`、`~删除线~`、`` `代码` ``     | 标题、列表                              |
-| 通过 URL 内联图片                                | 交互式 Card v2 按钮（此 gateway 为 v1） |
-| 原生文件附件（执行 `/setup-files` 后——见第十步） | 原生语音消息 / 圆形视频消息             |
+| 支持 | 不支持 |
+|-----------|---------------|
+| `*粗体*`、`_斜体_`、`~删除线~`、`` `代码` `` | 标题、列表 |
+| 通过 URL 内联图片 | 交互式 Card v2 按钮（此 gateway 为 v1） |
+| 原生文件附件（执行 `/setup-files` 后——见第十步） | 原生语音消息 / 圆形视频消息 |
 
 Agent 的系统 prompt（提示词）包含 Google Chat 专属提示，使其了解这些限制，避免使用无法渲染的格式。
 
@@ -204,7 +206,7 @@ python -m gateway.platforms.google_chat_user_oauth \
     --client-secret /path/to/client_secret.json
 ```
 
-该命令会写入 `~/.hermes/google_chat_user_client_secret.json`。这是共享基础设施——它标识 OAuth _应用_，而非某个具体用户。无论后续有多少用户授权，每台宿主机只需一个文件。
+该命令会写入 `~/.hermes/google_chat_user_client_secret.json`。这是共享基础设施——它标识 OAuth *应用*，而非某个具体用户。无论后续有多少用户授权，每台宿主机只需一个文件。
 
 ### 每用户授权（在 Chat 中操作）
 

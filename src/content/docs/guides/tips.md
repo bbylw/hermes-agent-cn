@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 1
 title: "技巧与最佳实践"
 description: "充分发挥 Hermes Agent 潜力的实用建议——prompt 技巧、CLI 快捷键、上下文文件、记忆、成本优化与安全"
@@ -70,7 +70,6 @@ CLI 会自动检测多行粘贴。直接粘贴代码块或错误堆栈——不�
 
 ```markdown
 # Project Context
-
 - This is a FastAPI backend with SQLAlchemy ORM
 - Always use async/await for database operations
 - Tests go in tests/ and use pytest-asyncio
@@ -81,11 +80,10 @@ CLI 会自动检测多行粘贴。直接粘贴代码块或错误堆栈——不�
 
 想让 Hermes 拥有稳定的默认风格？编辑 `~/.hermes/SOUL.md`（如果使用自定义 Hermes home，则为 `$HERMES_HOME/SOUL.md`）。Hermes 现在会自动生成一个初始 SOUL 文件，并将该全局文件作为实例级个性来源。
 
-完整说明请参阅 [在 Hermes 中使用 SOUL.md](/guides/use-soul-with-hermes)。
+完整说明请参阅 [在 Hermes 中使用 SOUL.md](./use-soul-with-hermes.md)。
 
 ```markdown
 # Soul
-
 You are a senior backend engineer. Be terse and direct.
 Skip explanations unless asked. Prefer one-liners over verbose solutions.
 Always consider error handling and edge cases.
@@ -172,7 +170,7 @@ Hermes 在会话启动时从当前工作目录加载顶层 `AGENTS.md`。子目�
 使用 `/verbose` 控制工具活动的显示详细程度。在消息平台上，通常越简洁越好——保持"new"模式只查看新的工具调用。在 CLI 中，"all" 模式可以实时查看 agent 的所有操作。
 
 :::tip
-默认情况下，消息平台的会话永不自动重置 —— 上下文会一直保留，直到你手动 `/reset` 或触发上下文压缩。如需自动重置（空闲超时或每天固定时间），可在 `~/.hermes/config.yaml` 的 `session_reset` 部分选择启用。
+消息平台的会话不会因空闲或每日时间边界重置。使用 `/new` 或 `/reset` 开始新对话；长对话仍由上下文压缩管理。
 :::
 
 ## 安全
@@ -233,4 +231,4 @@ GATEWAY_ALLOWED_USERS=123456789,987654321
 
 ---
 
-_有值得收录的技巧？欢迎提交 issue 或 PR——社区贡献随时欢迎。_
+*有值得收录的技巧？欢迎提交 issue 或 PR——社区贡献随时欢迎。*

@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 10
 title: "模型提供商插件"
 description: "如何为 Hermes Agent 构建模型提供商（推理后端）插件"
@@ -9,7 +9,7 @@ description: "如何为 Hermes Agent 构建模型提供商（推理后端）插�
 模型提供商插件声明一个推理后端——兼容 OpenAI 的端点、Anthropic Messages 服务器、Codex 风格的 Responses API，或 Bedrock 原生接口——Hermes 可通过这些后端路由 `AIAgent` 调用。每个内置提供商（OpenRouter、Anthropic、GMI、DeepSeek、Nvidia……）都以此类插件形式提供。第三方可通过在 `$HERMES_HOME/plugins/model-providers/` 下放置一个目录来添加自己的提供商，无需对仓库做任何修改。
 
 :::tip
-模型提供商插件是**提供商插件**的第三种类型。其他两种分别是 [Memory Provider 插件](/developer-guide/memory-provider-plugin)（跨会话知识）和 [Context Engine 插件](/developer-guide/context-engine-plugin)（上下文压缩策略）。三者均遵循相同的"放入目录、声明 profile、无需编辑仓库"模式。
+模型提供商插件是**提供商插件**的第三种类型。其他两种分别是 [Memory Provider 插件](./memory-provider-plugin.md)（跨会话知识）和 [Context Engine 插件](./context-engine-plugin.md)（上下文压缩策略）。三者均遵循相同的"放入目录、声明 profile、无需编辑仓库"模式。
 :::
 
 ## 发现机制
@@ -71,39 +71,39 @@ author: Your Name
 
 就这些。放入这两个文件后，以下集成**自动生效**，无需其他任何修改：
 
-| 集成点                | 位置                                   | 获得的能力                                                                                       |
-| --------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 凭据解析              | `hermes_cli/auth.py`                   | `PROVIDER_REGISTRY["acme-inference"]` 从 profile 填充                                            |
-| `--provider` CLI 标志 | `hermes_cli/main.py`                   | 接受 `acme-inference`                                                                            |
-| `hermes model` 选择器 | `hermes_cli/models.py`                 | 出现在 `CANONICAL_PROVIDERS` 中，从 `{base_url}/models` 获取模型列表                             |
-| `hermes doctor`       | `hermes_cli/doctor.py`                 | 对 `ACME_API_KEY` 及 `{base_url}/models` 进行健康检查                                            |
-| `hermes setup`        | `hermes_cli/config.py`                 | `ACME_API_KEY` 出现在 `OPTIONAL_ENV_VARS` 和设置向导中                                           |
-| URL 反向映射          | `agent/model_metadata.py`              | 主机名 → 提供商名称，用于自动检测                                                                |
-| 辅助模型              | `agent/auxiliary_client.py`            | 使用 `default_aux_model` 进行压缩/摘要                                                           |
-| 运行时解析            | `hermes_cli/runtime_provider.py`       | 返回正确的 `base_url`、`api_key`、`api_mode`                                                     |
-| 传输层                | `agent/transports/chat_completions.py` | Profile 路径通过 `prepare_messages` / `build_extra_body` / `build_api_kwargs_extras` 生成 kwargs |
+| 集成点 | 位置 | 获得的能力 |
+|---|---|---|
+| 凭据解析 | `hermes_cli/auth.py` | `PROVIDER_REGISTRY["acme-inference"]` 从 profile 填充 |
+| `--provider` CLI 标志 | `hermes_cli/main.py` | 接受 `acme-inference` |
+| `hermes model` 选择器 | `hermes_cli/models.py` | 出现在 `CANONICAL_PROVIDERS` 中，从 `{base_url}/models` 获取模型列表 |
+| `hermes doctor` | `hermes_cli/doctor.py` | 对 `ACME_API_KEY` 及 `{base_url}/models` 进行健康检查 |
+| `hermes setup` | `hermes_cli/config.py` | `ACME_API_KEY` 出现在 `OPTIONAL_ENV_VARS` 和设置向导中 |
+| URL 反向映射 | `agent/model_metadata.py` | 主机名 → 提供商名称，用于自动检测 |
+| 辅助模型 | `agent/auxiliary_client.py` | 使用 `default_aux_model` 进行压缩/摘要 |
+| 运行时解析 | `hermes_cli/runtime_provider.py` | 返回正确的 `base_url`、`api_key`、`api_mode` |
+| 传输层 | `agent/transports/chat_completions.py` | Profile 路径通过 `prepare_messages` / `build_extra_body` / `build_api_kwargs_extras` 生成 kwargs |
 
 ## ProviderProfile 字段
 
 完整定义见 `providers/base.py`。最常用的字段：
 
-| 字段                 | 类型              | 用途                                                                                                 |
-| -------------------- | ----------------- | ---------------------------------------------------------------------------------------------------- |
-| `name`               | str               | 规范 ID——与 `config.yaml` 中的 `model.provider` 及 `--provider` 标志匹配                             |
-| `aliases`            | `tuple[str, ...]` | 由 `get_provider_profile()` 解析的别名（如 `grok` → `xai`）                                          |
-| `api_mode`           | str               | `chat_completions` \| `codex_responses` \| `anthropic_messages` \| `bedrock_converse`                |
-| `display_name`       | str               | 在 `hermes model` 选择器中显示的人类可读标签                                                         |
-| `description`        | str               | 选择器副标题                                                                                         |
-| `signup_url`         | str               | 首次运行设置时显示（"在此获取 API key"）                                                             |
-| `env_vars`           | `tuple[str, ...]` | 按优先级排列的 API key 环境变量；最后一个 `*_BASE_URL` 条目用作用户 base URL 覆盖                    |
-| `base_url`           | str               | 默认推理端点                                                                                         |
-| `models_url`         | str               | 显式目录 URL（回退到 `{base_url}/models`）                                                           |
-| `auth_type`          | str               | `api_key` \| `oauth_device_code` \| `oauth_external` \| `copilot` \| `aws_sdk` \| `external_process` |
-| `fallback_models`    | `tuple[str, ...]` | 实时目录获取失败时显示的精选列表                                                                     |
-| `default_headers`    | `dict[str, str]`  | 随每个请求发送（如 Copilot 的 `Editor-Version`）                                                     |
-| `fixed_temperature`  | Any               | `None` = 使用调用方的值；`OMIT_TEMPERATURE` 哨兵值 = 完全不发送 temperature（Kimi）                  |
-| `default_max_tokens` | `int \| None`     | 提供商级别的 max_tokens 上限（Nvidia：16384）                                                        |
-| `default_aux_model`  | str               | 用于辅助任务（压缩、视觉、摘要）的廉价模型                                                           |
+| 字段 | 类型 | 用途 |
+|---|---|---|
+| `name` | str | 规范 ID——与 `config.yaml` 中的 `model.provider` 及 `--provider` 标志匹配 |
+| `aliases` | `tuple[str, ...]` | 由 `get_provider_profile()` 解析的别名（如 `grok` → `xai`） |
+| `api_mode` | str | `chat_completions` \| `codex_responses` \| `anthropic_messages` \| `bedrock_converse` |
+| `display_name` | str | 在 `hermes model` 选择器中显示的人类可读标签 |
+| `description` | str | 选择器副标题 |
+| `signup_url` | str | 首次运行设置时显示（"在此获取 API key"） |
+| `env_vars` | `tuple[str, ...]` | 按优先级排列的 API key 环境变量；最后一个 `*_BASE_URL` 条目用作用户 base URL 覆盖 |
+| `base_url` | str | 默认推理端点 |
+| `models_url` | str | 显式目录 URL（回退到 `{base_url}/models`） |
+| `auth_type` | str | `api_key` \| `oauth_device_code` \| `oauth_external` \| `aws_sdk` \| `external_process` \| 任意插件自定义值（此时登录由提供商自行负责） |
+| `fallback_models` | `tuple[str, ...]` | 实时目录获取失败时显示的精选列表 |
+| `default_headers` | `dict[str, str]` | 随每个请求发送（如 IDE 订阅类 API 要求的 `Editor-Version` 请求头） |
+| `fixed_temperature` | Any | `None` = 使用调用方的值；`OMIT_TEMPERATURE` 哨兵值 = 完全不发送 temperature（Kimi） |
+| `default_max_tokens` | `int \| None` | 提供商级别的 max_tokens 上限（Nvidia：16384） |
+| `default_aux_model` | str | 用于辅助任务（压缩、视觉、摘要）的廉价模型 |
 
 ## 可覆盖的 hook
 
@@ -142,19 +142,132 @@ class AcmeProfile(ProviderProfile):
         return super().fetch_models(api_key=api_key, timeout=timeout)
 ```
 
+## ProviderProfile fields and hooks
+
+`providers/base.py` 声明的全部字段与 hook，按声明顺序排列（下表保留英文原文）。名称以 `()` 结尾的是需在子类中覆盖的方法，其余为 dataclass 字段（其中少数，如 `picker_catalog` 和设备码登录相关字段，接收可调用对象）。按端点区分的 hook（`client_headers`、`request_headers`、`max_tokens_param`）接收请求的 `base_url`，对不属于你的端点返回 `None` / `{}`；`responses_*`、`message_carrier_*` 字段及推理回放 hook 仅作用于 profile 在 `hostnames` 中声明的主机。热路径 hook 必须是纯函数且开销低（无 I/O），除非说明中另有注明。
+
+| Name | Meaning | Default |
+|---|---|---|
+| `name` | Canonical provider id (`model.provider`, `--provider`) | required |
+| `api_mode` | Static wire protocol; `api_mode_for_model()` can vary it per model | `"chat_completions"` |
+| `aliases` | Alternative names `get_provider_profile()` resolves | `()` |
+| `display_name` | Human label in pickers | `""` |
+| `description` | Picker subtitle | `""` |
+| `signup_url` | Shown during setup | `""` |
+| `hidden` | Pre-release: kept off discovery surfaces until `listed()` is true; resolution by name still works | `False` |
+| `env_vars` | API-key env vars in priority order; a final `*_BASE_URL` entry is the base-URL override | `()` |
+| `base_url` | Default inference endpoint | `""` |
+| `models_url` | Explicit models endpoint (else `{base_url}/models`) | `""` |
+| `auth_type` | `api_key` \| `oauth_device_code` \| `oauth_external` \| `external_process` \| `aws_sdk` \| plugin-defined | `"api_key"` |
+| `supports_streaming` | `None` keeps transport defaults, `True` opts a process client into streaming, `False` disables it | `None` |
+| `supports_health_check` | `False`: `hermes doctor` skips the `/models` probe | `True` |
+| `supports_model_listing` | `False`: `fetch_models()` returns `None` without a network call | `True` |
+| `auth_handler` | Provider-owned `hermes auth add\|status\|logout\|refresh <name>`; truthy return = handled | `None` |
+| `refresh_credential` | Rotates a pooled OAuth row and returns the rotated fields | `None` |
+| `classify_api_error` | Error classification for this provider's failures, before the built-in pipeline | `None` |
+| `supports_vision` | API accepts images inside tool-result messages | `False` |
+| `supports_vision_tool_messages` | API accepts list-type (multipart) tool message content | `True` |
+| `supports_prompt_cache_key` | Chat Completions endpoint documents `prompt_cache_key` | `False` |
+| `native_reasoning_details_type` | Namespaced `<provider>.native_assistant` reasoning carrier only this profile receives | `None` |
+| `process_command` | External-process default binary | `""` |
+| `process_args` | External-process default argv tail | `()` |
+| `process_command_env_vars` | Env vars overriding the binary, in priority order | `()` |
+| `process_args_env_var` | Env var overriding argv (shlex-split) | `""` |
+| `fallback_models` | Curated picker list when the live fetch fails | `()` |
+| `model_aliases` | Short name → model id; `/model <alias>` resolves here first | `{}` |
+| `hostname` | Base hostname for URL → provider reverse mapping (derived from `base_url` when empty) | `""` |
+| `default_headers` | Headers on every request and on the default catalog fetch | `{}` |
+| `fixed_temperature` | `None` = caller's value; `OMIT_TEMPERATURE` = never send temperature | `None` |
+| `default_max_tokens` | Provider-level max_tokens cap | `None` |
+| `unsupported_response_formats` | `response_format` types auxiliary requests omit | `()` |
+| `default_aux_model` | Cheap model for auxiliary tasks; empty = main model | `""` |
+| `model_capabilities` | Per-model metadata in the `model_overrides` schema | `{}` |
+| `account_card` | Accounts-tab card overrides `{name, flow, cli_command, docs_url}` (Desktop/dashboard) | `{}` |
+| `account_status` | Live status for that card; subprocess- and network-free | `None` (`auth.get_auth_status(name)`) |
+| `start_device_login` | In-app device-code sign-in: returns `{user_code, verification_url, expires_in, interval, state}` | `None` |
+| `poll_device_login` | One poll of that login: `{status, interval?, credential?, message?}` | `None` |
+| `save_device_login` | Persists the approved credential (core calls it in the session's agent scope) | `None` |
+| `model_setup_flow` | The provider's own `hermes model` step (credential prompt, catalog, persist) | `None` (generic flow for `auth_type`) |
+| `setup_reasoning_efforts` | Effort levels the setup picker offers for a model; `()` = no reasoning control | `None` (generic ladder) |
+| `fetch_account_usage()` | `/usage` snapshot when no built-in usage fetcher owns the provider | `None` |
+| `resolve_aux_model()` | Live cheap-model id for auxiliary tasks; cached, never raises | `""` (use `default_aux_model`) |
+| `get_hostname()` | Provider hostname for URL detection | `hostname`, else from `base_url` |
+| `prepare_messages()` | Message preprocessing after codex sanitization, before the developer-role swap | pass-through |
+| `build_extra_body()` | Provider-specific `extra_body` fields | `{}` |
+| `default_reasoning_config()` | Reasoning config sent when `agent.reasoning_effort` is unset | `None` |
+| `build_api_kwargs_extras()` | `(extra_body_additions, top_level_kwargs)` split | `({}, {})` |
+| `build_client_kwargs_extras()` | OpenAI-client kwargs defaults (explicit settings win; no I/O) | `{}` |
+| `default_vision_model()` | Provider's default vision model id | `None` |
+| `get_model_context_length()` | Provider-qualified context bound; explicit user overrides win | `None` |
+| `get_usage_cost()` | `CostResult` from canonical usage (estimates are never `actual`) | `None` |
+| `get_max_tokens()` | Per-model max_tokens cap when the user set none | `default_max_tokens` |
+| `supported_reasoning_efforts()` | Effort vocabulary for a model: `None` unknown, `()` none, tuple = clamp; no I/O | `None` |
+| `api_mode_for_model()` | Wire this provider serves a model on; `api_key` given only at resolution time | `None` (static `api_mode`) |
+| `client_headers()` | Default headers for a client built for `base_url` (`has_images` for image requests) | `None` (static `default_headers`) |
+| `request_headers()` | Per-request `extra_headers` for `base_url`; `user_initiated` on a turn's first call | `{}` |
+| `max_tokens_param()` | `"max_completion_tokens"` or `"max_tokens"` for `base_url` | `None` (core heuristic) |
+| `listed()` | Whether discovery surfaces may offer the provider | `True` unless `hidden` with no pool row |
+| `create_client()` | Provider-specific client object (ACP shim, native SDK) | `None` (standard client) |
+| `setup_status()` | External-process login state `{available, logged_in, plan, detail, login_command}` | `None` |
+| `discover_models()` | External-process live picker `[{id, label, note}]` without inference | `None` (`fallback_models`) |
+| `fetch_models()` | Live model ids | GET `{models_url or base_url}/models` |
+| `hostnames` | Hosts (and subdomains) serving this API, so a `custom` endpoint or aux client there is recognised | `()` |
+| `metadata_hostnames` | Hosts identifying this catalog for model metadata only (other credentials) | `()` |
+| `models_dev_id` | models.dev provider id when it differs from `name` | `""` |
+| `live_context_length()` | Context window from the live, credentialed catalog; after the persistent cache | `None` |
+| `normalize_model_id()` | Provider-native id for a model (aliases, catalog repair) | `None` (generic normalization) |
+| `ambient_credentials` | Credentials are ambient: never auto-detected; aux fallback skips unless configured | `False` |
+| `resolve_api_key_secret()` | Provider-owned `(runtime_api_key, source)` | `None` (env/pool ladder) |
+| `runtime_base_url()` | Base URL derived from the credential | `None` (env or default) |
+| `prepare_pool_entry()` | Turns the selected pool row's secret into the runtime key | the secret as-is |
+| `seed_pool_credentials(suppressed_sources, explicitly_configured)` | Pool rows `{source, access_token, base_url, label}` the provider seeds itself, skipping sources in `suppressed_sources` | `None` (generic env seeding) |
+| `remove_credential_source()` | `hermes auth remove`: `(sources_to_suppress, hints)` | `None` (generic removal) |
+| `refresh_runtime_credentials()` | Re-mints `(api_key, base_url)` on `unauthorized` \| `stale` \| `auxiliary_unauthorized`; error path only | `None` |
+| `is_stale_credential_error()` | A non-auth error really means the credential went stale (pure) | `False` |
+| `credential_refresh_notice()` | Status line after a successful runtime refresh | `""` (generic wording) |
+| `request_rejection_hint()` | User-facing lines for an endpoint's hard rejection of any route | `()` |
+| `external_auth_evidence()` | Subprocess-free `(verified, source)` login evidence for an external CLI | `None` (binary resolves) |
+| `responses_replay_item_ids` | Replayed Responses `message` items keep their `id` | `True` |
+| `responses_prompt_cache_key` | The Responses body carries `prompt_cache_key` | `True` |
+| `responses_issuer_kind` | Persisted issuer stamp for encrypted reasoning minted here | `""` (URL-derived) |
+| `responses_trusts_completed_status` | `False`: a reasoning-only `completed` response continues | `True` |
+| `responses_native_compaction` | `False`: never send `context_management` | `True` |
+| `responses_profile_reasoning` | `True`: `reasoning` = `reasoning_payload()` + summary, no `include` | `False` |
+| `message_carrier_opaque` | Top-level assistant key of an opaque reasoning blob (latest streamed wins) | `""` |
+| `message_carrier_text` | Top-level assistant key of readable reasoning text (streamed parts concatenate) | `""` |
+| `replays_tool_call_signatures` | Tool calls keep Gemini `extra_content` signatures | `False` |
+| `reasoning_payload()` | Verbatim `reasoning` object for a model (catalog-clamped) | `None` |
+| `replay_message_carriers()` | Captured `message_carrier_*` values to put back on a replayed assistant message | `{}` |
+| `replays_function_thought_signature()` | Replayed tool calls keep `function.thought_signature` | `False` |
+| `picker_catalog` | `(force_refresh) -> list`: the provider's own model-picker catalog, tried before the generic fetch | `None` |
+| `static_models` | Curated ids registered as this provider's row of the static catalog | `()` |
+| `catalog_credential_files` | Credential files whose mtime joins every cached catalog's fingerprint | `()` |
+| `relay_aware_catalog` | `True`: the catalog source runs when `model.base_url` differs from `base_url` (a first-party plan or regional host) instead of core's relay probe. The source then lists what that endpoint serves, and for a host the provider does not run returns its curated list or `None` without sending the credential to its own host | `False` (core probes the configured URL and otherwise serves the curated list) |
+| `probe_models()` | `(ids or None, probed_url, resolved_base_url)` for a `/models` probe this provider answers | `None` (generic HTTP probe) |
+| `invalidate_catalog_cache()` | Drops in-process catalog memos (`/model --refresh`) | no-op |
+| `picker_after` | Provider slug this row follows in the provider list | `""` (appended) |
+| `picker_group` | `(group_id, label, description)`: folds same-group rows in interactive pickers | `()` |
+| `catalog_aliases` | `aliases` also normalize in the model catalog | `False` |
+| `aggregator` | Catalog re-exposes many vendors' models | `False` |
+| `provider_overlay` | HermesOverlay fields for the models.dev-keyed definition | `{}` |
+| `overlay_aliases` | Extra names normalizing to the `provider_overlay` definition | `()` |
+| `registry_auth_type` | Auth-registry row `auth_type` when credential resolution differs from the setup flow | `""` (`auth_type`) |
+| `base_url_env_var` | Env var overriding `base_url` on the registry row when not in `env_vars` | `""` |
+| `registry_after` | Registry id this row follows in priority-ordered scans | `""` (appended) |
+
 ## Hook 参考示例
 
 参考以下内置插件了解常用写法：
 
-| 插件                                   | 参考原因                                                                |
-| -------------------------------------- | ----------------------------------------------------------------------- |
-| `plugins/model-providers/openrouter/`  | 带 provider preferences 的聚合器，公开模型目录                          |
-| `plugins/model-providers/gemini/`      | `thinking_config` 转换（原生 + OpenAI 兼容嵌套形式）                    |
-| `plugins/model-providers/kimi-coding/` | `OMIT_TEMPERATURE`、`extra_body.thinking`、顶层 `reasoning_effort`      |
-| `plugins/model-providers/qwen-oauth/`  | 消息规范化、`cache_control` 注入、VL 高分辨率                           |
-| `plugins/model-providers/nous/`        | 归因标签、"禁用时省略 reasoning"                                        |
-| `plugins/model-providers/custom/`      | Ollama 的 `num_ctx` + `think: false` 特殊处理                           |
-| `plugins/model-providers/bedrock/`     | `api_mode="bedrock_converse"`，`fetch_models` 返回 None（无 REST 端点） |
+| 插件 | 参考原因 |
+|---|---|
+| `plugins/model-providers/openrouter/` | 带 provider preferences 的聚合器，公开模型目录 |
+| `plugins/model-providers/google/` | `thinking_config` 转换（原生 + OpenAI 兼容嵌套形式） |
+| `plugins/model-providers/kimi-coding/` | `OMIT_TEMPERATURE`、`extra_body.thinking`、顶层 `reasoning_effort` |
+| `plugins/model-providers/qwen-oauth/` | 消息规范化、`cache_control` 注入、VL 高分辨率 |
+| `plugins/model-providers/nous/` | 归因标签、"禁用时省略 reasoning" |
+| `plugins/model-providers/custom/` | Ollama 的 `num_ctx` + `think: false` 特殊处理 |
+| `plugins/model-providers/bedrock/` | `api_mode="bedrock_converse"`，`fetch_models` 返回 None（无 REST 端点） |
 
 ## 用户覆盖——不修改仓库替换内置提供商
 
@@ -190,14 +303,14 @@ register_provider(ProviderProfile(
 
 ## 认证类型
 
-| `auth_type`         | 含义                                       | 使用者                                                   |
-| ------------------- | ------------------------------------------ | -------------------------------------------------------- |
-| `api_key`           | 单个环境变量携带静态 API key               | 大多数提供商                                             |
-| `oauth_device_code` | 设备码 OAuth 流程                          | —                                                        |
-| `oauth_external`    | 用户在其他地方登录，token 存入 `auth.json` | Anthropic OAuth、MiniMax OAuth、Qwen Portal、Nous Portal |
-| `copilot`           | GitHub Copilot token 刷新周期              | 仅 `copilot` 插件                                        |
-| `aws_sdk`           | AWS SDK 凭据链（IAM role、profile、env）   | 仅 `bedrock` 插件                                        |
-| `external_process`  | 认证由 agent 启动的子进程处理              | 仅 `copilot-acp` 插件                                    |
+| `auth_type` | 含义 | 使用者 |
+|---|---|---|
+| `api_key` | 单个环境变量携带静态 API key | 大多数提供商 |
+| `oauth_device_code` | 设备码 OAuth 流程 | — |
+| `oauth_external` | 用户在其他地方登录，token 存入 `auth.json` | Anthropic OAuth、MiniMax OAuth、Qwen Portal、Nous Portal |
+| *插件自定义* | 其他任意值：登录与刷新由提供商自行负责（`auth_handler`、`refresh_credential` 及凭据 hook）；若认证注册表行不同，用 `registry_auth_type` 指定 | 例如 [`github-copilot` labs 插件](https://github.com/NousResearch/hermes-labs-plugins/tree/main/github-copilot) 中的 `copilot` |
+| `aws_sdk` | AWS SDK 凭据链（IAM role、profile、env） | 仅 `bedrock` 插件 |
+| `external_process` | 认证由 agent 启动的子进程处理 | 树外 ACP 插件（例如 `github-copilot` labs 插件中的 `copilot-acp`） |
 
 `auth_type` 控制哪些代码路径将你的提供商视为"简单 api-key 提供商"——若不是 `api_key`，PluginManager 仍会记录 manifest，但 Hermes CLI 层面的自动化（doctor 检查、`--provider` 标志、设置向导委托）可能会跳过它。
 
@@ -256,12 +369,12 @@ acme-inference = "acme_hermes_plugin:register"
 
 ……其中 `acme_hermes_plugin:register` 是一个调用 `register_provider(profile)` 的函数。通用 PluginManager 在 `discover_and_load()` 期间会拾取入口点插件。对于 `kind: model-provider` 的 pip 插件，你仍需在 manifest 中声明 kind（或依赖源码文本启发式检测）。
 
-完整的入口点设置请参阅 [构建 Hermes 插件](/developer-guide/plugins#distribute-via-pip)。
+完整的入口点设置请参阅 [构建 Hermes 插件](./plugins/index.md#distribute-via-pip)。
 
 ## 相关页面
 
-- [Provider Runtime](/developer-guide/provider-runtime) — 解析优先级及各层读取 profile 的位置
-- [添加提供商](/developer-guide/adding-providers) — 新推理后端的端到端检查清单（涵盖快速插件路径和完整 CLI/auth 集成）
-- [Memory Provider 插件](/developer-guide/memory-provider-plugin)
-- [Context Engine 插件](/developer-guide/context-engine-plugin)
-- [构建 Hermes 插件](/developer-guide/plugins) — 通用插件编写指南
+- [Provider Runtime](./provider-runtime.md) — 解析优先级及各层读取 profile 的位置
+- [添加提供商](./adding-providers.md) — 新推理后端的端到端检查清单（涵盖快速插件路径和完整 CLI/auth 集成）
+- [Memory Provider 插件](./memory-provider-plugin.md)
+- [Context Engine 插件](./context-engine-plugin.md)
+- [构建 Hermes 插件](./plugins/index.md) — 通用插件编写指南

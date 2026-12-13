@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 8
 title: "在 Hermes 中使用语音模式"
 description: "在 CLI、Telegram、Discord 及 Discord 语音频道中设置和使用 Hermes 语音模式的实用指南"
@@ -6,14 +6,16 @@ description: "在 CLI、Telegram、Discord 及 Discord 语音频道中设置和�
 
 # 在 Hermes 中使用语音模式
 
-本指南是[语音模式功能参考](/user-guide/features/voice-mode)的实用配套文档。
+本页的 Python 依赖命令使用 [PM 准备的源码环境](../reference/package-management.md#developer-workflow)。
+依赖变更后，请重新激活该 checkout 并重启 Hermes。
+
+本指南是[语音模式功能参考](../user-guide/features/voice-mode.md)的实用配套文档。
 
 功能页面介绍语音模式能做什么，本指南则说明如何真正用好它。
 
 ## 语音模式适合哪些场景
 
 语音模式在以下情况特别有用：
-
 - 需要免手持的 CLI 工作流
 - 希望在 Telegram 或 Discord 中获得语音回复
 - 希望 Hermes 加入 Discord 语音频道进行实时对话
@@ -23,14 +25,13 @@ description: "在 CLI、Telegram、Discord 及 Discord 语音频道中设置和�
 
 Hermes 中实际上有三种不同的语音体验。
 
-| 模式               | 最适合                             | 平台              |
-| ------------------ | ---------------------------------- | ----------------- |
-| 交互式麦克风循环   | 编码或研究时的个人免手持使用       | CLI               |
-| 聊天中的语音回复   | 在正常消息旁附带语音回复           | Telegram、Discord |
-| 实时语音频道机器人 | 在语音频道中进行群组或个人实时对话 | Discord 语音频道  |
+| 模式 | 最适合 | 平台 |
+|---|---|---|
+| 交互式麦克风循环 | 编码或研究时的个人免手持使用 | CLI |
+| 聊天中的语音回复 | 在正常消息旁附带语音回复 | Telegram、Discord |
+| 实时语音频道机器人 | 在语音频道中进行群组或个人实时对话 | Discord 语音频道 |
 
 推荐路径：
-
 1. 先让文本模式正常工作
 2. 再启用语音回复
 3. 最后如需完整体验，再切换到 Discord 语音频道
@@ -38,7 +39,6 @@ Hermes 中实际上有三种不同的语音体验。
 ## 第一步：确保普通 Hermes 先正常运行
 
 在接触语音模式之前，请确认：
-
 - Hermes 能正常启动
 - 已配置好 provider（提供商）
 - Agent 能正常回答文本 prompt（提示词）
@@ -60,32 +60,34 @@ What tools do you have available?
 ### CLI 麦克风 + 播放
 
 ```bash
-cd ~/.hermes/hermes-agent && uv pip install -e ".[voice]"
+cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['voice'], explicit=True)"
 ```
 
 ### 消息平台
 
 ```bash
-cd ~/.hermes/hermes-agent && uv pip install -e ".[messaging]"
+cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"
 ```
 
 ### 高级 ElevenLabs TTS
 
 ```bash
-cd ~/.hermes/hermes-agent && uv pip install -e ".[tts-premium]"
+cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['tts-premium'], explicit=True)"
 ```
 
 ### 本地 NeuTTS（可选）
 
+声明的 `neutts` 依赖要求 Python 低于 3.14，而 Hermes 运行时要求 Python 3.14。
+因此该 extra 不会在 Hermes 运行时安装 NeuTTS。请选择兼容的提供商。
+独立的 NeuTTS 命令提供商需要自行管理兼容的 Python 环境。
+
+### 同时启用语音和消息平台
+
 ```bash
-python -m pip install -U neutts[all]
+python -c "import pm; pm.sync_venv(['voice', 'messaging', 'tts-premium', 'edge-tts'], explicit=True)"
 ```
 
-### 全部安装
-
-```bash
-cd ~/.hermes/hermes-agent && uv pip install -e ".[all]"
-```
+`all` extra 并不包含所有可选功能，也不包含上述语音和消息依赖。
 
 ## 第三步：安装系统依赖
 
@@ -104,7 +106,6 @@ sudo apt install espeak-ng
 ```
 
 各依赖的作用：
-
 - `portaudio` → CLI 语音模式的麦克风输入与播放
 - `ffmpeg` → TTS 和消息传递的音频转换
 - `opus` → Discord 语音编解码器支持
@@ -117,7 +118,6 @@ Hermes 同时支持本地和云端语音处理方案。
 ### 最简单 / 最低成本的方案
 
 使用本地 STT 和免费的 Edge TTS：
-
 - STT provider：`local`
 - TTS provider：`edge`
 
@@ -154,22 +154,23 @@ ELEVENLABS_API_KEY=***
 
 ### 如果使用 `hermes setup`
 
-如果你在设置向导中选择了 NeuTTS，Hermes 会检查 `neutts` 是否已安装。如果缺失，向导会告知你 NeuTTS 需要 Python 包 `neutts` 和系统包 `espeak-ng`，并提供自动安装，使用平台包管理器安装 `espeak-ng`，然后运行：
+设置向导通过 PM 请求声明的 Python extras，不能绕过版本或平台限制：
 
-```bash
-python -m pip install -U neutts[all]
-```
+声明的 `neutts` 依赖要求 Python 低于 3.14，而 Hermes 运行时要求 Python 3.14。
+因此该 extra 不会在 Hermes 运行时安装 NeuTTS。请选择兼容的提供商。
+独立的 NeuTTS 命令提供商需要自行管理兼容的 Python 环境。
 
-如果跳过安装或安装失败，向导会回退到 Edge TTS。
+如果依赖不支持当前平台，请选择其他提供商。
 
 ## 第五步：推荐配置
 
 ```yaml
 voice:
   record_key: "ctrl+b"
-  submit_mode: "direct" # TUI：direct | draft
+  submit_mode: "direct"  # TUI：direct | draft
   max_recording_seconds: 120
   auto_tts: false
+  concise_responses: true
   beep_enabled: true
   silence_threshold: 200
   silence_duration: 3.0
@@ -205,8 +206,8 @@ voice:
 tts:
   provider: "neutts"
   neutts:
-    ref_audio: ""
-    ref_text: ""
+    ref_audio: ''
+    ref_text: ''
     model: neuphonic/neutts-air-q4-gguf
     device: cpu
 ```
@@ -230,11 +231,9 @@ hermes
 ### 录音流程
 
 默认按键：
-
 - `Ctrl+B`
 
 工作流程：
-
 1. 按下 `Ctrl+B`
 2. 说话
 3. 等待静音检测自动停止录音
@@ -263,7 +262,6 @@ I keep getting a docker permission error. Help me debug it.
 ```
 
 然后继续免手持操作：
-
 - "再读一遍最后的错误"
 - "用更简单的语言解释根本原因"
 - "现在给我精确的修复方案"
@@ -271,7 +269,6 @@ I keep getting a docker permission error. Help me debug it.
 #### 研究 / 头脑风暴
 
 非常适合：
-
 - 边走动边思考
 - 口述半成形的想法
 - 让 Hermes 实时整理你的思路
@@ -339,11 +336,11 @@ hermes gateway
 
 ### 模式说明
 
-| 模式         | 含义                     |
-| ------------ | ------------------------ |
-| `off`        | 仅文本                   |
+| 模式 | 含义 |
+|---|---|
+| `off` | 仅文本 |
 | `voice_only` | 仅当用户发送语音时才朗读 |
-| `all`        | 朗读每条回复             |
+| `all` | 朗读每条回复 |
 
 ### 何时使用哪种模式
 
@@ -355,7 +352,6 @@ hermes gateway
 #### 手机上的 Telegram 助手
 
 适用于：
-
 - 离开电脑时
 - 发送语音备忘并获取快速语音回复
 - 希望 Hermes 充当便携式研究或运维助手
@@ -373,13 +369,11 @@ Hermes 加入 Discord 语音频道（VC），监听用户语音，转录后运�
 ## 所需的 Discord 权限
 
 除了普通文本机器人设置外，请确保机器人拥有：
-
 - Connect（连接）
 - Speak（发言）
 - 最好还有 Use Voice Activity（使用语音活动）
 
 同时在开发者门户中启用特权 intent（意图）：
-
 - Presence Intent
 - Server Members Intent
 - Message Content Intent
@@ -434,7 +428,6 @@ Hermes 加入 Discord 语音频道（VC），监听用户语音，转录后运�
 ### "机器人加入但听不到声音"
 
 检查：
-
 - 你的 Discord 用户 ID 是否在 `DISCORD_ALLOWED_USERS` 中
 - 你是否处于静音状态
 - 特权 intent 是否已启用
@@ -443,7 +436,6 @@ Hermes 加入 Discord 语音频道（VC），监听用户语音，转录后运�
 ### "能转录但不说话"
 
 检查：
-
 - TTS provider 配置
 - ElevenLabs 或 OpenAI 的 API 密钥 / 配额
 - Edge 转换路径的 `ffmpeg` 安装情况
@@ -451,7 +443,6 @@ Hermes 加入 Discord 语音频道（VC），监听用户语音，转录后运�
 ### "Whisper 输出乱码"
 
 尝试：
-
 - 更安静的环境
 - 提高 `silence_threshold`
 - 更换 STT provider/模型
@@ -477,8 +468,8 @@ Hermes 加入 Discord 语音频道（VC），监听用户语音，转录后运�
 
 ## 下一步阅读
 
-- [语音模式功能参考](/user-guide/features/voice-mode)
-- [消息 Gateway](/user-guide/messaging)
-- [Discord 设置](/user-guide/messaging/discord)
-- [Telegram 设置](/user-guide/messaging/telegram)
-- [配置](/user-guide/configuration)
+- [语音模式功能参考](../user-guide/features/voice-mode.md)
+- [消息 Gateway](../user-guide/messaging/index.md)
+- [Discord 设置](../user-guide/messaging/discord.md)
+- [Telegram 设置](../user-guide/messaging/telegram.md)
+- [配置](../user-guide/configuration.mdx)

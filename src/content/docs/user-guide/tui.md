@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 2
 title: "TUI"
 description: "启动 Hermes 的现代终端 UI——支持鼠标操作、丰富的浮层面板和非阻塞输入。"
@@ -6,7 +6,7 @@ description: "启动 Hermes 的现代终端 UI——支持鼠标操作、丰富�
 
 # TUI
 
-TUI 是 Hermes 的现代前端——一个终端 UI（用户界面），与 [Classic CLI](cli.md) 共享同一 Python 运行时。相同的 agent、相同的会话、相同的斜杠命令；交互界面更简洁、响应更流畅。
+TUI 是 Hermes 的现代前端——一个终端 UI（用户界面），与 [Classic CLI](cli.mdx) 共享同一 Python 运行时。相同的 agent、相同的会话、相同的斜杠命令；交互界面更简洁、响应更流畅。
 
 这是以交互方式运行 Hermes 的推荐方式。
 
@@ -36,7 +36,7 @@ hermes          # 现在使用 TUI
 hermes chat     # 同上
 ```
 
-Classic CLI 仍作为默认方式保留。[CLI 界面](cli.md)中记录的所有内容——斜杠命令、快捷命令、skill 预加载、personality、多行输入、中断——在 TUI 中均完全一致。
+Classic CLI 仍作为默认方式保留。[CLI 界面](cli.mdx)中记录的所有内容——斜杠命令、快捷命令、skill 预加载、personality、多行输入、中断——在 TUI 中均完全一致。
 
 ## 为什么选择 TUI
 
@@ -54,12 +54,12 @@ Classic CLI 仍作为默认方式保留。[CLI 界面](cli.md)中记录的所有
 
 TUI 启动 banner 将运行时信息分为四个可折叠区块，每个区块标题旁渲染 `▸` / `▾` 折叠箭头：
 
-| 区块          | 默认状态 |
-| ------------- | -------- |
-| Tools         | 展开     |
-| Skills        | 折叠     |
-| System Prompt | 折叠     |
-| MCP Servers   | 折叠     |
+| 区块 | 默认状态 |
+|------|---------|
+| Tools | 展开 |
+| Skills | 折叠 |
+| System Prompt | 折叠 |
+| MCP Servers | 折叠 |
 
 点击区块标题（或其折叠箭头）的任意位置即可切换展开/折叠状态。Tools 列表默认展开，因为它是会话开始时最常查看的区块；Skills、System Prompt 和 MCP Servers 默认折叠，即使安装了大量 skill 或接入了多个 MCP server，banner 也能保持紧凑。状态仅对当前 banner 实例有效，下次启动将重置为默认值。
 
@@ -83,8 +83,10 @@ hermes --tui
 
 ## 快捷键
 
-快捷键与 [Classic CLI](cli.md#keybindings) 完全一致。仅有以下行为差异：
+快捷键与 [Classic CLI](cli.mdx#keybindings) 完全一致。仅有以下行为差异：
 
+- **`Ctrl+T`** — 将输入框上方的实时子智能体栏展开为完整 `/agents` 列表；**Enter/t** 查看实时日志，**`d`** 查看详细信息，**`e`** 引导，**`x`** 停止选中的工作者。可见行数随终端高度调整，关闭后保留输入草稿。
+- **`F7`** — 在多行预览和单行摘要之间切换，保留输入焦点，不写入配置。
 - **鼠标拖拽** — 以统一选区背景色高亮文本。
 - **`Cmd+V` / `Ctrl+V`** — 优先尝试普通文本粘贴，然后回退到 OSC52/原生剪贴板读取，最后在剪贴板或粘贴内容解析为图片时进行图片附件操作。
 - **`/terminal-setup`** — 安装本地 VS Code / Cursor / Windsurf 终端绑定，以在 macOS 上获得更好的 `Cmd+Enter` 和撤销/重做一致性。
@@ -96,16 +98,16 @@ hermes --tui
 
 所有斜杠命令均可正常使用。部分命令由 TUI 独有——它们会产生更丰富的输出或以浮层而非内联面板形式渲染：
 
-| 命令                                            | TUI 行为                                                                                                                                                                                                                                                                    |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/help`                                         | 带分类命令的浮层，可用方向键导航                                                                                                                                                                                                                                            |
-| `/sessions`                                     | 模态会话选择器——预览、标题、token 总量、内联恢复                                                                                                                                                                                                                            |
-| `/model`                                        | 按提供商分组的模态模型选择器，带费用提示                                                                                                                                                                                                                                    |
-| `/skin`                                         | 实时预览——浏览时主题变更即时生效                                                                                                                                                                                                                                            |
-| `/details`                                      | 切换详细工具调用详情（全局或按区块）                                                                                                                                                                                                                                        |
-| `/usage`                                        | 丰富的 token / 费用 / 上下文面板                                                                                                                                                                                                                                            |
-| `/agents`（别名 `/tasks`）                      | 可观测性浮层——带终止/暂停控制的实时子 agent 树、按分支的费用/token/文件汇总、逐轮历史记录                                                                                                                                                                                   |
-| `/reload`                                       | 将 `~/.hermes/.env` 重新读入运行中的 TUI 进程，使新添加的 API 密钥无需重启即可生效                                                                                                                                                                                          |
+| 命令 | TUI 行为 |
+|------|---------|
+| `/help` | 带分类命令的浮层，可用方向键导航 |
+| `/resume` | 模态会话选择器——预览、标题、token 总量、内联恢复 |
+| `/model` | 按提供商分组的模态模型选择器，带费用提示 |
+| `/skin` | 实时预览——浏览时主题变更即时生效 |
+| `/verbose details` | 切换详细工具调用详情（全局或按区块） |
+| `/usage` | 丰富的 token / 费用 / 上下文面板 |
+| `/agents`（别名 `/tasks`） | 可观测性浮层——带终止/暂停控制的实时子 agent 树、按分支的费用/token/文件汇总、逐轮历史记录 |
+| `/reload` | 将 `~/.hermes/.env` 重新读入运行中的 TUI 进程，使新添加的 API 密钥无需重启即可生效 |
 | `/mouse [on\|off\|toggle\|wheel\|buttons\|all]` | 在运行时选择鼠标跟踪预设（同时持久化到 `config.yaml` 的 `display.mouse_tracking`）。`wheel`（1000+1006）保留滚轮滚动而不产生悬停事件，避免在 tmux 中向 prompt 行发送"No image in clipboard"垃圾信息；`buttons` 添加 1002 以支持终端侧拖拽选择；`all` 是带悬停 UI 的默认值。 |
 
 其他所有斜杠命令（包括已安装的 skill、快捷命令和 personality 切换）与 classic CLI 完全一致。请参阅[斜杠命令参考](../reference/slash-commands.md)。
@@ -132,14 +134,14 @@ export HERMES_TUI_THEME=light
 
 ## 忙碌指示器样式
 
-状态栏忙碌指示器可插拔——默认在 agent 工作期间每 2.5 秒轮换一次 Hermes 的 kawaii 表情调色板。通过配置或 `/indicator` 斜杠命令选择不同样式：
+状态栏忙碌指示器可插拔——默认在 agent 工作期间每 2.5 秒轮换一次 Hermes 的 kawaii 表情调色板。通过配置或 `/statusbar indicator` 斜杠命令选择不同样式：
 
 ```yaml
 display:
-  tui_status_indicator: kaomoji # kaomoji | emoji | unicode | ascii
+  tui_status_indicator: kaomoji   # kaomoji | emoji | unicode | ascii
 ```
 
-或在会话中：`/indicator emoji`（等）。各样式附带匹配的字形宽度，轮换时状态栏其余部分不会抖动。
+或在会话中：`/statusbar indicator emoji`（等）。各样式附带匹配的字形宽度，轮换时状态栏其余部分不会抖动。
 
 ## 自动恢复
 
@@ -157,13 +159,13 @@ export HERMES_TUI_RESUME=<session-id>   # 指定会话
 
 TUI 的状态栏实时跟踪 agent 状态：
 
-| 状态                             | 含义                                                                        |
-| -------------------------------- | --------------------------------------------------------------------------- |
-| `starting agent…`                | 会话 ID 已激活；工具和 skill 仍在上线中。可以输入——消息将排队，就绪后发送。 |
-| `ready`                          | Agent 空闲，等待输入。                                                      |
-| `thinking…` / `running…`         | Agent 正在推理或运行工具。                                                  |
-| `interrupted`                    | 当前轮次已取消；按 Enter 重新发送。                                         |
-| `forging session…` / `resuming…` | 初始连接或 `--resume` 握手中。                                              |
+| 状态 | 含义 |
+|------|------|
+| `starting agent…` | 会话 ID 已激活；工具和 skill 仍在上线中。可以输入——消息将排队，就绪后发送。 |
+| `ready` | Agent 空闲，等待输入。 |
+| `thinking…` / `running…` | Agent 正在推理或运行工具。 |
+| `interrupted` | 当前轮次已取消；按 Enter 重新发送。 |
+| `forging session…` / `resuming…` | 初始连接或 `--resume` 握手中。 |
 
 各 skin 的状态栏颜色和阈值与 classic CLI 共享——请参阅 [Skins](features/skins.md) 了解自定义方式。
 
@@ -172,38 +174,37 @@ TUI 的状态栏实时跟踪 agent 状态：
 - **工作目录及 git 分支** — `~/projects/hermes-agent (docs/two-week-gap-sweep)`。在旁边的终端执行 `git checkout` 时，分支后缀会更新（mtime 缓存），TUI 反映的是实际活跃分支，而非启动时的分支。
 - **每条 prompt 的耗时** — 轮次运行时显示 `⏱ 12s/3m 45s`（实时），轮次完成后冻结为 `⏲ 32s / 3m 45s`。第一个数字是自上次用户消息以来的时间；第二个是会话总时长。每次新 prompt 时重置。
 - **`🗜️ N`** — 当前会话被自动压缩的次数。首次压缩触发后显示。
-- **`▶ N`** — 当前会话中正在运行的 `/background` 任务数量。至少有一个任务在执行时显示。
+- **`▶ N`** — 当前会话中正在运行的 `/bg` 任务数量。至少有一个任务在执行时显示。
 - **`⚠ YOLO`** — 每当 YOLO 模式开启时（`hermes --yolo`、`/yolo` 或 `HERMES_YOLO_MODE=1`）显示的可见警告。同一徽章也出现在启动 banner 中，确保你不会在未注意到的情况下启动自动审批会话。
 
 ## 配置
 
-TUI 遵循所有标准 Hermes 配置：`~/.hermes/config.yaml`、profile、personality、skin、快捷命令、凭证池、内存提供商、工具/skill 启用状态。不存在 TUI 专属配置文件。
+TUI 遵循所有标准 Hermes 配置：`~/.hermes/config.yaml`、智能体、personality、skin、快捷命令、凭证池、内存提供商、工具/skill 启用状态。不存在 TUI 专属配置文件。
 
 少数键专门用于调整 TUI 界面：
 
 ```yaml
 display:
-  skin: default # 任意内置或自定义 skin
+  skin: default              # 任意内置或自定义 skin
   personality: helpful
-  details_mode: collapsed # hidden | collapsed | expanded — 全局折叠面板默认值
-  sections: # 可选：按区块覆盖（任意子集）
-    thinking: expanded # 始终展开
-    tools: expanded # 始终展开
-    activity: collapsed # 重新启用 activity 面板（默认隐藏）
-  mouse_tracking:
-    all # off | wheel | buttons | all（或 true/false 以向后兼容）
-    #   wheel   — 1000+1006（滚轮+点击；无拖拽，无悬停——
-    #             在 tmux 内推荐使用，可消除悬停事件导致的
-    #             prompt 行"No image in clipboard"垃圾信息）
-    #   buttons — 添加 1002 以支持终端侧拖拽选择
-    #   all     — 添加 1003 以支持悬停（滚动条悬停翻页、
-    #             链接 mouseenter 等）
+  details_mode: collapsed    # hidden | collapsed | expanded — 全局折叠面板默认值
+  sections:                  # 可选：按区块覆盖（任意子集）
+    thinking: expanded       # 始终展开
+    tools: expanded          # 始终展开
+    activity: collapsed      # 重新启用 activity 面板（默认隐藏）
+  mouse_tracking: all        # off | wheel | buttons | all（或 true/false 以向后兼容）
+                             #   wheel   — 1000+1006（滚轮+点击；无拖拽，无悬停——
+                             #             在 tmux 内推荐使用，可消除悬停事件导致的
+                             #             prompt 行"No image in clipboard"垃圾信息）
+                             #   buttons — 添加 1002 以支持终端侧拖拽选择
+                             #   all     — 添加 1003 以支持悬停（滚动条悬停翻页、
+                             #             链接 mouseenter 等）
 ```
 
 运行时切换：
 
-- `/details [hidden|collapsed|expanded|cycle]` — 设置全局模式
-- `/details <section> [hidden|collapsed|expanded|reset]` — 覆盖单个区块
+- `/verbose details [hidden|collapsed|expanded|cycle]` — 设置全局模式
+- `/verbose details <section> [hidden|collapsed|expanded|reset]` — 覆盖单个区块
   （区块：`thinking`、`tools`、`subagents`、`activity`）
 
 **默认可见性**
@@ -220,7 +221,7 @@ TUI 附带有主见的按区块默认值，将轮次以实时转录形式流式�
 - `display.sections.thinking: collapsed` — 将 thinking 折叠到箭头下
 - `display.sections.tools: collapsed` — 将工具调用折叠到箭头下
 - `display.sections.activity: collapsed` — 重新启用 activity 面板
-- 运行时使用 `/details <section> <mode>`
+- 运行时使用 `/verbose details <section> <mode>`
 
 在 `display.sections` 中显式设置的内容优先于默认值，因此现有配置保持不变。
 
@@ -228,7 +229,7 @@ TUI 附带有主见的按区块默认值，将轮次以实时转录形式流式�
 
 会话在 TUI 和 classic CLI 之间共享——两者均写入同一个 `~/.hermes/state.db`。可以在一个界面开始会话，在另一个界面恢复。会话选择器显示来自两个来源的会话，并带有来源标签。
 
-会话生命周期、搜索、压缩和导出，请参阅[会话](sessions.md)。
+会话生命周期、搜索、压缩和导出，请参阅[会话](sessions.mdx)。
 
 ## TUI 如何与其 gateway 通信
 
@@ -238,7 +239,7 @@ TUI 附带有主见的按区块默认值，将轮次以实时转录形式流式�
 
 不存在通用的"将任意 TUI 指向任意独立 gateway 端口"的模式。特别是，OpenAI 兼容 API 服务器（`hermes gateway` / `api_server` 平台）**不**提供 `/api/ws`——它是模型后端接口（`/v1/chat/completions`、`/v1/models` 等），并刻意不暴露 TUI 的 JSON-RPC 控制通道。将 `HERMES_TUI_GATEWAY_URL` 设置为该端口将返回 404。
 
-如果你希望多个界面共享同一组会话，请使用共享的 `~/.hermes/state.db`（参见[会话](sessions.md)）或 Web 仪表板的内嵌聊天（参见 [Web Dashboard](features/web-dashboard.md#chat)）——而不是手动设置 gateway URL。
+如果你希望多个界面共享同一组会话，请使用共享的 `~/.hermes/state.db`（参见[会话](sessions.mdx)）或 Web 仪表板的内嵌聊天（参见 [Web Dashboard](features/web-dashboard.md#chat)）——而不是手动设置 gateway URL。
 
 ## 回退到 Classic CLI
 
@@ -248,8 +249,8 @@ TUI 附带有主见的按区块默认值，将轮次以实时转录形式流式�
 
 ## 另请参阅
 
-- [CLI 界面](cli.md) — 完整的斜杠命令和快捷键参考（共享）
-- [会话](sessions.md) — 恢复、分支和历史记录
+- [CLI 界面](cli.mdx) — 完整的斜杠命令和快捷键参考（共享）
+- [会话](sessions.mdx) — 恢复、分支和历史记录
 - [Skins & Themes](features/skins.md) — 自定义 banner、状态栏和浮层主题
 - [语音模式](features/voice-mode.md) — 在两种界面中均可使用
-- [配置](configuration.md) — 所有配置键
+- [配置](configuration.mdx) — 所有配置键

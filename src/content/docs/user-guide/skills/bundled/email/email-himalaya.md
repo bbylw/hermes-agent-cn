@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Himalaya — Himalaya CLI: IMAP/SMTP email from terminal"
 sidebar_label: "Himalaya"
 description: "Himalaya CLI：从终端收发 IMAP/SMTP 邮件"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Himalaya
 
@@ -12,15 +12,15 @@ Himalaya CLI：从终端收发 IMAP/SMTP 邮件。
 
 ## Skill 元数据
 
-|        |                                                 |
-| ------ | ----------------------------------------------- |
-| 来源   | 内置（默认安装）                                |
-| 路径   | `skills/email/himalaya`                         |
-| 版本   | `1.1.0`                                         |
-| 作者   | community                                       |
-| 许可证 | MIT                                             |
-| 平台   | linux, macos, windows                           |
-| 标签   | `Email`, `IMAP`, `SMTP`, `CLI`, `Communication` |
+| | |
+|---|---|
+| 来源 | 内置（默认安装） |
+| 路径 | `skills/email/himalaya` |
+| 版本 | `1.1.0` |
+| 作者 | community |
+| 许可证 | MIT |
+| 平台 | linux, macos, windows |
+| 标签 | `Email`, `IMAP`, `SMTP`, `CLI`, `Communication` |
 
 ## 参考：完整 SKILL.md
 

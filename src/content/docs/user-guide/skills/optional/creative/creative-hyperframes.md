@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Hyperframes"
 sidebar_label: "Hyperframes"
 description: "使用 HyperFrames 创建基于 HTML 的视频合成、动画标题卡、社交叠加层、带字幕的对话视频、音频响应视觉效果和着色器转场..."
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Hyperframes
 
@@ -12,15 +12,15 @@ description: "使用 HyperFrames 创建基于 HTML 的视频合成、动画标�
 
 ## 技能元数据
 
-|          |                                                                                                                                                               |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 来源     | 可选 — 通过 `hermes skills install official/creative/hyperframes` 安装                                                                                        |
-| 路径     | `optional-skills/creative/hyperframes`                                                                                                                        |
-| 版本     | `1.0.0`                                                                                                                                                       |
-| 作者     | heygen-com                                                                                                                                                    |
-| 许可证   | Apache-2.0                                                                                                                                                    |
-| 平台     | linux, macos, windows                                                                                                                                         |
-| 标签     | `creative`, `video`, `animation`, `html`, `gsap`, `motion-graphics`                                                                                           |
+| | |
+|---|---|
+| 来源 | 可选 — 通过 `hermes skills install official/creative/hyperframes` 安装 |
+| 路径 | `optional-skills/creative/hyperframes` |
+| 版本 | `1.0.0` |
+| 作者 | heygen-com |
+| 许可证 | Apache-2.0 |
+| 平台 | linux, macos, windows |
+| 标签 | `creative`, `video`, `animation`, `html`, `gsap`, `motion-graphics` |
 | 相关技能 | [`manim-video`](/user-guide/skills/bundled/creative/creative-manim-video), [`meme-generation`](/user-guide/skills/optional/creative/creative-meme-generation) |
 
 ## 参考：完整 SKILL.md
@@ -47,7 +47,6 @@ HTML 是视频的唯一真实来源。合成（composition）是一个带有 `da
 - 任何需要确定性渲染为视频文件的 HTML/CSS/JS 动画
 
 **不适用**本技能的场景：
-
 - 纯数学/方程式动画（→ `manim-video`）
 - 图像生成或表情包（→ `meme-generation`，图像模型）
 - 实时视频会议或直播
@@ -74,7 +73,6 @@ bash "$(dirname "$(find ~/.hermes/skills -path '*/hyperframes/SKILL.md' 2>/dev/n
 ```
 
 该脚本执行以下操作：
-
 1. 验证 Node.js >= 22 和 FFmpeg 已安装（若未安装则打印修复说明）。
 2. 全局安装 `hyperframes` CLI（`npm install -g hyperframes@>=0.4.2`）。
 3. 通过 Puppeteer 预缓存 `chrome-headless-shell` — **必需**，用于通过 Chrome 的 `HeadlessExperimental.beginFrame` 捕获路径实现最高质量渲染。
@@ -87,7 +85,6 @@ bash "$(dirname "$(find ~/.hermes/skills -path '*/hyperframes/SKILL.md' 2>/dev/n
 ### 1. 编写 HTML 前先规划
 
 在接触代码之前，从高层次阐明：
-
 - **内容** — 叙事弧线、关键时刻、情感节拍
 - **结构** — 合成、轨道（视频/音频/叠加层）、时长
 - **视觉标识** — 颜色、字体、动态风格（爆炸感 / 电影感 / 流畅 / 技术感）
@@ -123,7 +120,6 @@ npx hyperframes init my-video --non-interactive
 ### 4. 使用 GSAP 制作动画
 
 每个合成必须：
-
 - 注册其时间轴：`window.__timelines["<composition-id>"] = tl`
 - 初始暂停：`gsap.timeline({ paused: true })` — 播放器控制播放
 - 使用有限的 `repeat` 值（禁止 `repeat: -1` — 会破坏捕获引擎）。计算方式：`repeat: Math.ceil(duration / cycleDuration) - 1`。
@@ -135,7 +131,6 @@ npx hyperframes init my-video --non-interactive
 ### 5. 场景间转场
 
 多场景合成需要转场。规则：
-
 1. **场景间始终使用转场** — 禁止跳切。
 2. **每个场景元素始终使用入场动画**（`gsap.from(...)`）。
 3. **除最后一个场景外，禁止使用退场动画** — 转场本身就是退出。

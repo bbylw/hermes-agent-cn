@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 8
 title: "上下文文件"
 description: "项目上下文文件 — .hermes.md、AGENTS.md、CLAUDE.md、全局 SOUL.md 以及 .cursorrules — 自动注入每次对话"
@@ -10,16 +10,16 @@ Hermes Agent 会自动发现并加载上下文文件，以塑造其行为方式�
 
 ## 支持的上下文文件
 
-| 文件                           | 用途                                   | 发现方式                        |
-| ------------------------------ | -------------------------------------- | ------------------------------- |
-| **.hermes.md** / **HERMES.md** | 项目指令（最高优先级）                 | 向上遍历至 git 根目录           |
-| **AGENTS.md**                  | 项目指令、规范、架构说明               | 启动时的 CWD 及子目录（渐进式） |
-| **CLAUDE.md**                  | Claude Code 上下文文件（同样支持检测） | 启动时的 CWD 及子目录（渐进式） |
-| **SOUL.md**                    | 当前 Hermes 实例的全局个性与语气定制   | 仅 `HERMES_HOME/SOUL.md`        |
-| **.cursorrules**               | Cursor IDE 编码规范                    | 仅 CWD                          |
-| **.cursor/rules/\*.mdc**       | Cursor IDE 规则模块                    | 仅 CWD                          |
+| 文件 | 用途 | 发现方式 |
+|------|---------|-----------| 
+| **.hermes.md** / **HERMES.md** | 项目指令（最高优先级） | 向上遍历至 git 根目录 |
+| **AGENTS.md** | 项目指令、规范、架构说明 | 启动时的 CWD 及子目录（渐进式） |
+| **CLAUDE.md** | Claude Code 上下文文件（同样支持检测） | 启动时的 CWD 及子目录（渐进式） |
+| **SOUL.md** | 当前 Hermes 实例的全局个性与语气定制 | 仅 `HERMES_HOME/SOUL.md` |
+| **.cursorrules** | Cursor IDE 编码规范 | 仅 CWD |
+| **.cursor/rules/*.mdc** | Cursor IDE 规则模块 | 仅 CWD |
 
-:::info 优先级系统
+:::info[优先级系统]
 每次会话仅加载**一种**项目上下文类型（先匹配先生效）：`.hermes.md` → `AGENTS.md` → `CLAUDE.md` → `.cursorrules`。**SOUL.md** 始终作为 agent 身份独立加载（插槽 #1）。
 :::
 
@@ -43,7 +43,6 @@ my-project/
 ```
 
 与启动时加载所有内容相比，此方式有两个优势：
-
 - **避免系统 prompt 膨胀** — 子目录提示仅在需要时出现
 - **保留 prompt 缓存** — 系统 prompt 在各轮次间保持稳定
 
@@ -61,21 +60,18 @@ my-project/
 This is a Next.js 14 web application with a Python FastAPI backend.
 
 ## Architecture
-
 - Frontend: Next.js 14 with App Router in `/frontend`
 - Backend: FastAPI in `/backend`, uses SQLAlchemy ORM
 - Database: PostgreSQL 16
 - Deployment: Docker Compose on a Hetzner VPS
 
 ## Conventions
-
 - Use TypeScript strict mode for all frontend code
 - Python code follows PEP 8, use type hints everywhere
 - All API endpoints return JSON with `{data, error, meta}` shape
 - Tests go in `__tests__/` directories (frontend) or `tests/` (backend)
 
 ## Important Notes
-
 - Never modify migration files directly — use Alembic commands
 - The `.env.local` file has real API keys, don't commit it
 - Frontend port is 3000, backend is 8000, DB is 5432
@@ -83,7 +79,7 @@ This is a Next.js 14 web application with a Python FastAPI backend.
 
 ## SOUL.md
 
-`SOUL.md` 控制 agent 的个性、语气和沟通风格。完整详情请参阅[个性](/user-guide/features/personality)页面。
+`SOUL.md` 控制 agent 的个性、语气和沟通风格。完整详情请参阅[个性](./personality.md)页面。
 
 **位置：**
 
@@ -111,7 +107,7 @@ Hermes 兼容 Cursor IDE 的 `.cursorrules` 文件和 `.cursor/rules/*.mdc` 规�
 上下文文件由 `agent/prompt_builder.py` 中的 `build_context_files_prompt()` 加载：
 
 1. **扫描工作目录** — 依次检查 `.hermes.md` → `AGENTS.md` → `CLAUDE.md` → `.cursorrules`（先匹配先生效）
-2. **读取内容** — 以 UTF-8 文本读取每个文件
+2. **读取内容** — 以 UTF-8 文本读取每个文件。解析后的目标（含符号链接）位于项目之外（git 根目录，否则为工作目录）或在文件读取拒绝列表中的文件会被跳过。当该根目录是你的主目录或其上级目录时（例如 `$HOME` 下的 dotfiles 仓库，或在 `$HOME` 中启动的会话），目标必须改为位于该文件自身所在的目录内。子目录上下文文件遵循同样的规则，以会话的工作目录作为根目录
 3. **安全扫描** — 检查内容是否存在 prompt 注入模式
 4. **截断** — 超过 20,000 个字符的文件进行首尾截断（70% 头部，20% 尾部，中间插入标记）
 5. **组装** — 所有部分合并在 `# Project Context` 标题下
@@ -173,12 +169,12 @@ The following project context files have been loaded and should be followed:
 
 ## 大小限制
 
-| 限制               | 值                                  |
-| ------------------ | ----------------------------------- |
-| 每个文件最大字符数 | 20,000（约 7,000 个 token）         |
-| 头部截断比例       | 70%                                 |
-| 尾部截断比例       | 20%                                 |
-| 截断标记           | 10%（显示字符数并建议使用文件工具） |
+| 限制 | 值 |
+|-------|-------|
+| 每个文件最大字符数 | 20,000（约 7,000 个 token） |
+| 头部截断比例 | 70% |
+| 尾部截断比例 | 20% |
+| 截断标记 | 10%（显示字符数并建议使用文件工具） |
 
 当文件超过 20,000 个字符时，截断提示如下：
 
@@ -188,15 +184,14 @@ The following project context files have been loaded and should be followed:
 
 ## 有效使用上下文文件的技巧
 
-:::tip AGENTS.md 最佳实践
-
+:::tip[AGENTS.md 最佳实践]
 1. **保持简洁** — 远低于 20K 字符；agent 每轮都会读取
 2. **使用标题结构** — 用 `##` 分节描述架构、规范、重要说明
 3. **包含具体示例** — 展示首选代码模式、API 结构、命名规范
 4. **说明禁止事项** — 例如「不得直接修改迁移文件」
 5. **列出关键路径和端口** — agent 在执行终端命令时会用到
 6. **随项目演进更新** — 过时的上下文比没有上下文更糟
-   :::
+:::
 
 ### 子目录上下文
 
@@ -204,7 +199,6 @@ The following project context files have been loaded and should be followed:
 
 ```markdown
 <!-- frontend/AGENTS.md -->
-
 # Frontend Context
 
 - Use `pnpm` not `npm` for package management
@@ -215,7 +209,6 @@ The following project context files have been loaded and should be followed:
 
 ```markdown
 <!-- backend/AGENTS.md -->
-
 # Backend Context
 
 - Use `poetry` for dependency management

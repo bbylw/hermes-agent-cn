@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 6
 title: "Event Hooks"
 description: "在关键生命周期节点运行自定义代码——记录活动、发送告警、推送到 webhook"
@@ -8,12 +8,12 @@ description: "在关键生命周期节点运行自定义代码——记录活动
 
 Hermes 有四套 hook 系统，可在关键生命周期节点运行自定义代码：
 
-| 系统                                        | 注册方式                                                       | 运行环境      | 使用场景                                       |
-| ------------------------------------------- | -------------------------------------------------------------- | ------------- | ---------------------------------------------- |
-| **[Gateway hooks](#gateway-event-hooks)**   | `~/.hermes/hooks/` 下的 `HOOK.yaml` + `handler.py`             | 仅 Gateway    | 日志、告警、webhook                            |
-| **[Plugin hooks](#plugin-hooks)**           | [插件](/user-guide/features/plugins)中的 `ctx.register_hook()` | CLI + Gateway | 工具拦截、指标采集、护栏                       |
-| **[Shell hooks](#shell-hooks)**             | `~/.hermes/config.yaml` 中 `hooks:` 块指向的 shell 脚本        | CLI + Gateway | 用于阻断、自动格式化、上下文注入的即插即用脚本 |
-| **[Outbound webhooks](#outbound-webhooks)** | `~/.hermes/config.yaml` 中的 `hooks.outbound:` 列表            | CLI + Gateway | 将签名后的生命周期事件推送到外部 HTTP endpoint |
+| 系统 | 注册方式 | 运行环境 | 使用场景 |
+|------|---------|---------|---------|
+| **[Gateway hooks](#gateway-event-hooks)** | `~/.hermes/hooks/` 下的 `HOOK.yaml` + `handler.py` | 仅 Gateway | 日志、告警、webhook |
+| **[Plugin hooks](#plugin-hooks)** | [插件](./plugins.md)中的 `ctx.register_hook()` | CLI + Gateway | 工具拦截、指标采集、护栏 |
+| **[Shell hooks](#shell-hooks)** | `~/.hermes/config.yaml` 中 `hooks:` 块指向的 shell 脚本 | CLI + Gateway | 用于阻断、自动格式化、上下文注入的即插即用脚本 |
+| **[Outbound webhooks](#outbound-webhooks)** | `~/.hermes/config.yaml` 中的 `hooks.outbound:` 列表 | CLI + Gateway | 将签名后的生命周期事件推送到外部 HTTP endpoint |
 
 Hook 回调错误会被隔离并记录，不会导致 agent 崩溃。但 hook 并非全是被动观察者：指令/控制类 hook 可改变流程，transform 可替换内容，shell `pre_tool_call` 还能阻断或在失败时关闭执行。
 
@@ -66,7 +66,6 @@ async def handle(event_type: str, context: dict):
 ```
 
 **处理器规则：**
-
 - 必须命名为 `handle`
 - 接收 `event_type`（字符串）和 `context`（字典）
 - 可以是 `async def` 或普通 `def`——两者均可
@@ -74,16 +73,16 @@ async def handle(event_type: str, context: dict):
 
 ### 可用事件
 
-| 事件              | 触发时机                    | Context 键                                                     |
-| ----------------- | --------------------------- | -------------------------------------------------------------- |
-| `gateway:startup` | Gateway 进程启动            | `platforms`（活跃平台名称列表）                                |
-| `session:start`   | 新消息会话创建              | `platform`、`user_id`、`session_id`、`session_key`             |
-| `session:end`     | 会话结束（重置前）          | `platform`、`user_id`、`session_key`                           |
-| `session:reset`   | 用户执行 `/new` 或 `/reset` | `platform`、`user_id`、`session_key`                           |
-| `agent:start`     | Agent 开始处理消息          | `platform`、`user_id`、`session_id`、`message`                 |
-| `agent:step`      | 工具调用循环的每次迭代      | `platform`、`user_id`、`session_id`、`iteration`、`tool_names` |
-| `agent:end`       | Agent 完成处理              | `platform`、`user_id`、`session_id`、`message`、`response`     |
-| `command:*`       | 任意斜杠命令执行            | `platform`、`user_id`、`command`、`args`                       |
+| 事件 | 触发时机 | Context 键 |
+|------|---------|-----------|
+| `gateway:startup` | Gateway 进程启动 | `platforms`（活跃平台名称列表） |
+| `session:start` | 新消息会话创建 | `platform`、`user_id`、`session_id`、`session_key` |
+| `session:end` | 会话结束（重置前） | `platform`、`user_id`、`session_key` |
+| `session:reset` | 用户执行 `/new` 或 `/reset` | `platform`、`user_id`、`session_key` |
+| `agent:start` | Agent 开始处理消息 | `platform`、`user_id`、`session_id`、`message` |
+| `agent:step` | 工具调用循环的每次迭代 | `platform`、`user_id`、`session_id`、`iteration`、`tool_names` |
+| `agent:end` | Agent 完成处理 | `platform`、`user_id`、`session_id`、`message`、`response` |
+| `command:*` | 任意斜杠命令执行 | `platform`、`user_id`、`command`、`args` |
 
 #### 通配符匹配
 
@@ -353,7 +352,7 @@ Gateway hooks 仅在 **gateway**（Telegram、Discord、Slack、WhatsApp、Teams
 
 ## Plugin Hooks
 
-[插件](/user-guide/features/plugins)可以注册在 **CLI 和 gateway** 会话中均会触发的 hook。这些 hook 通过插件 `register()` 函数中的 `ctx.register_hook()` 以编程方式注册。
+[插件](./plugins.md)可以注册在 **CLI 和 gateway** 会话中均会触发的 hook。这些 hook 通过插件 `register()` 函数中的 `ctx.register_hook()` 以编程方式注册。
 
 ```python
 def register(ctx):
@@ -377,32 +376,33 @@ def register(ctx):
 
 下表列出每个 call site 实际传入的事件专属字段。为保持向后兼容，`PluginManager` 还会向每个 plugin-hook 回调加入 `telemetry_schema_version="hermes.observer.v1"`。这个旧版 envelope 标记并不表示所有 hook payload 共用同一套语义 schema；新的版本化 contract 应归属于具体事件或 capability family。
 
-| Hook                        | 类别      | 精确时机与返回行为                                                                                           | 显式 payload 字段                                                                                                                                                                                                                                                                                                                                 | 隐私/敏感性                                                                                                                          |
-| --------------------------- | --------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `pre_tool_call`             | 指令/控制 | 执行前一次；第一个有效 `block` 或 `approve` 指令生效。                                                       | `tool_name`, `args`, `task_id`, `session_id`, `tool_call_id`, `turn_id`, `api_request_id`, `middleware_trace`                                                                                                                                                                                                                                     | 原始参数可能含用户内容、路径、命令或 secret。                                                                                        |
-| `post_tool_call`            | 观察者    | 阻断、错误或成功结果产生后；忽略返回值。                                                                     | `tool_name`, `args`, `result`, `task_id`, `session_id`, `tool_call_id`, `turn_id`, `api_request_id`, `duration_ms`, `status`, `error_type`, `error_message`, `middleware_trace`                                                                                                                                                                   | 结果/错误文本可能含任意工具或用户内容及 secret。                                                                                     |
-| `transform_tool_result`     | Transform | `post_tool_call` 后、写入会话前；第一个字符串替换结果。                                                      | `tool_name`, `args`, `result`, `task_id`, `session_id`, `tool_call_id`, `turn_id`, `api_request_id`, `duration_ms`, `status`, `error_type`, `error_message`                                                                                                                                                                                       | 暴露完整的 model-bound 结果和参数。                                                                                                  |
-| `transform_terminal_output` | Transform | 前台进程输出完成有界捕获后、最终 output limit 前；第一个字符串替换输出。                                     | `command`, `output`, `returncode`, `task_id`, `env_type`                                                                                                                                                                                                                                                                                          | 命令/输出可能含凭据。                                                                                                                |
-| `pre_llm_call`              | 指令/控制 | 每轮 loop 前一次；所有有效字符串或 `{"context": ...}` 会拼接并注入用户消息。                                 | `session_id`, `task_id`, `turn_id`, `user_message`, `conversation_history`, `is_first_turn`, `model`, `platform`, `parent_session_id`, `sender_id`                                                                                                                                                                                                | 完整用户消息和会话历史。                                                                                                             |
-| `post_llm_call`             | 观察者    | 成功且未中断的轮次 finalize 时；忽略返回值。                                                                 | `session_id`, `task_id`, `turn_id`, `user_message`, `assistant_response`, `conversation_history`, `model`, `platform`                                                                                                                                                                                                                             | 完整 prompt、response 和 history。                                                                                                   |
-| `transform_llm_output`      | Transform | `post_llm_call` 和最终交付前；第一个非空字符串替换 response。                                                | `response_text`, `session_id`, `model`, `platform`                                                                                                                                                                                                                                                                                                | 完整最终 assistant 文本。                                                                                                            |
-| `pre_verify`                | 指令/控制 | 有界的代码编辑 verify gate；第一个有效 continue/block-stop 指令让轮次继续。                                  | `session_id`, `platform`, `model`, `coding`, `attempt`, `final_response`, `changed_paths`                                                                                                                                                                                                                                                         | 草稿 response 和变更路径。                                                                                                           |
-| `pre_api_request`           | 观察者    | 每次 provider attempt 发请求前；忽略返回值。                                                                 | `task_id`, `turn_id`, `api_request_id`, `session_id`, `user_message`, `conversation_history`, `platform`, `model`, `provider`, `base_url`, `api_mode`, `api_call_count`, `retry_count`, `request_messages`, `message_count`, `tool_count`, `approx_input_tokens`, `request_char_count`, `max_tokens`, `started_at`, `middleware_trace`, `request` | 高敏感：兼容字段 `user_message`、`conversation_history`、`request_messages` 故意保留原始值；新 consumer 应优先用已清理的 `request`。 |
-| `post_api_request`          | 观察者    | Provider success 归一化后；忽略返回值。                                                                      | `task_id`, `turn_id`, `api_request_id`, `session_id`, `platform`, `model`, `provider`, `base_url`, `api_mode`, `api_call_count`, `api_duration`, `started_at`, `ended_at`, `finish_reason`, `message_count`, `response_model`, `response`, `usage`, `assistant_message`, `assistant_content_chars`, `assistant_tool_call_count`                   | 可用已清理的 `response`，但原始归一化 `assistant_message` 可能含模型/用户内容；`usage` 是计费数据。                                  |
-| `api_request_error`         | 观察者    | 每次失败的 provider attempt；忽略返回值。                                                                    | `task_id`, `turn_id`, `api_request_id`, `session_id`, `platform`, `model`, `provider`, `base_url`, `api_mode`, `api_call_count`, `api_duration`, `started_at`, `ended_at`, `status_code`, `retry_count`, `max_retries`, `retryable`, `reason`, `error`, `request`                                                                                 | Error 文本可能含 provider/用户数据；`request` 设计为已清理。                                                                         |
-| `on_session_start`          | 观察者    | 新 session 第一轮；忽略返回值。                                                                              | `session_id`, `model`, `platform`                                                                                                                                                                                                                                                                                                                 | 仅标识符和 routing metadata。                                                                                                        |
-| `on_session_end`            | 观察者    | Canonical 路径在每轮 finalize；CLI/TUI 退出还有精简 legacy shape。                                           | Canonical：`session_id`, `task_id`, `turn_id`, `completed`, `failed`, `interrupted`, `turn_exit_reason`, `model`, `platform`；退出路径可能增加 `reason`/`api_request_id` 并省略字段。                                                                                                                                                             | ID、model/platform 和结果；canonical payload 无消息正文。                                                                            |
-| `on_session_finalize`       | 观察者    | CLI/TUI/gateway 通过 `finalize_session` teardown；gateway 关闭或过期时可只 finalize 而不 reset。忽略返回值。 | 按 surface：`session_id`, `platform`，可选 `reason`, `old_session_id`, `new_session_id`                                                                                                                                                                                                                                                           | Session 和 routing 标识。                                                                                                            |
-| `on_session_reset`          | 观察者    | CLI/TUI session boundary，或 gateway 创建替代 session 后；忽略返回值。                                       | CLI：`session_id`, `platform`, `reason`；TUI：`session_id`, `platform`；gateway：另有 `reason`, `old_session_id`, `new_session_id`                                                                                                                                                                                                                | Session 和 routing 标识。                                                                                                            |
-| `on_skill_lifecycle`        | 观察者    | 权威 skill 使用状态变更后；忽略返回值。                                                                      | `action`, `skill_name`, `provenance`, `task_id`, `session_id`, `use_count`, `reused`, `reuse_after_patch`                                                                                                                                                                                                                                         | 暴露本地 skill 名和 provenance。                                                                                                     |
-| `subagent_start`            | 观察者    | 子 agent 已构造、即将运行；忽略返回值。                                                                      | `parent_session_id`, `parent_turn_id`, `parent_subagent_id`, `child_session_id`, `child_subagent_id`, `child_role`, `child_goal`                                                                                                                                                                                                                  | Child goal 可能含用户/项目内容。                                                                                                     |
-| `subagent_stop`             | 观察者    | 子 agent 退出；忽略返回值。                                                                                  | `parent_session_id`, `parent_turn_id`, `child_session_id`, `child_role`, `child_summary`, `child_status`, `tool_call_history`, `duration_ms`                                                                                                                                                                                                      | Summary 和已脱敏 tool-history metadata 仍可能暴露项目结构。                                                                          |
-| `pre_gateway_dispatch`      | 指令/控制 | 非 internal 入站消息在 auth/pairing/dispatch 前；第一个有效 `skip`、`rewrite` 或 `allow` 控制流程。          | `event`, `gateway`, `session_store`                                                                                                                                                                                                                                                                                                               | 极高权限的进程内对象会暴露入站用户/routing 数据和 host handle。                                                                      |
-| `pre_approval_request`      | 观察者    | Prompted 或 smart approval 前；忽略返回值。                                                                  | `command`, `description`, `pattern_key`, `pattern_keys`, `session_key`, `surface`, `turn_id`, `tool_call_id`                                                                                                                                                                                                                                      | 命令可能含 secret；smart observer preparation 会强制脱敏，但各 surface 并非完全相同。                                                |
-| `post_approval_response`    | 观察者    | 决策、timeout 或 gateway 通知失败后；忽略返回值。                                                            | `command`, `description`, `pattern_key`, `pattern_keys`, `session_key`, `surface`, `turn_id`, `tool_call_id`, `choice`；smart 路径可增加 `decided_by`                                                                                                                                                                                             | 同样的命令敏感性，加决策 metadata。                                                                                                  |
-| `kanban_task_claimed`       | 观察者    | Claim commit 后，在 dispatcher 进程 spawn worker 前；忽略返回值。                                            | `task_id`, `profile_name`, `board`, `assignee`, `run_id`                                                                                                                                                                                                                                                                                          | Board/task/profile/assignee 标识。                                                                                                   |
-| `kanban_task_completed`     | 观察者    | Completion 和 cleanup 后，通常在 worker 进程；忽略返回值。                                                   | `task_id`, `profile_name`, `board`, `assignee`, `run_id`, `summary`                                                                                                                                                                                                                                                                               | Summary 可能含项目/用户内容。                                                                                                        |
-| `kanban_task_blocked`       | 观察者    | Blocked transition 后；dependency-wait 路径在 transaction 退出前触发。忽略返回值。                           | `task_id`, `profile_name`, `board`, `assignee`, `run_id`, `reason`                                                                                                                                                                                                                                                                                | Reason 可能含项目/用户内容。                                                                                                         |
+| Hook | 类别 | 精确时机与返回行为 | 显式 payload 字段 | 隐私/敏感性 |
+|---|---|---|---|---|
+| `pre_tool_call` | 指令/控制 | 执行前一次；第一个有效 `block` 或 `approve` 指令生效。 | `tool_name`, `args`, `task_id`, `session_id`, `tool_call_id`, `turn_id`, `api_request_id`, `middleware_trace` | 原始参数可能含用户内容、路径、命令或 secret。 |
+| `post_tool_call` | 观察者 | 阻断、错误或成功结果产生后；忽略返回值。 | `tool_name`, `args`, `result`, `task_id`, `session_id`, `tool_call_id`, `turn_id`, `api_request_id`, `duration_ms`, `status`, `error_type`, `error_message`, `middleware_trace` | 结果/错误文本可能含任意工具或用户内容及 secret。 |
+| `transform_tool_result` | Transform | `post_tool_call` 后、写入会话前；第一个字符串替换结果。 | `tool_name`, `args`, `result`, `task_id`, `session_id`, `tool_call_id`, `turn_id`, `api_request_id`, `duration_ms`, `status`, `error_type`, `error_message` | 暴露完整的 model-bound 结果和参数。 |
+| `transform_terminal_output` | Transform | 前台进程输出完成有界捕获后、最终 output limit 前；第一个字符串替换输出。 | `command`, `output`, `returncode`, `task_id`, `env_type` | 命令/输出可能含凭据。 |
+| `pre_llm_call` | 指令/控制 | 每轮 loop 前一次；所有有效字符串或 `{"context": ...}` 会拼接并注入用户消息。 | `session_id`, `task_id`, `turn_id`, `user_message`, `conversation_history`, `is_first_turn`, `model`, `platform`, `parent_session_id`, `sender_id` | 完整用户消息和会话历史。 |
+| `post_llm_call` | 观察者 | 成功且未中断的轮次 finalize 时；忽略返回值。 | `session_id`, `task_id`, `turn_id`, `user_message`, `assistant_response`, `conversation_history`, `model`, `platform` | 完整 prompt、response 和 history。 |
+| `transform_llm_output` | Transform | `post_llm_call` 和最终交付前；第一个非空字符串替换 response。 | `response_text`, `session_id`, `model`, `platform` | 完整最终 assistant 文本。 |
+| `pre_verify` | 指令/控制 | 有界的代码编辑 verify gate；第一个有效 continue/block-stop 指令让轮次继续。 | `session_id`, `platform`, `model`, `coding`, `attempt`, `final_response`, `changed_paths` | 草稿 response 和变更路径。 |
+| `pre_api_request` | 观察者 | 每次 provider attempt 发请求前；忽略返回值。 | `task_id`, `turn_id`, `api_request_id`, `session_id`, `user_message`, `conversation_history`, `platform`, `model`, `provider`, `base_url`, `api_mode`, `api_call_count`, `retry_count`, `request_messages`, `message_count`, `tool_count`, `approx_input_tokens`, `request_char_count`, `max_tokens`, `started_at`, `middleware_trace`, `request` | 高敏感：兼容字段 `user_message`、`conversation_history`、`request_messages` 故意保留原始值；新 consumer 应优先用已清理的 `request`。 |
+| `post_api_request` | 观察者 | Provider success 归一化后；忽略返回值。 | `task_id`, `turn_id`, `api_request_id`, `session_id`, `platform`, `model`, `provider`, `base_url`, `api_mode`, `api_call_count`, `api_duration`, `started_at`, `ended_at`, `finish_reason`, `message_count`, `response_model`, `response`, `usage`, `assistant_message`, `assistant_content_chars`, `assistant_tool_call_count` | 可用已清理的 `response`，但原始归一化 `assistant_message` 可能含模型/用户内容；`usage` 是计费数据。 |
+| `api_request_error` | 观察者 | 每次失败的 provider attempt；忽略返回值。 | `task_id`, `turn_id`, `api_request_id`, `session_id`, `platform`, `model`, `provider`, `base_url`, `api_mode`, `api_call_count`, `api_duration`, `started_at`, `ended_at`, `status_code`, `retry_count`, `max_retries`, `retryable`, `reason`, `error`, `request` | Error 文本可能含 provider/用户数据；`request` 设计为已清理。 |
+| `on_session_start` | 观察者 | 新 session 第一轮；忽略返回值。 | `session_id`, `model`, `platform` | 仅标识符和 routing metadata。 |
+| `on_session_end` | 观察者 | Canonical 路径在每轮 finalize；CLI/TUI 退出还有精简 legacy shape。 | Canonical：`session_id`, `task_id`, `turn_id`, `completed`, `failed`, `interrupted`, `turn_exit_reason`, `model`, `platform`；退出路径可能增加 `reason`/`api_request_id` 并省略字段。 | ID、model/platform 和结果；canonical payload 无消息正文。 |
+| `on_session_finalize` | 观察者 | CLI/TUI/gateway 通过 `finalize_session` teardown；gateway 关闭时可只 finalize 而不 reset。忽略返回值。 | 按 surface：`session_id`, `platform`，可选 `reason`, `old_session_id`, `new_session_id` | Session 和 routing 标识。 |
+| `on_session_reset` | 观察者 | CLI/TUI session boundary，或 gateway 创建替代 session 后；忽略返回值。 | CLI：`session_id`, `platform`, `reason`；TUI：`session_id`, `platform`；gateway：另有 `reason`, `old_session_id`, `new_session_id` | Session 和 routing 标识。 |
+| `on_session_delete` | 观察者 | 会话删除或主动归档提交后（CLI、TUI、Desktop/dashboard、gateway API、sweep、prune）；忽略返回值。 | `session_id`、`reason`、`profile`，可选 `deleted_ids`（多于一行时为全集）、`sessions_dir` | 仅 session 标识；无消息内容。 |
+| `on_skill_lifecycle` | 观察者 | 权威 skill 使用状态变更后；忽略返回值。 | `action`, `skill_name`, `provenance`, `task_id`, `session_id`, `use_count`, `reused`, `reuse_after_patch` | 暴露本地 skill 名和 provenance。 |
+| `subagent_start` | 观察者 | 子 agent 已构造、即将运行；忽略返回值。 | `parent_session_id`, `parent_turn_id`, `parent_subagent_id`, `child_session_id`, `child_subagent_id`, `child_role`, `child_goal` | Child goal 可能含用户/项目内容。 |
+| `subagent_stop` | 观察者 | 子 agent 退出；忽略返回值。 | `parent_session_id`, `parent_turn_id`, `child_session_id`, `child_role`, `child_summary`, `child_status`, `tool_call_history`, `duration_ms` | Summary 和已脱敏 tool-history metadata 仍可能暴露项目结构。 |
+| `pre_gateway_dispatch` | 指令/控制 | 非 internal 入站消息在 auth/pairing/dispatch 前；第一个有效 `skip`、`rewrite` 或 `allow` 控制流程。 | `event`, `gateway`, `session_store` | 极高权限的进程内对象会暴露入站用户/routing 数据和 host handle。 |
+| `pre_approval_request` | 观察者 | Prompted 或 smart approval 前；忽略返回值。 | `command`, `description`, `pattern_key`, `pattern_keys`, `session_key`, `surface`, `turn_id`, `tool_call_id` | 命令可能含 secret；smart observer preparation 会强制脱敏，但各 surface 并非完全相同。 |
+| `post_approval_response` | 观察者 | 决策、timeout 或 gateway 通知失败后；忽略返回值。 | `command`, `description`, `pattern_key`, `pattern_keys`, `session_key`, `surface`, `turn_id`, `tool_call_id`, `choice`；smart 路径可增加 `decided_by` | 同样的命令敏感性，加决策 metadata。 |
+| `kanban_task_claimed` | 观察者 | Claim commit 后，在 dispatcher 进程 spawn worker 前；忽略返回值。 | `task_id`, `profile_name`, `board`, `assignee`, `run_id` | Board/task/智能体/assignee 标识。 |
+| `kanban_task_completed` | 观察者 | Completion 和 cleanup 后，通常在 worker 进程；忽略返回值。 | `task_id`, `profile_name`, `board`, `assignee`, `run_id`, `summary` | Summary 可能含项目/用户内容。 |
+| `kanban_task_blocked` | 观察者 | Blocked transition 提交后（含 dependency-wait）。忽略返回值。 | `task_id`, `profile_name`, `board`, `assignee`, `run_id`, `reason` | Reason 可能含项目/用户内容。 |
 
 ---
 
@@ -416,13 +416,13 @@ def register(ctx):
 def my_callback(tool_name: str, args: dict, task_id: str, **kwargs):
 ```
 
-| 参数        | 类型   | 描述                                                                 |
-| ----------- | ------ | -------------------------------------------------------------------- |
-| `tool_name` | `str`  | 即将执行的工具名称（如 `"terminal"`、`"web_search"`、`"read_file"`） |
-| `args`      | `dict` | 模型传递给工具的参数                                                 |
-| `task_id`   | `str`  | 会话/任务标识符。未设置时为空字符串。                                |
+| 参数 | 类型 | 描述 |
+|-----|------|------|
+| `tool_name` | `str` | 即将执行的工具名称（如 `"terminal"`、`"web_search"`、`"read_file"`） |
+| `args` | `dict` | 模型传递给工具的参数 |
+| `task_id` | `str` | 会话/任务标识符。未设置时为空字符串。 |
 
-**触发位置：** `model_tools.py` 中的 `handle_function_call()` 内，工具处理器运行前。每次工具调用触发一次——若模型并行调用 3 个工具，则触发 3 次。
+**触发位置：** `tools/calls.py` 中的 `handle_function_call()` 内，工具处理器运行前。每次工具调用触发一次——若模型并行调用 3 个工具，则触发 3 次。
 
 **返回值——阻断或要求审批：**
 
@@ -478,15 +478,15 @@ def my_callback(tool_name: str, args: dict, result: str, task_id: str,
                 duration_ms: int, **kwargs):
 ```
 
-| 参数          | 类型   | 描述                                                                                  |
-| ------------- | ------ | ------------------------------------------------------------------------------------- |
-| `tool_name`   | `str`  | 刚刚执行的工具名称                                                                    |
-| `args`        | `dict` | 模型传递给工具的参数                                                                  |
-| `result`      | `str`  | 工具的返回值（始终为 JSON 字符串）                                                    |
-| `task_id`     | `str`  | 会话/任务标识符。未设置时为空字符串。                                                 |
-| `duration_ms` | `int`  | 工具分发耗时，单位毫秒（使用 `time.monotonic()` 在 `registry.dispatch()` 前后测量）。 |
+| 参数 | 类型 | 描述 |
+|-----|------|------|
+| `tool_name` | `str` | 刚刚执行的工具名称 |
+| `args` | `dict` | 模型传递给工具的参数 |
+| `result` | `str` | 工具的返回值（始终为 JSON 字符串） |
+| `task_id` | `str` | 会话/任务标识符。未设置时为空字符串。 |
+| `duration_ms` | `int` | 工具分发耗时，单位毫秒（使用 `time.monotonic()` 在 `registry.dispatch()` 前后测量）。 |
 
-**触发位置：** `model_tools.py` 中的 `handle_function_call()` 内，工具处理器返回后。每次工具调用触发一次。若工具抛出未处理异常，**不会**触发（错误被捕获并以错误 JSON 字符串返回，`post_tool_call` 以该错误字符串作为 `result` 触发）。
+**触发位置：** `tools/calls.py` 中的 `handle_function_call()` 内，工具处理器返回后。每次工具调用触发一次。若工具抛出未处理异常，**不会**触发（错误被捕获并以错误 JSON 字符串返回，`post_tool_call` 以该错误字符串作为 `result` 触发）。
 
 **返回值：** 忽略。
 
@@ -529,14 +529,14 @@ def my_callback(session_id: str, user_message: str, conversation_history: list,
                 is_first_turn: bool, model: str, platform: str, **kwargs):
 ```
 
-| 参数                   | 类型   | 描述                                                                      |
-| ---------------------- | ------ | ------------------------------------------------------------------------- |
-| `session_id`           | `str`  | 当前会话的唯一标识符                                                      |
-| `user_message`         | `str`  | 本轮用户的原始消息（技能注入前）                                          |
+| 参数 | 类型 | 描述 |
+|-----|------|------|
+| `session_id` | `str` | 当前会话的唯一标识符 |
+| `user_message` | `str` | 本轮用户的原始消息（技能注入前） |
 | `conversation_history` | `list` | 完整消息列表的副本（OpenAI 格式：`[{"role": "user", "content": "..."}]`） |
-| `is_first_turn`        | `bool` | 新会话的第一轮为 `True`，后续轮次为 `False`                               |
-| `model`                | `str`  | 模型标识符（如 `"anthropic/claude-sonnet-4.6"`）                          |
-| `platform`             | `str`  | 会话运行环境：`"cli"`、`"telegram"`、`"discord"` 等                       |
+| `is_first_turn` | `bool` | 新会话的第一轮为 `True`，后续轮次为 `False` |
+| `model` | `str` | 模型标识符（如 `"anthropic/claude-sonnet-4.6"`） |
+| `platform` | `str` | 会话运行环境：`"cli"`、`"telegram"`、`"discord"` 等 |
 
 **触发位置：** `run_agent.py` 中的 `run_conversation()` 内，上下文压缩后、主 `while` 循环前。每次 `run_conversation()` 调用触发一次（即每个用户轮次一次），而非工具循环内每次 API 调用触发一次。
 
@@ -611,14 +611,14 @@ def my_callback(session_id: str, user_message: str, assistant_response: str,
                 conversation_history: list, model: str, platform: str, **kwargs):
 ```
 
-| 参数                   | 类型   | 描述                         |
-| ---------------------- | ------ | ---------------------------- |
-| `session_id`           | `str`  | 当前会话的唯一标识符         |
-| `user_message`         | `str`  | 本轮用户的原始消息           |
-| `assistant_response`   | `str`  | Agent 本轮的最终文本响应     |
+| 参数 | 类型 | 描述 |
+|-----|------|------|
+| `session_id` | `str` | 当前会话的唯一标识符 |
+| `user_message` | `str` | 本轮用户的原始消息 |
+| `assistant_response` | `str` | Agent 本轮的最终文本响应 |
 | `conversation_history` | `list` | 轮次完成后完整消息列表的副本 |
-| `model`                | `str`  | 模型标识符                   |
-| `platform`             | `str`  | 会话运行环境                 |
+| `model` | `str` | 模型标识符 |
+| `platform` | `str` | 会话运行环境 |
 
 **触发位置：** `run_agent.py` 中的 `run_conversation()` 内，工具循环以最终响应退出后。受 `if final_response and not interrupted` 保护——因此当用户在轮次中途中断，或 agent 在未产生响应的情况下达到迭代上限时，**不会**触发。
 
@@ -673,11 +673,11 @@ def register(ctx):
 def my_callback(session_id: str, model: str, platform: str, **kwargs):
 ```
 
-| 参数         | 类型  | 描述               |
-| ------------ | ----- | ------------------ |
+| 参数 | 类型 | 描述 |
+|-----|------|------|
 | `session_id` | `str` | 新会话的唯一标识符 |
-| `model`      | `str` | 模型标识符         |
-| `platform`   | `str` | 会话运行环境       |
+| `model` | `str` | 模型标识符 |
+| `platform` | `str` | 会话运行环境 |
 
 **触发位置：** `run_agent.py` 中的 `run_conversation()` 内，新会话第一轮期间——具体在系统 prompt 构建后、工具循环开始前。检查条件为 `if not conversation_history`（无历史消息 = 新会话）。
 
@@ -715,16 +715,15 @@ def my_callback(session_id: str, completed: bool, interrupted: bool,
                 model: str, platform: str, **kwargs):
 ```
 
-| 参数          | 类型   | 描述                                                    |
-| ------------- | ------ | ------------------------------------------------------- |
-| `session_id`  | `str`  | 会话的唯一标识符                                        |
-| `completed`   | `bool` | Agent 产生最终响应时为 `True`，否则为 `False`           |
+| 参数 | 类型 | 描述 |
+|-----|------|------|
+| `session_id` | `str` | 会话的唯一标识符 |
+| `completed` | `bool` | Agent 产生最终响应时为 `True`，否则为 `False` |
 | `interrupted` | `bool` | 轮次被中断时为 `True`（用户发送新消息、`/stop` 或退出） |
-| `model`       | `str`  | 模型标识符                                              |
-| `platform`    | `str`  | 会话运行环境                                            |
+| `model` | `str` | 模型标识符 |
+| `platform` | `str` | 会话运行环境 |
 
 **触发位置：** 两处：
-
 1. **`run_agent.py`** — 每次 `run_conversation()` 调用结束时，所有清理完成后。始终触发，即使轮次出错。
 2. **`cli.py`** — CLI 的 atexit 处理器中，但**仅当** agent 在退出时处于处理中状态（`_agent_running=True`）。这捕获了处理过程中的 Ctrl+C 和 `/exit`。此时 `completed=False`，`interrupted=True`。
 
@@ -775,7 +774,7 @@ def register(ctx):
 
 ### `on_session_finalize`
 
-当 CLI 或 gateway **销毁**活跃会话时触发——例如用户执行 `/new`、gateway GC 了空闲会话，或 CLI 在 agent 活跃时退出。可用它刷新与旧 session ID 绑定的状态。Gateway reset 时，替代会话会先创建并持久化，然后才调用此回调。
+当 CLI 或 gateway **销毁**活跃会话时触发——例如用户执行 `/new`，或 CLI 在 agent 活跃时退出。仅回收资源的空闲缓存淘汰不会结束持久化对话。可用它刷新与旧 session ID 绑定的状态。Gateway reset 时，替代会话会先创建并持久化，然后才调用此回调。
 
 **回调签名：**
 
@@ -783,12 +782,12 @@ def register(ctx):
 def my_callback(session_id: str | None, platform: str, **kwargs):
 ```
 
-| 参数         | 类型            | 描述                                                     |
-| ------------ | --------------- | -------------------------------------------------------- |
-| `session_id` | `str` 或 `None` | 即将销毁的会话 ID。若无活跃会话则可能为 `None`。         |
-| `platform`   | `str`           | `"cli"` 或消息平台名称（`"telegram"`、`"discord"` 等）。 |
+| 参数 | 类型 | 描述 |
+|-----|------|------|
+| `session_id` | `str` 或 `None` | 即将销毁的会话 ID。若无活跃会话则可能为 `None`。 |
+| `platform` | `str` | `"cli"` 或消息平台名称（`"telegram"`、`"discord"` 等）。 |
 
-**触发位置：** CLI/TUI teardown，以及 gateway reset、关闭或空闲过期路径。Gateway 关闭和过期可只触发 finalize，而不触发对应的 `on_session_reset`。
+**触发位置：** CLI/TUI teardown，以及 gateway reset 或关闭路径。Gateway 关闭可只触发 finalize，而不触发对应的 `on_session_reset`。
 
 **返回值：** 忽略。
 
@@ -806,13 +805,13 @@ def my_callback(session_id: str | None, platform: str, **kwargs):
 def my_callback(session_id: str, platform: str, **kwargs):
 ```
 
-| 参数             | 类型        | 描述                              |
-| ---------------- | ----------- | --------------------------------- |
-| `session_id`     | `str`       | 新会话的 ID（已轮换为新值）。     |
-| `platform`       | `str`       | `"cli"`、`"tui"` 或消息平台名称。 |
-| `reason`         | `str`，可选 | CLI 和 gateway reset 路径提供。   |
-| `old_session_id` | `str`，可选 | 仅 gateway，旧 session ID。       |
-| `new_session_id` | `str`，可选 | 仅 gateway，新 session ID。       |
+| 参数 | 类型 | 描述 |
+|-----|------|------|
+| `session_id` | `str` | 新会话的 ID（已轮换为新值）。 |
+| `platform` | `str` | `"cli"`、`"tui"` 或消息平台名称。 |
+| `reason` | `str`，可选 | CLI 和 gateway reset 路径提供。 |
+| `old_session_id` | `str`，可选 | 仅 gateway，旧 session ID。 |
+| `new_session_id` | `str`，可选 | 仅 gateway，新 session ID。 |
 
 **触发位置：** CLI 提供 `session_id`、`platform`、`reason`；TUI 提供 `session_id`、`platform`；gateway 在分配新 key 后另加 `reason`、`old_session_id`、`new_session_id`。Gateway reset 顺序为：创建并持久化替代会话 → `on_session_finalize(old_id)` → `on_session_reset(new_id)` → 第一条入站消息时的 `on_session_start(new_id)`。
 
@@ -822,7 +821,7 @@ def my_callback(session_id: str, platform: str, **kwargs):
 
 ---
 
-参见 **[构建插件指南](/developer-guide/plugins)**，获取包含工具 schema、处理器和高级 hook 模式的完整演练。
+参见 **[构建插件指南](../../developer-guide/plugins/index.md)**，获取包含工具 schema、处理器和高级 hook 模式的完整演练。
 
 ---
 
@@ -838,15 +837,15 @@ def my_callback(parent_session_id: str, child_role: str | None,
                 duration_ms: int, **kwargs):
 ```
 
-| 参数                | 类型          | 描述                                                     |
-| ------------------- | ------------- | -------------------------------------------------------- |
-| `parent_session_id` | `str`         | 委托父 agent 的会话 ID                                   |
-| `child_role`        | `str \| None` | 子 agent 上设置的编排角色标签（若功能未启用则为 `None`） |
-| `child_summary`     | `str \| None` | 子 agent 返回给父 agent 的最终响应                       |
-| `child_status`      | `str`         | `"completed"`、`"failed"`、`"interrupted"` 或 `"error"`  |
-| `duration_ms`       | `int`         | 运行子 agent 的挂钟时间，单位毫秒                        |
+| 参数 | 类型 | 描述 |
+|-----|------|------|
+| `parent_session_id` | `str` | 委托父 agent 的会话 ID |
+| `child_role` | `str \| None` | 子 agent 上设置的编排角色标签（若功能未启用则为 `None`） |
+| `child_summary` | `str \| None` | 子 agent 返回给父 agent 的最终响应 |
+| `child_status` | `str` | `"completed"`、`"failed"`、`"interrupted"` 或 `"error"` |
+| `duration_ms` | `int` | 运行子 agent 的挂钟时间，单位毫秒 |
 
-**触发位置：** `tools/delegate_tool.py` 中，`ThreadPoolExecutor.as_completed()` 排空所有子 future 后。触发被编排到父线程，因此 hook 作者无需考虑并发回调执行问题。
+**触发位置：** `agent/subagents/spawn.py` 中，`ThreadPoolExecutor.as_completed()` 排空所有子 future 后。触发被编排到父线程，因此 hook 作者无需考虑并发回调执行问题。
 
 **返回值：** 忽略。
 
@@ -884,23 +883,23 @@ def register(ctx):
 def my_callback(event, gateway, session_store, **kwargs):
 ```
 
-| 参数            | 类型            | 描述                                                                                                    |
-| --------------- | --------------- | ------------------------------------------------------------------------------------------------------- |
-| `event`         | `MessageEvent`  | 标准化的入站消息（包含 `.text`、`.source`、`.message_id`、`.internal` 等）。                            |
-| `gateway`       | `GatewayRunner` | 活跃的 gateway 运行器，插件可调用 `gateway.adapters[platform].send(...)` 进行旁路回复（所有者通知等）。 |
-| `session_store` | `SessionStore`  | 用于通过 `session_store.append_to_transcript(...)` 静默摄入转录。                                       |
+| 参数 | 类型 | 描述 |
+|-----|------|------|
+| `event` | `MessageEvent` | 标准化的入站消息（包含 `.text`、`.source`、`.message_id`、`.internal` 等）。 |
+| `gateway` | `GatewayRunner` | 活跃的 gateway 运行器，插件可调用 `gateway.adapters[platform].send(...)` 进行旁路回复（所有者通知等）。 |
+| `session_store` | `SessionStore` | 用于通过 `session_store.append_to_transcript(...)` 静默摄入转录。 |
 
 **触发位置：** `gateway/run.py` 中的 `GatewayRunner._handle_message()` 内，`is_internal` 计算后立即触发。**内部事件完全跳过此 hook**（它们是系统生成的——后台进程完成等——不得被面向用户的策略拦截）。
 
 **返回值：** `None` 或字典。第一个被识别的 action 字典生效；其余插件结果被忽略。插件回调中的异常会被捕获并记录；gateway 在出错时始终回退到正常分发。
 
-| 返回值                                      | 效果                                                                                         |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `{"action": "skip", "reason": "..."}`       | 丢弃消息——无 agent 回复、无配对流程、无认证。假定插件已处理（如静默摄入到转录）。            |
+| 返回值 | 效果 |
+|-------|------|
+| `{"action": "skip", "reason": "..."}` | 丢弃消息——无 agent 回复、无配对流程、无认证。假定插件已处理（如静默摄入到转录）。 |
 | `{"action": "rewrite", "text": "new text"}` | 替换 `event.text`，然后以修改后的事件继续正常分发。适用于将缓冲的环境消息合并为单个 prompt。 |
-| `{"action": "allow"}` / `None`              | 正常分发——运行完整的认证/配对/agent 循环链。                                                 |
+| `{"action": "allow"}` / `None` | 正常分发——运行完整的认证/配对/agent 循环链。 |
 
-**使用场景：** 只听不回的群聊（仅在被 @ 时响应；将环境消息缓冲为上下文）；人工接管（所有者手动处理聊天时静默摄入客户消息）；按 profile 速率限制；策略驱动的路由。
+**使用场景：** 只听不回的群聊（仅在被 @ 时响应；将环境消息缓冲为上下文）；人工接管（所有者手动处理聊天时静默摄入客户消息）；按智能体速率限制；策略驱动的路由。
 
 **示例——静默丢弃未授权的私信，不触发配对代码：**
 
@@ -956,14 +955,14 @@ def my_callback(
 ):
 ```
 
-| 参数           | 类型        | 描述                                                      |
-| -------------- | ----------- | --------------------------------------------------------- |
-| `command`      | `str`       | 等待审批的 shell 命令                                     |
-| `description`  | `str`       | 命令被标记的人类可读原因（多个模式匹配时合并）            |
-| `pattern_key`  | `str`       | 触发审批的主要模式键（如 `"rm_rf"`、`"sudo"`）            |
-| `pattern_keys` | `list[str]` | 所有匹配的模式键                                          |
-| `session_key`  | `str`       | 会话标识符，用于按聊天限定通知范围                        |
-| `surface`      | `str`       | 交互式 CLI/TUI 提示为 `"cli"`，异步平台审批为 `"gateway"` |
+| 参数 | 类型 | 描述 |
+|-----|------|------|
+| `command` | `str` | 等待审批的 shell 命令 |
+| `description` | `str` | 命令被标记的人类可读原因（多个模式匹配时合并） |
+| `pattern_key` | `str` | 触发审批的主要模式键（如 `"rm_rf"`、`"sudo"`） |
+| `pattern_keys` | `list[str]` | 所有匹配的模式键 |
+| `session_key` | `str` | 会话标识符，用于按聊天限定通知范围 |
+| `surface` | `str` | 交互式 CLI/TUI 提示为 `"cli"`，异步平台审批为 `"gateway"` |
 
 **返回值：** 忽略。此处的 hook 仅作观察用途；不能否决或预先回答审批。使用 [`pre_tool_call`](#pre_tool_call) 在工具到达审批系统前阻断它。
 
@@ -1009,10 +1008,10 @@ def my_callback(
 
 与 `pre_approval_request` 相同的 kwargs，另加：
 
-| 参数         | 类型  | 描述                                                                                                                                                |
-| ------------ | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `choice`     | `str` | Prompted 路径使用 `"once"`、`"session"`、`"always"`、`"deny"`、`"timeout"` 或 `"notify_failed"`；smart 路径使用 `"smart_approve"` 或 `"smart_deny"` |
-| `decided_by` | `str` | Smart 决策为 `"aux_llm"`；prompted 路径不存在。                                                                                                     |
+| 参数 | 类型 | 描述 |
+|-----|------|------|
+| `choice` | `str` | Prompted 路径使用 `"once"`、`"session"`、`"always"`、`"deny"`、`"timeout"` 或 `"notify_failed"`；smart 路径使用 `"smart_approve"` 或 `"smart_deny"` |
+| `decided_by` | `str` | Smart 决策为 `"aux_llm"`；prompted 路径不存在。 |
 
 **返回值：** 忽略。
 
@@ -1078,13 +1077,13 @@ def my_callback(
 ) -> str | None:
 ```
 
-| 参数         | 类型  | 描述                                 |
-| ------------ | ----- | ------------------------------------ |
-| `command`    | `str` | 产生输出的 shell 命令。              |
-| `output`     | `str` | 有界进程捕获后的合并 stdout/stderr。 |
-| `returncode` | `int` | 进程返回码。                         |
-| `task_id`    | `str` | 有效 task ID，未设置时为空字符串。   |
-| `env_type`   | `str` | 执行环境类型。                       |
+| 参数 | 类型 | 描述 |
+|-----|------|------|
+| `command` | `str` | 产生输出的 shell 命令。 |
+| `output` | `str` | 有界进程捕获后的合并 stdout/stderr。 |
+| `returncode` | `int` | 进程返回码。 |
+| `task_id` | `str` | 有效 task ID，未设置时为空字符串。 |
+| `env_type` | `str` | 执行环境类型。 |
 
 **返回值：** 第一个 `str` 替换输出，`None` 保持不变。命令和输出可能包含凭据或其他敏感数据。
 
@@ -1120,12 +1119,12 @@ def my_callback(
 ) -> str | None:
 ```
 
-| 参数            | 类型  | 描述                                                        |
-| --------------- | ----- | ----------------------------------------------------------- |
-| `response_text` | `str` | 本轮 assistant 的最终响应文本。                             |
-| `session_id`    | `str` | 本次对话的会话 ID（一次性运行时可能为空）。                 |
-| `model`         | `str` | 产生响应的模型名称（如 `anthropic/claude-sonnet-4.6`）。    |
-| `platform`      | `str` | 交付平台（`cli`、`telegram`、`discord` 等；未设置时为空）。 |
+| 参数 | 类型 | 描述 |
+|-----|------|------|
+| `response_text` | `str` | 本轮 assistant 的最终响应文本。 |
+| `session_id` | `str` | 本次对话的会话 ID（一次性运行时可能为空）。 |
+| `model` | `str` | 产生响应的模型名称（如 `anthropic/claude-sonnet-4.6`）。 |
+| `platform` | `str` | 交付平台（`cli`、`telegram`、`discord` 等；未设置时为空）。 |
 
 **返回值：** 非空 `str` 替换响应文本，`None` 或空字符串保持不变。当多个插件注册时，**第一个非空字符串生效**。与 tool/terminal transform 不同，空字符串不会作为替换值。
 
@@ -1175,7 +1174,7 @@ Completion 和 cleanup 后触发，通常位于 worker 进程；`summary` 可能
 
 #### `kanban_task_blocked`
 
-普通 blocked transition 后触发；dependency-wait 路径在该 write transaction 退出前调用。`reason` 可能包含项目或用户内容。
+blocked transition 提交后触发（含 dependency-wait），回调可读写看板。`reason` 可能包含项目或用户内容。
 
 三个 kanban hook 均仅观察，并携带 `task_id`、`profile_name`、`board`、`assignee`、`run_id`；completed 增加 `summary`，blocked 增加 `reason`。
 
@@ -1196,28 +1195,28 @@ Shell hooks 通过在 CLI 启动（`hermes_cli/main.py`）和 gateway 启动（`
 
 ### 对比一览
 
-| 维度              | Shell hooks                              | [Plugin hooks](#plugin-hooks)        | [Gateway hooks](#gateway-event-hooks)                         |
-| ----------------- | ---------------------------------------- | ------------------------------------ | ------------------------------------------------------------- |
-| 声明位置          | `~/.hermes/config.yaml` 中的 `hooks:` 块 | 插件 `plugin.yaml` 中的 `register()` | `HOOK.yaml` + `handler.py` 目录                               |
-| 存放位置          | `~/.hermes/agent-hooks/`（约定）         | `~/.hermes/plugins/<name>/`          | `~/.hermes/hooks/<name>/`                                     |
-| 语言              | 任意（Bash、Python、Go 二进制等）        | 仅 Python                            | 仅 Python                                                     |
-| 运行环境          | CLI + Gateway                            | CLI + Gateway                        | 仅 Gateway                                                    |
-| 事件              | `VALID_HOOKS`（含 `subagent_stop`）      | `VALID_HOOKS`                        | Gateway 生命周期（`gateway:startup`、`agent:*`、`command:*`） |
-| 可阻断工具调用    | 是（`pre_tool_call`）                    | 是（`pre_tool_call`）                | 否                                                            |
-| 可注入 LLM 上下文 | 是（`pre_llm_call`）                     | 是（`pre_llm_call`）                 | 否                                                            |
-| 授权              | 每个 `(event, command)` 对首次使用时提示 | 隐式（Python 插件信任）              | 隐式（目录信任）                                              |
-| 进程间隔离        | 是（子进程）                             | 否（进程内）                         | 否（进程内）                                                  |
+| 维度 | Shell hooks | [Plugin hooks](#plugin-hooks) | [Gateway hooks](#gateway-event-hooks) |
+|------|-------------|-------------------------------|---------------------------------------|
+| 声明位置 | `~/.hermes/config.yaml` 中的 `hooks:` 块 | 插件 `plugin.yaml` 中的 `register()` | `HOOK.yaml` + `handler.py` 目录 |
+| 存放位置 | `~/.hermes/agent-hooks/`（约定） | `~/.hermes/plugins/<name>/` | `~/.hermes/hooks/<name>/` |
+| 语言 | 任意（Bash、Python、Go 二进制等） | 仅 Python | 仅 Python |
+| 运行环境 | CLI + Gateway | CLI + Gateway | 仅 Gateway |
+| 事件 | `VALID_HOOKS`（含 `subagent_stop`） | `VALID_HOOKS` | Gateway 生命周期（`gateway:startup`、`agent:*`、`command:*`） |
+| 可阻断工具调用 | 是（`pre_tool_call`） | 是（`pre_tool_call`） | 否 |
+| 可注入 LLM 上下文 | 是（`pre_llm_call`） | 是（`pre_llm_call`） | 否 |
+| 授权 | 每个 `(event, command)` 对首次使用时提示 | 隐式（Python 插件信任） | 隐式（目录信任） |
+| 进程间隔离 | 是（子进程） | 否（进程内） | 否（进程内） |
 
 ### 配置 schema
 
 ```yaml
 hooks:
-  <event_name>: # Must be in VALID_HOOKS
-    - matcher: "<regex>" # Optional; used for pre/post_tool_call only
+  <event_name>:                  # Must be in VALID_HOOKS
+    - matcher: "<regex>"         # Optional; used for pre/post_tool_call only
       command: "<shell command>" # Required; runs via shlex.split, shell=False
-      timeout: <seconds> # Optional; default 60, capped at 300
+      timeout: <seconds>         # Optional; default 60, capped at 300
 
-hooks_auto_accept: false # See "Consent model" below
+hooks_auto_accept: false         # See "Consent model" below
 ```
 
 事件名称必须是 [plugin hook 事件](#plugin-hooks)之一；拼写错误会产生"你是否想输入 X？"警告并被跳过。单个条目中的未知键会被忽略；缺少 `command` 会跳过并发出警告。`timeout > 300` 会被截断并发出警告。
@@ -1231,11 +1230,11 @@ hooks_auto_accept: false # See "Consent model" below
 ```json
 {
   "hook_event_name": "pre_tool_call",
-  "tool_name": "terminal",
-  "tool_input": { "command": "rm -rf /" },
-  "session_id": "sess_abc123",
-  "cwd": "/home/user/project",
-  "extra": { "task_id": "...", "tool_call_id": "..." }
+  "tool_name":       "terminal",
+  "tool_input":      {"command": "rm -rf /"},
+  "session_id":      "sess_abc123",
+  "cwd":             "/home/user/project",
+  "extra":           {"task_id": "...", "tool_call_id": "..."}
 }
 ```
 
@@ -1355,12 +1354,12 @@ printf '{}\n'
 
 ### `hermes hooks` CLI
 
-| 命令                                                          | 功能                                                                                      |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `hermes hooks list`                                           | 列出已配置的 hook，包含 matcher、超时和授权状态                                           |
-| `hermes hooks test <event> [--for-tool X] [--payload-file F]` | 对合成载荷触发所有匹配的 hook 并打印解析后的响应                                          |
-| `hermes hooks revoke <command>`                               | 删除所有匹配 `<command>` 的允许列表条目（下次重启后生效）                                 |
-| `hermes hooks doctor`                                         | 对每个已配置的 hook 检查：执行位、允许列表状态、mtime 漂移、JSON 输出有效性和大致执行时间 |
+| 命令 | 功能 |
+|------|------|
+| `hermes hooks list` | 列出已配置的 hook，包含 matcher、超时和授权状态 |
+| `hermes hooks test <event> [--for-tool X] [--payload-file F]` | 对合成载荷触发所有匹配的 hook 并打印解析后的响应 |
+| `hermes hooks revoke <command>` | 删除所有匹配 `<command>` 的允许列表条目（下次重启后生效） |
+| `hermes hooks doctor` | 对每个已配置的 hook 检查：执行位、允许列表状态、mtime 漂移、JSON 输出有效性和大致执行时间 |
 
 ### 安全性
 

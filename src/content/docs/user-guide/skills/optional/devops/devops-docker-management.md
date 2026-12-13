@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Docker 管理"
 sidebar_label: "Docker 管理"
 description: "管理 Docker 容器、镜像、卷、网络和 Compose 栈——生命周期操作、调试、清理及 Dockerfile 优化"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Docker 管理
 
@@ -12,15 +12,15 @@ description: "管理 Docker 容器、镜像、卷、网络和 Compose 栈——�
 
 ## Skill 元数据
 
-|        |                                                                                                             |
-| ------ | ----------------------------------------------------------------------------------------------------------- |
-| 来源   | 可选——使用 `hermes skills install official/devops/docker-management` 安装                                   |
-| 路径   | `optional-skills/devops/docker-management`                                                                  |
-| 版本   | `1.0.0`                                                                                                     |
-| 作者   | sprmn24                                                                                                     |
-| 许可证 | MIT                                                                                                         |
-| 平台   | linux, macos, windows                                                                                       |
-| 标签   | `docker`, `containers`, `devops`, `infrastructure`, `compose`, `images`, `volumes`, `networks`, `debugging` |
+| | |
+|---|---|
+| 来源 | 可选——使用 `hermes skills install official/devops/docker-management` 安装 |
+| 路径 | `optional-skills/devops/docker-management` |
+| 版本 | `1.0.0` |
+| 作者 | sprmn24 |
+| 许可证 | MIT |
+| 平台 | linux, macos, windows |
+| 标签 | `docker`, `containers`, `devops`, `infrastructure`, `compose`, `images`, `volumes`, `networks`, `debugging` |
 
 ## 参考：完整 SKILL.md
 
@@ -56,18 +56,18 @@ docker --version && docker compose version
 
 ## 快速参考
 
-| 任务             | 命令                                           |
-| ---------------- | ---------------------------------------------- |
-| 运行容器（后台） | `docker run -d --name NAME IMAGE`              |
-| 停止并删除       | `docker stop NAME && docker rm NAME`           |
-| 查看日志（跟踪） | `docker logs --tail 50 -f NAME`                |
-| 进入容器 Shell   | `docker exec -it NAME /bin/sh`                 |
-| 列出所有容器     | `docker ps -a`                                 |
-| 构建镜像         | `docker build -t TAG .`                        |
-| Compose 启动     | `docker compose up -d`                         |
-| Compose 停止     | `docker compose down`                          |
-| 磁盘使用情况     | `docker system df`                             |
-| 清理悬空资源     | `docker image prune && docker container prune` |
+| 任务 | 命令 |
+|------|---------|
+| 运行容器（后台） | `docker run -d --name NAME IMAGE` |
+| 停止并删除 | `docker stop NAME && docker rm NAME` |
+| 查看日志（跟踪） | `docker logs --tail 50 -f NAME` |
+| 进入容器 Shell | `docker exec -it NAME /bin/sh` |
+| 列出所有容器 | `docker ps -a` |
+| 构建镜像 | `docker build -t TAG .` |
+| Compose 启动 | `docker compose up -d` |
+| Compose 停止 | `docker compose down` |
+| 磁盘使用情况 | `docker system df` |
+| 清理悬空资源 | `docker image prune && docker container prune` |
 
 ## 操作流程
 
@@ -262,16 +262,16 @@ docker system prune -a --volumes       # 全部清除——包括命名卷
 
 ## 常见问题
 
-| 问题                        | 原因                                 | 解决方法                                                                  |
-| --------------------------- | ------------------------------------ | ------------------------------------------------------------------------- |
-| 容器立即退出                | 主进程结束或崩溃                     | 检查 `docker logs NAME`，尝试 `docker run -it --entrypoint /bin/sh IMAGE` |
-| "port is already allocated" | 该端口已被其他进程占用               | 使用 `docker ps` 或 `lsof -i :PORT` 查找                                  |
-| "no space left on device"   | Docker 磁盘已满                      | 执行 `docker system df` 后针对性清理                                      |
-| 无法连接到容器              | 容器内应用绑定到 127.0.0.1           | 应用须绑定到 `0.0.0.0`，检查 `-p` 映射                                    |
-| 卷权限被拒绝                | 宿主机与容器 UID/GID 不匹配          | 使用 `--user $(id -u):$(id -g)` 或修复权限                                |
-| Compose 服务间无法互通      | 网络错误或服务名称错误               | 服务使用服务名作为主机名，检查 `docker compose config`                    |
-| 构建缓存失效                | Dockerfile 层顺序错误                | 将不常变动的层放在前面（依赖在源码之前）                                  |
-| 镜像过大                    | 未使用多阶段构建，缺少 .dockerignore | 使用多阶段构建，添加 `.dockerignore`                                      |
+| 问题 | 原因 | 解决方法 |
+|---------|-------|-----|
+| 容器立即退出 | 主进程结束或崩溃 | 检查 `docker logs NAME`，尝试 `docker run -it --entrypoint /bin/sh IMAGE` |
+| "port is already allocated" | 该端口已被其他进程占用 | 使用 `docker ps` 或 `lsof -i :PORT` 查找 |
+| "no space left on device" | Docker 磁盘已满 | 执行 `docker system df` 后针对性清理 |
+| 无法连接到容器 | 容器内应用绑定到 127.0.0.1 | 应用须绑定到 `0.0.0.0`，检查 `-p` 映射 |
+| 卷权限被拒绝 | 宿主机与容器 UID/GID 不匹配 | 使用 `--user $(id -u):$(id -g)` 或修复权限 |
+| Compose 服务间无法互通 | 网络错误或服务名称错误 | 服务使用服务名作为主机名，检查 `docker compose config` |
+| 构建缓存失效 | Dockerfile 层顺序错误 | 将不常变动的层放在前面（依赖在源码之前） |
+| 镜像过大 | 未使用多阶段构建，缺少 .dockerignore | 使用多阶段构建，添加 `.dockerignore` |
 
 ## 验证
 

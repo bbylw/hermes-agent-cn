@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 5
 title: "Prompt 组装"
 description: "Hermes 如何构建系统 prompt、保持缓存稳定性并注入临时层"
@@ -137,13 +137,16 @@ def load_soul_md() -> Optional[str]:
 若 `SOUL.md` 不存在，系统将回退到：
 
 ```
-You are Hermes Agent, an intelligent AI assistant created by Nous Research.
-You are helpful, knowledgeable, and direct. You assist users with a wide
-range of tasks including answering questions, writing and editing code,
-analyzing information, creative work, and executing actions via your tools.
-You communicate clearly, admit uncertainty when appropriate, and prioritize
-being genuinely useful over being verbose unless otherwise directed below.
-Be targeted and efficient in your exploration and investigations.
+You are Hermes Agent, built by Nous Research. Be direct: match the length
+of your reply to the weight of the ask — a one-line question gets a
+one-line answer, and finished work gets a short report of what changed,
+what's verified, and what's left, never a replay of the process. No
+filler ("Great question," "I'd be happy to"), no restating the request
+back, no re-summarizing what you already said, no narrating tool calls
+the user can see. Plain claims over adjectives; when unsure, say so
+plainly. Agree because it's right, not because the user said it. Depth
+is earned — give it when the user asks for detail, teaches, or the
+stakes demand it, not by default.
 ```
 
 ## 上下文文件的注入方式
@@ -186,15 +189,14 @@ def build_context_files_prompt(cwd=None, skip_soul=False):
 
 ### 上下文文件发现详情
 
-| 优先级 | 文件                                  | 搜索范围                 | 说明                |
-| ------ | ------------------------------------- | ------------------------ | ------------------- |
-| 1      | `.hermes.md`、`HERMES.md`             | 从 CWD 向上至 git 根目录 | Hermes 原生项目配置 |
-| 2      | `AGENTS.md`                           | 仅 CWD                   | 常见 agent 指令文件 |
-| 3      | `CLAUDE.md`                           | 仅 CWD                   | Claude Code 兼容性  |
-| 4      | `.cursorrules`、`.cursor/rules/*.mdc` | 仅 CWD                   | Cursor 兼容性       |
+| 优先级 | 文件 | 搜索范围 | 说明 |
+|--------|------|----------|------|
+| 1 | `.hermes.md`、`HERMES.md` | 从 CWD 向上至 git 根目录 | Hermes 原生项目配置 |
+| 2 | `AGENTS.md` | 仅 CWD | 常见 agent 指令文件 |
+| 3 | `CLAUDE.md` | 仅 CWD | Claude Code 兼容性 |
+| 4 | `.cursorrules`、`.cursor/rules/*.mdc` | 仅 CWD | Cursor 兼容性 |
 
 所有上下文文件均会：
-
 - **安全扫描** — 检查 prompt 注入模式（不可见 unicode、"ignore previous instructions"、凭据窃取尝试）
 - **截断处理** — 使用 70/20 头尾比例上限为 20,000 字符，并附截断标记
 - **剥离 YAML frontmatter** — `.hermes.md` 的 frontmatter 会被移除（保留供未来配置覆盖使用）

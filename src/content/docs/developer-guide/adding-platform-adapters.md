@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 9
 ---
 
@@ -8,10 +8,9 @@ sidebar_position: 9
 
 :::tip
 添加平台有两种方式：
-
 - **Plugin**（推荐用于社区/第三方）：将 plugin 目录放入 `~/.hermes/plugins/` — 无需修改任何核心代码。参见下方 [Plugin 路径](#plugin-path-recommended)。
 - **内置**：需修改代码、配置和文档共 20+ 个文件。参见下方 [内置清单](#step-by-step-checklist)。
-  :::
+:::
 
 ## 架构概览
 
@@ -21,15 +20,15 @@ sidebar_position: 9
 
 每个适配器都继承自 `gateway/platforms/base.py` 中的 `BasePlatformAdapter`，并实现以下方法：
 
-- **`connect()`** — 建立连接（WebSocket、长轮询、HTTP 服务器等）_(抽象方法)_
-- **`disconnect()`** — 清理关闭 _(抽象方法)_
-- **`send()`** — 向聊天发送文本消息 _(抽象方法)_
+- **`connect()`** — 建立连接（WebSocket、长轮询、HTTP 服务器等）*(抽象方法)*
+- **`disconnect()`** — 清理关闭 *(抽象方法)*
+- **`send()`** — 向聊天发送文本消息 *(抽象方法)*
 - **`send_typing()`** — 显示正在输入指示器（可选覆盖）
 - **`get_chat_info()`** — 返回聊天元数据（可选覆盖）
 
 适配器接收入站消息后，通过 `self.handle_message(event)` 转发，基类将其路由到 gateway runner。
 
-## Plugin 路径（推荐）{#plugin-path-recommended}
+## Plugin 路径（推荐） [#plugin-path-recommended]
 
 Plugin 系统允许你在不修改任何 Hermes 核心代码的情况下添加平台适配器。你的 plugin 是一个包含两个文件的目录：
 
@@ -51,8 +50,8 @@ version: 1.0.0
 description: My custom messaging platform adapter
 author: Your Name
 requires_env:
-  - MY_PLATFORM_TOKEN # 裸字符串有效
-  - name: MY_PLATFORM_CHANNEL # 或使用富字典以获得更好的 UX
+  - MY_PLATFORM_TOKEN          # 裸字符串有效
+  - name: MY_PLATFORM_CHANNEL  # 或使用富字典以获得更好的 UX
     description: "Channel to join"
     prompt: "Channel"
     password: false
@@ -66,9 +65,8 @@ optional_env:
 
 ```python
 import os
-from gateway.platforms.base import (
-    BasePlatformAdapter, SendResult, MessageEvent, MessageType,
-)
+from gateway.platforms.base import BasePlatformAdapter, SendResult
+from gateway.platforms.event import MessageEvent, MessageType
 from gateway.config import Platform, PlatformConfig
 
 
@@ -124,7 +122,7 @@ def register(ctx):
         check_fn=check_requirements,
         validate_config=validate_config,
         required_env=["MY_PLATFORM_TOKEN"],
-        install_hint="pip install my-platform-sdk",
+        install_hint="Declare my-platform-sdk in this plugin's Python dependencies, then retry hermes plugins enable my-platform",
         # 环境变量驱动的自动配置 — 在适配器构建前从环境变量
         # 填充 PlatformConfig.extra。参见下方"环境变量驱动的自动配置"章节。
         env_enablement_fn=_env_enablement,
@@ -174,28 +172,28 @@ gateway:
 
 调用 `ctx.register_platform()` 时，以下集成点将自动处理 — 无需修改核心代码：
 
-| 集成点                           | 工作方式                                                         |
-| -------------------------------- | ---------------------------------------------------------------- |
-| Gateway 适配器创建               | 在内置 if/elif 链之前检查注册表                                  |
-| 配置解析                         | `Platform._missing_()` 接受任意平台名称                          |
-| 已连接平台验证                   | 调用注册表中的 `validate_config()`                               |
-| 用户授权                         | 检查 `allowed_users_env` / `allow_all_env`                       |
-| 仅环境变量自动启用               | `env_enablement_fn` 填充 `PlatformConfig.extra` + `home_channel` |
-| YAML 配置桥接                    | `apply_yaml_config_fn` 将 `config.yaml` 键转换为环境变量/extras  |
-| Cron 投递                        | `cron_deliver_env_var` 使 `deliver=<name>` 生效                  |
-| `hermes config` UI 条目          | `plugin.yaml` 中的 `requires_env` / `optional_env` 自动填充      |
-| send_message 工具                | 通过实时 gateway 适配器路由                                      |
-| Webhook 跨平台投递               | 检查注册表中的已知平台                                           |
-| `/update` 命令访问               | `allow_update_command` 标志                                      |
-| 频道目录                         | Plugin 平台包含在枚举中                                          |
-| 系统 prompt 提示                 | `platform_hint` 注入 LLM 上下文                                  |
-| 消息分块                         | `max_message_length` 用于智能分割                                |
-| PII 脱敏                         | `pii_safe` 标志                                                  |
-| `hermes status`                  | 显示带 `(plugin)` 标签的 plugin 平台                             |
-| `hermes gateway setup`           | Plugin 平台出现在设置菜单中                                      |
-| `hermes tools` / `hermes skills` | Plugin 平台出现在每平台配置中                                    |
-| Token 锁（多配置文件）           | 在 `connect()` 中使用 `acquire_scoped_lock()`                    |
-| 孤立配置警告                     | Plugin 缺失时输出描述性日志                                      |
+| 集成点 | 工作方式 |
+|---|---|
+| Gateway 适配器创建 | 在内置 if/elif 链之前检查注册表 |
+| 配置解析 | `Platform._missing_()` 接受任意平台名称 |
+| 已连接平台验证 | 调用注册表中的 `validate_config()` |
+| 用户授权 | 检查 `allowed_users_env` / `allow_all_env` |
+| 仅环境变量自动启用 | `env_enablement_fn` 填充 `PlatformConfig.extra` + `home_channel` |
+| YAML 配置桥接 | `apply_yaml_config_fn` 将 `config.yaml` 键转换为环境变量/extras |
+| Cron 投递 | `cron_deliver_env_var` 使 `deliver=<name>` 生效 |
+| `hermes config` UI 条目 | `plugin.yaml` 中的 `requires_env` / `optional_env` 自动填充 |
+| send_message 工具 | 通过实时 gateway 适配器路由 |
+| Webhook 跨平台投递 | 检查注册表中的已知平台 |
+| `/update` 命令访问 | `allow_update_command` 标志 |
+| 频道目录 | Plugin 平台包含在枚举中 |
+| 系统 prompt 提示 | `platform_hint` 注入 LLM 上下文 |
+| 消息分块 | `max_message_length` 用于智能分割 |
+| PII 脱敏 | `pii_safe` 标志 |
+| `hermes status` | 显示带 `(plugin)` 标签的 plugin 平台 |
+| `hermes gateway setup` | Plugin 平台出现在设置菜单中 |
+| `hermes tools` / `hermes skills` | Plugin 平台出现在每平台配置中 |
+| Token 锁（多智能体） | 在 `connect()` 中使用 `acquire_scoped_lock()` |
+| 孤立配置警告 | Plugin 缺失时输出描述性日志 |
 
 ## 环境变量驱动的自动配置
 
@@ -238,6 +236,7 @@ def register(ctx):
     )
 ```
 
+
 ## YAML→env 配置桥接
 
 部分用户更倾向于设置 `config.yaml` 键（`my_platform.require_mention`、`my_platform.allowed_channels` 等）而非环境变量。`apply_yaml_config_fn` hook 允许你的 plugin 自行处理这一转换，而无需强制核心 `gateway/config.py` 了解你平台的 YAML schema。
@@ -275,6 +274,7 @@ def register(ctx):
 该 hook 在 `load_gateway_config()` 期间，于通用共享键循环（处理 `unauthorized_dm_behavior`、`notice_delivery`、`reply_prefix`、`require_mention` 等公共键）之后、`_apply_env_overrides()` 之前调用，因此你的 plugin 只需桥接**平台专属**键。
 
 hook 内抛出的异常会被捕获并以 debug 级别记录 — 行为异常的 plugin 不会中止 gateway 配置加载。
+
 
 ## Cron 投递
 
@@ -317,11 +317,11 @@ ctx.register_platform(
 )
 ```
 
-为何需要此 hook：内置平台（Telegram、Discord、Slack 等）在 `tools/send_message_tool.py` 中内置了直接 REST 辅助函数，使 cron 无需在同一进程中持有 gateway 即可投递。Plugin 平台历史上依赖 `_gateway_runner_ref()`，该函数在 gateway 进程外返回 `None`，因此若没有 `standalone_sender_fn`，cron 端发送会失败并报 `No live adapter for platform '<name>'`。
+为何需要此 hook：内置平台（Telegram、Discord、Slack 等）在 `gateway/outbound/send.py` 中内置了直接 REST 辅助函数，使 cron 无需在同一进程中持有 gateway 即可投递。Plugin 平台历史上依赖 `_gateway_runner_ref()`，该函数在 gateway 进程外返回 `None`，因此若没有 `standalone_sender_fn`，cron 端发送会失败并报 `No live adapter for platform '<name>'`。
 
 该函数接收与实时适配器相同的 `pconfig` 和 `chat_id`，以及可选的 `thread_id`、`media_files` 和 `force_document` 关键字参数。返回 `{"success": True, "message_id": ...}` 视为成功投递；返回 `{"error": "..."}` 会将消息记录到 cron 的 `delivery_errors` 中。函数内抛出的异常由调度器捕获并报告为 `Plugin standalone send failed: <reason>`。参考实现位于 `plugins/platforms/{irc,teams,google_chat}/adapter.py`。
 
-## 在 `hermes config` 中暴露环境变量 {#surfacing-env-vars-in-hermes-config}
+## 在 `hermes config` 中暴露环境变量 [#surfacing-env-vars-in-hermes-config]
 
 `hermes_cli/config.py` 在导入时扫描 `plugins/platforms/*/plugin.yaml`，并从 `requires_env` 和（可选的）`optional_env` 块自动填充 `OPTIONAL_ENV_VARS`。使用富字典形式可提供完整的描述、prompt、password 标志和 URL — CLI 设置 UI 会自动识别。
 
@@ -453,7 +453,7 @@ LINE 两者都支持：阈值默认为 45 秒用于免费 postback 获取，`LIN
 
 ---
 
-## 分步清单（内置路径）{#step-by-step-checklist}
+## 分步清单（内置路径） [#step-by-step-checklist]
 
 :::note
 此清单用于将平台直接添加到 Hermes 核心代码库 — 通常由核心贡献者为官方支持的平台执行。社区/第三方平台应使用上方的 [Plugin 路径](#plugin-path-recommended)。
@@ -475,9 +475,8 @@ class Platform(str, Enum):
 
 ```python
 from gateway.config import Platform, PlatformConfig
-from gateway.platforms.base import (
-    BasePlatformAdapter, MessageEvent, MessageType, SendResult,
-)
+from gateway.platforms.base import BasePlatformAdapter, SendResult
+from gateway.platforms.event import MessageEvent, MessageType
 
 def check_newplat_requirements() -> bool:
     """如果依赖可用则返回 True。"""
@@ -536,9 +535,9 @@ await self.handle_message(event)
 
 ### 4. Gateway Runner（`gateway/run.py`）
 
-五个接触点：
+六个接触点：
 
-1. **`_create_adapter()`** — 添加 `elif platform == Platform.NEWPLAT:` 分支
+1. **`_instantiate_adapter()`** — 添加 `elif platform == Platform.NEWPLAT:` 分支。`_create_adapter()` 包装器会将每个成功创建的适配器绑定到其网关运行器。
 2. **`_is_user_authorized()` allowed_users 映射** — `Platform.NEWPLAT: "NEWPLAT_ALLOWED_USERS"`
 3. **`_is_user_authorized()` allow_all 映射** — `Platform.NEWPLAT: "NEWPLAT_ALLOW_ALL_USERS"`
 4. **早期环境检查 `_any_allowlist` 元组** — 添加 `"NEWPLAT_ALLOWED_USERS"`
@@ -561,26 +560,23 @@ await self.handle_message(event)
 
 ### 7. 工具
 
-1. **`tools/send_message_tool.py`** — 将 `"newplat": Platform.NEWPLAT` 添加到平台映射
+1. **`gateway/outbound/send.py`** — 将 `"newplat": Platform.NEWPLAT` 添加到平台映射
 2. **`tools/cronjob_tools.py`** — 将 `newplat` 添加到投递目标描述字符串
 
 ### 8. Toolset
 
-1. **`toolsets.py`** — 添加带 `_HERMES_CORE_TOOLS` 的 `"hermes-newplat"` toolset 定义
-2. **`toolsets.py`** — 将 `"hermes-newplat"` 添加到 `"hermes-gateway"` 的 includes 列表
+1. **`tools/toolsets.py`** — 添加带 `_HERMES_CORE_TOOLS` 的 `"hermes-newplat"` toolset 定义
+2. **`tools/toolsets.py`** — 将 `"hermes-newplat"` 添加到 `"hermes-gateway"` 的 includes 列表
 
 ### 9. 可选：平台提示
 
-**`agent/prompt_builder.py`** — 如果你的平台有特定渲染限制（不支持 markdown、消息长度限制等），在 `_PLATFORM_HINTS` 字典中添加条目。这会将平台专属指导注入系统 prompt：
+**`ctx.register_platform` 的 `platform_hint=`** — 如果你的平台有特定渲染限制（不支持 markdown、消息长度限制等），在其注册表条目上声明提示（文本可放在 `adapter_hint.py` 这类轻量同级模块中）。它会被注入系统 prompt；`agent/prompt_builder.py::PLATFORM_HINTS` 只保留核心界面：
 
 ```python
-_PLATFORM_HINTS = {
-    # ...
-    "newplat": (
-        "You are chatting via NewPlat. It supports markdown formatting "
-        "but has a 4000-character message limit."
-    ),
-}
+PLATFORM_HINT = (
+    "You are chatting via NewPlat. It supports markdown formatting "
+    "but has a 4000-character message limit."
+)
 ```
 
 并非所有平台都需要提示 — 仅在 agent 行为应有所不同时添加。
@@ -596,16 +592,16 @@ _PLATFORM_HINTS = {
 
 ### 11. 文档
 
-| 文件                                                | 需添加内容                                           |
-| --------------------------------------------------- | ---------------------------------------------------- |
-| `website/docs/user-guide/messaging/newplat.md`      | 完整的平台设置页面                                   |
-| `website/docs/user-guide/messaging/index.md`        | 平台对比表、架构图、toolset 表、安全章节、下一步链接 |
-| `website/docs/reference/environment-variables.md`   | 所有 NEWPLAT_* 环境变量                              |
-| `website/docs/reference/toolsets-reference.md`      | hermes-newplat toolset                               |
-| `website/docs/integrations/index.md`                | 平台链接                                             |
-| `website/sidebars.ts`                               | 文档页面的侧边栏条目                                 |
-| `website/docs/developer-guide/architecture.md`      | 适配器数量 + 列表                                    |
-| `website/docs/developer-guide/gateway-internals.md` | 适配器文件列表                                       |
+| 文件 | 需添加内容 |
+|------|-------------|
+| `apps/docs/content/zh-Hans/user-guide/messaging/newplat.md` | 完整的平台设置页面 |
+| `apps/docs/content/zh-Hans/user-guide/messaging/index.md` | 平台对比表、架构图、toolset 表、安全章节、下一步链接 |
+| `apps/docs/content/zh-Hans/reference/environment-variables.md` | 所有 NEWPLAT_* 环境变量 |
+| `apps/docs/content/zh-Hans/reference/toolsets-reference.md` | hermes-newplat toolset |
+| `apps/docs/content/zh-Hans/integrations/index.md` | 平台链接 |
+| `apps/docs/src/lib/navigation-data.ts` | 文档页面的侧边栏条目 |
+| `apps/docs/content/zh-Hans/developer-guide/architecture.md` | 适配器数量 + 列表 |
+| `apps/docs/content/zh-Hans/developer-guide/gateway-internals.md` | 适配器文件列表 |
 
 ## 一致性审计
 
@@ -662,7 +658,7 @@ async def _handle_callback(self, request):
 
 ### Token 锁
 
-如果适配器持有带唯一凭据的持久连接，添加作用域锁以防止两个配置文件使用相同凭据：
+如果适配器持有带唯一凭据的持久连接，添加作用域锁以防止两个智能体使用相同凭据：
 
 ```python
 from gateway.status import acquire_scoped_lock, release_scoped_lock
@@ -679,9 +675,8 @@ async def disconnect(self):
 
 ## 参考实现
 
-| 适配器                             | 模式              | 复杂度 | 适合参考的场景                   |
-| ---------------------------------- | ----------------- | ------ | -------------------------------- |
-| `bluebubbles.py`                   | REST + webhook    | 中     | 简单 REST API 集成               |
-| `weixin.py`                        | 长轮询 + CDN      | 高     | 媒体处理、加密                   |
-| `wecom_callback.py`                | 回调/webhook      | 中     | HTTP 服务器、AES 加密、多应用    |
-| `plugins/platforms/irc/adapter.py` | 长轮询 + IRC 协议 | 高     | 带作用域令牌锁的全功能插件适配器 |
+| 适配器 | 模式 | 复杂度 | 适合参考的场景 |
+|---------|---------|------------|-------------------|
+| `plugins/platforms/bluebubbles/adapter.py` | REST + webhook | 中 | 简单 REST API 集成 |
+| `wecom_callback.py` | 回调/webhook | 中 | HTTP 服务器、AES 加密、多应用 |
+| `plugins/platforms/irc/adapter.py` | 长轮询 + IRC 协议 | 高 | 带作用域令牌锁的全功能插件适配器 |

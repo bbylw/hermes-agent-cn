@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Fastmcp — 使用 FastMCP 在 Python 中构建、测试、检查、安装和部署 MCP 服务器"
 sidebar_label: "Fastmcp"
 description: "使用 FastMCP 在 Python 中构建、测试、检查、安装和部署 MCP 服务器"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Fastmcp
 
@@ -12,15 +12,15 @@ description: "使用 FastMCP 在 Python 中构建、测试、检查、安装和�
 
 ## Skill 元数据
 
-|            |                                                                                                                                                                 |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 来源       | 可选 — 通过 `hermes skills install official/mcp/fastmcp` 安装                                                                                                   |
-| 路径       | `optional-skills/mcp/fastmcp`                                                                                                                                   |
-| 版本       | `1.0.0`                                                                                                                                                         |
-| 作者       | Hermes Agent                                                                                                                                                    |
-| 许可证     | MIT                                                                                                                                                             |
-| 平台       | linux, macos, windows                                                                                                                                           |
-| 标签       | `MCP`, `FastMCP`, `Python`, `Tools`, `Resources`, `Prompts`, `Deployment`                                                                                       |
+| | |
+|---|---|
+| 来源 | 可选 — 通过 `hermes skills install official/mcp/fastmcp` 安装 |
+| 路径 | `optional-skills/mcp/fastmcp` |
+| 版本 | `1.0.0` |
+| 作者 | Hermes Agent |
+| 许可证 | MIT |
+| 平台 | linux, macos, windows |
+| 标签 | `MCP`, `FastMCP`, `Python`, `Tools`, `Resources`, `Prompts`, `Deployment` |
 | 相关 skill | [`hermes-agent`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent), [`mcporter`](/user-guide/skills/optional/mcp/mcp-mcporter) |
 
 ## 参考：完整 SKILL.md

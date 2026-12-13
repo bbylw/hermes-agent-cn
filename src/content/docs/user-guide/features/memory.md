@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 3
 title: "持久化记忆"
 description: "Hermes Agent 如何跨会话记忆——MEMORY.md、USER.md 与会话搜索"
@@ -12,10 +12,10 @@ Hermes Agent 拥有有界、经过整理的记忆，可跨会话持久保存。�
 
 两个文件构成 Agent 的记忆：
 
-| 文件          | 用途                                       | 字符上限                    |
-| ------------- | ------------------------------------------ | --------------------------- |
+| 文件 | 用途 | 字符上限 |
+|------|------|----------|
 | **MEMORY.md** | Agent 的个人笔记——环境事实、约定、已学内容 | 2,200 字符（约 800 tokens） |
-| **USER.md**   | 用户档案——你的偏好、沟通风格、期望         | 1,375 字符（约 500 tokens） |
+| **USER.md** | 用户档案——你的偏好、沟通风格、期望 | 1,375 字符（约 500 tokens） |
 
 两个文件均存储于 `~/.hermes/memories/`，在会话开始时以冻结快照的形式注入系统 prompt（提示词）。Agent 通过 `memory` 工具管理自身记忆——可添加、替换或删除条目。
 
@@ -39,7 +39,6 @@ User prefers concise responses, dislikes verbose explanations
 ```
 
 格式包含：
-
 - 标头，显示存储类型（MEMORY 或 USER PROFILE）
 - 使用百分比和字符计数，让 Agent 了解容量
 - 以 `§`（节符）分隔的各条目
@@ -117,10 +116,10 @@ Agent 会自动保存——无需你主动要求。当它学到以下内容时�
 
 记忆有严格的字符上限，以保持系统 prompt 的有界性：
 
-| 存储   | 上限       | 典型条目数 |
-| ------ | ---------- | ---------- |
-| memory | 2,200 字符 | 8-15 条    |
-| user   | 1,375 字符 | 5-10 条    |
+| 存储 | 上限 | 典型条目数 |
+|------|------|-----------|
+| memory | 2,200 字符 | 8-15 条 |
+| user | 1,375 字符 | 5-10 条 |
 
 ### 记忆已满时的处理
 
@@ -136,7 +135,6 @@ Agent 会自动保存——无需你主动要求。当它学到以下内容时�
 ```
 
 Agent 应当：
-
 1. 读取当前条目（显示在错误响应中）
 2. 识别可以删除或整合的条目
 3. 使用 `replace` 将相关条目合并为更简短的版本
@@ -187,20 +185,28 @@ located at ~/code/api. I discovered it uses Go version 1.22 and...
 hermes sessions list    # 浏览过去的会话
 ```
 
-有关三种调用形式（发现 / 滚动 / 浏览）和响应格式，请参阅[会话搜索工具](/user-guide/sessions#session-search-tool)。
+有关三种调用形式（发现 / 滚动 / 浏览）和响应格式，请参阅[会话搜索工具](../sessions.mdx#session-search-tool)。
 
 ### session_search 与 memory 的对比
 
-| 特性           | 持久化记忆                      | 会话搜索                       |
-| -------------- | ------------------------------- | ------------------------------ |
-| **容量**       | 约 1,300 tokens 总计            | 无限制（所有会话）             |
-| **速度**       | 即时（在系统 prompt 中）        | 约 20ms FTS5 查询，约 1ms 滚动 |
-| **成本**       | 每次 prompt 均有 token 开销     | 免费——无 LLM 调用              |
-| **使用场景**   | 始终可用的关键事实              | 查找特定的过去对话             |
-| **管理方式**   | 由 Agent 手动整理               | 自动——所有会话均存储           |
-| **Token 开销** | 每次会话固定（约 1,300 tokens） | 按需（仅在搜索时产生）         |
+| 特性 | 持久化记忆 | 会话搜索 |
+|------|-----------|---------|
+| **容量** | 约 1,300 tokens 总计 | 无限制（所有会话） |
+| **速度** | 即时（在系统 prompt 中） | 约 20ms FTS5 查询，约 1ms 滚动 |
+| **成本** | 每次 prompt 均有 token 开销 | 免费——无 LLM 调用 |
+| **使用场景** | 始终可用的关键事实 | 查找特定的过去对话 |
+| **管理方式** | 由 Agent 手动整理 | 自动——所有会话均存储 |
+| **Token 开销** | 每次会话固定（约 1,300 tokens） | 按需（仅在搜索时产生） |
 
 **记忆**用于应始终在上下文中的关键事实。**会话搜索**用于"我们上周讨论过 X 吗？"这类需要 Agent 从过去对话中回忆具体内容的查询。
+
+## 同模型审查的推理强度 [#same-model-review-reasoning]
+
+后台审查与主会话使用同一模型时，**始终继承主会话的推理强度**。`auxiliary.background_review.reasoning_effort` 不会覆盖该设置；`auto` 路由和显式指定主会话的 provider/model 都遵循此规则。
+
+分支创建时，推理设置、系统 prompt、完整会话快照和工具定义保持与主会话逐字节一致，以复用 prompt 缓存前缀。只改变审查的推理强度会破坏这种一致性。没有用于同模型审查的独立推理强度开关。
+
+若要减少审查工作而不改变主会话的推理强度，可以调整 `memory.nudge_interval` / `skills.creation_nudge_interval`，通过 `auxiliary.background_review.enabled: false` 禁用自动审查，或将审查路由到其他模型。其他模型使用会话摘要，不共享主会话的预热缓存前缀；其任务推理强度的独立问题见 [#94825](https://github.com/NousResearch/hermes-agent/issues/94825)。频率和路由控制并不会分离同模型审查的推理强度。
 
 ## 配置
 
@@ -209,13 +215,13 @@ hermes sessions list    # 浏览过去的会话
 memory:
   memory_enabled: true
   user_profile_enabled: true
-  memory_char_limit: 2200 # ~800 tokens
-  user_char_limit: 1375 # ~500 tokens
+  memory_char_limit: 2200   # ~800 tokens
+  user_char_limit: 1375     # ~500 tokens
 ```
 
 ## 外部记忆提供商
 
-对于超出 MEMORY.md 和 USER.md 范围的更深层持久化记忆，Hermes 内置了 8 个外部记忆提供商插件——包括 Honcho、OpenViking、Mem0、Hindsight、Holographic、RetainDB、ByteRover 和 Supermemory。
+对于超出 MEMORY.md 和 USER.md 范围的更深层持久化记忆，可使用外部记忆提供商插件——包括 Honcho、OpenViking、Mem0、Hindsight、Holographic 和 Supermemory。
 
 外部提供商与内置记忆**并行**运行（而非替代），并增加了知识图谱、语义搜索、自动事实提取和跨会话用户建模等能力。
 

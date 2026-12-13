@@ -1,10 +1,10 @@
-﻿---
+---
 title: "Here.Now — 将静态站点发布到 {slug}"
 sidebar_label: "Here.Now"
 description: "将静态站点发布到 {slug}"
 ---
 
-{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+<!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Here.Now
 
@@ -12,15 +12,15 @@ description: "将静态站点发布到 {slug}"
 
 ## Skill 元数据
 
-|        |                                                                                                                 |
-| ------ | --------------------------------------------------------------------------------------------------------------- |
-| 来源   | 可选 — 通过 `hermes skills install official/productivity/here-now` 安装                                         |
-| 路径   | `optional-skills/productivity/here-now`                                                                         |
-| 版本   | `1.15.3`                                                                                                        |
-| 作者   | here.now                                                                                                        |
-| 许可证 | MIT                                                                                                             |
-| 平台   | macos, linux                                                                                                    |
-| 标签   | `here.now`, `herenow`, `publish`, `deploy`, `hosting`, `static-site`, `web`, `share`, `URL`, `drive`, `storage` |
+| | |
+|---|---|
+| 来源 | 可选 — 通过 `hermes skills install official/productivity/here-now` 安装 |
+| 路径 | `optional-skills/productivity/here-now` |
+| 版本 | `1.15.3` |
+| 作者 | here.now |
+| 许可证 | MIT |
+| 平台 | macos, linux |
+| 标签 | `here.now`, `herenow`, `publish`, `deploy`, `hosting`, `static-site`, `web`, `share`, `URL`, `drive`, `storage` |
 
 ## 参考：完整 SKILL.md
 
@@ -208,19 +208,19 @@ mkdir -p ~/.herenow && echo "{API_KEY}" > ~/.herenow/credentials && chmod 600 ~/
 
 ## publish.sh 选项
 
-| 标志                          | 说明                                       |
-| ----------------------------- | ------------------------------------------ |
-| `--slug {slug}`               | 更新已有站点而非创建新站点                 |
-| `--claim-token {token}`       | 覆盖匿名更新的 claim token                 |
-| `--title {text}`              | 预览器标题（非 HTML 站点）                 |
-| `--description {text}`        | 预览器描述                                 |
-| `--ttl {seconds}`             | 设置过期时间（仅限已认证用户）             |
-| `--client {name}`             | 用于归因的 agent 名称（如 `hermes`）       |
-| `--base-url {url}`            | API 基础 URL（默认：`https://here.now`）   |
-| `--allow-nonherenow-base-url` | 允许向非默认 `--base-url` 发送认证信息     |
-| `--api-key {key}`             | API key 覆盖（优先使用凭据文件）           |
-| `--spa`                       | 启用 SPA 路由（对未知路径返回 index.html） |
-| `--forkable`                  | 允许他人分叉此站点                         |
+| 标志 | 说明 |
+| ---------------------- | -------------------------------------------- |
+| `--slug {slug}` | 更新已有站点而非创建新站点 |
+| `--claim-token {token}` | 覆盖匿名更新的 claim token |
+| `--title {text}` | 预览器标题（非 HTML 站点） |
+| `--description {text}` | 预览器描述 |
+| `--ttl {seconds}` | 设置过期时间（仅限已认证用户） |
+| `--client {name}` | 用于归因的 agent 名称（如 `hermes`） |
+| `--base-url {url}` | API 基础 URL（默认：`https://here.now`） |
+| `--allow-nonherenow-base-url` | 允许向非默认 `--base-url` 发送认证信息 |
+| `--api-key {key}` | API key 覆盖（优先使用凭据文件） |
+| `--spa` | 启用 SPA 路由（对未知路径返回 index.html） |
+| `--forkable` | 允许他人分叉此站点 |
 
 ## publish.sh 之外的功能
 

@@ -1,4 +1,4 @@
-﻿---
+---
 sidebar_position: 9
 title: "语音与 TTS"
 description: "跨所有平台的文字转语音与语音消息转录"
@@ -6,9 +6,12 @@ description: "跨所有平台的文字转语音与语音消息转录"
 
 # 语音与 TTS
 
+本页的 Python 依赖命令使用 [PM 准备的源码环境](../../reference/package-management.md#developer-workflow)。
+依赖变更后，请重新激活该 checkout 并重启 Hermes。
+
 Hermes Agent 支持跨所有消息平台的文字转语音（TTS）输出和语音消息转录（STT）。
 
-:::tip Nous 订阅用户
+:::tip[Nous 订阅用户]
 如果你拥有付费的 [Nous Portal](https://portal.nousresearch.com) 订阅，OpenAI TTS 可通过 **[Tool Gateway](tool-gateway.md)** 使用，无需单独的 OpenAI API 密钥。新安装可运行 `hermes setup --portal` 登录并一次性开启所有 gateway 工具；已有安装可通过 `hermes model` 或 `hermes tools` 选择 **Nous Subscription** 仅启用 TTS。
 :::
 
@@ -16,76 +19,76 @@ Hermes Agent 支持跨所有消息平台的文字转语音（TTS）输出和语�
 
 支持十个提供商将文字转换为语音：
 
-| 提供商                    | 质量 | 费用         | API 密钥                 |
-| ------------------------- | ---- | ------------ | ------------------------ |
-| **Edge TTS**（默认）      | 良好 | 免费         | 无需                     |
-| **ElevenLabs**            | 优秀 | 付费         | `ELEVENLABS_API_KEY`     |
-| **OpenAI TTS**            | 良好 | 付费         | `VOICE_TOOLS_OPENAI_KEY` |
-| **MiniMax TTS**           | 优秀 | 付费         | `MINIMAX_API_KEY`        |
-| **Mistral (Voxtral TTS)** | 优秀 | 付费         | `MISTRAL_API_KEY`        |
-| **Google Gemini TTS**     | 优秀 | 免费额度     | `GEMINI_API_KEY`         |
-| **xAI TTS**               | 优秀 | 付费         | `XAI_API_KEY`            |
-| **NeuTTS**                | 良好 | 免费（本地） | 无需                     |
-| **KittenTTS**             | 良好 | 免费（本地） | 无需                     |
-| **Piper**                 | 良好 | 免费（本地） | 无需                     |
+| 提供商 | 质量 | 费用 | API 密钥 |
+|----------|---------|------|---------|
+| **Edge TTS**（默认） | 良好 | 免费 | 无需 |
+| **ElevenLabs** | 优秀 | 付费 | `ELEVENLABS_API_KEY` |
+| **OpenAI TTS** | 良好 | 付费 | `VOICE_TOOLS_OPENAI_KEY` |
+| **MiniMax TTS** | 优秀 | 付费 | `MINIMAX_API_KEY` |
+| **Mistral (Voxtral TTS)** | 优秀 | 付费 | `MISTRAL_API_KEY` |
+| **Google Gemini TTS** | 优秀 | 免费额度 | `GEMINI_API_KEY` |
+| **xAI TTS** | 优秀 | 付费 | `XAI_API_KEY` |
+| **NeuTTS** | 良好 | 免费（本地） | 无需 |
+| **KittenTTS** | 良好 | 免费（本地） | 无需 |
+| **Piper** | 良好 | 免费（本地） | 无需 |
 
 ### 平台投递方式
 
-| 平台     | 投递方式                             | 格式        |
-| -------- | ------------------------------------ | ----------- |
-| Telegram | 语音气泡（内联播放）                 | Opus `.ogg` |
-| Discord  | 语音气泡（Opus/OGG），回退为文件附件 | Opus/MP3    |
-| WhatsApp | 音频文件附件                         | MP3         |
-| CLI      | 保存至 `~/.hermes/audio_cache/`      | MP3         |
+| 平台 | 投递方式 | 格式 |
+|----------|----------|--------|
+| Telegram | 语音气泡（内联播放） | Opus `.ogg` |
+| Discord | 语音气泡（Opus/OGG），回退为文件附件 | Opus/MP3 |
+| WhatsApp | 音频文件附件 | MP3 |
+| CLI | 保存至 `~/.hermes/audio_cache/` | MP3 |
 
 ### 配置
 
 ```yaml
 # In ~/.hermes/config.yaml
 tts:
-  provider: "edge" # "edge" | "elevenlabs" | "openai" | "minimax" | "mistral" | "gemini" | "xai" | "neutts" | "kittentts" | "piper"
-  speed: 1.0 # Global speed multiplier (provider-specific settings override this)
+  provider: "edge"              # "edge" | "elevenlabs" | "openai" | "minimax" | "mistral" | "gemini" | "xai" | "neutts" | "kittentts" | "piper"
+  speed: 1.0                    # Global speed multiplier (provider-specific settings override this)
   edge:
-    voice: "en-US-AriaNeural" # 322 voices, 74 languages
-    speed: 1.0 # Converted to rate percentage (+/-%)
+    voice: "en-US-AriaNeural"   # 322 voices, 74 languages
+    speed: 1.0                  # Converted to rate percentage (+/-%)
   elevenlabs:
-    voice_id: "pNInz6obpgDQGcFmaJgB" # Adam
+    voice_id: "pNInz6obpgDQGcFmaJgB"  # Adam
     model_id: "eleven_multilingual_v2"
   openai:
     model: "gpt-4o-mini-tts"
-    voice: "alloy" # alloy, echo, fable, onyx, nova, shimmer
-    base_url: "https://api.openai.com/v1" # Override for OpenAI-compatible TTS endpoints
-    speed: 1.0 # 0.25 - 4.0
+    voice: "alloy"              # alloy, echo, fable, onyx, nova, shimmer
+    base_url: "https://api.openai.com/v1"  # Override for OpenAI-compatible TTS endpoints
+    speed: 1.0                  # 0.25 - 4.0
   minimax:
-    model: "speech-2.8-hd" # speech-2.8-hd (default), speech-2.8-turbo
-    voice_id: "English_Graceful_Lady" # See https://platform.minimax.io/faq/system-voice-id
-    speed: 1 # 0.5 - 2.0
-    vol: 1 # 0 - 10
-    pitch: 0 # -12 - 12
+    model: "speech-2.8-hd"     # speech-2.8-hd (default), speech-2.8-turbo
+    voice_id: "English_Graceful_Lady"  # See https://platform.minimax.io/faq/system-voice-id
+    speed: 1                    # 0.5 - 2.0
+    vol: 1                      # 0 - 10
+    pitch: 0                    # -12 - 12
   mistral:
     model: "voxtral-mini-tts-2603"
-    voice_id: "c69964a6-ab8b-4f8a-9465-ec0925096ec8" # Paul - Neutral (default)
+    voice_id: "c69964a6-ab8b-4f8a-9465-ec0925096ec8"  # Paul - Neutral (default)
   gemini:
-    model: "gemini-2.5-flash-preview-tts" # or gemini-2.5-pro-preview-tts
-    voice: "Kore" # 30 prebuilt voices: Zephyr, Puck, Kore, Enceladus, Gacrux, etc.
+    model: "gemini-2.5-flash-preview-tts"  # or gemini-2.5-pro-preview-tts
+    voice: "Kore"               # 30 prebuilt voices: Zephyr, Puck, Kore, Enceladus, Gacrux, etc.
   xai:
-    voice_id: "eve" # or a custom voice ID — see docs below
-    language: "en" # ISO 639-1 code
-    sample_rate: 24000 # 22050 / 24000 (default) / 44100 / 48000
-    bit_rate: 128000 # MP3 bitrate; only applies when codec=mp3
+    voice_id: "eve"             # or a custom voice ID — see docs below
+    language: "en"              # ISO 639-1 code
+    sample_rate: 24000          # 22050 / 24000 (default) / 44100 / 48000
+    bit_rate: 128000            # MP3 bitrate; only applies when codec=mp3
     # base_url: "https://api.x.ai/v1"   # Override via XAI_BASE_URL env var
   neutts:
-    ref_audio: ""
-    ref_text: ""
+    ref_audio: ''
+    ref_text: ''
     model: neuphonic/neutts-air-q4-gguf
     device: cpu
   kittentts:
-    model: KittenML/kitten-tts-nano-0.8-int8 # 25MB int8; also: kitten-tts-micro-0.8 (41MB), kitten-tts-mini-0.8 (80MB)
-    voice: Jasper # Jasper, Bella, Luna, Bruno, Rosie, Hugo, Kiki, Leo
-    speed: 1.0 # 0.5 - 2.0
-    clean_text: true # Expand numbers, currencies, units
+    model: KittenML/kitten-tts-nano-0.8-int8   # 25MB int8; also: kitten-tts-micro-0.8 (41MB), kitten-tts-mini-0.8 (80MB)
+    voice: Jasper                               # Jasper, Bella, Luna, Bruno, Rosie, Hugo, Kiki, Leo
+    speed: 1.0                                  # 0.5 - 2.0
+    clean_text: true                            # Expand numbers, currencies, units
   piper:
-    voice: en_US-lessac-medium # voice name (auto-downloaded) OR absolute path to .onnx
+    voice: en_US-lessac-medium                  # voice name (auto-downloaded) OR absolute path to .onnx
     # voices_dir: ''                            # default: ~/.hermes/cache/piper-voices/
     # use_cuda: false                           # requires onnxruntime-gpu
     # length_scale: 1.0                         # 2.0 = twice as slow
@@ -95,40 +98,43 @@ tts:
     # normalize_audio: true
 ```
 
+KittenTTS 不支持 Intel macOS 和 Windows ARM64：其依赖没有为这些平台发布 `onnxruntime` 或 PyTorch wheel。在这些平台上选择它会报告该提供商不可用。
+
 **速度控制**：全局 `tts.speed` 值默认应用于所有提供商。每个提供商可用自身的 `speed` 设置覆盖它（例如 `tts.openai.speed: 1.5`）。提供商级别的速度优先于全局值。默认值为 `1.0`（正常速度）。
+
 
 ### 输入长度限制
 
 每个提供商都有文档记录的单次请求输入字符上限。Hermes 在调用提供商前会截断文本，确保请求不会因长度错误而失败：
 
-| 提供商        | 默认上限（字符数）   |
-| ------------- | -------------------- |
-| Edge TTS      | 5000                 |
-| OpenAI        | 4096                 |
-| xAI           | 15000                |
-| MiniMax       | 10000                |
-| Mistral       | 4000                 |
-| Google Gemini | 5000                 |
-| ElevenLabs    | 取决于模型（见下文） |
-| NeuTTS        | 2000                 |
-| KittenTTS     | 2000                 |
+| 提供商 | 默认上限（字符数） |
+|----------|---------------------|
+| Edge TTS | 5000 |
+| OpenAI | 4096 |
+| xAI | 15000 |
+| MiniMax | 10000 |
+| Mistral | 4000 |
+| Google Gemini | 5000 |
+| ElevenLabs | 取决于模型（见下文） |
+| NeuTTS | 2000 |
+| KittenTTS | 2000 |
 
 **ElevenLabs** 根据配置的 `model_id` 选择上限：
 
-| `model_id`                                                                                                   | 上限（字符数）              |
-| ------------------------------------------------------------------------------------------------------------ | --------------------------- |
-| `eleven_flash_v2_5`                                                                                          | 40000                       |
-| `eleven_flash_v2`                                                                                            | 30000                       |
-| `eleven_multilingual_v2`（默认）、`eleven_multilingual_v1`、`eleven_english_sts_v2`、`eleven_english_sts_v1` | 10000                       |
-| `eleven_v3`、`eleven_ttv_v3`                                                                                 | 5000                        |
-| 未知模型                                                                                                     | 回退至提供商默认值（10000） |
+| `model_id` | 上限（字符数） |
+|------------|-------------|
+| `eleven_flash_v2_5` | 40000 |
+| `eleven_flash_v2` | 30000 |
+| `eleven_multilingual_v2`（默认）、`eleven_multilingual_v1`、`eleven_english_sts_v2`、`eleven_english_sts_v1` | 10000 |
+| `eleven_v3`、`eleven_ttv_v3` | 5000 |
+| 未知模型 | 回退至提供商默认值（10000） |
 
 **按提供商覆盖**，在 TTS 配置的提供商节下使用 `max_text_length:`：
 
 ```yaml
 tts:
   openai:
-    max_text_length: 8192 # raise or lower the provider cap
+    max_text_length: 8192   # raise or lower the provider cap
 ```
 
 仅接受正整数。零、负数、非数字或布尔值将回退至提供商默认值，因此错误的配置不会意外禁用截断。
@@ -171,7 +177,7 @@ xAI 支持克隆你的声音并将其用于 TTS。在 [xAI Console](https://cons
 tts:
   provider: xai
   xai:
-    voice_id: "nlbqfwie" # your custom voice ID
+    voice_id: "nlbqfwie"   # your custom voice ID
 ```
 
 有关录制、支持格式和限制的详细信息，请参阅 [xAI Custom Voices 文档](https://docs.x.ai/developers/model-capabilities/audio/custom-voices)。
@@ -180,7 +186,7 @@ tts:
 
 Piper 是来自 Open Home Foundation（Home Assistant 维护者）的快速本地神经网络 TTS 引擎。它完全在 CPU 上运行，支持 **44 种语言**的预训练声音，无需 API 密钥。
 
-**通过 `hermes tools` 安装** → Voice & TTS → Piper — Hermes 会自动为你运行 `pip install piper-tts`。或手动安装：`pip install piper-tts`。
+**通过 `hermes tools` 安装** → Voice & TTS → Piper。Hermes 通过 PM 请求 `piper` extra，平台限制仍然适用。
 
 **切换至 Piper：**
 
@@ -213,14 +219,14 @@ tts:
 
 ```yaml
 tts:
-  provider: voxcpm # pick any name under tts.providers
+  provider: voxcpm                 # pick any name under tts.providers
   providers:
     voxcpm:
       type: command
       command: "voxcpm --ref ~/voice.wav --text-file {input_path} --out {output_path}"
       output_format: mp3
       timeout: 180
-      voice_compatible: true # try to deliver as a Telegram voice bubble
+      voice_compatible: true       # try to deliver as a Telegram voice bubble
 
     mlx-kokoro:
       type: command
@@ -228,7 +234,7 @@ tts:
       voice: af_sky
       output_format: wav
 
-    piper-custom: # native Piper also supports custom .onnx via tts.piper.voice
+    piper-custom:                  # native Piper also supports custom .onnx via tts.piper.voice
       type: command
       command: "piper -m /path/to/custom.onnx -f {output_path} < {input_path}"
       output_format: wav
@@ -237,6 +243,9 @@ tts:
 #### 示例：Doubao（中文 seed-tts-2.0）
 
 如需通过字节跳动的 [seed-tts-2.0](https://www.volcengine.com/docs/6561/1257544) 双向流式 API 实现高质量中文 TTS，请安装 [`doubao-speech`](https://pypi.org/project/doubao-speech/) PyPI 包并将其作为命令提供商接入：
+
+请在独立的工具环境中安装此外部命令提供商，不要修改 Hermes 的 Python 环境。
+确保其可执行文件可通过 `PATH` 访问。
 
 ```bash
 pip install doubao-speech
@@ -262,27 +271,27 @@ tts:
 
 你的命令模板可以引用以下占位符。Hermes 在渲染时会替换它们，并根据上下文（裸值 / 单引号 / 双引号）对每个值进行 shell 转义，因此包含空格和其他 shell 敏感字符的路径是安全的。
 
-| 占位符          | 含义                                       |
-| --------------- | ------------------------------------------ |
-| `{input_path}`  | Hermes 写入的临时 UTF-8 文本文件路径       |
-| `{text_path}`   | `{input_path}` 的别名                      |
-| `{output_path}` | 命令必须写入音频的路径                     |
-| `{format}`      | `mp3` / `wav` / `ogg` / `flac`             |
-| `{voice}`       | `tts.providers.<name>.voice`，未设置时为空 |
-| `{model}`       | `tts.providers.<name>.model`               |
-| `{speed}`       | 解析后的速度倍率（提供商级别或全局）       |
+| 占位符 | 含义 |
+|------------------|------------------------------------------------------|
+| `{input_path}` | Hermes 写入的临时 UTF-8 文本文件路径 |
+| `{text_path}` | `{input_path}` 的别名 |
+| `{output_path}` | 命令必须写入音频的路径 |
+| `{format}` | `mp3` / `wav` / `ogg` / `flac` |
+| `{voice}` | `tts.providers.<name>.voice`，未设置时为空 |
+| `{model}` | `tts.providers.<name>.model` |
+| `{speed}` | 解析后的速度倍率（提供商级别或全局） |
 
 使用 `{{` 和 `}}` 表示字面大括号。
 
 #### 可选键
 
-| 键                 | 默认值  | 含义                                                                                        |
-| ------------------ | ------- | ------------------------------------------------------------------------------------------- |
-| `timeout`          | `120`   | 秒数；超时后进程树将被终止（Unix `killpg`，Windows `taskkill /T`）。                        |
-| `output_format`    | `mp3`   | `mp3` / `wav` / `ogg` / `flac` 之一。若 Hermes 选择路径，则从输出扩展名自动推断。           |
+| 键 | 默认值 | 含义 |
+|--------------------|---------|------------------------------------------------------------------------------------------------------------|
+| `timeout` | `120` | 秒数；超时后进程树将被终止（Unix `killpg`，Windows `taskkill /T`）。 |
+| `output_format` | `mp3` | `mp3` / `wav` / `ogg` / `flac` 之一。若 Hermes 选择路径，则从输出扩展名自动推断。 |
 | `voice_compatible` | `false` | 为 `true` 时，Hermes 通过 ffmpeg 将 MP3/WAV 输出转换为 Opus/OGG，使 Telegram 渲染语音气泡。 |
-| `max_text_length`  | `5000`  | 渲染命令前，输入将被截断至此长度。                                                          |
-| `voice` / `model`  | 空      | 仅作为占位符值传递给命令。                                                                  |
+| `max_text_length` | `5000` | 渲染命令前，输入将被截断至此长度。 |
+| `voice` / `model` | 空 | 仅作为占位符值传递给命令。 |
 
 #### 行为说明
 
@@ -302,14 +311,14 @@ tts:
 
 #### 如何选择
 
-| 你的后端具有…                                          | 使用                             |
-| ------------------------------------------------------ | -------------------------------- |
-| 单个 CLI，从文件/stdin 读取文本并将音频写入文件/stdout | **命令提供商**（无需 Python）    |
-| 两三个通过 shell 管道串联的 CLI                        | **命令提供商**                   |
-| 仅有 Python SDK，没有 CLI                              | **插件**                         |
-| 你希望分块投递的流式字节（生成中的语音气泡）           | **插件**（覆盖 `stream()`）      |
-| `hermes setup` 使用的声音列表 API                      | **插件**（覆盖 `list_voices()`） |
-| OAuth 刷新流程（非静态 bearer token）                  | **插件**                         |
+| 你的后端具有… | 使用 |
+|---|---|
+| 单个 CLI，从文件/stdin 读取文本并将音频写入文件/stdout | **命令提供商**（无需 Python） |
+| 两三个通过 shell 管道串联的 CLI | **命令提供商** |
+| 仅有 Python SDK，没有 CLI | **插件** |
+| 你希望分块投递的流式字节（生成中的语音气泡） | **插件**（覆盖 `stream()`） |
+| `hermes setup` 使用的声音列表 API | **插件**（覆盖 `list_voices()`） |
+| OAuth 刷新流程（非静态 bearer token） | **插件** |
 
 内置提供商始终优先，命令提供商优先于同名插件——因此插件可以安全地注册任何非内置名称，无需担心覆盖现有配置。
 
@@ -318,7 +327,6 @@ tts:
 将以下内容放入 `~/.hermes/plugins/my-tts/`：
 
 `plugin.yaml`：
-
 ```yaml
 name: my-tts
 version: 0.1.0
@@ -326,7 +334,6 @@ description: "My custom Python TTS backend"
 ```
 
 `__init__.py`：
-
 ```python
 from agent.tts_provider import TTSProvider
 
@@ -381,13 +388,13 @@ def register(ctx):
 
 在 Telegram、Discord、WhatsApp、Slack 或 Signal 上发送的语音消息会被自动转录并作为文本注入对话。Agent 将转录内容视为普通文本。
 
-| 提供商                   | 质量       | 费用     | API 密钥                                     |
-| ------------------------ | ---------- | -------- | -------------------------------------------- |
-| **本地 Whisper**（默认） | 良好       | 免费     | 无需                                         |
-| **Groq Whisper API**     | 良好至最佳 | 免费额度 | `GROQ_API_KEY`                               |
-| **OpenAI Whisper API**   | 良好至最佳 | 付费     | `VOICE_TOOLS_OPENAI_KEY` 或 `OPENAI_API_KEY` |
+| 提供商 | 质量 | 费用 | API 密钥 |
+|----------|---------|------|---------| 
+| **本地 Whisper**（默认） | 良好 | 免费 | 无需 |
+| **Groq Whisper API** | 良好至最佳 | 免费额度 | `GROQ_API_KEY` |
+| **OpenAI Whisper API** | 良好至最佳 | 付费 | `VOICE_TOOLS_OPENAI_KEY` 或 `OPENAI_API_KEY` |
 
-:::info 零配置
+:::info[零配置]
 安装了 `faster-whisper` 后，本地转录即可开箱即用。若不可用，Hermes 也可使用常见安装位置（如 `/opt/homebrew/bin`）的本地 `whisper` CLI，或通过 `HERMES_LOCAL_STT_COMMAND` 指定的自定义命令。
 :::
 
@@ -396,34 +403,34 @@ def register(ctx):
 ```yaml
 # In ~/.hermes/config.yaml
 stt:
-  provider: "local" # "local" | "groq" | "openai" | "mistral" | "xai"
+  provider: "local"           # "local" | "groq" | "openai" | "mistral" | "xai"
   local:
-    model: "base" # tiny, base, small, medium, large-v3
+    model: "base"             # tiny, base, small, medium, large-v3, turbo
   openai:
-    model: "whisper-1" # whisper-1, gpt-4o-mini-transcribe, gpt-4o-transcribe, gpt-transcribe
+    model: "whisper-1"        # whisper-1, gpt-4o-mini-transcribe, gpt-4o-transcribe, gpt-transcribe
   mistral:
-    model: "voxtral-mini-latest" # voxtral-mini-latest, voxtral-mini-2602
+    model: "voxtral-mini-latest"  # voxtral-mini-latest, voxtral-mini-2602
   xai:
-    model: "grok-stt" # xAI Grok STT
+    model: "grok-voice-transcribe-2.0"  # 或 grok-voice-transcribe-1.0
 ```
 
 ### 提供商详情
 
 **本地（faster-whisper）** — 通过 [faster-whisper](https://github.com/SYSTRAN/faster-whisper) 在本地运行 Whisper。默认使用 CPU，有 GPU 时使用 GPU。模型大小：
 
-| 模型       | 大小    | 速度 | 质量         |
-| ---------- | ------- | ---- | ------------ |
-| `tiny`     | ~75 MB  | 最快 | 基础         |
-| `base`     | ~150 MB | 快   | 良好（默认） |
-| `small`    | ~500 MB | 中等 | 较好         |
-| `medium`   | ~1.5 GB | 较慢 | 优秀         |
-| `large-v3` | ~3 GB   | 最慢 | 最佳         |
+| 模型 | 大小 | 速度 | 质量 |
+|-------|------|-------|---------|
+| `tiny` | ~75 MB | 最快 | 基础 |
+| `base` | ~150 MB | 快 | 良好（默认） |
+| `small` | ~500 MB | 中等 | 较好 |
+| `medium` | ~1.5 GB | 较慢 | 优秀 |
+| `large-v3` | ~3 GB | 最慢 | 最佳 |
 
 **Groq API** — 需要 `GROQ_API_KEY`。当你需要免费托管 STT 选项时，是良好的云端备选方案。
 
 **OpenAI API** — 优先使用 `VOICE_TOOLS_OPENAI_KEY`，回退至 `OPENAI_API_KEY`。支持 `whisper-1`、`gpt-4o-mini-transcribe`、`gpt-4o-transcribe` 和 `gpt-transcribe`。
 
-**Mistral API（Voxtral Transcribe）** — 需要 `MISTRAL_API_KEY`。使用 Mistral 的 [Voxtral Transcribe](https://docs.mistral.ai/capabilities/audio/speech_to_text/) 模型。支持 13 种语言、说话人分离和词级时间戳。通过 `cd ~/.hermes/hermes-agent && uv pip install -e ".[mistral]"` 安装。
+**Mistral API（Voxtral Transcribe）** — 需要 `MISTRAL_API_KEY`。使用 Mistral 的 [Voxtral Transcribe](https://docs.mistral.ai/capabilities/audio/speech_to_text/) 模型。支持 13 种语言、说话人分离和词级时间戳。通过 `cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['mistral'], explicit=True)"` 安装。
 
 **xAI Grok STT** — 需要 `XAI_API_KEY`。以 multipart/form-data 格式发送至 `https://api.x.ai/v1/stt`。如果你已在使用 xAI 进行聊天或 TTS 并希望一个 API 密钥搞定一切，这是个好选择。自动检测顺序将其排在 Groq 之后——显式设置 `stt.provider: xai` 可强制使用。
 
@@ -432,6 +439,9 @@ stt:
 #### 示例：Doubao / Volcengine ASR
 
 如果你使用 [`doubao-speech`](https://pypi.org/project/doubao-speech/) 进行 Doubao TTS（见[上文](#example-doubao-chinese-seed-tts-20)），同一个包也可通过本地命令 STT 接口处理语音转文字：
+
+请在独立的工具环境中安装此外部命令提供商，不要修改 Hermes 的 Python 环境。
+确保其可执行文件可通过 `PATH` 访问。
 
 ```bash
 pip install doubao-speech
@@ -450,7 +460,6 @@ Hermes 将传入的语音消息写入 `{input_path}`，运行命令，并读取 
 ### 回退行为
 
 若配置的提供商不可用，Hermes 会自动回退：
-
 - **本地 faster-whisper 不可用** → 在云端提供商之前尝试本地 `whisper` CLI 或 `HERMES_LOCAL_STT_COMMAND`
 - **未设置 Groq 密钥** → 回退至本地转录，然后是 OpenAI
 - **未设置 OpenAI 密钥** → 回退至本地转录，然后是 Groq

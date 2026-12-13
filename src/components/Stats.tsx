@@ -4,7 +4,7 @@ const STATS = [
   {
     value: (
       <>
-        v0.20<em>.5</em>
+        v1.0<em>.3</em>
       </>
     ),
     label: "当前稳定版本",
@@ -25,7 +25,7 @@ const STATS = [
     ),
     label: "前沿模型随意切换",
   },
-  { value: "5 种", label: "沙箱隔离后端" },
+  { value: "6 种", label: "终端后端（另有插件后端）" },
 ];
 
 const DELAYS = [undefined, ".08s", ".16s", ".24s"] as const;
