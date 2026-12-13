@@ -5,6 +5,8 @@ import SiteFooter from "../SiteFooter";
 import DocsSidebar, { DocsMobileSelect } from "./DocsSidebar";
 import { loadSearchIndex, searchDocs } from "../../lib/search-index";
 import "../../docs.css";
+import "fumadocs-ui/style.css";
+import { RootProvider } from "fumadocs-ui/provider/react-router";
 
 export default function DocsLayout() {
   const location = useLocation();
@@ -57,7 +59,7 @@ export default function DocsLayout() {
   }, [query]);
 
   return (
-    <>
+    <RootProvider>
       <Nav />
       <div className="docs-shell">
         <div className="docs-wrap">
@@ -153,6 +155,6 @@ export default function DocsLayout() {
         </div>
       )}
       <SiteFooter />
-    </>
+    </RootProvider>
   );
 }

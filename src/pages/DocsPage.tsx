@@ -9,6 +9,8 @@ import {
   slugify,
 } from "../content/docs";
 import { useRenderedDoc } from "../lib/markdown";
+import { DocsPage as FumadocsPage, DocsBody, DocsTitle, DocsDescription } from "fumadocs-ui/layouts/docs/page";
+import type { TOCItemType } from "fumadocs-core/toc";
 
 const DEFAULT_TITLE = "Hermes Agent — 与你共同成长的 AI 智能体";
 const DEFAULT_DESCRIPTION =
@@ -209,6 +211,12 @@ export default function DocsPage() {
   if (state === "missing") return <NotFound id={id} />;
   if (state === "loading" || body == null) return <Loading />;
 
+  const tocItems: TOCItemType[] = toc.map((item) => ({
+    title: item.text,
+    url: `#${item.slug}`,
+    depth: item.level,
+  }));
+
   // If the markdown starts with a top-level heading, don't duplicate it.
   const hasH1 = /^#\s+\S/.test(body.trim());
   const external = `https://hermes-agent.nousresearch.com/docs/zh-Hans/${id}`;
@@ -232,57 +240,37 @@ export default function DocsPage() {
   }
 
   return (
-    <article className="doc-article" ref={articleRef}>
+    <FumadocsPage ref={articleRef} toc={tocItems}>
       <div className="doc-progress" aria-hidden="true">
         <div className="doc-progress-bar" style={{ width: `${Math.round(progress * 100)}%` }} />
       </div>
-      <div className="doc-main-grid">
-        <div className="doc-main-col">
-          <Breadcrumbs trail={breadcrumbs} />
+      <Breadcrumbs trail={breadcrumbs} />
 
-          {!hasH1 && meta?.title && <h1 className="doc-title">{meta.title}</h1>}
-          {!hasH1 && meta?.description && <p className="doc-description">{meta.description}</p>}
+      {!hasH1 && meta?.title && <DocsTitle>{meta.title}</DocsTitle>}
+      {!hasH1 && meta?.description && <DocsDescription>{meta.description}</DocsDescription>}
 
-          <div className="doc-content">{rendered}</div>
+      <DocsBody className="doc-content">{rendered}</DocsBody>
 
-          {(adjacent.prev || adjacent.next) && (
-            <div className="doc-pagination">
-              {adjacent.prev ? (
-                <Link to={`/docs/${adjacent.prev.id}`} className="doc-page-card prev">
-                  <span className="doc-page-card-dir">← 上一篇</span>
-                  <span className="doc-page-card-title">{adjacent.prev.title}</span>
-                </Link>
-              ) : (
-                <div className="doc-page-card-placeholder" />
-              )}
-              {adjacent.next ? (
-                <Link to={`/docs/${adjacent.next.id}`} className="doc-page-card next">
-                  <span className="doc-page-card-dir">下一篇 →</span>
-                  <span className="doc-page-card-title">{adjacent.next.title}</span>
-                </Link>
-              ) : (
-                <div className="doc-page-card-placeholder" />
-              )}
-            </div>
+      {(adjacent.prev || adjacent.next) && (
+        <div className="doc-pagination">
+          {adjacent.prev ? (
+            <Link to={`/docs/${adjacent.prev.id}`} className="doc-page-card prev">
+              <span className="doc-page-card-dir">← 上一篇</span>
+              <span className="doc-page-card-title">{adjacent.prev.title}</span>
+            </Link>
+          ) : (
+            <div className="doc-page-card-placeholder" />
+          )}
+          {adjacent.next ? (
+            <Link to={`/docs/${adjacent.next.id}`} className="doc-page-card next">
+              <span className="doc-page-card-dir">下一篇 →</span>
+              <span className="doc-page-card-title">{adjacent.next.title}</span>
+            </Link>
+          ) : (
+            <div className="doc-page-card-placeholder" />
           )}
         </div>
-        {toc.length >= 2 && (
-          <aside className="doc-toc" aria-label="本页目录">
-            <div className="doc-toc-head">本页目录</div>
-            <nav className="doc-toc-list">
-              {toc.map((item) => (
-                <a
-                  key={item.slug}
-                  href={`#${item.slug}`}
-                  className={`doc-toc-item lv${item.level}${item.slug === activeSlug ? " active" : ""}`}
-                >
-                  {item.text}
-                </a>
-              ))}
-            </nav>
-          </aside>
-        )}
-      </div>
+      )}
 
       <footer className="doc-footer">
         <div className="doc-footer-left">
@@ -302,6 +290,6 @@ export default function DocsPage() {
           回到顶部
         </button>
       </footer>
-    </article>
+    </FumadocsPage>
   );
 }
