@@ -91,7 +91,18 @@ const SUBAGENTS = [
 
 const SEARCH_CHIPS = ["网页搜索", "浏览器自动化", "视觉理解", "图像生成", "语音合成", "多模型推理"];
 
-const PLATFORMS = ["Telegram", "Discord", "Slack", "WhatsApp", "Signal", "钉钉", "飞书", "企业微信", "微信", "QQ"];
+const PLATFORMS = [
+  "Telegram",
+  "Discord",
+  "Slack",
+  "WhatsApp",
+  "Signal",
+  "钉钉",
+  "飞书",
+  "企业微信",
+  "微信",
+  "QQ",
+];
 
 const SANDBOXES = ["Local", "Docker", "SSH", "Daytona", "Modal", "Vercel Sandbox"];
 
@@ -168,7 +179,8 @@ export default function Features() {
               </div>
             }
           >
-            Telegram、Discord、Slack、WhatsApp、Signal、钉钉、飞书、企业微信、微信、QQ、邮件、CLI——20+ 平台，一个网关进程全部接入。
+            Telegram、Discord、Slack、WhatsApp、Signal、钉钉、飞书、企业微信、微信、QQ、邮件、CLI——20+
+            平台，一个网关进程全部接入。
             <strong>一个智能体，一份记忆，覆盖每一个界面。</strong>
           </Card>
 
