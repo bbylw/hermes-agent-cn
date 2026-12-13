@@ -22,7 +22,6 @@ interface TocItem {
   slug: string;
 }
 
-/** Extract h2–h4 headings from preprocessed markdown (outside code fences). */
 function extractHeadings(md: string): TocItem[] {
   const items: TocItem[] = [];
   let inFence = false;
@@ -69,14 +68,7 @@ function NotFound({ id }: { id: string }) {
       <div className="doc-notfound-code">404</div>
       <h1>页面不存在</h1>
       <p>
-        文档「{id}」未收录在本站。它可能只有英文版本：
-        <a
-          href={`https://hermes-agent.nousresearch.com/docs/zh-Hans/${id}`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          在完整文档站查看 →
-        </a>
+        文档「{id}」未收录在本站。
       </p>
       <Link className="btn btn-ghost" to="/docs">
         返回文档首页
@@ -95,15 +87,7 @@ function Loading() {
 
 function ArrowUpIcon() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <line x1="12" y1="19" x2="12" y2="5" />
       <polyline points="5 12 12 5 19 12" />
     </svg>
@@ -151,7 +135,6 @@ export default function DocsPage() {
   const body = useMemo(() => (raw == null ? null : preprocessMarkdown(raw, id)), [raw, id]);
   const rendered = useRenderedDoc(body ?? "");
 
-  // Per-page title / description for SEO and browser tabs.
   useEffect(() => {
     const title = meta?.title;
     const desc = meta?.description;
@@ -169,7 +152,6 @@ export default function DocsPage() {
     };
   }, [id, meta]);
 
-  // Table of contents + reading progress + active heading.
   useEffect(() => {
     setToc(body ? extractHeadings(body) : []);
     setActiveSlug("");
@@ -211,18 +193,9 @@ export default function DocsPage() {
   if (state === "missing") return <NotFound id={id} />;
   if (state === "loading" || body == null) return <Loading />;
 
-  const tocItems: TOCItemType[] = toc.map((item) => ({
-    title: item.text,
-    url: `#${item.slug}`,
-    depth: item.level,
-  }));
-
-  // If the markdown starts with a top-level heading, don't duplicate it.
   const hasH1 = /^#\s+\S/.test(body.trim());
   const external = `https://hermes-agent.nousresearch.com/docs/zh-Hans/${id}`;
 
-  // Some pages (e.g. user-stories) consist only of a JSX component we can't
-  // replicate — show a friendly placeholder pointing at the live docs site.
   if (!body.trim()) {
     return (
       <article className="doc-article">
@@ -239,57 +212,67 @@ export default function DocsPage() {
     );
   }
 
-  return (
-    <FumadocsPage ref={articleRef} toc={tocItems}>
-      <div className="doc-progress" aria-hidden="true">
-        <div className="doc-progress-bar" style={{ width: `${Math.round(progress * 100)}%` }} />
-      </div>
-      <Breadcrumbs trail={breadcrumbs} />
+  const tocItems: TOCItemType[] = toc.map((item) => ({
+    title: item.text,
+    url: `#${item.slug}`,
+    depth: item.level,
+  }));
 
-      {!hasH1 && meta?.title && <DocsTitle>{meta.title}</DocsTitle>}
-      {!hasH1 && meta?.description && <DocsDescription>{meta.description}</DocsDescription>}
-
-      <DocsBody className="doc-content">{rendered}</DocsBody>
-
-      {(adjacent.prev || adjacent.next) && (
-        <div className="doc-pagination">
-          {adjacent.prev ? (
-            <Link to={`/docs/${adjacent.prev.id}`} className="doc-page-card prev">
-              <span className="doc-page-card-dir">← 上一篇</span>
-              <span className="doc-page-card-title">{adjacent.prev.title}</span>
-            </Link>
-          ) : (
-            <div className="doc-page-card-placeholder" />
-          )}
-          {adjacent.next ? (
-            <Link to={`/docs/${adjacent.next.id}`} className="doc-page-card next">
-              <span className="doc-page-card-dir">下一篇 →</span>
-              <span className="doc-page-card-title">{adjacent.next.title}</span>
-            </Link>
-          ) : (
-            <div className="doc-page-card-placeholder" />
-          )}
+  try {
+    return (
+      <FumadocsPage ref={articleRef} toc={tocItems}>
+        <div className="doc-progress" aria-hidden="true">
+          <div className="doc-progress-bar" style={{ width: `${Math.round(progress * 100)}%` }} />
         </div>
-      )}
+        <Breadcrumbs trail={breadcrumbs} />
 
-      <footer className="doc-footer">
-        <div className="doc-footer-left">
-          <a href={external} target="_blank" rel="noopener noreferrer">
-            在完整文档站查看此页 ↗
-          </a>
-          <span className="doc-footer-sep">·</span>
-          <Link to="/docs">返回文档首页</Link>
-        </div>
-        <button
-          type="button"
-          className="doc-back-to-top"
-          onClick={scrollToTop}
-          aria-label="回到顶部"
-        >
-          <ArrowUpIcon />
-          回到顶部
-        </button>
-      </footer>
-    </FumadocsPage>
-  );
+        {!hasH1 && meta?.title && <DocsTitle>{meta.title}</DocsTitle>}
+        {!hasH1 && meta?.description && <DocsDescription>{meta.description}</DocsDescription>}
+
+        <DocsBody className="doc-content">{rendered}</DocsBody>
+
+        {(adjacent.prev || adjacent.next) && (
+          <div className="doc-pagination">
+            {adjacent.prev ? (
+              <Link to={`/docs/${adjacent.prev.id}`} className="doc-page-card prev">
+                <span className="doc-page-card-dir">← 上一篇</span>
+                <span className="doc-page-card-title">{adjacent.prev.title}</span>
+              </Link>
+            ) : (
+              <div className="doc-page-card-placeholder" />
+            )}
+            {adjacent.next ? (
+              <Link to={`/docs/${adjacent.next.id}`} className="doc-page-card next">
+                <span className="doc-page-card-dir">下一篇 →</span>
+                <span className="doc-page-card-title">{adjacent.next.title}</span>
+              </Link>
+            ) : (
+              <div className="doc-page-card-placeholder" />
+            )}
+          </div>
+        )}
+
+        <footer className="doc-footer">
+          <div className="doc-footer-left">
+            <a href={external} target="_blank" rel="noopener noreferrer">
+              在完整文档站查看此页 ↗
+            </a>
+            <span className="doc-footer-sep">·</span>
+            <Link to="/docs">返回文档首页</Link>
+          </div>
+          <button
+            type="button"
+            className="doc-back-to-top"
+            onClick={scrollToTop}
+            aria-label="回到顶部"
+          >
+            <ArrowUpIcon />
+            回到顶部
+          </button>
+        </footer>
+      </FumadocsPage>
+    );
+  } catch (e) {
+    return <div>DOCS PAGE ERROR: {String(e)}</div>;
+  }
 }
