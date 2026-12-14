@@ -2,302 +2,171 @@
 sidebar_position: 4
 ---
 
-# Running Many Gateways at Once
+# 同时运行多个 Gateway
 
-Operate multiple [agents](./profiles.md) — each with its own bot tokens,
-sessions, and memory — as managed services on a single machine. This page
-covers the operational concerns: starting them all together, viewing logs
-across agents, preventing the host from sleeping, and recovering from common
-launchd/systemd quirks.
+在同一台机器上以受管服务的形式运行多个 [agent](./profiles.md)——每个都拥有各自独立的 Bot Token、会话和记忆。本页涵盖相关的运维要点：批量启动所有服务、跨 agent 查看日志、防止主机休眠，以及处理常见的 launchd/systemd 异常情况。
 
-If you only run one Hermes agent, you don't need this page — see
-[Agents](./profiles.md) for the basics. And if your instances live on
-_different_ machines that one desktop app should reach simultaneously, see
-[Connecting Desktop to Many Hermes Instances](./multi-connection-desktop.md).
+如果你只运行一个 Hermes agent，则无需阅读本页——基础知识请参阅 [Agents](./profiles.md)。如果你的实例位于_不同_的机器上，且需要通过同一个桌面应用同时连接，请参阅[将桌面应用连接到多个 Hermes 实例](./multi-connection-desktop.md)。
 
-## When to use this
+## 适用场景
 
-You want this setup when you have two or more Hermes agents that should all
-be online at the same time. Common reasons:
+当你需要同时让两个或更多 Hermes agent 保持在线时，就需要用到这种配置。常见场景包括：
 
-- A personal assistant on one Telegram bot and a coding agent on another
-- One agent per family member or one per Slack workspace
-- Sandbox + production instances of the same configuration
-- A research agent + a writing agent + a cron-driven bot — each with isolated
-  memory and skills
+- 一个 Telegram Bot 用于个人助理，另一个用于编程 agent
+- 每位家庭成员一个 agent，或每个 Slack 工作区一个 agent
+- 同一套配置的沙盒环境与生产环境实例
+- 研究 agent + 写作 agent + 定时任务（cron）驱动的 Bot——各自拥有隔离的记忆与技能
 
-Every agent already gets its own per-platform supervisor entry: a LaunchAgent
-(`ai.hermes.gateway-<name>.plist`), a systemd user service
-(`hermes-gateway-<name>.service`), a systemd **system** service when installed with
-`sudo hermes gateway install --system` (runs as the invoking user via `User=`), a
-Windows Scheduled Task, or an s6/Docker service — and the Desktop app spawns its own
-per-agent `hermes serve` backend. This guide adds the patterns for managing them
-collectively.
+每个 agent 都会自动获得对应平台的独立进程守护项：LaunchAgent（`ai.hermes.gateway-<name>.plist`）、systemd 用户服务（`hermes-gateway-<name>.service`）、通过 `sudo hermes gateway install --system` 安装的 systemd **系统**服务（通过 `User=` 以调用者用户身份运行）、Windows 计划任务，或 s6/Docker 服务；而桌面应用则会为每个 agent 启动独立的 `hermes serve` 后端。本指南介绍如何对它们进行统一管理。
 
-## Quick start
+## 快速开始
 
 ```bash
-# Create profiles (once)
+# 创建配置文件（仅需一次）
 hermes profile create coder
 hermes profile create personal-bot
 hermes profile create research
 
-# Configure each
+# 分别配置
 coder setup
 personal-bot setup
 research setup
 
-# Install each gateway as a managed service
+# 将每个 Gateway 安装为受管服务
 coder gateway install
 personal-bot gateway install
 research gateway install
 
-# Start them all
+# 全部启动
 coder gateway start
 personal-bot gateway start
 research gateway start
 ```
 
-That's it — three independent agents, each on its own process, restarting
-automatically on crash and on user login.
+就是这么简单——三个彼此独立的 agent 各自运行在自己的进程中，崩溃时以及用户登录时都会自动重启。
+## 替代方案：所有智能体共用一个网关（多路复用） [#alternative-one-gateway-for-all-profiles-multiplexing]
 
-## Alternative: one gateway for all agents (multiplexing) [#alternative-one-gateway-for-all-profiles-multiplexing]
+上述模式采用**每个智能体一个进程**。另一种替代方案是**单多路复用网关**：只需一个网关进程——无论由哪个智能体启动——即成为唯一的入站进程，并为这台机器上的_所有_智能体处理消息。
 
-The model above runs **one process per agent**. The alternative is a
-**single multiplexing gateway**: one gateway process — whichever agent
-launched it — becomes the sole inbound process and serves messages for _every_
-agent on the box.
+默认智能体的生命周期操作动词都作用于该进程。命名智能体可以仅停止或重启自己的机器人，而无需停止宿主进程：
 
-The default agent's lifecycle verbs target that process. Named agents can
-stop or restart just their own bots without stopping the host:
+- 当宿主网关正在运行时，执行 `hermes -p <name> gateway run` 会**附着（attach）**到该进程，而不会启动第二个进程：它会打印宿主网关的 PID 和已托管集合，然后以状态码 0 退出。如果 `<name>` 尚未被托管，它会请求宿主网关重新扫描 `profiles/`，并在返回结果包含该智能体后完成附着；仅当宿主网关无法托管该智能体时，才会拒绝（返回非零状态码）。
+- `hermes gateway start --all` / `restart --all` 指向的是_这唯一一个宿主多路复用器_。它们绝不会清扫机器上的所有网关进程；对于仍在运行独立网关的智能体，命令只会报告提示并给出单行迁移命令 `hermes gateway migrate --multiplex`，绝不会将其强行终止。
+- `hermes gateway run --replace` 会接管**正在托管当前智能体**的进程，无论它是由哪个智能体启动的。当宿主锁的持有者是另一个智能体的独立网关（即尚未迁移的每智能体独立集群）时，它永远不会托管当前智能体，因此 `--replace` 会像普通的 `run` 一样在旁启动一个新进程，而不会因拒绝启动而在进程管理器下引发反复重启风暴。旧版本的 Hermes 曾写入一个 systemd 插入配置（`hermes-gateway.service.d/20-replace.conf`）来为服务单元强制加上 `--replace`；现在 `hermes update` / `hermes gateway restart` 会移除该文件。`hermes gateway run --force` 则完全不询问宿主进程，直接启动一个单独的网关（这是宿主进程卡死或响应异常时的应急逃生通道）。
+- 在服务管理器下，附着操作会以 75 而非 0 退出——systemd、s6 和 launchd 都会在短暂延迟后重启返回 75 的单元，因此该服务单元会持续重试，并在宿主进程消失的那一刻自动接管。
+- 同时启动的两个服务单元可能都检测到尚无宿主进程；此时由宿主锁决定由哪一个运行，未抢到锁的一方以 75 退出，并在重试时附着上去。`--replace` 不会跳过这项检查（每个生成的服务单元都带有该参数），只有 `--force` 才会跳过。
 
-- `hermes -p <name> gateway run` while it is live **attaches** instead of
-  starting a second process: it prints the host gateway's PID and served set and
-  exits 0. If `<name>` is not served yet, it asks the host gateway to re-scan
-  `profiles/` and attaches once the answer includes it; it refuses (non-zero)
-  only when the host gateway cannot be made to serve it.
-- `hermes gateway start --all` / `restart --all` mean _the one host
-  multiplexer_. They never sweep every gateway process on the box; an agent
-  that still runs its own gateway is reported, never killed, with the
-  `hermes gateway migrate --multiplex` one-liner.
-- `hermes gateway run --replace` takes over the process **serving this
-  agent**, whichever agent launched it. When the host owner is another
-  agent's standalone gateway (an unmigrated per-agent fleet) it never serves
-  this agent, so `--replace` starts beside it exactly as a plain `run` does,
-  instead of refusing and respawn-storming under the supervisor. An older Hermes
-  wrote a systemd drop-in (`hermes-gateway.service.d/20-replace.conf`) that
-  forced `--replace` onto the unit; `hermes update` / `hermes gateway restart`
-  now remove that file. `hermes gateway run --force` starts a separate gateway
-  without asking the host process at all (the escape hatch when it is wedged or
-  answering wrongly).
-- Under a service supervisor the attach exits 75, not 0 — systemd, s6 and
-  launchd all restart a 75 after a short delay, so the unit keeps retrying and
-  takes over by itself the moment the host process goes away.
-- Two units started at once can both see no host process yet; the host lock
-  decides which one runs, and the loser exits 75 and attaches on the retry.
-  `--replace` does not skip that check (every generated unit carries it), only
-  `--force` does.
+多路复用**默认开启**（`gateway.multiplex_profiles` 默认为 `true`），但遵循一条安全规则：_未设置_的标志只是请求默认网关在启动时进行判断，而非强制结论。每次启动时，它都会运行与 [`hermes gateway migrate --multiplex`](#migrating-from-per-profile-gateways) 相同的预检，仅在合并操作安全时才启用多路复用——即存在两个或更多智能体、没有仍在运行独立网关的次级智能体（无论是存活进程、已安装的服务，还是 s6 下实际处于 _up_ 状态的独立智能体槽位）、没有重复的机器人凭据，且没有缺少 `/p/<profile>/` 入口的端口绑定平台。**未设置即表示开启**：若无任何阻塞项，网关就会开启多路复用，并将 `gateway.multiplex_profiles: true` 写入默认智能体的 `config.yaml`（保留原有注释），使配置文件与运行时行为保持一致。否则，网关启动后将仅托管默认智能体，并在存在其他智能体的主机上**高调提示**：在网关启动时输出方框警告，列出未被托管的智能体名称、阻塞原因和修复方法；在 `hermes update` 摘要和 `hermes gateway status` 中显示同样的方框提示；在仪表板中展示横幅（`/api/status` 会携带 `multiplex_standalone_reason`）。单智能体安装不会收到警告——因为没有其他智能体需要托管。拒绝启用多路复用时，配置文件不会被写入任何内容。
 
-Multiplexing is **on by default** (`gateway.multiplex_profiles` defaults to
-`true`), with one safety rule: an _unset_ flag is a request the default gateway
-settles at boot, never a verdict. Each start it runs the same preflight as
-[`hermes gateway migrate --multiplex`](#migrating-from-per-profile-gateways) and
-multiplexes only when the fold would have been safe — two
-or more agents, no secondary still running its own gateway (live process or
-installed service, or under s6 a per-agent slot that is actually _up_), no
-duplicate bot credential, and no port-binding platform without a `/p/<profile>/`
-ingress. **Unset means on**: when nothing blocks, the gateway multiplexes and
-writes `gateway.multiplex_profiles: true` into the default agent's
-`config.yaml` (comments preserved) so the file says what the runtime does.
-Otherwise it comes up serving the default agent only and says so **loudly** on
-a host with other agents: a boxed warning at gateway start naming the agents
-that are not served, the blocker, and the fix; the same box in the `hermes
-update` summary and `hermes gateway status`; a banner in the dashboard
-(`/api/status` carries `multiplex_standalone_reason`). A single-agent install
-is not warned — there is nothing to serve. Nothing is written on a refusal.
+**显式**配置的 `true` 会跳过迁移预检，除非负责启动的智能体通过 `gateway.standalone: true` 主动退出多路复用：
 
-An **explicit** `true` bypasses migration preflight, except for a launching
-agent that opts out with `gateway.standalone: true`:
+- `gateway.multiplex_profiles: true`（迁移命令所写入的配置）会无视预检结果直接开启多路复用——因为这是由你或迁移工具做出的决定。
+- `gateway.multiplex_profiles` **目前只有一个有效值：`true`**，并且系统会自动为你写入。未设置该键时，网关会解析为开启状态，并在默认智能体的 `config.yaml` 中显式写出。`false` **已被弃用**：网关会就地将其重写为 `true`，并在当次启动以及下一次 `hermes update` 摘要中打印一次性的方框通知——绝不会静默切换。如需运行每智能体独立网关，应在对应智能体自己的配置中设置 `gateway.standalone: true`（这是一项临时过渡垫片，并非官方支持的拓扑结构），或针对下文的边界情况使用 `--force`。
+- 进程环境变量中的 `GATEWAY_MULTIPLEX_PROFILES` 会以与显式 `true` 相同的方式覆盖未设置该键时的判断。
+- **命名**智能体自身 `config.yaml`（`profiles/<name>/config.yaml`）中的 `gateway.standalone: true` 是一项**临时兼容垫片**（见[下文](#temporary-gatewaystandalone-true)）：宿主网关不会托管该智能体，而该智能体无需 `--force` 即可运行自己的网关。即使同时设置了 `multiplex_profiles: true`，它的网关也只托管它自己（见[禁止新建独立网关](#no-new-per-profile-gateways)）。若在默认智能体上设置该键，系统会发出警告并将其忽略——默认智能体本身就是宿主网关。该配置键没有对应的环境变量。
 
-- `gateway.multiplex_profiles: true` (what the migration writes) multiplexes
-  regardless of the preflight — you, or the migration, made the call.
-- `gateway.multiplex_profiles` has **one valid value right now: `true`**, and
-  it is written for you. An unset key resolves on and is made explicit in the
-  default agent's `config.yaml`. `false` is **retired**: the gateway rewrites
-  it to `true` in place and prints a one-time boxed notice at that start and in
-  the next `hermes update` summary — never a silent flip. A per-agent gateway
-  is `gateway.standalone: true` in that agent's own config (a temporary shim,
-  not a supported topology) or `--force` for the boundary cases below.
-- `GATEWAY_MULTIPLEX_PROFILES` in the process environment overrides the
-  unset-key decision the same way an explicit `true` does.
-- `gateway.standalone: true` in a **named** agent's own `config.yaml`
-  (`profiles/<name>/config.yaml`) is a **temporary compatibility shim** (see
-  [below](#temporary-gatewaystandalone-true)): the host gateway does not serve
-  that agent, and the agent runs its own gateway without `--force`. Its gateway serves only itself, even if
-  `multiplex_profiles: true` is also set (see
-  [No new per-agent gateways](#no-new-per-profile-gateways)). Set on the
-  default agent it is ignored with a warning — the default agent is the
-  host gateway. There is no environment variable for this key.
+其他进程（`hermes -p <name> gateway start`、仪表板、`hermes gateway migrate`）绝不会猜测未设置的标志是如何裁定的：它们会直接读取正在运行的默认网关的 `served_profiles` 记录，仅在没有任何网关运行时才回退去读取显式标志。
 
-Other processes (`hermes -p <name> gateway start`, the dashboard, `hermes gateway
-migrate`) never guess how an unset flag was settled: they read the running
-default gateway's `served_profiles` record, and fall back to the explicit flag
-only when no gateway runs.
+### 何时优先选择多路复用
 
-### When to prefer multiplexing
+- 在容器/VPS 部署环境中，维护 N 个进程管理器单元、N 个端口和 N 个 PID 文件会带来过重负担。
+- 存在大量低流量智能体，每个都单独占用一个完整进程并不划算。
+- 你希望只需启动、监控和重启单一进程。
 
-- A container/VPS deployment where N supervisor units, N ports, and N PID files
-  are a burden.
-- Many low-traffic agents that don't each justify a full process.
-- You want a single thing to start, monitor, and restart.
+“每智能体一个进程”已不再是可以_隐式选择_的拓扑：命名智能体在不带 `--force` 时执行 `gateway install` / `gateway start` 会被拒绝（见[禁止新建独立网关](#no-new-per-profile-gateways)）。在多路复用仍存在功能缺口期间，若某个智能体仍需运行自己的网关，可在其自身的 `config.yaml` 中临时设置 `gateway.standalone: true`；而当真正的系统边界阻碍合并时——例如智能体集群分散在不同 UNIX 用户下，或 `HERMES_HOME` 位于 `<default home>/profiles/` 之外——每个智能体都可以继续通过 `--force` 来独立运行。
 
-One-process-per-agent is no longer a topology to _choose_ implicitly: a named
-agent's `gateway install` / `gateway start` refuses without `--force` (see
-[No new per-agent gateways](#no-new-per-profile-gateways)). An agent that
-still needs its own gateway while a multiplexing gap is open can set the
-temporary `gateway.standalone: true` in its own `config.yaml`; where a real
-boundary blocks the fold — a fleet split across
-UNIX users, or a `HERMES_HOME` outside `<default home>/profiles/` — every
-agent keeps `--force` as its path.
+### 固定该标志
 
-### Pinning the flag
-
-With the flag unset, the default gateway decides at each boot (above). To pin
-it, set it on the agent whose gateway runs as the host process (usually the
-**default agent**) and restart its gateway — `true` forces multiplexing even
-where the boot preflight would have held back (`false` is retired and ignored):
+未设置该标志时，默认网关会在每次启动时自行判断（见上文）。要固定其行为，请在作为宿主进程运行网关的智能体（通常是**默认智能体**）上进行设置，然后重启其网关——设为 `true` 即使在启动预检本会拦截的情况下也会强制开启多路复用（`false` 已被弃用并将被忽略）：
 
 ```bash
 hermes config set gateway.multiplex_profiles true
 hermes gateway restart
 ```
 
-Equivalently, in the default agent's `~/.hermes/config.yaml`:
+或者等效地，在默认智能体的 `~/.hermes/config.yaml` 中配置：
 
 ```yaml
 gateway:
   multiplex_profiles: true
 ```
 
-(The flag is also accepted as a top-level `multiplex_profiles: true` for
-convenience.) When multiplexing, the default gateway enumerates every agent,
-brings up each agent's enabled platforms under that agent's own
-credentials, and routes each inbound message to the agent it belongs to. Each
-turn resolves the routed agent's config, skills, memory, SOUL, **and provider
-keys** — credentials are never shared across agents.
+（为方便起见，该标志也支持作为顶层配置项 `multiplex_profiles: true` 写入。）开启多路复用后，默认网关会枚举所有智能体，使用每个智能体各自的凭据拉起其已启用的平台，并将每条入站消息路由至所属智能体。每一轮对话都会解析目标智能体的配置、技能、记忆、SOUL **以及模型提供商密钥**——凭据绝不会在智能体之间共享。
 
-The host automatically serves unparked secondary agents. Use `gateway start`
-on a parked agent to bring it back online.
+宿主网关会自动托管未挂起的次级智能体。对已挂起的智能体执行 `gateway start` 即可将其重新上线。
 
-### Stopping one agent without stopping the host [#stopping-one-profile-without-stopping-the-host]
+### 如何在不停止宿主网关的情况下停止单个智能体 [#stopping-one-profile-without-stopping-the-host]
 
-For a named agent served by the host multiplexer:
+对于由宿主多路复用器托管的命名智能体：
 
 ```bash
-hermes -p coder gateway stop     # park coder; other profiles keep running
-hermes -p coder gateway start    # unpark coder and serve it again
-hermes -p coder gateway restart  # reconnect coder with its current configuration
+hermes -p coder gateway stop     # 挂起 coder；其他配置继续运行
+hermes -p coder gateway start    # 取消挂起 coder 并重新托管
+hermes -p coder gateway restart  # 使用当前配置重新连接 coder
 ```
 
-`stop` writes `gateway.parked` in the agent home before asking the host to stop
-that agent's adapters and exclude its cron jobs from subsequent ticks. The
-marker persists across host restarts. Its contents are ignored; an empty file
-is sufficient. Provisioning can pre-create
-`<profiles-root>/coder/gateway.parked` so an installed agent stays offline.
-Parking does not delete the agent, its sessions, or its scheduled jobs.
+`stop` 会先在该智能体的主目录中写入 `gateway.parked` 标记文件，再请求宿主网关停止该智能体的适配器，并将其定时任务从后续调度周期中排除。该标记在宿主网关重启后依然有效。文件内容会被忽略，空文件即可生效。自动化部署时可以预先创建 `<profiles-root>/coder/gateway.parked`，使新安装的智能体保持离线状态。挂起操作不会删除智能体、其会话记录或定时任务。
 
-`start` removes the marker, then asks a running host to serve the agent.
-Without a running host it removes the marker and follows the normal start
-path; start the host from the default agent if prompted. `restart` unserves
-and serves the agent without writing a parked marker, re-reading its config.
-On a **parked** agent with no live per-agent gateway, `restart` behaves as
-`start`: it removes the marker and hot-serves the agent (a gateway started
-with `--force` beside the marker keeps its own restart instead).
-These operations do not terminate work already dispatched by a cron tick.
+`start` 会移除该标记，然后请求正在运行的宿主网关托管该智能体。若没有运行中的宿主网关，它会移除标记并走常规启动流程；如果收到提示，请从默认智能体启动宿主网关。`restart` 会在不写入挂起标记的情况下先取消托管再重新托管该智能体，从而重新读取其配置。对于**已挂起**且没有运行独立网关的智能体，`restart` 的行为等同于 `start`：它会移除标记并热加载托管该智能体（而带着 `--force` 与标记并存启动的独立网关仍保持其自身的重启逻辑）。这些操作不会中止已由定时任务周期分派出去的工作。
 
-The host also rescans every 30 seconds: adding the marker by hand unserves the
-agent; removing it by hand makes it eligible again. If the control socket
-does not confirm the request, the CLI says so and the next rescan applies the
-marker state. Adapter teardown or connection can take additional time.
-`hermes -p coder gateway status` reports
-`parked (hermes -p coder gateway start)` while the marker exists.
+宿主网关还会每 30 秒重新扫描一次：手动添加该标记会取消托管对应智能体；手动移除该标记则会使其恢复可托管状态。如果控制套接字未能确认请求，CLI 会给出提示，下一次重新扫描时仍会应用该标记状态。适配器的拆除或重新连接可能需要额外时间。在标记文件存在期间，`hermes -p coder gateway status` 会报告 `parked (hermes -p coder gateway start)`。
 
-The launch agent cannot be unserved. The default agent's marker is ignored
-with a warning; its lifecycle verbs and the `--all` variants retain their
-whole-host behavior. A separately running `--force` gateway retains its own
-process lifecycle.
+负责启动的智能体无法被取消托管。默认智能体上的标记会被忽略并给出警告；其生命周期命令及 `--all` 变体仍保留对整个宿主网关的操作行为。单独运行的 `--force` 网关则保留其自身的进程生命周期。
 
-The dashboard and Desktop **Stop** / **Start** buttons for a served agent do the
-same thing: Stop parks it (`/api/gateway/stop?profile=coder` spawns
-`hermes -p coder gateway stop`), Start unparks it while a host gateway is live,
-and `/api/status` lists `parked_profiles`. Start on a named agent that is
-_not_ parked still answers `409` — it would need a gateway of its own.
+仪表板和桌面端中针对已托管智能体的 **Stop** / **Start** 按钮执行同样的逻辑：Stop 会将其挂起（`/api/gateway/stop?profile=coder` 会调用 `hermes -p coder gateway stop`），Start 会在宿主网关存活时将其取消挂起，且 `/api/status` 会列出 `parked_profiles`。对_未处于_挂起状态的命名智能体执行 Start 仍会返回 `409`——否则它将需要运行一个属于自己的网关。
 
-#### Parked vs `gateway.standalone: true`
+#### 挂起状态（Parked）与 `gateway.standalone: true` 对比
 
-The two never apply to the same agent at the same time, and neither one
-implies the other:
+这两者绝不会同时作用于同一个智能体，且互不蕴含：
 
-| Agent                                   | Host serves it     | `-p X gateway stop`                                 | `-p X gateway start`                       |
-| --------------------------------------- | ------------------ | --------------------------------------------------- | ------------------------------------------ |
-| Served (default case)                   | yes                | parks it (marker + `unserve-profile`)               | already served                             |
-| Parked (`gateway.parked` exists)        | no, until unparked | already parked                                      | unparks (marker removed + `serve-profile`) |
-| Standalone (`gateway.standalone: true`) | never              | stops **its own** gateway process; writes no marker | starts its own gateway                     |
+| 智能体状态                              | 宿主网关是否托管   | `-p X gateway stop`                      | `-p X gateway start`                     |
+| --------------------------------------- | ------------------ | ---------------------------------------- | ---------------------------------------- |
+| 已托管（默认情况）                      | 是                 | 将其挂起（写入标记 + `unserve-profile`） | 已在托管中                               |
+| 已挂起（存在 `gateway.parked`）         | 否，直到取消挂起   | 已处于挂起状态                           | 取消挂起（移除标记 + `serve-profile`）   |
+| 独立运行（`gateway.standalone: true`）  | 从不               | 停止**其自身的**网关进程；不写入标记     | 启动其自身的网关                         |
 
-`gateway.standalone` wins: the host never writes `gateway.parked` for a
-standalone agent and never serves it, parked or not, so `stop` and `start` on
-that agent keep their per-process meaning. Parking is the multiplex-native way
-to take one agent offline — it is what closes the "per-agent stop/restart"
-gap the [temporary shim](#temporary-gatewaystandalone-true) was kept open for.
+`gateway.standalone` 优先级更高：宿主网关绝不会为独立运行的智能体写入 `gateway.parked`，也绝不会托管它（无论是否挂起），因此针对该智能体的 `stop` 和 `start` 仍保持各自独立的进程级语义。挂起是多路复用模式下原生的单智能体下线方式——正是它填补了“单智能体停止/重启”的功能缺口，而此前保留[临时垫片](#temporary-gatewaystandalone-true)正是为了应对这一需求。
+### 插件在其他位置运行的智能体 [#profiles-a-plugin-runs-elsewhere]
 
-### Agents a plugin runs elsewhere [#profiles-a-plugin-runs-elsewhere]
+如果某个插件将智能体的整个后端运行在此主机之外的某处（例如在沙箱中），它会使用
+`<hermes root>/profiles_run_elsewhere/<profile>.json` 来标记该智能体，文件内容为
+`{"plugin": "<plugin name>", "since": "<ISO 8601 time>"}`。只要该文件存在，
+无论插件当前是否在运行，主机上的任何组件都不会运行该智能体：
 
-A plugin that runs an agent's whole backend somewhere other than this host (for
-example in a sandbox) marks the agent with
-`<hermes root>/profiles_run_elsewhere/<profile>.json`, containing
-`{"plugin": "<plugin name>", "since": "<ISO 8601 time>"}`. While that file
-exists, nothing on the host runs the agent, whether or not the plugin is
-running:
+- 主机 Gateway 不会为其提供服务（包括平台适配器、cron、看板监听器和
+  `/p/<profile>/` 路由），Desktop 的 cron 定时器也会跳过它；
+- 不会为它构建智能体实例；在标记之前已经构建的实例不再执行后续轮次，
+  主机上的任何 cron 定时器（Gateway 的、Desktop 的，或 cron 提供程序的内置回退机制）
+  也不会运行它的任务；
+- `hermes -p <profile> chat`、`acp`、`cron run`、`cron tick`、`serve` 和
+  `dashboard` 会退出，并输出指明该插件名称的提示信息；
+- `hermes -p <profile> gateway run` 会以退出码 78 退出，`hermes gateway ensure`
+  也会拒绝启动它（`profile_runs_elsewhere`）；
+- 仪表盘针对它的 cron、会话、文件和 Webapp 请求会返回 `409`，
+  看板调度器会将分配给它的卡片保留在 `ready` 状态
+  （`skipped_nonspawnable`）。
 
-- the host gateway does not serve it (platforms, cron, Kanban watchers,
-  `/p/<profile>/` routes), and the Desktop cron ticker skips it;
-- no agent is built for it, one built before it was marked runs
-  no further turn, and no cron ticker on the host (the gateway's, the
-  Desktop's, a cron provider's built-in fallback) runs its jobs;
-- `hermes -p <profile> chat`, `acp`, `cron run`, `cron tick`, `serve` and
-  `dashboard` exit with a message naming the plugin;
-- `hermes -p <profile> gateway run` exits 78, and `hermes gateway ensure`
-  refuses it (`profile_runs_elsewhere`);
-- the dashboard's cron, session, file and Webapp requests for it answer `409`,
-  and the Kanban dispatcher leaves cards assigned to it in `ready`
-  (`skipped_nonspawnable`).
+默认智能体也可以被标记。主机 Gateway 默认以默认智能体的身份运行，
+因此一旦默认智能体被标记，主机 Gateway 就会拒绝启动；请在标记 `default` 之前先停止它。
+对于正在运行的主机 Gateway，当有命名智能体被新标记时，Gateway 会在下一次重新扫描
+（30 秒）时将其移除。如果是直接以被标记智能体自身身份启动的 Gateway 或
+`hermes serve` / `hermes dashboard` 后端，标记文件不会自动终止该进程：它不会再为该智能体
+执行任何后续轮次或 cron 任务，但进程本身会一直保持运行直到被手动停止，因此在标记前请先停止它。
+即使标记文件无法读取，该标记仍然生效，只是此时无法获知对应的插件名称。
 
-The default agent can be marked too. The host gateway runs as the default
-agent, so it then refuses to start; stop it before marking `default`. A
-running host gateway drops a newly marked named agent at its next rescan
-(30 seconds). A gateway or a `hermes serve` / `hermes dashboard` backend that
-was started as the marked agent itself is not stopped by the marker: it runs
-no further turn and no cron job for the agent, but it stays up until it is
-stopped, so stop it before marking. A marker that cannot be read still counts;
-only the plugin name is then unknown.
+当智能体处于标记状态时，主机进程在启动时不会从其主目录加载任何环境变量文件或密钥源：
+`hermes -p <profile> …` 命令以及在该主目录下启动的插件自身主机进程，均不会读取该目录中的
+`.env` 或 `.op.env`，也不会解析其中的任何 `secrets:` 密钥源；同时，为该智能体提供服务的
+主机 Gateway 或仪表盘同样不会解析这些密钥源。执行标记的插件会自行提供其主机进程所需的内容。
+之后单独查询某个值的命令同样无法从该 `.env` 中获取任何内容，因此 `hermes -p <profile> status`
+和 `hermes -p <profile> config` 会显示该智能体的密钥未设置，并附带一行原因说明；
+不过，通过插件主机进程保存的密钥仍会写入该文件。主机命令也不会启动该智能体自身配置文件中所指定的
+任何组件：`hermes -p <profile> hooks test` 不会运行任何 shell hook，`hermes -p <profile> mcp test`
+（或 `mcp add`）会在启动或调用 MCP 服务器之前直接拒绝执行。
 
-While an agent is marked, host processes load no env file and no secret source
-from its home when they start: a `hermes -p <profile> …` command, and a plugin's
-own host process started under that home, read no `.env` or `.op.env` there and
-resolve none of its `secrets:` sources, and a host gateway or dashboard that
-serves the agent resolves none of them either. The marking plugin supplies
-what its own host process needs. A command that looks up one value later gets
-none from that `.env` either, so `hermes -p <profile> status` and `hermes -p
-<profile> config` show the agent's keys as not set, with one line saying why;
-a key saved through the plugin's host process is still written to the file.
-Host commands also start nothing the agent's own files name: `hermes -p
-<profile> hooks test` runs no shell hook, and `hermes -p <profile> mcp test`
-(or `mcp add`) refuses before it starts or calls an MCP server.
-
-The marker lives under the Hermes root, never in an agent home, so the
-agent's own backend cannot remove it. Host-side plugin code sets, reads and
-clears it with three functions of the
-[public plugin API](../developer-guide/plugins/public-api.md):
+标记文件位于 Hermes 根目录下，而绝不会放在智能体的主目录中，因此智能体自身的后端无法将其删除。
+主机端的插件代码可通过[公共插件 API](../developer-guide/plugins/public-api.md)
+中的三个函数来设置、读取和清除该标记：
 
 ```python
 from hermes_cli.profiles_run_elsewhere import (
@@ -309,27 +178,21 @@ entry = run_elsewhere("ops")                     # entry.plugin == "my-plugin"; 
 clear_profile_run_elsewhere("ops", "my-plugin")  # once that backend has stopped
 ```
 
-`mark_profile_run_elsewhere` and `clear_profile_run_elsewhere` raise
-`ValueError` for a marker another plugin owns. Other writers write the file
-under a name that starts with `.` in that folder and rename it over
-`<profile>.json`. Only a missing folder means that nothing is marked: if
-anything else is in its place, or it cannot be read, the host runs no agent
-until that is fixed. The one exception is a process that is denied the folder.
-The plugin keeps the folder out of the backend it runs, so such a process
-applies none of these refusals, and that backend keeps running its own
-agent. To run the agent on this host again,
-turn it off in the plugin. If the plugin is no longer installed or no longer
-loads, the refusal names the marker file: deleting that file lets Hermes run
-the agent on this host again. Do not delete it while the plugin still runs
-the agent.
+对于归属另一个插件的标记，`mark_profile_run_elsewhere` 和 `clear_profile_run_elsewhere`
+会抛出 `ValueError`。其他写入方应先在该文件夹下以 `.` 开头的文件名写入文件，再将其重命名覆盖为
+`<profile>.json`。只有当该文件夹不存在时，才表示没有任何智能体被标记：如果该位置存在其他类型的文件，
+或该文件夹无法读取，主机将不会运行任何智能体，直到该问题被修复为止。唯一的例外是无权访问该文件夹的进程。
+插件会将该文件夹排除在其所运行的后端环境之外，因此这类进程不会应用上述任何拒绝策略，
+该后端得以继续正常运行其自身的智能体。若要重新在此主机上运行该智能体，请在插件中将其关闭。
+如果插件已被卸载或无法再加载，拒绝提示信息中会指明标记文件路径：删除该文件即可让 Hermes 重新在此主机上
+运行该智能体。当插件仍在运行该智能体时，请勿删除此文件。
 
-### No new per-agent gateways [#no-new-per-profile-gateways]
+### 不再新建按智能体独立的 Gateway [#no-new-per-profile-gateways]
 
-By default, one host gateway serves every agent, and a named agent does
-not get a gateway of its own. Without the opt-out below,
-`hermes -p coder gateway install` (or `start`, `run`, and
-the service step of `hermes -p coder setup`) refuses with exit 78 whether or not
-a host gateway is running right now:
+默认情况下，单个主机 Gateway 会为所有智能体提供服务，命名智能体不会拥有各自独立的 Gateway。
+如果没有使用下述的排除配置，无论主机 Gateway 当前是否在运行，
+`hermes -p coder gateway install`（以及 `start`、`run` 和
+`hermes -p coder setup` 中的服务配置步骤）都会拒绝执行并以退出码 78 退出：
 
 ```
 ❌ Profile 'coder' does not get a gateway of its own.
@@ -356,29 +219,25 @@ a host gateway is running right now:
   it will be removed once they are — plan to fold this profile with `hermes gateway migrate --multiplex`.)
 ```
 
-When the host gateway is already running and serves the agent, the first
-line reads `The host gateway already serves profile 'coder'.` with the owner's
-PID and served set, and the pointer is `hermes -p default gateway restart`.
-The dashboard's **Start** button for a named agent returns the same refusal.
+当主机 Gateway 已经在运行并为该智能体提供服务时，第一行会显示
+`The host gateway already serves profile 'coder'.`，并附带主进程的 PID 与所服务的集合，
+同时提示执行 `hermes -p default gateway restart`。在仪表盘中点击命名智能体的 **Start** 按钮
+也会返回相同的拒绝提示。
 
-### Temporary: `gateway.standalone: true`
+### 临时方案：`gateway.standalone: true`
 
-:::warning[Temporary backwards compatibility, not a topology we keep]
-Multiplex-only is the direction: one gateway per host serves every agent. The
-switch landed before every gap was closed — the WhatsApp bridge and relay on
-secondary agents, and dashboard scoping are the open ones; per-agent
-stop/start/restart is closed by
-[parking](#stopping-one-profile-without-stopping-the-host) — and fleets that
-relied on per-agent gateways lost them overnight.
-`gateway.standalone: true` exists so those fleets keep working **while those
-gaps are fixed**. It will be removed once they are, with a release-notes notice
-ahead of time; every surface that prints it says so. Do not build new setups on
-it: if you are starting fresh, run the host multiplexer. If a gap blocks you
-today, set the key, and file or upvote the issue for the gap so we can remove
-the shim sooner.
+:::warning[仅作临时向后兼容，并非长期保留的拓扑结构]
+仅保留多路复用（multiplex-only）是既定演进方向：每台主机由一个 Gateway 为所有智能体提供服务。
+此前在尚未补齐所有功能缺口时就完成了切换——目前尚待解决的缺口包括次级智能体上的 WhatsApp 网桥与中继，
+以及仪表盘作用域隔离；按智能体粒度的停止/启动/重启问题已通过[停驻机制](#stopping-one-profile-without-stopping-the-host)解决——
+这导致原本依赖独立按智能体 Gateway 的集群一度突然无法使用。
+提供 `gateway.standalone: true` 就是为了让这些集群**在相关缺口修复期间**能够继续工作。
+一旦这些缺口修复完成，该配置项将被移除，并在发布说明中提前通知；所有输出该提示的界面也均已注明这一点。
+请勿基于此配置搭建新环境：如果是全新部署，请直接使用主机多路复用器。如果目前确实有某个功能缺口阻碍了你的使用，
+请设置此配置项，并提交或顶赞对应的 issue，以便我们尽早移除这一兼容垫片。
 :::
 
-Set `gateway.standalone: true` in the agent's own `config.yaml`:
+在智能体自身的 `config.yaml` 中设置 `gateway.standalone: true`：
 
 ```yaml
 # profiles/coder/config.yaml
@@ -386,93 +245,52 @@ gateway:
   standalone: true
 ```
 
-The host gateway then does not serve the agent, and the boot log
-records `profile 'coder' is standalone (gateway.standalone: true); not served
-by this gateway`. `hermes -p coder gateway install|start|run` works without
-`--force`. If the running host still lists the agent in its served set,
-the command refuses until it rescans: wait for the next rescan (at most 30
-seconds under normal operation), or send the `rescan-profiles` control verb
-to the host gateway. No host restart is required.
+设置后，主机 Gateway 将不再为该智能体提供服务，启动日志中会记录
+`profile 'coder' is standalone (gateway.standalone: true); not served by this gateway`。
+此时无需 `--force` 即可执行 `hermes -p coder gateway install|start|run`。
+如果正在运行的主机 Gateway 仍将该智能体列在其服务集合中，该命令会拒绝执行，直到完成下一次重新扫描：
+请等待下一次重新扫描（正常情况下最多 30 秒），或向主机 Gateway 发送 `rescan-profiles` 控制指令。
+无需重启主机 Gateway。
 
-Removing the key makes the agent eligible for the host again. While the
-agent's own gateway is live, the host skips adding it and logs that it must
-be stopped first. Stop that gateway; the host takes the agent on its next
-rescan.
+移除该配置项后，该智能体即可重新由主机 Gateway 接管。若该智能体自身的 Gateway 仍在运行，
+主机 Gateway 会跳过添加并记录日志提示必须先将其停止。停止该独立 Gateway 后，
+主机 Gateway 会在下一次重新扫描时接管该智能体。
 
-A standalone agent's adapters, cron, webhook ingress and Kanban
-notifications run only while its own gateway runs, not under the host
-multiplexer or `hermes serve`. Point webhook clients at the standalone
-gateway's own listener; the host's `/p/<profile>/` ingress no longer serves
-it. That listener resolves its port from the agent's own `.env` or
-`config.yaml`, so when both it and the host gateway enable the API server or
-webhook ingress, give the agent its own `API_SERVER_PORT` / `WEBHOOK_PORT`;
-two gateways left on the defaults both try to bind them. The cron destination picker still lists standalone agents as
-`bot-chat:<name>` targets, but the host cannot deliver to those targets.
+独立智能体的平台适配器、cron、webhook 入口和看板通知仅在其自身的 Gateway 运行期间工作，
+不再由主机多路复用器或 `hermes serve` 托管。请将 webhook 客户端指向该独立 Gateway 自身的监听端口；
+主机上的 `/p/<profile>/` 入口将不再为其提供服务。该监听器会从智能体自身的 `.env` 或
+`config.yaml` 中解析端口，因此当它与主机 Gateway 同时启用了 API 服务器或 webhook 入口时，
+请为该智能体单独配置 `API_SERVER_PORT` / `WEBHOOK_PORT`；如果两个 Gateway 都保留默认端口，
+它们会同时尝试绑定同一端口而冲突。cron 目标选择器中仍会将独立智能体列为
+`bot-chat:<name>` 目标，但主机 Gateway 无法向这些目标投递消息。
 
-`hermes -p coder gateway status` prints `standalone by config
-(gateway.standalone: true)` before the agent's own gateway state, and
-`hermes gateway status` (default) lists it as `standalone by config: coder`
-after the served set. `hermes gateway migrate --multiplex` leaves the agent
-alone and prints it as `Standalone by config (gateway.standalone: true), left
-alone`. The WhatsApp bridge and relay run in the agent's own gateway, as in
-any standalone gateway.
+`hermes -p coder gateway status` 会在显示该智能体自身的 Gateway 状态之前输出
+`standalone by config (gateway.standalone: true)`，而 `hermes gateway status`（默认）
+会在已服务集合之后将其列为 `standalone by config: coder`。`hermes gateway migrate --multiplex`
+会保留该智能体不做迁移，并输出 `Standalone by config (gateway.standalone: true), left alone`。
+WhatsApp 网桥和中继会像在普通独立 Gateway 中一样，运行在该智能体自身的 Gateway 进程内。
 
-`--force` is not the path for this shim; it remains the escape for the two
-boundary cases the refusal names (a fleet split across UNIX users, a
-`HERMES_HOME` outside `profiles/`): it installs a real per-agent service, and
-that service (its `ExecStart` carries no `--force`) keeps starting normally
-afterwards.
+`--force` 并非用于触发这一兼容垫片的途径；它依然只用作拒绝提示中提到的两种边界情况的应急方案
+（跨多个 UNIX 用户拆分的集群，或位于 `profiles/` 之外的 `HERMES_HOME`）：
+它会安装一个真正的按智能体独立的服务，并且该服务（其 `ExecStart` 中不带 `--force`）
+之后可以持续正常启动。
+### 开启多路复用后有哪些变化
 
-### What changes when multiplexing is on
+开启多路复用会改变部分行为。这些变化均不适用于通过 `gateway.standalone: true` 选择退出多路复用的智能体，也不适用于在受阻主机上通过 `--force` 单独运行 Gateway 的智能体。
 
-Multiplexing changes how a few things behave. None of these apply to an agent
-that opts out with `gateway.standalone: true` or runs a separate `--force`
-gateway on a blocked host.
+#### 1. 次级智能体不得启动独立的 Gateway [#1-secondary-profiles-must-not-start-their-own-gateway]
 
-#### 1. Secondary agents must not start their own gateway [#1-secondary-profiles-must-not-start-their-own-gateway]
+当多路复用器正在运行时，命名智能体的 `gateway run` 会直接附着到该多路复用器上；而 `gateway install` 则会拒绝创建新进程（退出码 78）。CLI 会在调用服务管理器之前就拒绝该操作，从而避免产生永久失败的 systemd 单元或 launchd 无限重启循环。请使用上文提到的按智能体执行的 `stop`、`start` 和 `restart` 命令来管理宿主机内的卫星智能体。对默认智能体执行 `hermes gateway stop` 仍会将所有由其托管的智能体一并下线。
+仪表盘和桌面应用遵循与 CLI 相同的规则：对于受托管的智能体，“Stop”操作会将其挂起，“Start”操作会将其恢复（见上文）；对未挂起的命名智能体执行“Start”会返回 `409` 并附带相同的说明（在 System 页面中显示为内联提示）。“Restart”会重启多路复用器（即实际为该智能体提供服务的进程），而不是执行注定失败的 `-p coder gateway restart`。由于该重启会重新连接设备上的所有机器人，这两个应用都会先弹窗询问 _“Restart the shared gateway? All bots on this device reconnect: default, coder, research”_（列表内容来自当前运行 Gateway 的 `served_profiles`），并在完成后提示 _“Shared gateway restarted (3 bots)”_。独立运行的智能体则保持普通的重启行为。`/api/status?profile=coder` 会通过 `gateway_shared_with` 字段返回同一份列表（独立 Gateway 该字段为 null）。
+“受托管（Served）”状态是从正在运行的 Gateway 自身记录（默认主目录下的 `gateway_state.json` 中的 `served_profiles`）中读取的，因此即使仅通过默认智能体环境变量中的 `GATEWAY_MULTIPLEX_PROFILES` 启用了多路复用器，或者在 Gateway 启动后才新增了智能体，该状态依然保持准确。
 
-With a multiplexer running, a named agent's `gateway run` attaches to it;
-`gateway install` refuses to create another process (exit code 78). The CLI
-refuses before touching a service manager, preventing a permanently failed
-systemd unit or a launchd respawn loop. Use the per-agent `stop`, `start`, and
-`restart` commands above to manage a satellite inside the host. `hermes gateway
-stop` on the default agent still takes every served agent offline.
-The dashboard and Desktop app follow the CLI: for a served agent the "Stop" action
-parks it and "Start" unparks it (see above); "Start" on an unparked named agent
-answers `409` with the same explanation (rendered as an inline notice on the System
-page). "Restart" restarts the multiplexer (the process that actually serves the
-agent) instead of spawning a `-p coder gateway restart` that
-could only fail. Because that restart reconnects every bot on the device, both apps
-first ask _"Restart the shared gateway? All bots on this device reconnect: default,
-coder, research"_ (the list is the running gateway's `served_profiles`) and report
-_"Shared gateway restarted (3 bots)"_ when it completes. A standalone agent keeps
-the plain restart. `/api/status?profile=coder` carries the same list as
-`gateway_shared_with` (null for a standalone gateway).
-"Served" is read from the running gateway's own record (`served_profiles` in the
-default home's `gateway_state.json`), so it stays correct when the multiplexer was
-enabled only through `GATEWAY_MULTIPLEX_PROFILES` in the default agent's
-environment, or when agents were added after the gateway started.
+初始化配置流程也遵循同样规则：`hermes -p coder setup gateway`、`hermes -p coder setup`、`hermes -p coder gateway setup` 和 `hermes -p coder import` 会配置该智能体的机器人，但会为受托管的智能体跳过“安装 Gateway 后台服务”这一步，并输出 _"Agent 'coder' is already served by the default multiplexer"_，而不是注册一个注定无法存活的孤立 unit 或 plist。只需添加机器人 Token，正在运行的多路复用器便会自动接管。
 
-The setup flows follow the same rule: `hermes -p coder setup gateway`, `hermes -p coder setup`,
-`hermes -p coder gateway setup` and `hermes -p coder import` configure the agent's bots but
-skip the "install the gateway background service" step for a served agent, printing
-_"Agent 'coder' is already served by the default multiplexer"_ instead of registering a
-stray unit or plist that could only sit dead. Add the bot token and the running multiplexer
-picks it up.
+多路复用器是唯一的入站进程；如果再启动第二个智能体 Gateway，会导致该智能体的平台被重复绑定。如果某个智能体确实需要独立进程，请通过 `gateway.standalone: true` 退出多路复用（参见[不再新建按智能体划分的 Gateway](#no-new-per-profile-gateways)）；仅当存在隔离边界阻碍合并时，才传入 `--force`（`run`、`start`、`install` 和 `restart` 均支持该参数）。因此，本页前文提到的跨智能体生命周期封装脚本在多路复用模式下**不会**被使用——请直接管理宿主或各个命名智能体。
 
-The multiplexer is the single inbound process; a second agent gateway would
-double-bind that agent's platforms. An agent that deliberately wants a
-separate process opts out with `gateway.standalone: true` (see
-[No new per-agent gateways](#no-new-per-profile-gateways)); pass `--force`
-(accepted by `run`, `start`, `install` and `restart`) only where a boundary
-blocks the fold. The cross-agent
-lifecycle wrapper script earlier on this page is therefore **not** used in
-multiplex mode — manage the host or its named agents directly.
+#### 2. HTTP 入站平台通过 `/p/<profile>/` URL 前缀访问
 
-#### 2. HTTP-inbound platforms are reached via a `/p/<profile>/` URL prefix
-
-HTTP-inbound traffic for a secondary agent arrives on the default agent's
-**one** listener under an agent prefix, **not** a second port:
+次级智能体的 HTTP 入站流量会通过默认智能体的**唯一**监听器按智能体前缀到达，而**不是**占用第二个端口：
 
 ```
 # default profile
@@ -481,116 +299,46 @@ POST http://host:8644/webhooks/<route>
 POST http://host:8644/p/coder/webhooks/<route>
 ```
 
-An unknown or unconfigured agent in the prefix returns `404`. On the
-`api_server` listener the body is
-`{"error": "Unknown or unconfigured profile", "code": "profile_unknown"}`;
-clients should key on `code` (gateways before it send the `error` sentence
-alone). The shared
-listener is the default agent's `api_server` port (or its `webhook` port when
-no API server is enabled); it serves three kinds of agent-prefixed paths:
+若前缀中的智能体未知或未配置，将返回 `404`。在 `api_server` 监听器上，响应体为 `{"error": "Unknown or unconfigured profile", "code": "profile_unknown"}`；客户端应以 `code` 字段作为判断依据（较旧版本的 Gateway 仅返回 `error` 文本）。该共享监听器即默认智能体的 `api_server` 端口（若未启用 API 服务器，则为 `webhook` 端口）；它提供三类带智能体前缀的路径：
 
-- **`api_server` and `webhook` are mirrored**, never duplicated. `/p/coder/v1/...`
-  and `/p/coder/webhooks/<route>` are answered by the default agent's own
-  adapter under coder's scope. A secondary must therefore **not** enable
-  `api_server` or `webhook` itself (the dashboard refuses with `409`; an
-  `API_SERVER_KEY` or `WEBHOOK_ENABLED` in the secondary's `.env` wires the
-  credential without starting a listener).
-- **Every other inbound-port platform runs in shared-listener mode.** A
-  secondary that configures Twilio SMS, LINE, Teams, BlueBubbles, Microsoft
-  Graph, WhatsApp Cloud, WeCom callback or Feishu webhook mode gets its **own**
-  adapter instance built without a port; the default listener forwards
-  `/p/<profile>/<the adapter's usual path>` to it. See
-  [Inbound-port platforms under the multiplexer](#inbound-port-platforms-under-the-multiplexer).
-- **WhatsApp (bridge) runs per paired agent.** Pair each secondary with
-  `hermes -p work whatsapp`. Each agent uses its own session and bridge port;
-  an unpaired agent is skipped with `whatsapp_unpaired` and a pairing remedy.
-  See [WhatsApp multi-agent setup](messaging/whatsapp.md#multiple-profiles).
-- **Relay remains shared ingress owned by the default agent.** Enable and
-  configure Relay on the default agent, then route inbound to agents via
-  `profile_routes`. A secondary-only Relay configuration is reported as not served.
-  An agent that opted out with `gateway.standalone: true` runs its own relay
-  in its own gateway, as any standalone gateway does.
+- **`api_server` 与 `webhook` 采用镜像转发**，而非重复创建实例。`/p/coder/v1/...` 和 `/p/coder/webhooks/<route>` 均由默认智能体自身的适配器在 coder 的作用域下处理。因此，次级智能体**不应**自行启用 `api_server` 或 `webhook`（仪表盘会返回 `409` 予以拒绝；在次级智能体的 `.env` 中配置 `API_SERVER_KEY` 或 `WEBHOOK_ENABLED` 只会接入凭据，不会启动新的监听器）。
+- **其余所有入站端口平台均以共享监听器模式运行。** 当次级智能体配置 Twilio SMS、LINE、Teams、BlueBubbles、Microsoft Graph、WhatsApp Cloud、企业微信回调或飞书 Webhook 模式时，系统会为其构建**独立**的适配器实例但不绑定端口；默认监听器会将 `/p/<profile>/<the adapter's usual path>` 转发给该实例。参见[多路复用器下的入站端口平台](#inbound-port-platforms-under-the-multiplexer)。
+- **WhatsApp（bridge）按已配对的智能体分别运行。** 请使用 `hermes -p work whatsapp` 为每个次级智能体单独配对。每个智能体使用各自的会话和 bridge 端口；未配对的智能体会被跳过，并返回 `whatsapp_unpaired` 及相应的配对修复指引。参见[WhatsApp 多智能体配置](messaging/whatsapp.md#multiple-profiles)。
+- **Relay 仍作为默认智能体拥有的共享入口。** 请在默认智能体上启用并配置 Relay，然后通过 `profile_routes` 将入站消息路由到各个智能体。仅在次级智能体中配置的 Relay 会被报告为未托管（not served）。通过 `gateway.standalone: true` 选择退出多路复用的智能体，则会像普通独立 Gateway 一样在自己的 Gateway 中运行独立 Relay。
 
-Authentication follows the agent named in the URL. Unprefixed endpoints keep
-using the default listener's existing credentials.
+身份验证遵循 URL 中指定的智能体。不带前缀的端点将继续使用默认监听器现有的凭据。
 
-- `/p/coder/...` API-server requests must use `API_SERVER_KEY` from
-  `~/.hermes/profiles/coder/.env`; the default listener key is rejected. Under
-  the multiplexer that key only authenticates the prefix — it does not turn on a
-  second `api_server` listener in the secondary agent, so you do not need to
-  pin `platforms.api_server.enabled: false` in the secondary's `config.yaml`.
-- A webhook route that targets `coder` must declare `profile: coder` beside
-  its existing route-specific `secret` in the default agent's
-  `config.yaml`. That secret is then accepted only at
-  `/p/coder/webhooks/<route>` and is rejected on every other agent prefix.
-- Webhook routes without `profile` remain default-agent routes and are not
-  reachable through a named agent prefix. Dynamic subscriptions bind the same
-  way: `hermes webhook subscribe <name> --route-profile coder` writes
-  `profile: coder` into the default gateway's `webhook_subscriptions.json` and
-  prints the `/p/coder/webhooks/<name>` URL (`hermes webhook ls` shows the
-  binding). Use `--route-profile`, not the global `-p coder`: `-p` would write
-  the subscription into coder's own subscriptions file, which the default
-  gateway's webhook adapter never reads.
-- Delivery follows the same binding. A `profile: coder` route's reply (or
-  `deliver_only` message) goes out through **coder's** adapter for the
-  `deliver` platform, falls back to **coder's** home channel when
-  `deliver_extra.chat_id` is unset, and a `github_comment` delivery runs `gh`
-  with `GH_TOKEN` / `GITHUB_TOKEN` from `profiles/coder/.env`. If coder has no
-  adapter for that platform the delivery fails (502) rather than posting as
-  another agent's bot; a default route likewise never borrows a platform that
-  is enabled only on a secondary agent. A shared-bot satellite (no bot of
-  its own, reached through `profile_routes`) delivers through the shared bot
-  only to a chat a route maps to it, the same rule as its cron jobs and its
-  `send_message` sends; any other target, including an unrouted
-  home channel, fails (502). On every platform except Telegram, Slack, Matrix
-  and Mattermost (whose thread ids are scoped to a chat), a `thread_id` target
-  needs a route that names that `thread_id`; a chat-only route does not cover
-  it.
-- `/p/coder/api/platforms/<platform>/events` callbacks are verified and
-  dispatched by coder's adapter; when coder has none the callback is a 503.
+- `/p/coder/...` 的 API 服务器请求必须使用 `~/.hermes/profiles/coder/.env` 中的 `API_SERVER_KEY`；默认监听器的密钥会被拒绝。在多路复用器下，该密钥仅用于校验前缀权限——不会在次级智能体中开启第二个 `api_server` 监听器，因此你无需在次级智能体的 `config.yaml` 中显式固定 `platforms.api_server.enabled: false`。
+- 指向 `coder` 的 Webhook 路由必须在默认智能体 `config.yaml` 中现有的路由专属 `secret` 旁声明 `profile: coder`。随后，该密钥仅在 `/p/coder/webhooks/<route>` 上有效，在其他任何智能体前缀下都会被拒绝。
+- 未设置 `profile` 的 Webhook 路由仍归默认智能体所有，无法通过命名智能体前缀访问。动态订阅也采用相同的绑定方式：`hermes webhook subscribe <name> --route-profile coder` 会将 `profile: coder` 写入默认 Gateway 的 `webhook_subscriptions.json` 并打印 `/p/coder/webhooks/<name>` URL（可通过 `hermes webhook ls` 查看绑定关系）。请使用 `--route-profile`，而不要使用全局参数 `-p coder`：`-p` 会将订阅写入 coder 自己的订阅文件中，而默认 Gateway 的 Webhook 适配器并不会读取该文件。
+- 消息投递也遵循同样的绑定规则。带有 `profile: coder` 的路由回复（或 `deliver_only` 消息）会通过 **coder** 对应 `deliver` 平台的适配器发出；当未设置 `deliver_extra.chat_id` 时会回退到 **coder** 的主频道；而 `github_comment` 投递则会使用 `profiles/coder/.env` 中的 `GH_TOKEN` / `GITHUB_TOKEN` 来运行 `gh`。如果 coder 没有配置该平台的适配器，投递将失败（502），而不会借用其他智能体的机器人发送；同理，默认路由也绝不会借用仅在次级智能体上启用的平台。对于共享机器人的卫星智能体（自身没有独立机器人，仅通过 `profile_routes` 接入），它只能通过共享机器人向路由映射到自己的会话投递消息，这与其定时任务（cron job）和 `send_message` 发送遵循相同的规则；向任何其他目标（包括未配置路由的主频道）投递都会失败（502）。除 Telegram、Slack、Matrix 和 Mattermost（它们的线程 ID 作用域限定在会话内）之外，在所有其他平台上，若目标包含 `thread_id`，则需要存在明确指定该 `thread_id` 的路由；仅匹配会话的路由无法覆盖该目标。
+- `/p/coder/api/platforms/<platform>/events` 回调由 coder 的适配器负责验证并分发；当 coder 未配置对应适配器时，回调将返回 503。
 
-Named API requests fail closed when the target agent has no
-`API_SERVER_KEY`. Security configuration errors remain fatal: for example, an
-`open` own-policy platform without `GATEWAY_ALLOW_ALL_USERS` or its
-platform-specific allow-all opt-in still aborts gateway startup rather than
-silently dropping the unsafe agent.
+当目标智能体未配置 `API_SERVER_KEY` 时，命名 API 请求会执行故障关闭（默认拒绝）。安全配置错误依然属于致命错误：例如，某个采用 `open` 独立策略的平台如果未设置 `GATEWAY_ALLOW_ALL_USERS` 或该平台专属的允许全部用户开关，仍会直接中止 Gateway 启动，而不会静默忽略这个不安全的智能体。
 
-#### Inbound-port platforms under the multiplexer
+#### 多路复用器下的入站端口平台
 
-A standalone `hermes -p coder gateway run` binds coder's Twilio, LINE, Teams,
-… webhook servers on their own ports. Under the multiplexer those adapters are
-still coder's — same credentials from `profiles/coder/.env`, same
-`config.yaml`, replies sent through coder's channel — but they bind **no port**.
-The default agent's shared listener forwards `/p/coder/<path>` to them, where
-`<path>` is exactly the path the adapter would serve standalone. The request is
-verified by **coder's** adapter with **coder's** secret (Twilio auth token, LINE
-channel secret, Teams app credentials, BlueBubbles password, …) and runs under
-coder's runtime scope; the default agent's own `/path` is untouched, and a
-agent that has no adapter for a path gets `404`, never another agent's bot.
+独立运行的 `hermes -p coder gateway run` 会将 coder 的 Twilio、LINE、Teams 等 Webhook 服务器绑定到各自独立的端口上。而在多路复用器下，这些适配器仍然归 coder 所有——使用 `profiles/coder/.env` 中的相同凭据和相同的 `config.yaml`，回复也通过 coder 的频道发出——但它们**不再绑定任何端口**。默认智能体的共享监听器会将 `/p/coder/<path>` 转发给它们，其中 `<path>` 与适配器独立运行时所服务的路径完全一致。请求会由 **coder** 的适配器使用 **coder** 的密钥（Twilio 认证令牌、LINE 频道密钥、Teams 应用凭据、BlueBubbles 密码等）进行验证，并在 coder 的运行时作用域下执行；默认智能体自身的 `/path` 不受影响，而对于没有配置对应路径适配器的智能体，请求会返回 `404`，绝不会路由到其他智能体的机器人。
 
-| Platform                            | Secondary agent's callback URL on the shared listener                                      | Verified with the named agent's                                    |
-| ----------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| Twilio SMS (`sms`)                  | `https://<host>/p/<profile>/webhooks/twilio`                                               | `TWILIO_AUTH_TOKEN` signature (`SMS_WEBHOOK_URL` must be this URL) |
-| LINE (`line`)                       | `https://<host>/p/<profile>/line/webhook` (media: `/p/<profile>/line/media/...`)           | `LINE_CHANNEL_SECRET`                                              |
-| Microsoft Teams (`teams`)           | `https://<host>/p/<profile>/api/messages`                                                  | Bot Framework token for `TEAMS_CLIENT_ID`                          |
-| BlueBubbles (`bluebubbles`)         | `http://<host>/p/<profile>/bluebubbles-webhook` (registered with the server automatically) | `BLUEBUBBLES_PASSWORD`                                             |
-| Microsoft Graph (`msgraph_webhook`) | `https://<host>/p/<profile>/msgraph/webhook`                                               | `extra.client_state`                                               |
-| WhatsApp Cloud (`whatsapp_cloud`)   | `https://<host>/p/<profile>/whatsapp/webhook`                                              | `WHATSAPP_CLOUD_APP_SECRET` / verify token                         |
-| WeCom callback (`wecom_callback`)   | `https://<host>/p/<profile>/wecom/callback`                                                | the app's callback token / AES key                                 |
-| Feishu webhook mode (`feishu`)      | `https://<host>/p/<profile>/feishu/webhook`                                                | `FEISHU_VERIFICATION_TOKEN` / `FEISHU_ENCRYPT_KEY`                 |
+| 平台 | 次级智能体在共享监听器上的回调 URL | 使用命名智能体的以下凭据验证 |
+| ---- | ---------------------------------- | ---------------------------- |
+| Twilio SMS (`sms`) | `https://<host>/p/<profile>/webhooks/twilio` | `TWILIO_AUTH_TOKEN` 签名（`SMS_WEBHOOK_URL` 必须为此 URL） |
+| LINE (`line`) | `https://<host>/p/<profile>/line/webhook`（媒体文件：`/p/<profile>/line/media/...`） | `LINE_CHANNEL_SECRET` |
+| Microsoft Teams (`teams`) | `https://<host>/p/<profile>/api/messages` | `TEAMS_CLIENT_ID` 对应的 Bot Framework Token |
+| BlueBubbles (`bluebubbles`) | `http://<host>/p/<profile>/bluebubbles-webhook`（自动向服务器注册） | `BLUEBUBBLES_PASSWORD` |
+| Microsoft Graph (`msgraph_webhook`) | `https://<host>/p/<profile>/msgraph/webhook` | `extra.client_state` |
+| WhatsApp Cloud (`whatsapp_cloud`) | `https://<host>/p/<profile>/whatsapp/webhook` | `WHATSAPP_CLOUD_APP_SECRET` / 验证令牌 |
+| 企业微信回调 (`wecom_callback`) | `https://<host>/p/<profile>/wecom/callback` | 应用的回调 Token / AES 密钥 |
+| 飞书 Webhook 模式 (`feishu`) | `https://<host>/p/<profile>/feishu/webhook` | `FEISHU_VERIFICATION_TOKEN` / `FEISHU_ENCRYPT_KEY` |
 
-`<host>` is the public hostname (tunnel, reverse proxy) in front of the default
-agent's listener; a custom `webhook_path` in the agent's config moves the
-path after `/p/<profile>` accordingly. The gateway logs the exact URL at
-startup:
+`<host>` 是位于默认智能体监听器前端的公网主机名（如内网穿透隧道或反向代理）；若智能体配置中设置了自定义的 `webhook_path`，`/p/<profile>` 之后的路径也会随之相应调整。Gateway 会在启动时记录准确的 URL：
 
 ```
 [sms] profile 'coder' is served on the default profile's shared listener:
 http://127.0.0.1:8642/p/coder/webhooks/twilio (point the vendor's callback URL at this path ...)
 ```
 
-and every status surface repeats it, so you know what to paste into the vendor
-console:
+所有状态界面都会重复显示该 URL，以便你知道该向平台控制台粘贴哪一个地址：
 
 ```
 $ hermes -p coder gateway status
@@ -602,242 +350,86 @@ Inbound callback URLs on the shared listener:
   sms: http://127.0.0.1:8642/p/coder/webhooks/twilio
 ```
 
-`hermes gateway status` and `hermes status` on the default agent list the same
-URLs per served agent, and the dashboard's Channels page and the Desktop
-Messaging page show them as each platform's `ingress_url` when viewing that
-agent. The default's own `api_server` and `webhook` are reported the same way
-for a served agent — as **connected** with `ingress_url`
-`http://127.0.0.1:8642/p/coder/v1` (respectively `.../p/coder/webhooks/<route>`) —
-since the agent has no adapter of its own for them; it is the default's listener
-answering under the `/p/coder/` prefix. A per-agent
-`SMS_WEBHOOK_PORT`, `LINE_PORT`, `TEAMS_PORT`, … in a secondary's `.env` is
-ignored under the multiplexer (nothing binds); it applies again the moment that
-agent runs its own standalone gateway.
+在默认智能体上执行 `hermes gateway status` 和 `hermes status` 也会按受托管智能体列出相同的 URL；而在查看对应智能体时，仪表盘的 Channels 页面和桌面端的 Messaging 页面也会将它们显示为各平台的 `ingress_url`。默认智能体自身的 `api_server` 和 `webhook` 对受托管智能体也以同样方式报告——状态显示为 **connected**，对应的 `ingress_url` 分别为 `http://127.0.0.1:8642/p/coder/v1` 和 `.../p/coder/webhooks/<route>`——因为该智能体自身并没有为它们创建适配器，而是由默认监听器在 `/p/coder/` 前缀下直接响应。在多路复用器下，次级智能体 `.env` 中按智能体配置的 `SMS_WEBHOOK_PORT`、`LINE_PORT`、`TEAMS_PORT` 等端口变量会被忽略（不会绑定端口）；一旦该智能体切换为独立运行的 Gateway，这些端口配置就会重新生效。
 
-#### 3. Per-credential platforms still need their own token per agent [#3-per-credential-platforms-still-need-their-own-token-per-profile]
+#### 3. 按凭据区分的平台仍需为每个智能体配置独立 Token [#3-per-credential-platforms-still-need-their-own-token-per-profile]
 
-Polling/connection platforms (Telegram, Discord, Slack, Matrix, Signal, …) work
-fine multiplexed, but each agent that enables one must supply its **own** bot
-token — the same token cannot be polled by two agents at once. If two agents
-configure the same `(platform, token)`, the gateway logs an error naming both
-agents and parks the **duplicate** adapter (it shows as `fatal /
-duplicate_credential` in runtime status) while the first claimant and every
-other agent keep running — the gateway itself does not exit. The default
-agent's adapters connect first and claim their credentials, so the parked
-adapter is always the secondary's (see
-[Token-conflict safety](#token-conflict-safety) — the rule is unchanged, it's
-just enforced inside the one process now).
+轮询/长连接类平台（Telegram、Discord、Slack、Matrix、Signal 等）可以正常进行多路复用，但每个启用该类平台的智能体都必须提供**自己独立**的机器人 Token——同一个 Token 不能同时被两个智能体轮询。如果两个智能体配置了相同的 `(platform, token)`，Gateway 会记录一条同时列出这两个智能体名称的错误日志，并挂起**重复**的适配器（在运行时状态中显示为 `fatal / duplicate_credential`），同时最先占用凭据的适配器以及其他所有智能体仍会继续运行——Gateway 本身不会退出。由于默认智能体的适配器会优先连接并声明占用其凭据，因此被挂起的总是次级智能体的适配器（参见[Token 冲突防护](#token-conflict-safety)——规则并未改变，只是现在改为在同一个进程内部强制执行）。
 
-#### 4. Session keys are namespaced by agent [#4-session-keys-are-namespaced-by-profile]
+#### 4. 会话键（Session key）按智能体划分命名空间 [#4-session-keys-are-namespaced-by-profile]
+每个 Agent 的会话都存储在 `agent:<profile>:…` 命名空间下，因此同一平台或聊天中的两个 Agent 在共享的会话存储中绝不会发生冲突。**default** Agent 会一字不差地保留原有的 `agent:main:…` 命名空间，因此现有的 default Agent 会话不受影响——无需迁移，也不会产生孤立的历史记录。所有需要读取会话键的 Gateway 路径——包括重启后的委派完成回调、关闭通知、按用户线程对同级 Agent 运行执行的 `/stop`、`/undo` 以及 QQ 审批按钮——也同样支持 `agent:<profile>:…` 格式，因此次级 Agent 能够获得与默认 Agent 一致的行为。唯一可能与默认 Agent 命名空间冲突的名称（即字面上名为 `main` 的 Agent）会使用 `agent:main~:…` 作为键前缀，从而保留各自的会话及各自的 `profiles/main/state.db`。
 
-Each agent's sessions live under an `agent:<profile>:…` namespace so two
-agents on the same platform/chat never collide in the shared session store.
-The **default** agent keeps the historical `agent:main:…` namespace
-byte-for-byte, so existing default-agent sessions are unaffected — no
-migration, no orphaned history. Every gateway path that reads a key back —
-delegation completions after a restart, shutdown notices, a per-user-thread
-`/stop` of a sibling's run, `/undo`, QQ approval buttons — accepts the
-`agent:<profile>:…` shape too, so secondary agents get the same behaviour
-as the default one. The one agent name that would collide with the default's
-namespace, an agent literally called `main`, is keyed `agent:main~:…` so it
-keeps its own sessions and its own `profiles/main/state.db`.
+每个 Agent 的数据行都会写入**各自独立的** `state.db`：具名 Agent 写入 `profiles/<name>/state.db`，default Agent 写入启动主目录——即使写入操作发生在另一个 Agent 的路由轮次或后台 tick 中也是如此。Desktop/TUI 后端自身的存储同样固定在其启动时所在的主目录下，而 Bot Chat 的旁路 Agent（`prompt.background`）则会持久化在各自父对话的同一位置。
 
-Each agent's rows land in **its own** `state.db`: a named agent's under
-`profiles/<name>/state.db`, the default agent's under the launch home — even
-when the write happens inside another agent's routed turn or background tick.
-The Desktop/TUI backend's own store is likewise pinned to the home it launched
-under, and a Bot Chat's side agents (`prompt.background`) persist next to their
-parent conversation.
+#### 5. 单一 PID/锁文件与统一状态视图
 
-#### 5. One PID/lock and one status surface
+整个多路复用器仅有一个进程级 PID 和锁文件（位于默认主目录下）。在 default Agent 上运行 `hermes status --full` 会报告多路复用器状态并列出其所服务的 Agent（`Serves: coder, research`）。`hermes -p coder status` 和 `hermes -p coder gateway status` 会报告 `"running via the default-agent multiplexer"`，而不是 `"stopped"`。仪表盘的 `/api/status?profile=coder` 与 Channels 页面会将该多路复用器显示为 `coder` 当前运行的 Gateway，并以 `coder` 自身的适配器作为其平台列表。唯一的 `gateway_state.json` 位于默认主目录下：次级适配器会以 `<profile>:<platform>` 条目的形式出现在 `served_profiles` 旁；系统不会为每个 Agent 单独写入 Gateway 状态文件。
 
-There is a single process-level PID and lock (the multiplexer, under the default home). `hermes status --full` on the default agent reports the multiplexer and lists the agents it serves (`Serves: coder, research`). `hermes -p coder status` and `hermes -p coder gateway status` report "running via the default-agent multiplexer" instead of "stopped". The dashboard's `/api/status?profile=coder` / Channels page report the multiplexer as coder's running gateway, with coder's own adapters as its platforms. The single `gateway_state.json` lives under the default home: secondary adapters appear there as `<profile>:<platform>` entries beside `served_profiles`; no per-agent gateway status file is written.
+`hermes -p coder cron status` 会指明单个宿主 Gateway 及其所服务的 Agent——`Scheduler host: the host gateway (PID 4211) serving profiles default, coder`——然后检查 `coder` 自身的定时器心跳以及上次成功 tick 的状态。如果心跳缺失或已过期，系统会给出警告，而不会无条件判定为运行正常。当被服务的 Agent 没有最新心跳时，`cron list` 和 `cron create` 也会发出警告。`cron status` 还会补充这些轻量级检查不会读取的 tick 失败详情。
 
-`hermes -p coder cron status` names the single host gateway and the agents it serves — `Scheduler host: the host gateway (PID 4211) serving profiles default, coder` — then checks coder's own ticker heartbeat and last successful tick. A missing or stale heartbeat produces a warning rather than an unconditional running verdict. `cron list` and `cron create` also warn when a served agent has no fresh heartbeat. `cron status` adds tick-failure details that those lightweight checks do not read.
+当没有 Gateway 承担宿主角色时，`cron status` 会提示你启动**唯一**的宿主 Gateway（`hermes --profile default gateway install` / `gateway run`），并确保它正在服务该 Agent。按 Agent 安装独立服务的说明仅会显示在 `LEGACY (pre-multiplex topology, not recommended)` 下：这样做会在宿主机上启动第二个 Gateway 进程。`hermes doctor` 也遵循同样的规则——在 s6 下，它会报告 `Host gateway: the host gateway (PID 4211) serving profiles default, coder` 而不是按 Agent 统计的槽位数量，将任何仍在受管运行中的独立 Agent 槽位标记为 LEGACY，并且即使你是在某个被服务的 Agent 下运行 doctor，它也会检查宿主 systemd 单元的 linger 设置。`state.db` 占用进程信息行同样会标明共享宿主进程的名称，因此 `"3 process(es) holding the DB open"` 提示会清楚说明停止它将影响哪一个 Gateway 以及哪些 Agent。
 
-When no gateway owns the host role, `cron status` tells you to start the **one** host gateway (`hermes --profile default gateway install` / `gateway run`) and to make sure it serves this agent. Installing a per-agent service is shown only under `LEGACY (pre-multiplex topology, not recommended)`: it would start a second gateway process on the host. `hermes doctor` follows the same rule — under s6 it reports `Host gateway: the host gateway (PID 4211) serving profiles default, coder` instead of a per-agent slot count, flags any still-supervised per-agent slot as LEGACY, and checks the host systemd unit's linger even when you run doctor from a served agent. The `state.db` holder lines name the shared host process too, so "3 process(es) holding the DB open" says which gateway and which agents stopping it would affect.
+#### 保持**不变**的部分
 
-#### What does **not** change
+每个 Agent 的 `.env` 凭据隔离依然保留，甚至更加严格：Agent 的密钥始终从其自身作用域解析，绝不会合并到共享环境中。诸如 MCP 服务器和 Kanban 工作进程等子进程只能看到所属 Agent 自身的密钥——包括由外部密钥源（如 1Password、Bitwarden 等）注入的凭据：为 Agent B 启动的 stdio MCP 服务器只会收到 B 在该密钥名下对应的值，如果 B 没有该密钥则收不到任何值，绝不会拿到 default Agent 的值。MCP 服务器按 **Agent 维度**连接：两个均将某个服务器命名为 `github` 并使用各自令牌的 Agent 会建立两条连接，各自只能看到自己的工具；仅当多个 Agent 的 `mcp_servers` 配置完全一致（路由**且**凭据均相同，包括 mTLS 的 `client_cert`/`client_key`）时才会共享同一条连接，且所有者的 `/reload mcp` 会为共享连接的 Agent 重新注册工具，无需它们各自重载。`auth: oauth` 服务器绝不跨 Agent 共享：每个 Agent 都在各自的 `mcp-tokens/` 下保存自己的令牌并打开独立的连接。启动时会依次连接各个 Agent，且在单个 Agent 内部最多同时连接 `mcp.discovery_concurrency` 个服务器（默认为 4，`0` 表示不限制），这样包含大量 stdio 服务器的 Agent 集群就不会在同一瞬间拉起所有辅助进程。信任策略也保持按 Agent 隔离：即使一个 `trust: untrusted` 的 Agent 共享了 `trust: full` Agent 的连接，在每次可能产生写入的调用前仍会向其发起确认；`supports_parallel_tool_calls` 也仅对设置该项的 Agent 生效。终端设置（`terminal.backend`、`terminal.cwd`、`terminal.docker_volumes`、`terminal.docker_shared_container_key`、SSH 目标等）同样在每个路由轮次按 Agent 解析：未配置某项终端键的 Agent 会使用文档记录的默认值，绝不会继承启动 Agent 的配置；如果某个 Agent 的 `config.yaml` 或 `.env` 无法解析，系统会拒绝执行终端操作，而不会让它在其他 Agent 的沙箱策略下运行。媒体传输凭据防护（即 `MEDIA:` 附件背后的拒绝列表——包括 `.env`、`auth.json`、`config.yaml`、`state.db`、会话记录以及 OAuth 令牌存储）覆盖 `profiles/` 下的所有 Agent，因此任何 Agent 的轮次都无法将其他 Agent 的密钥或聊天记录作为附件随回复发送。权限认证同样按 Agent 隔离：`GATEWAY_ALLOW_ALL_USERS`、`GATEWAY_ALLOWED_USERS` 以及所有平台允许列表或全员放行开关都从所属 Agent 的 `.env` 中读取——default Agent 开启开放访问绝不会放开次级 Agent 的机器人，而仅在自身 `.env` 中开启的次级 Agent 也会按其配置生效。写入 Agent `config.yaml` 的单机器人行为配置（`require_mention`、`mention_patterns`、`allow_bots`、`reactions`、`auto_thread`、`free_response_auto_thread`、`dm_policy`、`ignored_channels`、Matrix `session_scope` 等）也是如此：次级 Agent 的 YAML 绝不会进入共享进程环境，因此不会成为 default Agent 的策略，default Agent 的 YAML 也绝不会控制次级机器人。`terminal.env_passthrough` 允许列表、自动指定的默认主频道，以及保护各 Agent 自身 `config.yaml` 的写入防护，同样按 Agent 解析。Kanban、Agent 作用域的 skills/memory/SOUL 以及模型路由，在单进程多路复用下的按 Agent 行为与各自运行独立 Gateway 时完全一致。
 
-Per-agent `.env` credential isolation is preserved and, if anything,
-stricter: an agent's keys are resolved from its own scope and are never unioned
-into a shared environment. Subprocesses like MCP servers and Kanban workers only
-ever see their own agent's secrets — including credentials injected by an
-external secret source (1Password, Bitwarden, …): a stdio MCP server started for
-agent B receives B's value for such a name, or nothing if B has none, never the
-default agent's. MCP servers are connected **per agent**: two agents that
-both name a server `github` with their own token get two connections and each
-sees only its own tools; agents whose `mcp_servers` entry is identical (same
-route _and_ credentials, including mTLS `client_cert`/`client_key`) share one
-connection, and an owner's `/reload mcp`
-re-registers the sharing agents' tools without them reloading. `auth: oauth`
-servers are never shared across agents: each agent holds its own token under
-its own `mcp-tokens/` and opens its own connection. Startup connects agents one
-after another and, within an agent, at most `mcp.discovery_concurrency` servers at
-once (default 4, `0` = unlimited), so a fleet of agents with many stdio servers
-no longer spawns every helper process in the same instant. Trust policy stays per
-agent: a `trust: untrusted` agent sharing a `trust: full` agent's
-connection is still asked before every write-capable call, and
-`supports_parallel_tool_calls` applies only to the agent that set it. Terminal settings
-(`terminal.backend`, `terminal.cwd`, `terminal.docker_volumes`,
-`terminal.docker_shared_container_key`, SSH targets, …) are likewise resolved
-per agent on every routed turn: an agent that omits a terminal key gets the
-documented default, never the launch agent's value, and an agent whose
-`config.yaml`/`.env` cannot be parsed has terminal execution refused rather than
-run under another agent's sandbox policy. The media-delivery credential
-guard (the denylist behind `MEDIA:` attachments — `.env`, `auth.json`,
-`config.yaml`, `state.db`, session transcripts, OAuth token stores) covers every
-agent under `profiles/`, so no agent's turn can attach another agent's
-secrets or chat history to a reply. Authorization is per agent too:
-`GATEWAY_ALLOW_ALL_USERS`, `GATEWAY_ALLOWED_USERS` and every platform allowlist
-or allow-all opt-in are read from the owning agent's `.env` — the default
-agent opting into open access never opens a secondary agent's bot, and a
-secondary that opts in only in its own `.env` is honored. The same holds for
-per-bot behaviour written in an agent's `config.yaml` (`require_mention`,
-`mention_patterns`, `allow_bots`, `reactions`, `auto_thread`, `free_response_auto_thread`, `dm_policy`,
-`ignored_channels`, Matrix `session_scope`, …): a secondary agent's YAML never
-lands in the shared process environment, so it cannot become the default
-agent's policy, and the default agent's YAML never governs a secondary
-bot. The `terminal.env_passthrough` allowlist, auto-designated
-home channels, and the write guards protecting each agent's own `config.yaml`
-are resolved per agent as well. Kanban, agent-scoped skills/memory/SOUL, and
-model routing all behave per-agent exactly as they do with separate gateways.
+出站身份同样按 Agent 隔离。当为 Agent `P` 运行的轮次调用 `send_message` 工具（发送消息或媒体）时，会通过 `P` 自己的机器人发布；属于 `P` 会话的 `"Gateway shutting down/restarted"` 与 `/update` 通知、从 `P` 的聊天中设置的 `/loop` 定时唤醒，以及 `P` 的 Discord 机器人的未授权斜杠命令运维告警（发送至 `P` 的主频道）也均是如此。如果 `P` 在该平台上没有已连接的机器人，发送会明确报错失败——绝不会回退使用 default Agent 的机器人。
 
-Outbound identity is per agent too. A turn running for agent `P` that calls
-the `send_message` tool (send, media) posts through `P`'s own bot;
-so do the "Gateway shutting down/restarted" and `/update` notices for `P`'s
-sessions, `/loop` wakeups set from `P`'s chats, and the Discord
-unauthorized-slash operator alert of `P`'s Discord bot (to `P`'s home
-channel). If `P` has no connected bot for that platform the send fails with a
-clear error — it never falls back to the default agent's bot.
+工具与记忆提供方的凭据也遵循同一规则。托管 OCR（`FIRECRAWL_API_KEY`）、Modal / Browser Use 云端开关、mem0 OSS OpenAI 密钥、xAI 视频以及所有记忆提供方身份标识（`MEM0_USER_ID`、`SUPERMEMORY_CONTAINER_TAG`、`OPENVIKING_ACCOUNT/USER`、`HINDSIGHT_BANK_ID`、`HERMES_HONCHO_HOST`）均从当前路由到的 Agent 的 `.env` 中读取，因此次级 Agent 的记忆会写入**它自己**的账号/库/项目（或提供方的按 Agent 默认位置），绝不会写入 default Agent 的空间。自定义端点也与其密钥绑定同行——包括 `OPENAI_BASE_URL`、`XAI_BASE_URL`、`NOUS_INFERENCE_BASE_URL`、`GATEWAY_PROXY_URL`，以及 Firecrawl / Browserbase / Supermemory / Honcho / Hindsight URL——从而确保一个 Agent 的密钥绝不会被发送到另一个 Agent 的代理或自托管服务器。`WEIXIN_HOME_CHANNEL`、`HERMES_LANGUAGE` 与 `display.language`，以及 `hooks.outbound[].secret_env` 同样按 Agent 隔离；此外，当次级会话被逐出时，会话结束后的记忆提取也会在该 Agent 自身的作用域下运行。
 
-Tool and memory-provider credentials follow the same rule. Hosted OCR
-(`FIRECRAWL_API_KEY`), Modal / Browser Use cloud gates, the mem0 OSS OpenAI
-key, xAI video, and every memory-provider identity (`MEM0_USER_ID`,
-`SUPERMEMORY_CONTAINER_TAG`, `OPENVIKING_ACCOUNT/USER`,
-`HINDSIGHT_BANK_ID`, `HERMES_HONCHO_HOST`) are read from the routed agent's
-`.env`, so a secondary agent's memories land in **its** account/bank/project
-(or the provider's per-agent default), never the default agent's. Custom
-endpoints travel with their keys — `OPENAI_BASE_URL`, `XAI_BASE_URL`,
-`NOUS_INFERENCE_BASE_URL`, `GATEWAY_PROXY_URL`, Firecrawl / Browserbase /
-Supermemory / Honcho / Hindsight URLs — so an agent's key is never
-sent to another agent's proxy or self-hosted server. `WEIXIN_HOME_CHANNEL`,
-`HERMES_LANGUAGE` and `display.language`, and `hooks.outbound[].secret_env` are
-likewise per agent, and end-of-session memory extraction for an evicted
-secondary session runs under that agent's scope.
+单轮运行时设置同样跟随所路由的 Agent：`agent.max_turns`、`fallback_providers`、`file_read_max_chars`、`tool_output.*`、`browser.*` 超时时间、`timezone`（包括传递给 `execute_code` 沙箱的 `TZ`）、媒体传输策略（`gateway.strict`、`media_delivery_allow_dirs`、`trust_recent_files*`），以及用于辅助调用的 Nous `auth.json`，全部从当前处理该轮次的 Agent 读取，绝不会从 Gateway 启动时所属的 Agent 读取。按 Agent 划分的状态文件（`processes.json`、`checkpoints/`、沙箱快照存储、飞书评论规则/配对信息）以及 Gateway hooks 亦是如此：每个 Agent 的 `hooks/` 目录都会独立加载，并且仅针对该 Agent 的事件触发。Shell hooks 会以被路由 Agent 的 `HERMES_HOME` 运行，其环境中不包含 default Agent 的密钥，且其 stdin 负载中会携带一个 `profile` 字段，标明触发该 hook 的 Agent 名称。
 
-Per-turn runtime settings follow the routed agent as well: `agent.max_turns`,
-`fallback_providers`, `file_read_max_chars`, `tool_output.*`, `browser.*`
-timeouts, `timezone` (including the `TZ` handed to `execute_code` sandboxes),
-the media-delivery policy (`gateway.strict`, `media_delivery_allow_dirs`,
-`trust_recent_files*`) and the Nous `auth.json` used for auxiliary calls are all
-read from the agent serving the turn, never from the agent the gateway was
-launched under. The same holds for per-agent state files (`processes.json`,
-`checkpoints/`, sandbox snapshot stores, Feishu comment rules/pairing) and for
-gateway hooks: each agent's `hooks/` directory is loaded on its own and fires
-only for that agent's events. Shell hooks run with the routed agent's
-`HERMES_HOME`, without the default agent's secrets in their environment, and
-their stdin payload carries a `profile` field naming the agent that fired them.
+#### 按 Agent 隔离的项目 [#what-is-isolated-per-profile]
 
-#### What is isolated per agent [#what-is-isolated-per-profile]
+以下是速查清单，列出多路复用轮次中会从**自身** Agent 解析、且绝不与 default 或其他同级 Agent 共享的各项配置与状态：
+| 涉及项 | 解析来源 | 智能体缺失该项时的行为 |
+| --- | --- | --- |
+| 提供商密钥、Bot Token、`config.yaml` 中的 `${VAR}` 引用 | 智能体自身的 `.env`（其密钥作用域） | 保持未解析状态 / 无适配器——绝不会使用默认智能体的值 |
+| 授权控制（`GATEWAY_ALLOW_ALL_USERS`、`GATEWAY_ALLOWED_USERS`、各平台白名单及允许全部用户选项） | 所属智能体自身的 `.env` 和 `config.yaml` | 默认关闭——默认智能体的开放配置绝不会向辅助智能体的 Bot 开放权限 |
+| 斜杠命令权限控制（`allow_admin_from`、`user_allowed_commands`、`group_allow_admin_from`；参见 [斜杠命令](../reference/slash-commands.md)） | 收到消息的 Bot 所属的智能体——辅助智能体自身的平台 `extra` 配置块控制其 Bot，而非使用默认智能体的配置 | 故障闭锁（Fail closed）：若多路复用器尚未加载某个被服务智能体的配置，则将其权限控制为**空**管理员列表且无任何用户启用的命令，因此仅能运行始终允许的基础命令（`/help`、`/whoami`）——绝不会回退到默认智能体的开放策略 |
+| HTTP 端点（`/p/<profile>/api/...`、`/p/<profile>/webhooks/...`、平台事件回调） | 指定智能体的 `API_SERVER_KEY`、绑定 `profile:` 的 Webhook 路由以及其自身的适配器 | 返回 `401`（API 服务器）或 `404`（Webhook 路由，包括签名错误）；在没有适配器时投递会返回 `502`/`503`，绝不会借用其他智能体的 Bot |
+| 入站端口平台（`/p/<profile>/webhooks/twilio`、`/p/<profile>/line/webhook`、`/p/<profile>/api/messages` 等） | 指定智能体自身的适配器及其密钥（Twilio Auth Token、LINE Channel Secret、Teams 应用、BlueBubbles 密码等）；回复也通过该适配器发出 | 密钥错误时返回 `401`/`403`，智能体没有对应适配器时返回 `404`——绝不会使用默认智能体的适配器 |
+| 适配器设置（`*_REQUIRE_MENTION`、`*_REACTIONS`、`*_ALLOW_BOTS`、`*_PROXY`、Discord 的 `allow_mentions`、Matrix 的 `allowed_users` / `ignore_user_patterns`、Webhook 主机/端口/URL、Matrix 线程/会话/E2EE 策略、Discord 回溯/附件上限、Buzz 回复模式、A2A Agent Card / 公开 URL、WhatsApp 桥接策略、Yuanbao 主频道） | 所属智能体，按以下优先级解析：显式 `.env` 值 → 其自身的 `config.yaml` → 适配器默认值 | 采用文档中说明的适配器默认值——绝不会使用默认智能体的设置。单智能体安装仍严格遵循各平台文档所述的环境变量覆盖 YAML 规则 |
+| `MEDIA:` 附件拒绝列表 | 在检查时枚举 `profiles/` 下的每个主目录及默认主目录 | 单轮对话绝不可能附加其他智能体的 `.env`、`auth.json`、`state.db`、会话记录或 Token 存储文件 |
+| stdio MCP 子进程环境 | 安全基线环境变量 + 该智能体作用域内密钥源名称对应的值（不含 Hermes 托管凭据）+ 服务器自身的 `env:` | 智能体缺失的变量名不会出现在子进程中——不会穿透回退到默认智能体 |
+| 出站消息发送（`send_message`、关机/重启/`/update` 通知、`/loop` 唤醒、绑定 `profile:` 的 Webhook 投递、`github_comment` Token） | 智能体自身已连接的适配器及其 `.env` | 明确报错失败；绝不会通过默认智能体的 Bot 发送 |
+| 会话命名空间 | `agent:<profile>:…`（默认智能体保持为 `agent:main:…`） | 同一聊天中的两个智能体绝不会共享历史记录 |
+| 日志 | 智能体各自独立主目录下的 `agent.log` / `errors.log` / `gateway.log` | — |
+| 终端沙箱设置（`terminal.*`、SSH 目标） | 智能体自身的 `config.yaml` | 使用文档说明的默认值；配置无法解析时拒绝执行 |
+| 单轮对话的工作目录（未设置 `terminal.cwd` 时） | 与独立 Gateway 规则相同：本地后端为 `$HOME`，其他情况为沙箱默认值 | 绝不会使用启动多路复用器进程时所在的目录 |
+| 命令审批（`command_allowlist`、“始终允许”选项） | 智能体自身的 `config.yaml` | 默认智能体的“始终允许”绝不会预先批准辅助智能体的命令；辅助智能体的选择会保存到其自身的配置中 |
+| 沙箱凭据文件挂载（`terminal.credential_files`）、`security.redact_secrets`、`browser.*` 引擎/有头模式标志、`lsp.*`、辅助提供商健康标记、`logs/mcp-stderr.log` | 智能体自身的 `config.yaml` / `.env` | 使用文档说明的默认值——绝不会使用启动智能体的缓存值 |
+| 云 SDK 凭据客户端（Bedrock boto3 客户端与模型发现、Azure Entra 凭据）、凭据拉取的模型目录（DeepInfra、插件提供商上下文长度限制、Nous 推理上限、Ramp Router 推理强度、xAI / OpenRouter 图像模型、自定义端点 `/models`）、计算机操作（computer-use）辅助视觉路由、远程后端探测文本、习得的图像 Token 成本、`display.skin`、访客铸造（guest-mint）退避、横幅技能、Yuanbao“活跃”适配器、Langfuse 客户端 | 智能体自身的 `.env` / `config.yaml` / `<home>/cache` | 使用文档说明的默认值——绝不会使用启动智能体的缓存值或其凭据 |
+| 会话搜索参数（`sessions.search_slow_ms`） | 智能体自身的 `config.yaml` | 使用文档说明的默认值——绝不会使用默认智能体的桥接值 |
+| RoomLink 能力目录及其向远程 Bot 通告的已签名执行策略（`approvals.mode`、`agent.max_turns`、`platform_toolsets.api_server`） | 请求所指定的被服务智能体（`/p/<profile>/v1/room-members/...`、RPC `profile` 参数）；每个目录都**必须**提供 `target_profile`——没有 `HERMES_PROFILE` 回退机制 | 邀请/能力查询会失败并指出有问题的 `target_profile`；不存在的智能体会被直接拒绝，绝不会从启动智能体的配置中解析 |
+| 平台代理（`TELEGRAM_PROXY`、`DISCORD_PROXY`、`HTTPS_PROXY` 等） | 智能体自身的 `.env` | 直接连接——绝不会使用默认智能体的代理 |
+| Desktop/仪表板后端中的 MCP 发现 | 每个被服务智能体主目录执行一次 | 在另一智能体已启动后再被选中的智能体，仍会独立发现其自身的 `mcp_servers` |
+| 从 Desktop / TUI 会话中更改的设置（`/busy`、`/verbose`、`/approval`、`/cwd`、主题与显示开关） | 拥有该会话的智能体的 `config.yaml`，即使 RPC 仅携带会话 ID 也是如此 | 仅写入该会话所属智能体的配置；启动智能体的 `config.yaml` 及其 `TERMINAL_CWD` 绝不会被修改 |
+| Desktop/仪表板后端及按智能体划分的定时任务触发器中的 MCP 连接 | 即使关闭了 `gateway.multiplex_profiles`，仍按每个被服务智能体分别建立连接索引——与多路复用器规则相同 | 具有不同凭据的同名 `mcp_servers` 条目会建立独立连接；被服务智能体绝不会以其他智能体的身份调用服务器 |
+| 仪表板操作（由 Desktop/仪表板派生的 `hermes -p <name> …`） | 经过清理并固定为该智能体 `HERMES_HOME` 的子进程环境 | 子进程会加载其自身的 `.env`；不会继承仪表板智能体的 Token 和端口 |
+| 代表被服务智能体执行操作的每个子进程（斜杠命令工作进程、Bot Chat 投递、A2A 转发、`key_cmd` 辅助程序、浏览器驱动） | 在清理凭据后的基础环境之上加载该智能体自身的 `.env` + 密钥源——无论是否启用 `gateway.multiplex_profiles`（包括 Desktop/仪表板的 `?profile=` 路由） | 子进程中不存在该变量——仅通过 systemd / Compose / Shell 传入启动进程的密钥绝不会被其他智能体的子进程继承 |
+| 为其他智能体派生的子进程中的授权门控（`*_ALLOWED_USERS` / `*_ALLOWED_CHANNELS` / `*_IGNORED_CHANNELS` / `*_ALLOW_ALL_USERS` / `*_ALLOW_BOTS`、`GATEWAY_ALLOW*`）——包括仪表板 `hermes -p <name>` 操作、看板工作进程、Bot Chat 投递、更新后按智能体执行的 `gateway restart` | 子进程自身加载的 `.env` / `config.yaml` | 默认关闭（采用文档说明的适配器默认值）——由 unit 文件或 Shell 导出到父进程中的门控变量会在子进程启动前被清除，因此智能体 B 绝不会套用智能体 A 的频道或用户列表；同一智能体的子进程则会保留 |
+| 在嵌入宿主中检测已路由智能体（该宿主会将当前被服务智能体镜像到实时 `HERMES_HOME` 环境变量中以供旧版读取器使用，如 Hermes WebUI） | 宿主通过 `hermes_constants.pin_process_hermes_home()` 固定的启动主目录；MCP 连接键、被服务智能体子进程的启动环境剥离逻辑、桥接的允许全部种子值以及 `terminal.*` 环境桥接保护均以此作为比对基准 | 若未进行固定，实时环境变量即视为启动主目录，与此前行为完全一致——从不修改 `HERMES_HOME` 的宿主无需任何额外配置 |
+| 同时服务其他智能体的 `hermes serve` / 仪表板进程中，启动（默认）智能体自身的凭据 | 进程环境变量之上叠加其 `.env` + 密钥源，并在**首次服务其他智能体的那一刻冻结**；之后不再重新读取 | 仅在进程环境变量中轮换的凭据（如 `systemctl set-environment`、未重新 exec 的已刷新 `op run` 包装器）在进程重启前不会被读取——请将需要轮换的密钥放入 `.env` 或密钥源中，或在轮换后重启进程 |
+| 定时任务 `.env` 调优参数（`HERMES_CRON_TIMEOUT`、`HERMES_MODEL` 回退值、`HERMES_CRON_MAX_PARALLEL`、预填充文件）、工作进程 / Bot Chat 子进程环境 | 智能体自身的 `.env`；子进程绝不会继承默认智能体的 `.env` 设置或桥接的 `TERMINAL_*` 策略 | 使用定时任务默认值或模型拒绝执行，行为与独立运行的 `hermes -p <name> gateway run` 完全一致 |
+| 智能体任务的看板工作进程及通知 | 任务负责智能体的 `.env` + `config.yaml`（工具集固定设置、终端后端、媒体策略、显示语言） | — |
+| `/loop` 定时触发、`background_process_notifications` 开关、`notice_delivery`、后台进程检查点恢复 | 所属智能体自身的 `state.db` / `config.yaml` / `processes.json` | — |
+| 回复流式输出（`streaming:` 配置块：`enabled`、`transport`、编辑节流间隔、光标；以及 `gateway.streaming` 写法） | 被服务智能体自身的 `config.yaml`，在 Gateway 启动时加载一次 | 采用流式输出默认值（关闭）——未配置 `streaming:` 块的智能体不会因为默认智能体开启了流式输出而随之开启；可通过 `hermes -p <name> config set streaming.enabled true` 启用 |
+设计上**共享**的内容包括：进程本身、其 PID/锁文件及 `gateway_state.json`（位于默认主目录）、唯一的 HTTP 监听器，以及 `profile_routes` 路由表（在默认智能体上声明）。
 
-A quick reference for what a multiplexed turn resolves from **its own**
-agent and never shares with the default or any sibling:
+### 哪些智能体会由多路复用器提供服务 [#which-profiles-are-served]
 
-| Concern                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Resolved from                                                                                                                                                                                                                                       | Behaviour when the agent lacks it                                                                                                                                                                                                                     |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Provider keys, bot tokens, `${VAR}` refs in `config.yaml`                                                                                                                                                                                                                                                                                                                                                                                                         | The agent's own `.env` (its secret scope)                                                                                                                                                                                                           | Unresolved / no adapter — never the default agent's value                                                                                                                                                                                             |
-| Authorization (`GATEWAY_ALLOW_ALL_USERS`, `GATEWAY_ALLOWED_USERS`, per-platform allowlists and allow-all opt-ins)                                                                                                                                                                                                                                                                                                                                                 | The owning agent's `.env` and `config.yaml`                                                                                                                                                                                                         | Closed — a default-agent opt-in never opens a secondary's bot                                                                                                                                                                                         |
-| Slash-command gating (`allow_admin_from`, `user_allowed_commands`, `group_allow_admin_from`; see [Slash commands](../reference/slash-commands.md))                                                                                                                                                                                                                                                                                                                | The agent whose bot received the message — a secondary's own platform `extra` block governs its bots, not the default agent's                                                                                                                       | Fail closed: a served agent whose config the multiplexer has not loaded is gated with an **empty** admin list and no user-enabled commands, so only the always-allowed floor (`/help`, `/whoami`) runs — never the default agent's open policy        |
-| HTTP endpoints (`/p/<profile>/api/...`, `/p/<profile>/webhooks/...`, platform event callbacks)                                                                                                                                                                                                                                                                                                                                                                    | The named agent's `API_SERVER_KEY`, `profile:`-bound webhook routes, and its own adapter                                                                                                                                                            | `401` (API server) or `404` (webhook routes, including a bad signature); delivery without an adapter is `502`/`503`, never another agent's bot                                                                                                        |
-| Inbound-port platforms (`/p/<profile>/webhooks/twilio`, `/p/<profile>/line/webhook`, `/p/<profile>/api/messages`, …)                                                                                                                                                                                                                                                                                                                                              | The named agent's own adapter and its secret (Twilio auth token, LINE channel secret, Teams app, BlueBubbles password, …); replies leave through that adapter                                                                                       | `401`/`403` on a wrong secret, `404` when the agent has no such adapter — never the default agent's adapter                                                                                                                                           |
-| Adapter settings (`*_REQUIRE_MENTION`, `*_REACTIONS`, `*_ALLOW_BOTS`, `*_PROXY`, Discord `allow_mentions`, Matrix `allowed_users` / `ignore_user_patterns`, webhook host/port/URL, Matrix thread/session/E2EE policy, Discord backfill/attachment caps, Buzz reply mode, A2A agent card / public URL, WhatsApp bridge policy, Yuanbao home channel)                                                                                                               | The owning agent, in this order: explicit `.env` value → its `config.yaml` → the adapter's default                                                                                                                                                  | The adapter's documented default — never the default agent's setting. Single-agent installs keep env-over-YAML exactly as each platform page documents                                                                                                |
-| `MEDIA:` attachment denylist                                                                                                                                                                                                                                                                                                                                                                                                                                      | Every home under `profiles/` plus the default home, enumerated at check time                                                                                                                                                                        | A turn can never attach another agent's `.env`, `auth.json`, `state.db`, sessions or token stores                                                                                                                                                     |
-| stdio MCP child environment                                                                                                                                                                                                                                                                                                                                                                                                                                       | Safe baseline + the agent's scoped values for secret-source names (Hermes-managed credentials excluded) + the server's own `env:`                                                                                                                   | A name the agent lacks is absent from the child — no default-agent fallthrough                                                                                                                                                                        |
-| Outbound egress (`send_message`, shutdown/restart/`/update` notices, `/loop` wakeups, `profile:`-bound webhook delivery, `github_comment` tokens)                                                                                                                                                                                                                                                                                                                 | The agent's own connected adapter and `.env`                                                                                                                                                                                                        | Clear failure; never posts through the default agent's bot                                                                                                                                                                                            |
-| Session namespace                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `agent:<profile>:…` (default keeps `agent:main:…`)                                                                                                                                                                                                  | Two agents on the same chat never share history                                                                                                                                                                                                       |
-| Logs                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `agent.log` / `errors.log` / `gateway.log` under the agent's own home                                                                                                                                                                               | —                                                                                                                                                                                                                                                     |
-| Terminal sandbox settings (`terminal.*`, SSH targets)                                                                                                                                                                                                                                                                                                                                                                                                             | The agent's `config.yaml`                                                                                                                                                                                                                           | Documented default; unparsable config → execution refused                                                                                                                                                                                             |
-| Working directory of a turn (unset `terminal.cwd`)                                                                                                                                                                                                                                                                                                                                                                                                                | Same rule as a standalone gateway: `$HOME` for the local backend, sandbox default otherwise                                                                                                                                                         | Never the directory the multiplexer process was launched from                                                                                                                                                                                         |
-| Command approvals (`command_allowlist`, "always" choices)                                                                                                                                                                                                                                                                                                                                                                                                         | The agent's own `config.yaml`                                                                                                                                                                                                                       | A default-agent "always" never pre-approves a secondary's command; a secondary's choice is saved to its own config                                                                                                                                    |
-| Sandbox credential-file mounts (`terminal.credential_files`), `security.redact_secrets`, `browser.*` engine/headed flags, `lsp.*`, auxiliary-provider health marks, `logs/mcp-stderr.log`                                                                                                                                                                                                                                                                         | The agent's own `config.yaml` / `.env`                                                                                                                                                                                                              | Documented default — never the launch agent's cached value                                                                                                                                                                                            |
-| Cloud-SDK credential clients (Bedrock boto3 clients + model discovery, Azure Entra credential), credential-fetched catalogs (DeepInfra, plugin-provider context limits, Nous reasoning caps, Ramp Router efforts, xAI / OpenRouter image models, custom-endpoint `/models`), computer-use aux-vision routing, remote-backend probe text, learned image token costs, `display.skin`, guest-mint back-off, banner skills, Yuanbao "active" adapter, Langfuse client | The agent's own `.env` / `config.yaml` / `<home>/cache`                                                                                                                                                                                             | Documented default — never the launch agent's cached value or its credentials                                                                                                                                                                         |
-| Session-search knob (`sessions.search_slow_ms`)                                                                                                                                                                                                                                                                                                                                                                                                                   | The agent's `config.yaml`                                                                                                                                                                                                                           | Documented default — never the default agent's bridged value                                                                                                                                                                                          |
-| RoomLink capability catalog and the signed execution policy it advertises to a remote Bot (`approvals.mode`, `agent.max_turns`, `platform_toolsets.api_server`)                                                                                                                                                                                                                                                                                                   | The served agent named by the request (`/p/<profile>/v1/room-members/...`, the RPC `profile` param); `target_profile` is **required** on every catalog — there is no `HERMES_PROFILE` fallback                                                      | Invitation/capabilities fail with the offending `target_profile` named; an agent that does not exist is refused, never resolved from the launch agent's config                                                                                        |
-| Platform proxies (`TELEGRAM_PROXY`, `DISCORD_PROXY`, `HTTPS_PROXY`, …)                                                                                                                                                                                                                                                                                                                                                                                            | The agent's own `.env`                                                                                                                                                                                                                              | Direct connection — never the default agent's proxy                                                                                                                                                                                                   |
-| MCP discovery in the Desktop/dashboard backend                                                                                                                                                                                                                                                                                                                                                                                                                    | Once per served agent home                                                                                                                                                                                                                          | An agent selected after another has already started still discovers its own `mcp_servers`                                                                                                                                                             |
-| Settings changed from a Desktop / TUI session (`/busy`, `/verbose`, `/approval`, `/cwd`, theme and display toggles)                                                                                                                                                                                                                                                                                                                                               | The `config.yaml` of the agent that owns the session, even when the RPC carries only the session id                                                                                                                                                 | The session's own agent is written; the launch agent's `config.yaml` and its `TERMINAL_CWD` are never touched                                                                                                                                         |
-| MCP connections in the Desktop/dashboard backend and the per-agent cron ticker                                                                                                                                                                                                                                                                                                                                                                                    | Keyed per served agent even with `gateway.multiplex_profiles` off — same rule as the multiplexer                                                                                                                                                    | A same-named `mcp_servers` entry with other credentials is its own connection; a served agent never calls a server as another agent                                                                                                                   |
-| Dashboard actions (`hermes -p <name> …` spawned by the Desktop/dashboard)                                                                                                                                                                                                                                                                                                                                                                                         | A scrubbed child env pinned to that agent's `HERMES_HOME`                                                                                                                                                                                           | The child loads its own `.env`; the dashboard agent's tokens and ports are not inherited                                                                                                                                                              |
-| Every child that acts for a served agent (slash worker, Bot Chat delivery, A2A forward, `key_cmd` helper, browser driver)                                                                                                                                                                                                                                                                                                                                         | That agent's own `.env` + secret sources over a credential-scrubbed base — with or without `gateway.multiplex_profiles` (the Desktop/dashboard `?profile=` route counts)                                                                            | Absent from the child — a key that reached the launch process only through systemd / Compose / the shell is never inherited by another agent's child                                                                                                  |
-| Authorization gates in a child spawned for another agent (`*_ALLOWED_USERS` / `*_ALLOWED_CHANNELS` / `*_IGNORED_CHANNELS` / `*_ALLOW_ALL_USERS` / `*_ALLOW_BOTS`, `GATEWAY_ALLOW*`) — dashboard `hermes -p <name>` actions, kanban workers, Bot Chat delivery, the post-update per-agent `gateway restart`                                                                                                                                                        | The child's own `.env` / `config.yaml`, loaded by the child itself                                                                                                                                                                                  | Closed (the adapter's documented default) — a gate exported into the spawning process by a unit file or the shell is dropped before the child starts, so agent B never enforces agent A's channel or user list; a same-agent child keeps it           |
-| Routed-agent detection in an embedding host that mirrors the served agent into the live `HERMES_HOME` env var for legacy readers (Hermes WebUI)                                                                                                                                                                                                                                                                                                                   | The launch home the host pinned with `hermes_constants.pin_process_hermes_home()`; MCP connection keys, the launch-env strip for a served agent's children, the bridged allow-all seed and the `terminal.*` env-bridge guard all compare against it | Without a pin the live env var is the launch home, exactly as before — a host that never mutates `HERMES_HOME` needs nothing                                                                                                                          |
-| The launch (default) agent's own credentials in a `hermes serve` / dashboard process that also serves another agent                                                                                                                                                                                                                                                                                                                                               | Its `.env` + secret sources over the process env **frozen the moment the first other agent is served**; not re-read afterwards                                                                                                                      | A credential rotated only in the process env (`systemctl set-environment`, a refreshed `op run` wrapper that did not re-exec) is not picked up until the process restarts — put rotating keys in `.env` or a secret source, or restart after rotating |
-| Cron `.env` tuning (`HERMES_CRON_TIMEOUT`, `HERMES_MODEL` fallback, `HERMES_CRON_MAX_PARALLEL`, prefill file), worker / Bot Chat child env                                                                                                                                                                                                                                                                                                                        | The agent's own `.env`; children never inherit the default agent's `.env` settings or bridged `TERMINAL_*` policy                                                                                                                                   | Cron defaults / model refusal, exactly as a standalone `hermes -p <name> gateway run`                                                                                                                                                                 |
-| Kanban workers and notifications for an agent's tasks                                                                                                                                                                                                                                                                                                                                                                                                             | The assignee's `.env` + `config.yaml` (toolset pin, terminal backend, media policy, display language)                                                                                                                                               | —                                                                                                                                                                                                                                                     |
-| `/loop` ticks, `background_process_notifications` gate, `notice_delivery`, background-process checkpoint recovery                                                                                                                                                                                                                                                                                                                                                 | The owning agent's `state.db` / `config.yaml` / `processes.json`                                                                                                                                                                                    | —                                                                                                                                                                                                                                                     |
-| Reply streaming (`streaming:` block: `enabled`, `transport`, edit pacing, cursor; also the `gateway.streaming` spelling)                                                                                                                                                                                                                                                                                                                                          | The served agent's own `config.yaml`, loaded once at gateway start                                                                                                                                                                                  | The streaming default (off) — an agent with no `streaming:` block does not stream because the default agent does; enable it with `hermes -p <name> config set streaming.enabled true`                                                                 |
+`gateway.multiplex_profiles: true` 会为默认智能体以及 `profiles/` 下的**每一个**活跃命名智能体提供服务，除非某个智能体在其自身的 `config.yaml` 中通过 `gateway.standalone: true` 选择退出——独立（standalone）智能体会运行自己的网关，不会被宿主进程纳入枚举范围（参见[不再为每个智能体单独启动网关](#no-new-per-profile-gateways)）。（此前的 `gateway.multiplex_profile_allowlist` 配置项已废弃；配置迁移会自动将其从 `config.yaml` 中移除。如果你不想让某个未选择退出的智能体被服务，可以将其归档或删除——执行 `hermes profile delete <name>`，或将其目录移出 `profiles/`。）已删除的智能体会留下墓碑标记（tombstone），永远不会被枚举；目录已被移除的智能体也绝不会因为正在处理的对话轮次、cron 调度器或日志路由而被重新创建。
 
-What is **shared** by design: the process, its PID/lock and `gateway_state.json`
-(default home), the one HTTP listener, and the `profile_routes` table (declared
-on the default agent).
+被服务的智能体集合决定了 `/p/<profile>/` API 与 Webhook 前缀、运行时状态、智能体路由资格，以及进程内 cron 调度器会为哪些智能体触发定时任务（Desktop 后端的调度器在每个周期都会重新枚举同一集合——在 Desktop 运行期间创建或删除的智能体会无需重启即加入或退出调度集合——并且对于已有运行中的多路复用器或其自身网关正在服务的智能体，Desktop 调度器会自动让出控制权）。以 `hermes -p <name> gateway run` 启动的多路复用器同样会始终轮询其自身智能体的 cron 存储。
 
-### Which agents are served [#which-profiles-are-served]
+被服务的智能体集合是**动态实时更新的**。在多路复用器运行期间创建的智能体（通过 `hermes profile create`、仪表盘、Desktop 或 TUI）会立即获得服务：创建方会通过控制套接字通知多路复用器，同时多路复用器也会每 30 秒重新扫描一次 `profiles/` 作为兜底机制。一旦新智能体的 `config.yaml`/`.env` 中包含机器人 Token（创建操作通常先创建目录，再添加 Token），其适配器就会立即构建，默认智能体 `gateway_state.json` 中的 `served_profiles` 会随之更新，且 `hermes -p <name> gateway status` 会将其状态报告为已服务——全程无需重启，也不会影响其他智能体的适配器或正在进行的对话轮次。删除智能体时同样会停止并取消其适配器的路由；而 `hermes profile rename` 会在移动目录前先取消旧名称的路由，并为新名称热加载提供服务（仍绑定在旧名称上的适配器或 cron 调度器不会将旧名称“复活”）。“一凭证一轮询器”的规则依然适用：热添加的智能体如果复用了其他智能体的 Token，会因 `duplicate_credential` 错误而被挂起，绝不会作为第二个轮询器启动。
 
-`gateway.multiplex_profiles: true` serves the default agent plus **every**
-live named agent under `profiles/`, except the ones that opted out with
-`gateway.standalone: true` in their own `config.yaml` — a standalone agent
-runs its own gateway and is not enumerated by the host (see
-[No new per-agent gateways](#no-new-per-profile-gateways)).
-(The former `gateway.multiplex_profile_allowlist` key is retired; a config
-migration removes it from `config.yaml`, and an agent you do not want served
-but that has not opted out is archived or deleted instead —
-`hermes profile delete <name>`, or move the
-directory out of `profiles/`.) Deleted agents leave a tombstone and are never
-enumerated; an agent whose directory is gone is never recreated by a served
-turn, the cron ticker or log routing.
+热服务还会同步扩展多路复用器的**智能体预留（agent reservation）**：新智能体的 `gateway.lock` 会被接管，并建立其独立的会话管理权，从而使 `hermes -p <name>` 能够识别该多路复用器为其所属进程（不会出现孤立的单智能体守护进程），并且在下次执行 `hermes gateway restart` 时能够整齐地重新接管整个集合。如果某个智能体的 `state.db` 无法打开，该智能体会被**挂起（parked）**——记录日志 `Profile '<name>' not served`，且不包含在 `served_profiles` 中——而其他所有智能体仍会正常启动；修复该存储后，重新运行 `hermes profile create` 或等待定期重扫即可恢复。
 
-The served set controls `/p/<profile>/` API and webhook prefixes, runtime
-status, agent-route eligibility, and which agents the in-process cron
-scheduler ticks (the Desktop backend's ticker re-enumerates the same set on
-every cycle — an agent created or deleted while Desktop runs joins or leaves
-the ticked set without a restart — and stands down for any agent a running
-multiplexer or its own gateway already serves). A
-multiplexer started as `hermes -p <name> gateway run` always ticks its own
-agent's cron store as well.
+### 将共享机器人的聊天路由到智能体（`profile_routes`） [#routing-shared-bot-chats-to-profiles-profile_routes]
 
-The served set is **live**. An agent created while the multiplexer is running
-(`hermes profile create`, the dashboard, Desktop or the TUI) is served at once:
-the creator pings the multiplexer over its control socket, and the multiplexer
-also rescans `profiles/` every 30 seconds as a safety net. The new agent's
-adapters are built the moment its `config.yaml`/`.env` carries a bot token
-(creators usually create first, then add the token), `served_profiles` in the
-default agent's `gateway_state.json` is updated, and `hermes -p <name> gateway
-status` reports it as served — no restart, and the other agents' adapters and
-in-flight turns are untouched. Deleting an agent stops and unroutes its
-adapters the same way, and `hermes profile rename` unroutes the old name before
-the directory moves and hot-serves the new one (the old name is not resurrected
-by the adapters or the cron ticker that were still bound to it). The
-one-credential-one-poller rule still applies: a
-hot-added agent that reuses another agent's token is parked with a
-`duplicate_credential` error, never started as a second poller.
-
-Hot-serving also grows the multiplexer's **agent reservation**: the new
-agent's `gateway.lock` is taken and its own session authority is built, so
-`hermes -p <name>` finds the multiplexer as its owner (no stray per-agent
-daemon) and the next `hermes gateway restart` reserves the whole set cleanly.
-An agent whose `state.db` cannot be opened is **parked** — logged as
-`Profile '<name>' not served`, left out of `served_profiles` — and every other
-agent keeps booting; fix the store and re-run `hermes profile create` or wait
-for the periodic rescan.
-
-### Routing shared-bot chats to agents (`profile_routes`) [#routing-shared-bot-chats-to-profiles-profile_routes]
-
-Multiplexing selects an agent per **credential** (each agent's own bot
-token) or per **URL prefix** (`/p/<profile>/` for HTTP platforms). When several
-communities share **one** bot token — for example one Discord bot serving many
-guilds — you can additionally route specific users/guilds/channels/threads to
-different agents with `gateway.profile_routes`:
+多路复用默认按**凭证**（每个智能体各自的机器人 Token）或按 **URL 前缀**（适用于 HTTP 平台的 `/p/<profile>/`）来选择智能体。当多个社区共享**同一个**机器人 Token 时——例如一个 Discord 机器人同时服务多个服务器（guild）——你还可以额外使用 `gateway.profile_routes` 将特定用户/服务器/频道/子区路由到不同的智能体：
 
 ```yaml
 gateway:
@@ -875,39 +467,15 @@ gateway:
       profile: owner
 ```
 
-Routes are matched by additive specificity: `user_id` = 16, `thread_id` = 8,
-`chat_id` = 4, and `guild_id` = 2. Thus `user_id + chat_id` (20) outranks
-`user_id` alone (16), which outranks every location-only route (at most 14).
-All declared fields must hold (AND), equal scores keep declaration order, and a
-route keyed on a channel also matches threads/forum posts whose parent is that
-channel. Messages that match no route stay on the default/active agent. The
-routed agent gets the full per-agent isolation described above (config,
-skills, memory, credentials, session namespace). Routing works on every
-platform adapter, not just Discord.
+路由按累加特异性分数（specificity）进行匹配：`user_id` = 16、`thread_id` = 8、`chat_id` = 4、`guild_id` = 2。因此 `user_id + chat_id`（20 分）的优先级高于单独的 `user_id`（16 分），而后者又高于所有仅基于位置的路由（最高 14 分）。路由中声明的所有字段必须同时满足（逻辑与 AND），分数相同时保留声明顺序，且以频道为键的路由也会匹配父频道为该频道的子区（thread）/论坛帖子。未匹配到任何路由的消息会留在默认/当前活跃智能体中处理。被路由到的智能体享有上文所述的完整单智能体隔离（配置、技能、记忆、凭证、会话命名空间）。该路由机制适用于所有平台适配器，不仅限于 Discord。
 
-`user_id` is the **sender** of the inbound message, compared for exact equality. It is only
-as trustworthy as the adapter that reports it, so treat it as an authorization input only on
-platforms whose ingress authenticates the sender. Sender ids are also namespaced per tenant
-on some platforms — a Slack user id is workspace-local — so on a gateway serving more than
-one workspace or server, pair `user_id` with the `guild_id` of that scope (Discord guild,
-Slack workspace, Matrix server) rather than relying on the id alone.
+`user_id` 指的是入站消息的**发送者**，按精确相等进行比较。它的可信度完全取决于上报该字段的适配器，因此仅应在入站阶段对发送者进行身份认证的平台上将其用作鉴权依据。在某些平台上，发送者 ID 也是按租户划分命名空间的——例如 Slack 的用户 ID 仅在工作区（workspace）内有效——因此如果网关同时服务多个工作区或服务器，请将 `user_id` 与对应作用域的 `guild_id`（Discord 服务器、Slack 工作区、Matrix 服务器）配对使用，而不要仅依赖用户 ID。
 
-Omitting `user_id` keeps the route unconstrained by sender for backward compatibility.
-Setting it to `null`, an empty string, or whitespace invalidates that route instead of
-broadening it to every sender on the platform.
+出于向后兼容考虑，省略 `user_id` 会使路由不受发送者限制。将其设为 `null`、空字符串或纯空白字符会使该路由失效，而不会将其放宽为匹配平台上的所有发送者。
 
-Sender routing selects an agent; it is not deny-by-default authorization. A sender that
-matches no route falls through to the default/active agent, exactly like an unrouted
-channel. To give one person a privileged agent and everyone else a restricted one, declare
-the privileged sender route first, add a platform-wide catch-all route to the restricted
-agent after it, and keep the platform's own ingress allowlist in place.
+按发送者路由的作用是选择智能体，它并非“默认拒绝”的鉴权机制。未匹配到任何路由的发送者会回退到默认/当前活跃智能体，这与未配置路由的频道行为完全一致。若想为某个人分配高权限智能体，同时让其他所有人使用受限智能体，请先声明高权限发送者的路由，再在其后添加一条面向受限智能体的全平台兜底（catch-all）路由，并保持平台自身的入站白名单处于启用状态。
 
-A route applies only to messages received by the **default agent's bot**
-unless it names another bot with `bot_profile: <profile>`. Telegram DMs use the
-same `chat_id` for every bot (the user's id), so without this a
-`chat_id` route meant for the shared bot would also capture that user's DMs
-with a secondary agent's dedicated bot. Messages arriving at a secondary
-agent's own bot stay in that agent:
+除非路由通过 `bot_profile: <profile>` 显式指定了其他机器人，否则路由规则仅对**默认智能体的机器人**收到的消息生效。在 Telegram 私信（DM）中，同一用户对每个机器人的 `chat_id` 都是相同的（即该用户的 ID），因此如果不加此限制，原本针对共享机器人的 `chat_id` 路由也会捕获该用户发送给次级智能体专用机器人的私信。发送至次级智能体自有机器人的消息会留在该智能体中处理：
 
 ```yaml
 # Pin one user's DM with team_b's OWN bot to a third profile
@@ -918,86 +486,24 @@ agent's own bot stay in that agent:
   profile: ops-for-team-b
 ```
 
-Authorization for a routed message is always decided by the **receiving bot's
-agent** (its token and allowlist), including follow-ups sent while the agent
-is busy and mid-turn checks such as `/topic` or `/stop`; the routed agent
-itself needs no copy of the allowlist. A routed agent without a bot of its
-own also receives background notifications (process completions, heartbeats,
-async delegation results) through the shared bot after a gateway restart.
+被路由消息的鉴权始终由**接收该消息的机器人所属智能体**（凭借其 Token 与白名单）决定，包括智能体忙碌期间收到的后续追问以及 `/topic` 或 `/stop` 等轮次中指令检查；被路由的目标智能体本身无需保存白名单副本。对于没有自有机器人的被路由智能体，在网关重启后也会通过共享机器人接收后台通知（进程完成通知、心跳检测、异步委派结果）。
 
-On WhatsApp and WhatsApp Cloud, a `chat_id` route matches across user-identity
-forms: a bare phone number (`15551234567`), a JID
-(`15551234567@s.whatsapp.net`), and a LID (`…@lid`) all refer to the same
-person once the bridge has paired them (the same canonicalization session keys
-and adapter allowlists already use). You can put the phone number in
-`profile_routes` and inbound DMs still match whether WhatsApp delivers a JID or
-a LID. Without a LID mapping yet, the number form still matches a JID (the
-suffix is stripped) but cannot resolve an unknown LID — that inbound falls
-through to the default agent until the mapping appears. Group chats
-(`…@g.us`) are not sender identities and still match exactly. Telegram numeric
-ids are unchanged.
+在 WhatsApp 和 WhatsApp Cloud 上，`chat_id` 路由能够跨用户身份格式进行匹配：一旦桥接器完成了配对，纯电话号码（`15551234567`）、JID（`15551234567@s.whatsapp.net`）和 LID（`…@lid`）均指向同一个人（这与会话键及适配器白名单所使用的规范化逻辑一致）。你可以在 `profile_routes` 中填写电话号码，无论 WhatsApp 下发的是 JID 还是 LID，入站私信都能正常匹配。如果尚未建立 LID 映射，号码形式仍可匹配 JID（会自动剥离后缀），但无法解析未知的 LID——在映射出现之前，这类入站消息会回退到默认智能体。群聊（`…@g.us`）不属于发送者身份标识，仍按精确匹配处理。Telegram 的数字 ID 逻辑保持不变。
 
-`profile_routes` requires `gateway.multiplex_profiles: true`; with
-multiplexing off the routes are ignored. If an explicit route matches but its
-target agent is not installed (or was deleted), the gateway rejects that ingress and logs the route and target. It does not run
-the default agent. Traffic that matches no route keeps the historical
-default-agent behavior.
+使用 `profile_routes` 需要开启 `gateway.multiplex_profiles: true`；关闭多路复用时路由配置会被忽略。如果某条显式路由匹配成功，但其目标智能体未安装（或已被删除），网关会拒绝该入站请求并记录对应的路由和目标名称，而不会回退运行默认智能体。未匹配到任何路由的流量则继续保持原有的默认智能体处理行为。
 
-Cron jobs owned by a routed agent deliver through the shared bot too, but
-only to targets an enabled route with a `chat_id`/`thread_id` maps to that
-agent (a `guild_id + chat_id` route qualifies its channel) — a routed
-agent's job targeting an unrouted chat (or a chat, topic or thread whose most
-specific route names another agent) is never sent through the shared bot. Guild-only routes do not qualify a cron
-target; add a `chat_id` route for the delivery channel. Routes declaring
-`user_id` do not qualify either: cron has no authenticated inbound sender, so
-they need a separate location-only route. Telegram DMs are the exception: a
-Telegram DM's chat id is the user's id, so a `user_id` route qualifies cron
-delivery to that user's DM without an extra route. The routed agent does not need its
-own `platforms.<platform>` block for this: the shared bot's authorization comes
-from the route, not from the satellite's config.
+由被路由智能体持有的 cron 任务也会通过共享机器人投递，但仅限于存在已启用的、且包含 `chat_id`/`thread_id` 并映射到该智能体的路由的目标（`guild_id + chat_id` 路由可使对应频道具备资格）——如果被路由智能体的任务指向了未配置路由的聊天（或指向了某个聊天、话题或子区，而匹配它的最具体路由指向了另一个智能体），则绝不会通过共享机器人发送。仅包含 `guild_id` 的路由不能使 cron 目标具备投递资格，需要为投递频道额外添加一条 `chat_id` 路由。声明了 `user_id` 的路由同样不具备资格：cron 没有经过认证的入站发送者，因此需要单独配置一条仅含位置信息的路由。Telegram 私信属于例外：Telegram 私信的 chat id 就是用户 ID，因此无需额外路由，仅凭 `user_id` 路由即可授权向该用户的私信投递 cron 消息。被路由智能体本身无需为此配置自己的 `platforms.<platform>` 代码块：共享机器人的发送授权来自路由规则，而非该附属智能体（satellite）的配置。
 
-A routed agent's `send_message` sends, and plugin
-`ctx.platform_actions`, follow the same target rule, with one addition: during a
-turn, the conversation that turn came from also qualifies whenever the inbound
-route matcher would hand it to that agent. That covers guild-only routes, a
-thread under a routed channel, and `user_id` routes. The target is matched on
-the thread the send actually reaches. A target without a thread is the chat's
-top level (Telegram's General topic, a Slack/Matrix/Mattermost channel, a Feishu
-or Google Chat group), so a route pinned to one topic or thread does not cover
-the rest of the chat. On Discord, where a thread is its own channel, the thread's
-channel id is that thread. A thread other than the turn's own qualifies only if
-the most specific route matching it names the agent, the same route inbound
-dispatch picks. A chat route therefore does not cover a topic or thread that a
-more specific route pins to another agent. This holds for cron delivery too.
-One known gap: a Discord thread addressed by its own channel id is matched as a
-plain channel, so no route that names it as a thread (`thread_id`) or through
-its parent channel or guild is consulted. A `chat_id` route on the thread's id
-can therefore qualify it even when dispatch hands the thread to another agent.
-Don't route a thread id to one agent while its parent channel, or a
-`thread_id` route on it, names another.
-If the primary's route table cannot be read, cron's own shared-bot view refuses
-every target until it can. A routed agent that enables the platform in its own
-config still falls back to the running gateway's check, which applies the same
-rule to the routes the gateway has loaded.
-A Google Chat send without a thread replies under the space's last inbound
-thread, so once a route pins any thread of a space to another agent, a
-routed agent's thread-less sends to that space are refused; name the thread
-explicitly.
-Webhook deliveries never qualify through the turn's conversation, because they
-have no inbound conversation.
-Reactions are checked against the chat and the thread named in the target, not
-against the topic the reacted-to message is in. An agent routed to a chat can
-therefore react to any message in it, including one in a topic routed to another
-agent, and an agent routed to one topic names that topic in a `send_message`
-reaction target (`telegram:<chat>:<topic>`). A plugin's
-`ctx.platform_actions.add_reaction` names no thread; when it targets the turn's
-own message, the turn's topic or thread is used.
+被路由智能体发起的 `send_message` 发送操作以及插件的 `ctx.platform_actions` 遵循相同的目标规则，但有一项补充：在对话轮次期间，只要入站路由匹配器会将该轮次所属的会话交给该智能体处理，该源会话也具备发送资格。这覆盖了仅含 `guild_id` 的路由、被路由频道下的子区以及 `user_id` 路由。目标校验基于消息实际送达的子区进行。未指定子区的目标代表该聊天的顶层区域（Telegram 的 General 话题、Slack/Matrix/Mattermost 频道、飞书或 Google Chat 群组），因此固定到某个特定话题或子区的路由不会覆盖聊天的其余部分。在 Discord 上，由于每个子区本身就是一个独立频道，子区的频道 ID 即代表该子区。除当前轮次所属子区外的其他子区，只有当匹配它的最具体路由指向该智能体（与入站分发选择的路由一致）时才具备资格。因此，聊天级别的路由不会覆盖已被更具体路由固定给其他智能体的话题或子区，这一规则对 cron 投递同样适用。
+这里存在一个已知限制：当直接通过其自身的频道 ID 寻址 Discord 子区时，系统会将其视为普通频道进行匹配，因此不会参考将其作为子区（`thread_id`）匹配或通过其父频道/服务器匹配的路由。也就是说，针对该子区 ID 的 `chat_id` 路由可能会使其获得发送资格，即使入站分发实际上会将该子区交给另一个智能体处理。请勿将某个子区 ID 路由到一个智能体，同时又在其父频道或针对它的 `thread_id` 路由中指定另一个智能体。
+如果无法读取主智能体的路由表，cron 自身的共享机器人视图会拒绝所有目标，直到恢复读取为止。在自身配置中启用了该平台的被路由智能体，仍会回退到运行中网关的校验逻辑，后者会对网关已加载的路由应用相同规则。
+未指定子区的 Google Chat 发送操作会回复到该空间（space）最后一个入站子区下，因此一旦有路由将某个空间的任意子区固定给了其他智能体，被路由智能体向该空间发送的不带子区参数的消息就会被拒绝；此时请显式指定子区名称。
+Webhook 投递永远无法通过当前轮次的会话获得资格，因为它们没有关联的入站会话。
+表情回应（reaction）的校验依据是目标中指定的聊天与子区，而不是被回应消息本身所在的话题。因此，路由到整个聊天的智能体可以对该聊天中的任意消息添加表情回应，包括位于已路由给其他智能体的话题中的消息；而路由到单一话题的智能体在调用 `send_message` 添加表情回应时，必须在目标中指定该话题（`telegram:<chat>:<topic>`）。插件的 `ctx.platform_actions.add_reaction` 不包含子区参数；当它针对当前轮次自身的消息时，会自动使用当前轮次的话题或子区。
 
-## Start, stop, or restart all gateways at once
+## 同时启动、停止或重启所有网关
 
-The CLI ships with single-agent lifecycle commands. To act across every
-agent, wrap them in a shell loop. Put the snippet below in
-`~/.local/bin/hermes-gateways` and `chmod +x` it:
+CLI 原生仅提供单智能体生命周期管理命令。如需对所有智能体批量执行操作，请用 shell 循环将其封装起来。将下方代码片段保存至 `~/.local/bin/hermes-gateways` 并执行 `chmod +x` 赋予可执行权限：
 
 ```sh
 #!/bin/sh
@@ -1038,7 +544,7 @@ case "$action" in
 esac
 ```
 
-Then:
+然后执行：
 
 ```bash
 hermes-gateways start      # start every configured profile
@@ -1049,13 +555,11 @@ hermes-gateways list       # delegates to `hermes gateway list`
 ```
 
 :::tip
-The `default` agent is targeted with `hermes gateway <action>` (no `-p`),
-not `hermes -p default gateway <action>`. The wrapper above handles both forms.
+操作 `default` 智能体时使用的是 `hermes gateway <action>`（不带 `-p` 参数），而不是 `hermes -p default gateway <action>`。上方的封装脚本同时兼容了这两种形式。
 :::
+## 管理单个智能体 [#manage-one-profile]
 
-## Manage one agent [#manage-one-profile]
-
-The shortcut commands every agent installs:
+每个智能体都会安装以下快捷命令：
 
 ```bash
 coder gateway run        # foreground (Ctrl-C to stop)
@@ -1067,26 +571,22 @@ coder gateway install    # create the LaunchAgent / systemd unit
 coder gateway uninstall  # remove the service file
 ```
 
-These are equivalent to `hermes -p coder gateway <action>` — useful if a
-agent alias is not on `PATH` or if you target agents dynamically from a
-script.
+这些命令等价于 `hermes -p coder gateway <action>`——当智能体别名不在 `PATH` 中，或者需要在脚本中动态指定目标智能体时非常有用。
 
-## Service files
+## 服务文件
 
-Each agent installs its own service with a unique name, so installations
-never clash:
+每个智能体都会使用唯一名称安装各自的服务，因此各实例的安装文件绝不会冲突：
 
-| Platform | Path                                                       |
-| -------- | ---------------------------------------------------------- |
-| macOS    | `~/Library/LaunchAgents/ai.hermes.gateway-<profile>.plist` |
-| Linux    | `~/.config/systemd/user/hermes-gateway-<profile>.service`  |
+| 平台  | 路径                                                       |
+| ----- | ---------------------------------------------------------- |
+| macOS | `~/Library/LaunchAgents/ai.hermes.gateway-<profile>.plist` |
+| Linux | `~/.config/systemd/user/hermes-gateway-<profile>.service`  |
 
-The default agent keeps the historical names: `ai.hermes.gateway.plist` /
-`hermes-gateway.service`.
+默认智能体保留历史沿用的名称：`ai.hermes.gateway.plist` / `hermes-gateway.service`。
 
-## Viewing logs
+## 查看日志
 
-Each agent writes to its own log files:
+每个智能体都会写入各自的日志文件：
 
 ```bash
 # Default profile
@@ -1098,13 +598,13 @@ tail -f ~/.hermes/profiles/<name>/logs/gateway.log
 tail -f ~/.hermes/profiles/<name>/logs/gateway.error.log
 ```
 
-Stream every agent's log simultaneously:
+同时实时查看所有智能体的日志：
 
 ```bash
 tail -f ~/.hermes/logs/gateway.log ~/.hermes/profiles/*/logs/gateway.log
 ```
 
-The CLI also has a structured log viewer:
+CLI 还内置了结构化日志查看器：
 
 ```bash
 hermes logs -f                  # follow default profile
@@ -1112,7 +612,7 @@ hermes -p coder logs -f         # follow one profile
 hermes logs --help              # filters, levels, JSON output
 ```
 
-## Identify what's actually running
+## 查看实际运行中的服务
 
 ```bash
 hermes profile list             # profiles + model + gateway state
@@ -1121,9 +621,9 @@ launchctl list | grep hermes    # macOS — PIDs and labels
 systemctl --user list-units 'hermes-gateway-*'   # Linux — units
 ```
 
-## Editing configuration
+## 编辑配置
 
-Every agent keeps its config inside its own directory:
+每个智能体都将配置保存在各自的目录中：
 
 ```
 ~/.hermes/profiles/<name>/
@@ -1132,16 +632,16 @@ Every agent keeps its config inside its own directory:
 └── SOUL.md           # personality / system prompt
 ```
 
-The default agent uses `~/.hermes/` directly with the same three files.
+默认智能体直接使用 `~/.hermes/` 目录，其中包含相同的三个文件。
 
-Edit them with any editor or via the CLI:
+你可以使用任意编辑器或通过 CLI 修改这些配置：
 
 ```bash
 hermes config set model.model anthropic/claude-sonnet-4    # default profile
 coder config set model.model openai/gpt-5                  # named profile
 ```
 
-After editing `.env` or `config.yaml`, restart the affected gateway:
+编辑 `.env` 或 `config.yaml` 后，请重启对应的网关：
 
 ```bash
 coder gateway restart
@@ -1149,14 +649,13 @@ coder gateway restart
 hermes-gateways restart
 ```
 
-## Keeping the host awake
+## 防止主机休眠
 
-The gateway process can run all day, but the operating system will still try
-to sleep when idle. Two patterns:
+网关进程可以全天运行，但操作系统在空闲时仍可能会尝试进入休眠状态。以下是两种常用方案：
 
-### macOS — `caffeinate`
+### macOS —— `caffeinate`
 
-`caffeinate` is built into macOS and prevents sleep while it runs. No install.
+`caffeinate` 是 macOS 内置工具，无需安装，运行期间可阻止系统休眠。
 
 ```bash
 caffeinate -dis                    # block display, idle, and system sleep
@@ -1172,23 +671,21 @@ pmset -g assertions | grep -iE 'caffeinate|prevent|user is active'
 pkill caffeinate
 ```
 
-| Flag   | Effect                                        |
-| ------ | --------------------------------------------- |
-| `-d`   | block display sleep                           |
-| `-i`   | block idle system sleep (default)             |
-| `-m`   | block disk sleep                              |
-| `-s`   | block system sleep (AC-powered Macs only)     |
-| `-u`   | simulate user activity (prevents screen lock) |
-| `-t N` | auto-exit after `N` seconds                   |
-| `-w P` | exit when PID `P` exits                       |
+| 参数   | 作用                                       |
+| ------ | ------------------------------------------ |
+| `-d`   | 阻止显示器休眠                             |
+| `-i`   | 阻止系统空闲休眠（默认）                   |
+| `-m`   | 阻止磁盘休眠                               |
+| `-s`   | 阻止系统休眠（仅限接通交流电源的 Mac）     |
+| `-u`   | 模拟用户活动（防止屏幕锁定）               |
+| `-t N` | `N` 秒后自动退出                           |
+| `-w P` | 当 PID 为 `P` 的进程退出时随之退出         |
 
-:::warning[Lid-close still sleeps the Mac]
-`caffeinate` cannot override the hardware-driven lid-close sleep on MacBooks.
-For lid-closed operation, change your Energy Saver / Battery preferences or
-use a third-party tool.
+:::warning[合盖仍会导致 Mac 休眠]
+`caffeinate` 无法覆盖 MacBook 由硬件触发的合盖休眠机制。如需合盖运行，请修改“节能器 / 电池”系统设置，或使用第三方工具。
 :::
 
-### Linux — `systemd-inhibit` or `loginctl`
+### Linux —— `systemd-inhibit` 或 `loginctl`
 
 ```bash
 # Inhibit suspend while a command runs
@@ -1199,174 +696,92 @@ systemd-inhibit --what=idle:sleep --who=hermes --why="gateways running" \
 sudo loginctl enable-linger "$USER"
 ```
 
-After enabling lingering, your systemd user units (including
-`hermes-gateway-<profile>.service`) continue running across SSH disconnects
-and reboots.
+启用 linger 后，即使在断开 SSH 连接及系统重启后，你的 systemd 用户单元（包括 `hermes-gateway-<profile>.service`）仍会继续运行。
 
-## Token-conflict safety
+## Token 冲突保护
 
-Each agent must use unique bot tokens for each platform. If two agents
-share a Telegram, Discord, Slack, WhatsApp, or Signal token, the second
-gateway refuses to start with an error naming the conflicting agent. Under
-[multiplexing](#alternative-one-gateway-for-all-profiles-multiplexing) the same
-rule parks only the duplicate agent's adapter and the shared gateway keeps
-running.
+每个智能体在各个平台上都必须使用独立的机器人 Token。如果两个智能体共用了同一个 Telegram、Discord、Slack、WhatsApp 或 Signal Token，第二个启动的网关会拒绝启动，并报错指出存在冲突的智能体名称。在[多路复用模式](#alternative-one-gateway-for-all-profiles-multiplexing)下，同一规则只会挂起重复智能体的适配器，而共享网关本身会继续保持运行。
 
-To audit:
+排查方法如下：
 
 ```bash
 grep -H 'TELEGRAM_BOT_TOKEN\|DISCORD_BOT_TOKEN' \
      ~/.hermes/.env ~/.hermes/profiles/*/.env
 ```
+## 从单智能体 Gateway 迁移 [#migrating-from-per-profile-gateways]
 
-## Migrating from per-agent gateways [#migrating-from-per-profile-gateways]
-
-If your agents each run their own gateway today (one systemd unit or launchd
-agent each, from a release before multiplex-only), the default gateway's
-boot preflight keeps it standalone until they are folded (the unset default
-never double-binds a running fleet). `hermes update` folds them for you unless a
-real boundary blocks it (below); the same fold is one command, and re-running it
-on a half-migrated host (flag on, a unit left behind, a crash between the two)
-finishes the job instead of reporting "already multiplexed":
+如果你的各个智能体目前仍在运行各自独立的 Gateway（即来自仅支持多路复用之前版本的独立 systemd 单元或 launchd 代理），默认 Gateway 的启动预检会使其暂时保持独立运行状态，直到这些独立 Gateway 被合并（未显式配置的默认 Gateway 绝不会对正在运行的实例组重复绑定端口）。除非遇到下文所述的真实边界阻碍，否则 `hermes update` 会自动为你完成合并；该合并操作也可通过一条命令手动完成，并且在处于半迁移状态的主机上（例如开关已开启、残留了旧服务单元，或两次操作之间发生崩溃）重新执行该命令时，它会继续完成剩余迁移，而不会直接报错“已启用多路复用”：
 
 ```bash
-hermes gateway migrate --multiplex --dry-run   # print the plan and any blockers; changes nothing
-hermes gateway migrate --multiplex             # apply (asks for confirmation on a TTY; -y skips)
+hermes gateway migrate --multiplex --dry-run   # 打印迁移计划及所有阻塞项；不做任何修改
+hermes gateway migrate --multiplex             # 执行迁移（在 TTY 环境下会请求确认；传入 -y 可跳过确认）
 ```
 
-There is no `--standalone` reverse command: a per-agent fleet is not a
-supported target. A blocked fleet keeps running as it is, and each agent
-keeps `hermes -p <name> gateway install --force` as its path — or opts out of
-the host gateway with `gateway.standalone: true` (see
-[No new per-agent gateways](#no-new-per-profile-gateways)), which
-`hermes gateway migrate --multiplex` respects.
+该命令不提供 `--standalone` 反向回退选项：多智能体各自运行独立 Gateway 的架构不再是受支持的目标形态。遇到阻塞的实例组会继续按现状运行，每个智能体仍可通过 `hermes -p <name> gateway install --force` 维持独立安装——或者通过设置 `gateway.standalone: true` 选择退出宿主 Gateway 的托管（参见[不再支持新建单智能体 Gateway](#no-new-per-profile-gateways)），`hermes gateway migrate --multiplex` 会尊重该配置。
 
-### Docker / Hermes Cloud (s6-supervised container)
+### Docker / Hermes Cloud（s6 托管容器）
 
-Inside the official image every agent has an s6 slot
-(`/run/hermes-service/gateway-<profile>`). The container's boot registers every _named_
-slot down and folds its autostart intent into the root slot, so a fresh boot
-already multiplexes. An **in-place** update no longer needs a container restart
-to converge either: `hermes gateway migrate --multiplex` (and the hook `hermes
-update` runs) parks any named slot that is still up (`s6-svc -d` plus a `down`
-file so a supervisor restart does not revive it), folds its intent into the root
-slot through the same rule the boot uses, and restarts the root slot. A
-registered-down slot is never a blocker — only a slot that is actually up is.
-The one thing the command still cannot do from inside is create a root slot the
-boot never registered; that case names itself and asks for a container restart.
+在官方镜像内部，每个智能体都有一个 s6 槽位（`/run/hermes-service/gateway-<profile>`）。容器启动时会将所有 *命名* 槽位注册为停止状态，并将其自动启动意图合并到根槽位中，因此全新启动的容器默认即处于多路复用模式。**就地（in-place）**更新现在也无需重启容器即可收敛：`hermes gateway migrate --multiplex`（以及 `hermes update` 运行的钩子）会停掉所有仍在运行的命名槽位（通过 `s6-svc -d` 并写入 `down` 文件，防止进程监管器重启时将其拉起），按照与容器启动相同的规则将其启动意图合并至根槽位，然后重启根槽位。已注册为停止状态的槽位永远不会成为阻塞项——只有实际处于运行状态的槽位才会触发阻塞。该命令在容器内部唯一无法完成的操作是创建一个启动时未注册过的根槽位；遇到这种情况时，命令会明确指出并提示重启容器。
 
-### What `hermes update` does
+### `hermes update` 的行为
 
-After a successful update, when the install has two or more agents, at least
-one secondary agent runs its own gateway (a live process or an installed
-service) and `gateway.multiplex_profiles` is off, `hermes update` runs the same
-preflight:
+当更新成功完成，且当前安装环境满足以下条件——包含两个或更多智能体、至少有一个次级智能体正在运行自己的 Gateway（活跃进程或已安装的服务），且 `gateway.multiplex_profiles` 处于关闭状态——`hermes update` 会执行相同的预检：
 
-- **Nothing blocks it** → the migration runs automatically (the same code path
-  as `hermes gateway migrate --multiplex --yes`) and prints what it did. This
-  is deterministic and never prompts, so it also runs on headless/cron updates.
-- **Something blocks it** → a warning block lists each blocker with its exact
-  fix and the one-liner to run later. Nothing is changed.
+- **没有任何阻塞项** → 自动执行迁移（与 `hermes gateway migrate --multiplex --yes` 走相同的代码路径），并输出具体执行的操作。该过程具有确定性且不会弹出交互提示，因此也能在无头环境或定时任务（cron）更新中顺利运行。
+- **存在阻塞项** → 输出一段警告信息，列出每个阻塞项、对应的精确修复方法，以及后续可手动运行的单行命令。此时不会对系统做任何更改。
 
-Single-agent installs are never migrated (there is nothing to gain), and an
-install that is already multiplexing is left alone. `hermes update` also does
-nothing when no secondary agent runs its own gateway — it never flips modes
-on an install where nothing was running.
+单智能体安装环境永远不会被迁移（没有任何收益），已经处于多路复用状态的安装环境也会保持原样。此外，当没有任何次级智能体运行独立 Gateway 时，`hermes update` 同样不会执行任何操作——它绝不会在原本没有运行任何实例的环境中擅自切换模式。
 
-### Boundaries `hermes update` never crosses on its own
+### `hermes update` 绝不会自行跨越的边界
 
-The unattended hook only folds agents that share **one UNIX user, one service
-domain and one `profiles/` tree** — the shape `hermes profile create` produces.
-A standalone secondary behind any of these boundaries stops the automatic path:
+无人值守的自动钩子只会合并共享**同一 UNIX 用户、同一服务域以及同一 `profiles/` 目录树**的智能体——也就是由 `hermes profile create` 生成的标准结构。如果某个独立运行的次级智能体位于以下任一边界之外，自动迁移路径就会中止：
 
-| boundary                                         | example                                                                                                                                                                                                             |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| different service manager or scope               | default on user systemd, a secondary on **system** systemd (or launchd), or the default detached with a service-managed secondary                                                                                   |
-| more than one installed unit on an agent         | a user **and** a system unit for the same agent (the explicit command removes both)                                                                                                                                 |
-| different UNIX user                              | a system unit with its own `User=`, or a live gateway owned by another uid; a system unit whose `User=` this host cannot resolve — on the secondary **or** on the default — counts as unknown, never as "same user" |
-| `HERMES_HOME` outside `<default home>/profiles/` | a unit pinning `HERMES_HOME=/opt/hermes/profiles/emma`                                                                                                                                                              |
+| 边界类型                                            | 示例                                                                                                                                                                                                      |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 不同的服务管理器或作用域                            | 默认智能体运行在用户级 systemd 上，次级智能体运行在**系统级** systemd（或 launchd）上；或者默认智能体以独立进程运行，而次级智能体由服务管理器托管                                                         |
+| 同一智能体安装了多个服务单元                        | 同一个智能体同时存在用户级**和**系统级服务单元（显式运行迁移命令时会一并移除两者）                                                                                                                        |
+| 不同的 UNIX 用户                                    | 指定了独立 `User=` 的系统级服务单元，或由其他 uid 拥有的运行中 Gateway 进程；若系统级服务单元的 `User=` 在当前主机上无法解析——无论是在次级智能体**还是**默认智能体上——均视为未知用户，绝不会视为“同一用户” |
+| `HERMES_HOME` 位于 `<default home>/profiles/` 之外 | 某个服务单元将环境变量固定为 `HERMES_HOME=/opt/hermes/profiles/emma`                                                                                                                                      |
 
-In that case `hermes update` prints the boundary it found plus
-`hermes gateway migrate --multiplex`, and changes nothing — no unit is removed
-and the per-agent gateways keep running (`--force` remains their path where
-a boundary like these blocks the fold; an agent free of them opts out with
-`gateway.standalone: true`). Collapsing such a fleet replaces a
-kernel-enforced boundary (file ownership, `User=`) with in-process isolation,
-which is an operator's decision. The explicit command still makes it: the same
-findings appear as **notices** in `hermes gateway migrate --multiplex --dry-run`
-so you can read them first, and `--multiplex` proceeds when you confirm.
+遇到上述情况时，`hermes update` 会打印检测到的边界以及 `hermes gateway migrate --multiplex` 命令提示，但不会做出任何修改——既不会移除任何服务单元，各单智能体 Gateway 也会继续保持运行（当此类边界阻断自动合并时，`--force` 仍然是它们维持独立运行的途径；不受边界限制的智能体则可通过 `gateway.standalone: true` 选择退出托管）。合并跨边界的实例组本质上是用进程内隔离替代内核级强制隔离（如文件所有权、`User=`），这需要由运维人员自行决定。显式命令依然可以执行该合并：在 `hermes gateway migrate --multiplex --dry-run` 中，这些发现会作为**提示（notice）**列出，方便你先行审阅，随后在运行 `--multiplex` 并确认后即可继续执行。
 
-### Opting out of the automatic migration
+### 选择退出自动迁移
 
-Set `gateway.auto_multiplex_migration: false` on the **default** agent to keep
-the automatic fold from ever running on this install:
+在**默认**智能体上设置 `gateway.auto_multiplex_migration: false`，即可禁止当前安装环境运行自动合并：
 
 ```bash
 hermes config set gateway.auto_multiplex_migration false
 ```
 
-`hermes update` then leaves per-agent gateways exactly as they are, with no
-output and no changes, however eligible the install looks. The setting lives in
-config, so it survives updates — the decision is made once rather than
-re-litigated on every release. It is read from the effective config like every
-other setting, so a value pinned in the managed scope (`/etc/hermes/config.yaml`)
-wins over the agent's own file. It governs the **automatic** path only:
-`hermes gateway migrate --multiplex` is an explicit request and still migrates
-(and is the supported way to opt back in). Absent or `true` keeps the default
-behaviour described above.
+设置后，无论当前安装环境看起来多么符合条件，`hermes update` 都会让各单智能体 Gateway 完全保持原样，不输出提示也不做任何修改。该配置保存在配置文件中，因此会在版本更新后持久保留——决策一次做出，无需在每次发布新版本时反复处理。与所有其他配置项一样，它从生效配置（effective config）中读取，因此固定在托管作用域（`/etc/hermes/config.yaml`）中的值会覆盖智能体自身配置文件中的设置。该开关仅控制**自动**迁移路径：`hermes gateway migrate --multiplex` 属于显式请求，仍然会执行迁移（同时也是官方支持的重新启用多路复用的方式）。未配置该项或设为 `true` 时，将维持上述默认行为。
 
-The same setting covers a gateway that booted with only the default agent.
-Normally, once you create a second agent (Desktop's New Agent or
-`hermes profile create`), that gateway starts serving every agent in place,
-with no restart. With `auto_multiplex_migration: false` it keeps serving only
-its own agent, and the new agent is refused with that reason until you run
-`hermes gateway migrate --multiplex` or set the key back to `true`. The key is
-re-read on every agent rescan, so setting it back takes effect within about
-30 seconds, with no restart.
+同一配置项也适用于仅以默认智能体启动的 Gateway。通常情况下，一旦你创建了第二个智能体（通过 Desktop 中的“New Agent”或 `hermes profile create`），该 Gateway 就会立即就地开始为所有智能体提供服务，无需重启。而当设置了 `auto_multiplex_migration: false` 时，它会继续只服务于自身智能体，并以此原因拒绝接管新智能体，直到你运行 `hermes gateway migrate --multiplex` 或将该配置重新设为 `true`。每次重新扫描智能体时都会重读该配置项，因此改回 `true` 后约 30 秒内即可生效，无需重启。
 
-The explicit command is different: `hermes gateway migrate --multiplex` with
-two or more agents and **no** standalone secondary gateway still applies the
-one remaining step — it sets `gateway.multiplex_profiles: true` and (re)starts
-the default gateway. You asked for multiplex; you get multiplex.
+显式命令的处理方式则不同：只要存在两个或更多智能体，即使当前**没有**独立运行的次级 Gateway，运行 `hermes gateway migrate --multiplex` 仍会执行最后一步操作——将 `gateway.multiplex_profiles: true` 写入配置，并（重新）启动默认 Gateway。既然你请求了多路复用，就会为你开启多路复用。
 
-:::tip[Clones do not carry channels]
-`hermes profile create --clone` leaves the source's bot tokens and allowlists
-behind (see [Agents → messaging channels are never cloned](./profiles.md#messaging-channels-are-never-cloned---clone-channels-to-opt-in)),
-so a fleet of clones no longer trips the duplicate-credential blocker below.
-Older clones that still carry them are flagged by `hermes profile list`.
+:::tip[克隆体不会携带消息渠道]
+`hermes profile create --clone` 会剥离源智能体的机器人 Token 和白名单（参见[智能体 → 消息渠道绝不会被克隆](./profiles.md#messaging-channels-are-never-cloned---clone-channels-to-opt-in)），因此由克隆生成的智能体组不再触发下文的重复凭证阻塞项。仍保留了旧凭证的早期克隆智能体会在 `hermes profile list` 中被标记出来。
 :::
 
-### What the migration does
+### 迁移的具体步骤
 
-1. Stops each secondary agent's standalone gateway and uninstalls its
-   service (systemd user/system unit or launchd agent). What was removed is
-   recorded in `~/.hermes/gateway_migration.json` for rollback.
-2. Sets `gateway.multiplex_profiles: true` in the **default** agent's
-   `config.yaml`.
-3. Restarts the default gateway — or installs and starts it on the same service
-   manager the secondaries were using, so a systemd-managed fleet stays
-   systemd-managed.
-4. Waits for the default gateway to record `served_profiles` covering every
-   agent, then prints a summary.
+1. 停止每个次级智能体的独立 Gateway 并卸载其服务（systemd 用户/系统级单元或 launchd 代理）。所有被移除的内容都会记录在 `~/.hermes/gateway_migration.json` 中以便回滚。
+2. 在**默认**智能体的 `config.yaml` 中设置 `gateway.multiplex_profiles: true`。
+3. 重启默认 Gateway——或者在与次级智能体相同的服务管理器上安装并启动默认 Gateway，从而让原本由 systemd 托管的实例组继续保持由 systemd 托管。
+4. 等待默认 Gateway 记录的 `served_profiles` 覆盖全部智能体，随后打印迁移摘要。
 
-### Blockers and fixes
+### 阻塞项与修复方法
 
-| Blocker                                                                                                           | Why                                                                                                                                  | Fix                                                                                                                                                                                                                                                                                                                                                  |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Two agents configure the same platform credential (e.g. the same `TELEGRAM_BOT_TOKEN`)                            | Under one process a bot token can only be polled once; the multiplexer would park the duplicate and that agent's bot would go silent | Remove the token from the second agent, or keep it in `default` and route that agent's chats with [`profile_routes`](#routing-shared-bot-chats-to-profiles-profile_routes)                                                                                                                                                                           |
-| A secondary agent enables a port-binding platform that has **no** `/p/<profile>/` ingress on the default listener | The multiplexer skips that whole agent (see [rule 2](#2-http-inbound-platforms-are-reached-via-a-pprofile-url-prefix))               | Disable the platform in that agent (`platforms.<name>.enabled: false`), or run the agent standalone: set `gateway.standalone: true` in its own `config.yaml` and wait for the host to rescan (at most 30 seconds), or send its `rescan-profiles` control verb. Use `hermes -p <name> gateway install --force` only where a boundary blocks the fold. |
+| 阻塞项                                                                                | 原因                                                                                               | 修复方法                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 两个智能体配置了相同的平台凭证（例如相同的 `TELEGRAM_BOT_TOKEN`）                     | 在同一进程下，同一个机器人 Token 只能被轮询一次；多路复用器会停用重复项，导致对应智能体的机器人失联 | 从第二个智能体中移除该 Token，或者将其保留在 `default` 中，并通过 [`profile_routes`](#routing-shared-bot-chats-to-profiles-profile_routes) 将对应会话路由到该智能体                                                                                         |
+| 次级智能体启用了绑定端口的平台，但默认监听器上**没有**对应的 `/p/<profile>/` 入口路径 | 多路复用器会跳过整个智能体（参见[规则 2](#2-http-inbound-platforms-are-reached-via-a-pprofile-url-prefix)） | 在该智能体中禁用该平台（`platforms.<name>.enabled: false`），或让该智能体独立运行：在其自身的 `config.yaml` 中设置 `gateway.standalone: true`，然后等待宿主重新扫描（最多 30 秒）或发送 `rescan-profiles` 控制指令。仅当边界条件阻断合并时，才使用 `hermes -p <name> gateway install --force`。 |
 
-The credential check reuses the gateway's own conflict detection, so its verdict
-matches what the multiplexer does at startup. Which port-binding platforms have
-a `/p/<profile>/` ingress is read from the adapters themselves (each declares
-`serves_profile_prefix`), so the preflight stays correct as new HTTP-inbound
-adapters gain the prefix.
+凭证检查复用了 Gateway 自身的冲突检测逻辑，因此其判定结果与多路复用器启动时的行为完全一致。哪些绑定端口的平台具备 `/p/<profile>/` 入口路径则是直接从适配器本身读取的（每个适配器会声明 `serves_profile_prefix`），因此随着新的 HTTP 入站适配器陆续支持该前缀，预检逻辑也会始终保持准确。
 
-### What changes for inbound-port agents [#what-changes-for-inbound-port-profiles]
+### 入站端口型智能体的变化 [#what-changes-for-inbound-port-profiles]
 
-A secondary agent that used `api_server` or `webhook` on its own port is
-**not** blocked — but its URL changes. The preflight prints the exact new URL,
-for example:
+在自身独立端口上使用 `api_server` 或 `webhook` 的次级智能体**不会**被阻塞——但其访问 URL 会发生变化。预检会打印出精确的新 URL，例如：
 
 ```
 Profile 'coder': api_server moves onto the default listener at
@@ -1374,72 +789,39 @@ http://127.0.0.1:8642/p/coder/v1/... (its key/secret is unchanged; update
 clients that call the old per-profile port).
 ```
 
-The agent's own `API_SERVER_KEY` / webhook secret keeps authenticating the
-prefixed URL; nothing else about the key changes.
+该智能体自身的 `API_SERVER_KEY` / webhook secret 会继续用于鉴权带前缀的新 URL；密钥本身没有任何其他变化。
 
-### Agents created after the migration [#profiles-created-after-the-migration]
+### 迁移后创建的智能体 [#profiles-created-after-the-migration]
 
-An agent created while the multiplexer runs is served without a restart (see
-above). `hermes profile create` confirms this when the live multiplexer picked the
-agent up; it prints the `hermes gateway restart` reminder only when it could not
-reach the multiplexer (for example, a gateway started from an older build).
+在多路复用器运行期间新建的智能体无需重启即可获得服务（见上文）。当运行中的多路复用器成功接管了新智能体时，`hermes profile create` 会给出确认提示；只有当它无法连接到多路复用器时（例如 Gateway 是由旧版本构建启动的），才会输出运行 `hermes gateway restart` 的提醒。
 
-### Failure handling and resuming
+### 失败处理与断点续迁
 
-The migration is transactional. Failures it can see
-coming from the plan (a system unit that would have to run as root without a
-recorded `User=`, a config file it cannot rewrite) are refused before any
-per-agent gateway is stopped. Anything that fails after the manifest is
-written — the flag write, a later secondary's stop or unit removal, the
-default's install or start — rolls back through the manifest on the spot, so no
-agent is left without a gateway. Should the process die anywhere in that
-window, the next `hermes gateway migrate --multiplex` sees the flag on, the
-manifest, and no live multiplexer serving the migrated agents (an installed
-but stopped default unit does not count) and resumes from the manifest instead
-of reporting "already multiplexed". A manifest on disk always means
-_unfinished_: it is the resume record, not a rollback command — there is no
-`--standalone` reverse, and the compensator above only ever runs inside a
-single failed apply so that no agent is left without a gateway.
+迁移过程具有事务性。在执行计划阶段即可预见的失败（例如某个系统级服务单元未记录 `User=` 而必须以 root 身份运行，或配置文件无法重写）会在停止任何单智能体 Gateway 之前直接被拒绝。而在写入清单（manifest）之后发生的任何失败——例如写入开关失败、后续某个次级智能体停止或卸载服务单元失败、默认智能体安装或启动失败——都会立即依据清单进行回滚，确保没有任何智能体处于失去 Gateway 的状态。如果进程恰好在这段窗口期内意外终止，下一次运行 `hermes gateway migrate --multiplex` 时，只要检测到开关已开启、磁盘上存在清单且当前没有运行中的多路复用器在服务已迁移的智能体（已安装但处于停止状态的默认服务单元不算），就会从清单断点恢复继续迁移，而不会误报“已启用多路复用”。磁盘上存在清单文件始终代表迁移*未完成*：它是用于断点恢复的记录，而非回滚命令——系统并不存在 `--standalone` 反向命令，上述补偿回滚机制也仅在单次执行失败内部触发，目的只是为了避免出现智能体没有 Gateway 可用的情况。
 
-Not covered automatically: s6-supervised containers — they converge on the next
-container start (the per-agent slots are registered down and the root gateway
-multiplexes; a `gateway.standalone: true` agent boots its own slot from its own
-run intent instead). Windows Scheduled Tasks are folded by the command. The dashboard's
-System page offers the same migration as a button when the preflight finds an
-eligible install.
+未自动涵盖的场景：s6 托管容器——它们会在下一次容器启动时自动收敛（各单智能体槽位注册为停止状态，由根 Gateway 进行多路复用；而配置了 `gateway.standalone: true` 的智能体会改为依据自身的运行意图启动独立槽位）。Windows 计划任务（Scheduled Tasks）可由该命令自动合并。当预检发现符合条件的安装环境时，Dashboard 的 System 页面也会以按钮形式提供相同的迁移功能。
+## 更新代码
 
-## Updating the code
-
-`hermes update` pulls the latest code once and syncs new bundled skills into
-every agent:
+`hermes update` 会一次性拉取最新代码，并将新增的内置技能同步到每个 Agent 中：
 
 ```bash
 hermes update
 hermes-gateways restart
 ```
 
-Running gateways are restarted by the update itself; on an install that still
-runs one gateway per agent, the update then runs the
-[migration to a single multiplexed gateway](#migrating-from-per-profile-gateways)
-— automatically when nothing blocks it, otherwise as a warning naming the
-boundary (different UNIX user, `HERMES_HOME` outside `profiles/`) and the
-one-liner to run yourself.
+正在运行的 Gateway 会由更新过程本身自动重启；如果当前安装仍为每个 Agent 单独运行一个 Gateway，更新程序随后会执行[迁移到单个多路复用 Gateway](#migrating-from-per-profile-gateways)——在没有任何阻碍时自动完成迁移，否则会输出警告，指明阻碍迁移的边界条件（例如不同的 UNIX 用户、位于 `profiles/` 之外的 `HERMES_HOME`）以及需要你手动执行的单行命令。
 
-User-modified skills are never overwritten.
+用户修改过的技能绝不会被覆盖。
 
-## Troubleshooting
+## 故障排查
 
 ### "Could not find service in domain for user gui: 501"
 
-You ran `hermes gateway start` after a previous `hermes gateway stop`. The
-CLI's `stop` does a full `launchctl unload`, which removes the service from
-launchd's registry. The CLI catches this specific error on `start` and
-automatically re-loads the plist (`↻ launchd job was unloaded; reloading
-service definition`). The service starts normally. Nothing to fix.
+这是因为你之前执行过 `hermes gateway stop`，随后又运行了 `hermes gateway start`。CLI 的 `stop` 命令会执行完整的 `launchctl unload`，从而将该服务从 launchd 的注册表中移除。CLI 会在 `start` 时捕获这个特定错误，并自动重新加载 plist（`↻ launchd job was unloaded; reloading service definition`）。服务会正常启动，无需进行任何修复。
 
-### Stale PID after a crash
+### 崩溃后残留的 PID
 
-If an agent's gateway shows `not running` but a process is still alive:
+如果某个 Agent 的 Gateway 显示为 `not running`，但进程实际上仍在运行：
 
 ```bash
 ps -ef | grep "hermes_cli.*-p <profile>"
@@ -1449,7 +831,7 @@ kill -KILL <pid>          # if that fails after a few seconds
 <profile> gateway start
 ```
 
-### Forcing a hard reset of one service
+### 强制硬重置单个服务
 
 ```bash
 # macOS
@@ -1460,7 +842,7 @@ launchctl load   ~/Library/LaunchAgents/ai.hermes.gateway-<profile>.plist
 systemctl --user restart hermes-gateway-<profile>.service
 ```
 
-### Health check
+### 健康检查
 
 ```bash
 hermes doctor                  # default profile

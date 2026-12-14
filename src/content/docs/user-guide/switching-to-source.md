@@ -1,75 +1,75 @@
 ---
-title: "Switching to a Source Install"
-description: "Run a separate source checkout without overwriting packaged files or losing track of user data"
+title: "切换到源码安装"
+description: "在不覆盖打包文件或丢失用户数据的情况下运行独立的源码检出版本"
 ---
 
-# Switching to a source install
+# 切换到源码安装
 
-source checkout 与 packaged app 是 separate installations。bundled app 继续用 its own payload；它不 adopt 附近 checkout。用 source-built desktop 当你想 GUI run modified code。
+源码检出版本（source checkout）与打包应用是相互独立的安装。打包应用会继续使用其自带的内容，不会接管附近的源码检出目录。如果你想通过 GUI 运行修改后的代码，请使用从源码构建的桌面端。
 
-User data 通常 live outside application：
+用户数据通常位于应用程序之外：
 
-| Host                      | Default data location                |
+| 主机环境 | 默认数据位置 |
 | ------------------------- | ------------------------------------ |
-| Linux, macOS, WSL, Termux | `~/.hermes/`                         |
-| Native Windows            | `%LOCALAPPDATA%\hermes\`             |
-| Official Docker container | `/opt/data/`, mapped to host storage |
+| Linux、macOS、WSL、Termux | `~/.hermes/` |
+| 原生 Windows | `%LOCALAPPDATA%\hermes\` |
+| 官方 Docker 容器 | `/opt/data/`，映射到宿主机存储 |
 
-`HERMES_HOME` 与 selected agent 可 override these defaults。change installations 前 record actual source 与 destination homes。
+可以通过 `HERMES_HOME` 和所选 Agent 来覆盖这些默认位置。切换安装方式之前，请先记录实际的源数据目录和目标数据目录。
 
-## 1. Back up and stop the old runtime
+## 1. 备份并停止旧运行时
 
-从 existing installation，run：
+在现有安装中运行：
 
 ```bash
 hermes backup
 hermes gateway status
 ```
 
-Keep backup outside any directory 你 plan to remove。Backups 可 contain credentials，protect accordingly。
+请将备份保存在你计划删除的任何目录之外。备份中可能包含凭据，请注意妥善保管。
 
-handoff 前 quit desktop 与 stop 你 own 的 gateways/services。Desktop quit 与 `hermes gateway stop` 是 different operations：quit app 不 necessarily stop independently managed messaging gateway。
+交接切换前，请退出桌面应用并停止你名下的 Gateway 及相关服务。退出桌面应用与执行 `hermes gateway stop` 是不同的操作：退出应用并不一定会停止独立托管的消息 Gateway。
 
-per-agent gateway lock 防止 duplicate gateways。Session locks 与 SQLite concurrency 是 separate concerns；启动 second process 不 itself switch SQLite journal mode。handoff 时，避免 mixed code versions 写 same home while either version performs migrations。
+每个 Agent 的 Gateway 锁可以防止重复启动多个 Gateway。会话锁与 SQLite 并发属于不同层面的机制；启动第二个进程本身并不会切换 SQLite 的日志模式（journal mode）。在交接切换期间，请避免让不同版本的代码在任一版本执行数据迁移时同时写入同一个主目录。
 
-## 2. Clone an independent checkout
+## 2. 克隆独立的源码仓库
 
 ```bash
 git clone https://github.com/NousResearch/hermes-agent.git
 cd hermes-agent
 ```
 
-development 时，clone your fork 并 add canonical repository as `upstream`。prepare dependencies 前 select branch 或 commit。不要 clone into signed app package 或 overwrite packaged runtime。
+进行开发时，请克隆你自己的 fork 仓库，并将官方主仓库添加为 `upstream`。在准备依赖项之前，请先选择目标分支或提交。切勿将代码克隆到已签名的应用包内，也不要覆盖打包好的运行时。
 
-## 3. Prepare the source runtime
+## 3. 准备源码运行时
 
-读 [developer workflow](../reference/package-management.md#developer-workflow) 了解 native build prerequisites 与 current bootstrap limitations。prepare 前 select intended `HERMES_HOME`，然后 activate。Activation runs bootstrap itself：
+请阅读 [开发者工作流](../reference/package-management.md#developer-workflow)，了解原生构建前置条件和当前的引导（bootstrap）限制。在准备环境之前，请先选择目标 `HERMES_HOME`，然后再激活环境。激活过程本身就会执行引导：
 
 ```bash
 source ./activate
 hermes --version
 ```
 
-Native Windows 用 PowerShell：
+原生 Windows 请使用 PowerShell：
 
 ```powershell
 . .\activate.ps1
 hermes --version
 ```
 
-bootstrap 从 `pm/lock.json` 读 tool pins 并 delegate installation 到 PM。Current first-party code 跑 on Python 3.14。更宽的 `>=3.11,<3.15` package metadata 仅让 older installs run updater before PM switches them 到 3.14；不是 runtime support range。source default 是 `all` extra，不是 desktop bundle 的 `--all-extras`。
+引导脚本会从 `pm/lock.json` 读取工具版本锁定信息，并将安装过程委托给 PM。当前第一方代码运行在 Python 3.14 上。包元数据中较宽泛的 `>=3.11,<3.15` 范围仅用于在 PM 将旧安装切换到 3.14 之前让旧版本能够运行更新器，并不代表受支持的运行时版本范围。源码安装默认使用 `all` extra，而不是桌面端安装包所使用的 `--all-extras`。
 
-Activation composes installed tool environment 并 define `hermes` as this worktree's CLI。function hides older `hermes` command 或 MSIX alias 并 refuses outside worktree。`deactivate` restore shell environment 并 removes function when you finish。
+激活环境会配置已安装的工具环境，并将 `hermes` 定义为当前工作树（worktree）的 CLI。该函数会遮蔽旧的 `hermes` 命令或 MSIX 别名，并且不允许在当前工作树之外调用。完成后，运行 `deactivate` 即可恢复 shell 环境并移除该函数。
 
-test dependencies 与 manual environments 用 [development setup](../developer-guide/contributing.md)。selected Python generations 与 writable tool storage 见 [Package management](../reference/package-management.md)。
+如需测试依赖项或手动配置环境，请参阅 [开发环境配置](../developer-guide/contributing.md)。有关所选 Python 版本（generations）和可写工具存储的说明，请参阅 [包管理](../reference/package-management.md)。
 
-要 build source desktop，从 prepared checkout run `hermes desktop`。打开 old packaged app 仍 starts its packaged backend。
+要构建源码版桌面端，请在已准备好的源码目录中运行 `hermes desktop`。打开旧的打包应用仍会启动其自带的打包后端。
 
-## 4. Select data deliberately
+## 4. 慎重选择数据目录
 
-normal use on same host，select same `HERMES_HOME` 与 agent as previous installation。development 时，separate home 更安全，因为 new code 可 migrate stored data。
+在同一台主机上正常使用时，请选择与先前安装相同的 `HERMES_HOME` 和 Agent。进行开发时，使用独立的数据主目录会更安全，因为新代码可能会对已存储的数据执行迁移。
 
-POSIX example：
+POSIX 示例：
 
 ```bash
 export HERMES_HOME="$HOME/hermes-source-data"
@@ -77,7 +77,7 @@ hermes setup
 hermes
 ```
 
-PowerShell example：
+PowerShell 示例：
 
 ```powershell
 $env:HERMES_HOME = Join-Path $HOME 'hermes-source-data'
@@ -85,39 +85,39 @@ hermes setup
 hermes
 ```
 
-如果 prepare PM state 后 change home，run bootstrap for that home before relying on its selected dependencies。不要 assume changing environment variable moves data 或 copies runtime state。
+如果在准备好 PM 状态之后更改了主目录，请先为新的主目录重新运行引导脚本，然后再依赖其中选定的依赖项。切勿以为修改环境变量会自动移动数据或复制运行时状态。
 
-To build source desktop，从 prepared checkout run `hermes desktop`。打开 old packaged app 仍 starts its packaged backend。
+要构建源码版桌面端，请在已准备好的源码目录中运行 `hermes desktop`。打开旧的打包应用仍会启动其自带的打包后端。
 
-## Docker users
+## Docker 用户
 
-`/opt/data` 是 container path，不 necessarily usable host path。bind mount 用 host-side directory 作为 source process 的 `HERMES_HOME`。named volume 或 Docker Desktop VM storage，先 stop old gateway。然后 export/import backup 或 copy data through controlled mount。检查 destination 的 ownership 与 permissions。
+`/opt/data` 是容器内部路径，不一定能直接作为宿主机路径使用。对于绑定挂载（bind mount），请将宿主机侧的目录用作源码进程的 `HERMES_HOME`。对于命名卷（named volume）或 Docker Desktop VM 存储，请先停止旧的 Gateway，然后通过导入/导出备份或受控挂载来复制数据，并检查目标位置的所有权与权限。
 
-local `docker build -t hermes-agent .` 产生 another image-managed install。它不 turn running container 成 self-updating source checkout。用 that image recreate container。见 [Docker](./docker.md)。
+在本地执行 `docker build -t hermes-agent .` 会生成另一个由镜像管理的安装，而不会把正在运行的容器变成可自行更新的源码检出环境。请使用该镜像重新创建容器。详见 [Docker](./docker.md)。
 
-## Nix and Termux users
+## Nix 与 Termux 用户
 
-local `nix run .` 仍跑 Nix-owned derivation。其 package files remain immutable，updates stay with Nix。用 `nix develop` for development shell，或在 host supports 时用 above source procedure。
+在本地运行 `nix run .` 仍会执行由 Nix 管理的 derivation。其软件包文件保持不可变，更新也仍由 Nix 负责。请使用 `nix develop` 进入开发 shell，或在宿主机支持的情况下按照上述源码步骤操作。
 
-Termux distribution 是 bionic APT package。desktop/server source bootstrap 不是其 supported development 或 repair route。package 与 build boundaries 见 [Termux guide](../getting-started/termux.md)。
+Termux 发行版是一个 bionic APT 软件包。桌面端/服务端的源码引导方式并不是其受支持的开发或修复途径。有关软件包和构建边界的说明，请参阅 [Termux 指南](../getting-started/termux.md)。
 
-## Switch back without assuming a downgrade is safe
+## 切勿在假设降级安全的情况下切回旧版
 
-stop source runtime，leave its activation，open packaged app。use `hermes` 前 inspect which CLI command resolves：
+先停止源码运行时，退出其激活环境，然后再打开打包应用。使用 `hermes` 之前，请先检查实际解析到的是哪一个 CLI 命令：
 
 ```bash
 command -v hermes
 ```
 
-Windows 用 `Get-Command hermes -All`。不要 replace unrelated command 或 execution alias without checking its owner。
+在 Windows 上请使用 `Get-Command hermes -All`。在未确认归属之前，不要随意替换无关的命令或执行别名。
 
-newer source revision 可 change data formats。returning 到 older package 不是 schema migration 的 reverse。preserve current data 并 restore compatible pre-switch backup 如果 older package requires it。
+较新的源码版本可能会修改数据格式。退回旧版安装包并不会逆向回滚数据库 schema 迁移。如果旧版安装包需要兼容的数据格式，请保留当前数据，并恢复切换前制作的兼容备份。
 
-deleting source checkout 不 remove packaged app。它 also 不 automatically collect every PM tool entry 或 Python generation。用 PM's diagnostics 与 garbage collection 而非 deleting shared data root。
+删除源码检出目录不会移除打包应用，也不会自动清理所有 PM 工具条目或 Python 版本。请使用 PM 提供的诊断和垃圾回收功能，而不要直接删除共享数据根目录。
 
-## Troubleshooting
+## 故障排查
 
-- **Wrong version：** inspect command resolution，然后 use `hermes --version` from activated checkout。
-- **Missing dependencies：** 从 intended source environment run `python -m pm.cli install`，然后 restart affected Hermes process。
-- **Gateway already running：** inspect `hermes gateway status` for selected agent。stop identified owner；不要 kill unrelated processes。
-- **Different skills after first run：** newer code 可 sync bundled skills into data home。source checkout 不是 read-only view of that home。
+- **版本不对：** 检查命令解析路径，然后确保在已激活的源码检出目录中运行 `hermes --version`。
+- **缺少依赖：** 在目标源码环境中运行 `python -m pm.cli install`，然后重启受影响的 Hermes 进程。
+- **Gateway 已在运行：** 针对所选 Agent 检查 `hermes gateway status`。停止确认归属的进程；不要误杀无关进程。
+- **首次运行后技能列表发生变化：** 较新的代码可能会将内置技能同步到数据主目录中。源码检出版本并不是该数据目录的只读视图。

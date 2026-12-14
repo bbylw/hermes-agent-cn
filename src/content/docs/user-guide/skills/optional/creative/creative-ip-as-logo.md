@@ -1,142 +1,139 @@
 ---
-title: "Ip As Logo — Design minimal cute IP mascot marks readable at 32px"
-sidebar_label: "Ip As Logo"
-description: "Design minimal cute IP mascot marks readable at 32px"
+title: "IP 作为 Logo — 设计在 32px 下依然清晰可辨的极简可爱 IP 吉祥物标志"
+sidebar_label: "IP 作为 Logo"
+description: "设计在 32px 下依然清晰可辨的极简可爱 IP 吉祥物标志"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
-# Ip As Logo
+# IP 作为 Logo
 
-Design minimal cute IP mascot marks readable at 32px.
+设计在 32px 尺寸下依然清晰可辨的极简可爱 IP 吉祥物标志。
 
-## Skill metadata
+## 技能元数据
 
 |                |                                                                                                 |
 | -------------- | ----------------------------------------------------------------------------------------------- |
-| Source         | Optional — install with `hermes skills install official/creative/ip-as-logo`                    |
-| Path           | `optional-skills/creative/ip-as-logo`                                                           |
-| Version        | `1.0.0`                                                                                         |
-| Author         | s1dashu (https://github.com/s1dashu, upstream s1dashu/ip-as-logo-skill), ported by Hermes Agent |
-| License        | MIT                                                                                             |
-| Platforms      | linux, macos, windows                                                                           |
-| Tags           | `logo`, `mascot`, `branding`, `ip-character`, `image-generation`, `creative`                    |
-| Related skills | [`pixel-art`](../../optional/creative/creative-pixel-art.md)                                    |
+| 来源           | 可选技能 — 使用 `hermes skills install official/creative/ip-as-logo` 安装                        |
+| 路径           | `optional-skills/creative/ip-as-logo`                                                           |
+| 版本           | `1.0.0`                                                                                         |
+| 作者           | s1dashu（https://github.com/s1dashu，上游仓库 s1dashu/ip-as-logo-skill），由 Hermes Agent 移植   |
+| 许可证         | MIT                                                                                             |
+| 适用平台       | linux, macos, windows                                                                           |
+| 标签           | `logo`, `mascot`, `branding`, `ip-character`, `image-generation`, `creative`                    |
+| 相关技能       | [`pixel-art`](../../optional/creative/creative-pixel-art.md)                                    |
 
-## Reference: full SKILL.md
+## 参考：完整 SKILL.md
 
 :::info
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
 :::
 
-# IP as Logo Skill
+# IP 作为 Logo 技能
 
-Create the simplest possible cute IP character: a compact, lovable symbol that remains recognizable at `32 × 32`, not a detailed character illustration.
+打造尽可能简洁的可爱 IP 角色：一个在 `32 × 32` 尺寸下依然具有辨识度的紧凑、讨喜的符号，而非细节繁复的角色插画。
 
-> **Hermes adaptation notes** (the rest of this document is the upstream
-> workflow, kept intact — snapshot of
+> **Hermes 适配说明**（本文档其余部分保留上游工作流程原貌——快照源自
 > [s1dashu/ip-as-logo-skill](https://github.com/s1dashu/ip-as-logo-skill)
-> commit [`b1bf517c`](https://github.com/s1dashu/ip-as-logo-skill/commit/b1bf517c54a407452cfaca98a54668cd052f8e63),
-> Aug 20 2026, MIT — see `LICENSE`):
+> 提交 [`b1bf517c`](https://github.com/s1dashu/ip-as-logo-skill/commit/b1bf517c54a407452cfaca98a54668cd052f8e63)，
+> 2026 年 8 月 20 日，MIT 协议——详见 `LICENSE`）：
 >
-> - **Image generation path**: use the built-in `image_generate` tool with
->   `aspect_ratio="square"`. The active backend is user-configured — do not
->   pick or switch models. Modern instruction-following backends (GPT Image,
->   Seedream, FLUX, Grok Imagine) take the full prompt skeleton with the
->   natural-language `Constraints:` line; `image_generate` exposes no
->   `negative_prompt` parameter, so always use the main-prompt constraints
->   mode described below.
-> - **Parallel candidates**: where the upstream text says "subagents", use
->   `delegate_task` with one task per candidate ONLY if the user wants speed
->   and the batch is large; otherwise sequential `image_generate` calls in
->   one turn are simpler and keep all results in this conversation.
-> - **Saving results**: `image_generate` returns a URL or file path. Deliver
->   every candidate to the user with its label (platform file-delivery
->   conventions apply); don't re-host or post-process.
-> - **QA**: per the delivery rules below, do NOT auto-inspect/retry/filter
->   candidates. Only run `vision_analyze` on a result if the user explicitly
->   asks for a compliance check.
+> - **图像生成路径**：使用内置的 `image_generate` 工具并设置
+>   `aspect_ratio="square"`。当前启用的后端由用户配置——切勿自行挑选或
+>   切换模型。现代指令遵循型后端（GPT Image、Seedream、FLUX、Grok Imagine）
+>   会接收带有自然语言 `Constraints:` 行的完整提示词骨架；`image_generate`
+>   不提供 `negative_prompt` 参数，因此请始终采用下文所述的主提示词约束
+>   模式。
+> - **并行候选方案**：当上游文本提到“subagents（子智能体）”时，仅在用户
+>   追求速度且批次较大时使用 `delegate_task`（每个候选方案对应一个任务）；
+>   否则在同一轮次中依次调用 `image_generate` 更为简单，且能将所有结果
+>   保留在当前对话中。
+> - **保存结果**：`image_generate` 会返回 URL 或文件路径。将每个候选方案
+>   连同其标签一并交付给用户（遵循平台的文件交付规范）；不要重新托管或
+>   进行后处理。
+> - **质量检查（QA）**：按照下文的交付规则，切勿自动检查、重试或过滤
+>   候选结果。仅在用户明确要求进行合规性检查时，才对结果运行
+>   `vision_analyze`。
 
-## When to Use
+## 适用场景
 
-Use when a user wants a mascot, IP character, brand character, or "cute logo" for a product, repo, app, or community.
+当用户希望为产品、代码仓库、应用或社区制作吉祥物、IP 角色、品牌形象或“可爱 Logo”时使用。
 
-## Prerequisites
+## 前置条件
 
-- An image-generation backend configured for the built-in `image_generate` tool; check with `hermes tools` and enable one there if the tool reports no backend.
-- `vision_analyze` only for an explicitly requested compliance check; `delegate_task` only for large batches where the user wants speed.
+- 已为内置 `image_generate` 工具配置图像生成后端；可通过 `hermes tools` 检查，如果工具提示没有后端，则在其中启用一个。
+- `vision_analyze` 仅用于用户明确要求的合规性检查；`delegate_task` 仅用于用户追求速度的大批量生成场景。
 
-## Procedure
+## 操作流程
 
-1. Parse the request for an explicit IP subject and available product context. Do not ask the user to choose a color mode unless they explicitly want to control it.
-2. When the user has not specified an IP subject and the current workspace is a product repository, inspect relevant read-only context before asking questions. Prefer the README, product docs, package or app metadata, landing-page copy, manifests, and design tokens. Treat context as sufficient when the product purpose, primary audience, and intended personality can be inferred with reasonable confidence.
-3. When product context is insufficient, ask one consolidated round of background questions covering what the product does, who it serves, and how it should feel. Do not start a second background questionnaire. Continue with the best supported interpretation after the answer.
-4. Once context is sufficient, always present three concise directions before generation and explicitly propose generating six independent candidates in one batch. Do not generate until the user agrees, unless the current request already explicitly authorizes six outputs or asks the agent to proceed without another confirmation.
-5. Choose the three proposed directions deliberately:
-   - When the user explicitly specifies an IP subject, keep that subject and propose three distinct design treatments based on silhouette treatment, secondary color region, defining feature, or personality emphasis.
-   - When the user does not specify an IP subject, propose three genuinely different IP subjects or metaphors. Tie each one to a different product attribute or brand promise; do not return three arbitrary animals with no rationale.
-6. Interpret the user's response exactly:
-   - If the user accepts all three directions and the six-image proposal, generate two independent variants per direction and label them `A1`, `A2`, `B1`, `B2`, `C1`, and `C2`. Assign `A1`, `B1`, and `C1` to the lower-left and `A2`, `B2`, and `C2` to the lower-right so every direction is tested once from each side.
-   - If the user selects one direction but accepts six images, generate six controlled variants of that direction and label them `A1` through `A6`. Assign odd-numbered variants to the lower-left and even-numbered variants to the lower-right.
-   - If the user rejects the proposed quantity, directions, or distribution, follow the user's replacement instructions without arguing for the default.
-   - For a pre-authorized reduced batch (e.g. "generate exactly 2") where the user did not pick directions, prefer one direction with N variants labeled `A1..AN`; state the direction and rationale in the report. Skip the three-direction proposal round whenever the request already authorizes a specific batch and forbids further confirmation — the "always present three directions" rule in step 4 applies only when a proposal round is possible.
-   - For any other even default batch size, split candidates equally between lower-left and lower-right. For an odd batch, assign the extra candidate to either side deliberately and record the imbalance. Do not use bottom-center unless the user explicitly requests it.
-7. Default every candidate to exactly three semantic colors in the complete image: exactly two IP base colors plus exactly one background color. Reuse the two IP colors for facial marks rather than introducing additional semantic colors. Follow an explicit user request for another color count. Keep required product cues, identifying features, complexity limits, and any supplied palette consistent enough for useful comparison.
-8. Determine the available image-generation path before promising output. In Hermes this is the `image_generate` tool; if it reports no configured backend, ask the user to enable one (`hermes tools`) instead of fabricating results.
-9. If the batch is large and the user wants speed, parallelize candidates via `delegate_task` (one candidate per task, same product brief and shared constraints, one assigned direction or variant each). Otherwise generate candidates through separate `image_generate` calls.
-10. If the user supplies a background palette, reserve every supplied color for backgrounds unless they explicitly say otherwise. Choose exactly two IP base colors independently for the subject and context unless the user also assigns subject colors. Do not treat any historical or example palette as a closed list of allowed backgrounds.
-11. Abstract each subject using the complexity budget below. Generate every candidate as a separate full-resolution square asset; never ask an image model to compose a contact sheet, grid, or multi-image sheet. Do not use previous candidates as image references when testing prompt-only reproducibility.
-12. Treat each batch as a one-pass creative draw. Generate every requested candidate once, then preserve and deliver every returned result as-is. Do not inspect outputs to block delivery, classify them as recommended or non-recommended, retry them automatically, or repair them with post-processing.
-13. Preserve and label every generated result. Report every label, IP direction and rationale, assigned corner, saved path, prompt/color mapping, and dimensions (when the backend returns only a URL with no pixel size, report "backend-native square" — do not inspect the image just to measure it). Present all results together; generate refinements or replacements only when the user explicitly asks for another draw.
+1. 解析请求，提取明确的 IP 主体以及可用的产品上下文。除非用户明确希望控制色彩模式，否则不要让用户选择色彩模式。
+2. 当用户未指定 IP 主体且当前工作区为产品代码仓库时，在提问前先查阅相关的只读上下文。优先查看 README、产品文档、包或应用元数据、落地页文案、清单文件以及设计令牌（design tokens）。当能够以合理的把握推断出产品用途、主要受众及预期个性时，即可视为上下文充足。
+3. 当产品上下文不足时，合并发起一轮背景提问，涵盖产品功能、服务对象及期望气质。不要发起第二轮背景问卷调查。收到答复后，即按照最有依据的理解继续推进。
+4. 一旦上下文充足，在生成前务必先提出三个简明方向，并明确提议在同一批次中生成六个独立候选方案。在用户同意之前不要开始生成，除非当前请求已明确授权六个输出或要求智能体无需再次确认直接执行。
+5. 有针对性地拟定这三个备选方向：
+   - 当用户已明确指定 IP 主体时，保留该主体，并围绕轮廓处理、辅助色区域、核心特征或性格侧重点，提出三种截然不同的设计处理方案。
+   - 当用户未指定 IP 主体时，提出三个真正不同的 IP 主体或隐喻概念。将每个方向与不同的产品属性或品牌承诺关联起来；不要给出三个毫无理据的随意动物形象。
+6. 严格准确地理解用户的回复：
+   - 如果用户接受全部三个方向及六图方案，则为每个方向生成两个独立变体，分别标注为 `A1`、`A2`、`B1`、`B2`、`C1` 和 `C2`。将 `A1`、`B1` 和 `C1` 置于左下角，将 `A2`、`B2` 和 `C2` 置于右下角，使每个方向都在左右两侧各测试一次。
+   - 如果用户仅选择了一个方向但接受生成六张图，则为该方向生成六个受控变体，标注为 `A1` 至 `A6`。将奇数编号的变体置于左下角，偶数编号的变体置于右下角。
+   - 如果用户拒绝提议的数量、方向或布局分布，请遵循用户的替代指示，不要为默认方案辩解。
+   - 对于预先授权的缩减批次（例如“正好生成 2 张”）且用户未挑选方向的情况，优先采用单一方向配 N 个变体，标注为 `A1..AN`；在报告中说明所选方向及理由。每当请求已授权特定批次并禁止进一步确认时，跳过三方向提议环节——第 4 步中“务必提出三个方向”的规则仅适用于可以进行提议环节的场景。
+   - 对于其他任何偶数默认批次大小，将候选方案均分至左下角和右下角。对于奇数批次，有意识地将多出的一个候选方案分配到其中一侧并记录这种不对称分配。除非用户明确要求，否则不要使用底部居中构图。
+7. 默认每个候选方案在整张图像中严格使用三种语义颜色：严格两种 IP 主体基础色加严格一种背景色。面部标记请复用这两种 IP 颜色，不要引入额外的语义颜色。若用户明确要求其他颜色数量，则遵从用户要求。保持必需的产品线索、辨识特征、复杂度上限以及任何提供的配色方案足够一致，以便进行有效对比。
+8. 在承诺产出之前，先确认可用的图像生成路径。在 Hermes 中即 `image_generate` 工具；如果其提示未配置后端，请要求用户启用一个（`hermes tools`），而不要捏造结果。
+9. 如果批次较大且用户追求速度，可通过 `delegate_task` 并行生成候选方案（每个任务负责一个候选方案，共享相同的产品简报与通用约束，各自承担一个指定方向或变体）。否则，通过单独调用 `image_generate` 来生成候选方案。
+10. 如果用户提供了背景色板，除非用户另有明确说明，否则将提供的每一种颜色都专用于背景。除非用户同时也指定了主体颜色，否则根据主体与上下文独立选定严格两种 IP 基础色。不要将任何历史色板或示例色板视为允许使用的封闭背景色列表。
+11. 使用下方的复杂度预算对每个主体进行抽象简化。将每个候选方案生成为独立的全分辨率正方形素材；切勿让图像模型拼合接触表（contact sheet）、网格图或多图合集。在测试纯提示词的可复现性时，不要将先前的候选图像用作参考图。
+12. 将每个批次视为一次性的创意抽卡。对每个请求的候选方案仅生成一次，随后按原样保留并交付返回的每一个结果。不要为了拦截交付而检查输出，也不要将其归类为推荐或不推荐、自动重试或通过后处理进行修补。
+13. 保留并标注每一个生成结果。报告每个结果的标签、IP 方向及设计理由、分配的角落位置、保存路径、提示词/色彩映射以及尺寸（当后端仅返回 URL 而无像素尺寸时，报告为“backend-native square”〔后端原生正方形〕——不要仅仅为了测量尺寸而去检查图像）。将所有结果一并呈现；仅在用户明确要求重新生成一轮时，才制作微调或替换方案。
 
-When proposing directions before generation, describe each in one compact line: `<IP subject> — <product connection> — <defining silhouette>`. End with a direct proposal to generate six images using the distribution above. Do not turn the discovery phase into a long branding workshop unless the user asks for one.
+在生成前提出方向建议时，用简洁的一行描述每个方向：`<IP subject> — <product connection> — <defining silhouette>`（即“IP 主体 — 产品关联 — 核心轮廓”）。结尾直接提议按照上述分布生成六张图像。除非用户主动要求，否则不要把需求探索阶段变成漫长的品牌研讨会。
 
-## Complexity budget
+## 复杂度预算
 
-- Build one dominant continuous outer silhouette from roughly `4–7` large basic geometric shapes. Merge or delete any shape that does not carry identity, expression, or recognition.
-- Use at most one species-defining feature: for example, one large pouch beak, one pair of curled horns, or one broad visor. For limbless or featureless subjects (snakes, ghosts, blobs), the defining feature can be a silhouette gesture — one plump coil, one wavy hem — and the paired-features rule reduces to the two eyes.
-- Use at most two broad internal color regions corresponding to the two IP base colors. Keep the face to two eyes and, only when needed for the expression, one tiny mouth. Omit eyebrows, highlights, nostrils, texture, outlines, and decorative marks unless essential for recognition.
-- Remove repeated feathers, scales, fur tufts, armor plates, buttons, screws, numbers, labels, and other illustrative detail.
-- Make simplification, cuteness, and an endearing baby-like personality the decisive qualities. Favor a large head, compact proportions, soft cheeks, widely spaced simple eyes, and a calm friendly expression when appropriate to the subject.
-- Require a readable black silhouette and recognizability at `32 × 32`. If a feature disappears or becomes noise at that size, enlarge, merge, or remove it.
+- 用大约 `4–7` 个大型基本几何形状构建一个占主导地位的连续外轮廓。合并或删除任何不承担身份识别、表情传达或辨识作用的形状。
+- 最多使用一个物种定义特征：例如一个大囊袋喙、一对卷角或一个宽面罩。对于无四肢或无明显外貌特征的主体（如蛇、幽灵、史莱姆团块），该定义特征可以是一种轮廓姿态——例如一圈圆润的盘绕、一道波浪形下摆——此时成对特征规则简化为双眼。
+- 最多使用两个大面积内部色块区域，分别对应两种 IP 基础色。面部仅保留双眼，且仅在表达神情所必需时添加一个极小的嘴巴。除非是识别所必需，否则省略眉毛、高光、鼻孔、纹理、描边及装饰性标记。
+- 移除重复的羽毛、鳞片、毛簇、甲片、纽扣、螺丝、数字、标签以及其他插画式细节。
+- 将极简、可爱以及讨喜的幼态个性作为决定性品质。在符合主体特征的前提下，优先采用大头、紧凑比例、柔和双颊、间距较宽的简练双眼以及平和友好的表情。
+- 要求在黑色剪影状态下以及 `32 × 32` 尺寸下均具备清晰的可读性与辨识度。如果某个特征在该尺寸下消失或变成噪点，请将其放大、合并或移除。
 
-## Shape language and composition
+## 造型语言与构图
 
-- Use thick, rounded, weighty contours and broad color masses.
-- Forbid sharp corners, pointed ears or beaks, needle-like tails, thin antennae, thin smiles, narrow gaps, and acute flame or feather tips. Replace every necessary tip with a visibly blunt rounded end.
-- Show both members of paired identifying features, such as ears, horns, wings, gills, or bells.
-- Show the character upright and emerging from the assigned lower-left or lower-right corner, filling about `85–95%` of the canvas so the IP remains visually dominant.
-- Cropping at the bottom or assigned side is welcome when it strengthens the sense of emerging from that corner, but do not prescribe exact edge contact or a fixed crop.
-- Never center or bottom-center the character unless the user explicitly requests it.
-- Preserve both members of paired identifying features within the visible composition.
-- Keep the artwork upright; never rotate the canvas or tilt the main mark without an explicit request.
+- 使用粗厚、圆润、有分量感的轮廓线与大面积色块。
+- 禁止尖角、尖耳朵或尖喙、针状尾巴、细触角、细长微笑线、狭窄缝隙以及锐利的火焰或羽毛尖端。将每一个必要的尖端替换为明显钝化的圆角末端。
+- 成对的辨识特征必须成双展现，例如耳朵、角、翅膀、鳃或铃铛。
+- 让角色保持直立并从指定的左下角或右下角探出，占据画布约 `85–95%` 的面积，使 IP 形象在视觉上占据绝对主导地位。
+- 当底边或指定侧边的裁切能增强从角落探出的视觉感受时，欢迎进行裁切，但不要规定死板的边缘接触位置或固定裁切比例。
+- 除非用户明确要求，否则切勿将角色置于画面正中或底部居中。
+- 在可见构图范围内完整保留成对辨识特征的两个部分。
+- 保持画面直立；未经明确要求，切勿旋转画布或倾斜主标志。
 
-## Simplicity and visual treatment
+## 简洁度与视觉处理
 
-- Start from large, clean semantic shapes and the strongest possible simple silhouette. The character should be understood immediately, before any internal feature is noticed.
-- Prefer fewer, larger, softer forms over extra definition. Do not add a feature merely to explain anatomy or material.
-- Keep facial marks tiny, simple, and subordinate. Do not add glossy hotspots or detailed cavity rendering to eyes, mouths, noses, or other small features.
-- Keep the named background color visually solid and uniform, without scenery, texture, halo, vignette, or lighting variation.
-- Ask for the subtle dimensional effect only with the single sentence used in the Prompt skeleton. Do not expand it into numerical strength or instructions for gradients, highlights, or shadows. Incidental gradients, shading, or mild dimensionality returned by the generator are acceptable and must not trigger filtering or retrying.
-- Keep the requested visual direction graphic and simple rather than asking for clay, inflatable, plastic, plush, toy-like, or photorealistic rendering.
+- 从大块、干净的语义形状以及最强的极简轮廓出发。在观众注意到任何内部细节之前，角色形象就应当被瞬间读懂。
+- 宁可采用更少、更大、更柔和的形体，也不要堆砌多余的细节刻画。不要仅仅为了解释解剖结构或材质而添加特征。
+- 保持面部标记微小、简单且处于从属地位。不要给眼睛、嘴巴、鼻子或其他小特征添加高光反光点或精细的腔体渲染。
+- 保持指定的背景色在视觉上呈纯色且均匀一致，不带任何场景、纹理、光晕、暗角或光照变化。
+- 仅使用提示词骨架中的那一句话来要求轻微的立体感。不要将其扩展为数值化的强度描述，也不要添加关于渐变、高光或阴影的指令。图像生成器附带返回的轻微渐变、明暗过渡或温和立体感是可以接受的，且绝不能因此触发过滤或重试。
+- 保持所请求的视觉方向呈平面图形化且简洁，而不要要求黏土、充气、塑料、毛绒、玩具质感或写实渲染效果。
+## 色彩与画布
 
-## Color and canvas
+- 整张图像默认严格使用三种语义色彩：恰好两种 IP 基础色加恰好一种背景色。
+- 根据产品语境、主体身份、预期个性与用户需求来选择这两种 IP 色彩。将两种色彩组织为大块且有明确目的的色域；其中一种复用于面部特征标识，另一种则保留在单一连续的标志性区域内，避免零散分布的装饰性碎片。
+- 独立于背景选择两种主体色彩。在合适时倾向选择清晰、明快的主体色彩，但不要对 IP 强加全局饱和度、OKLCH、色相偏移或色度区间限制。
+- 根据语境或用户提供的调色板自由选择背景色。除非用户要求高饱和度的鲜艳色彩，否则适当降低背景饱和度使其略显柔和；保持色彩明确、有设计感，避免过于刺眼、灰暗或浑浊。历史调色板和示例仅供参考，绝非白名单或强制默认调色板。
+- 在 IP 主体轮廓、面部特征标识与背景之间保持清晰的视觉区分。若用户指定的背景导致区分度不足，应优先调整主体色彩，而非替换用户请求的背景。
+- 在同一批次生成中，刻意变化两种 IP 色彩的搭配策略，避免重复使用高度依赖中性色的组合。
+- 将这两种角色色彩视为语义色系。同一色系内的细微色调变化不影响输出的有效性。
+- 直接点明预期的纯色背景颜色。要求背景填满所有空白区域及未被角色占据的角落，同时确保指定的出画角落由角色占据。切勿在生成提示词中使用 `opaque`、`alpha` 或 `transparency` 等图像模式术语。
+- 直接生成带有直角外缘的 `1:1` 正方形图像（在 `image_generate` 中设置 `aspect_ratio="square"`）。直接采用后端生成的原生正方形分辨率，切勿仅为凑齐特定像素尺寸而进行重采样。
 
-- Default to exactly three semantic colors in the complete image: exactly two IP base colors plus exactly one background color.
-- Choose the two IP colors from the product context, subject identity, intended personality, and user request. Organize both into broad purposeful masses; reuse one for facial marks and keep the other in one continuous defining region rather than scattering decorative fragments.
-- Choose both subject colors independently from the background. Favor clear, lively subject colors when appropriate, but do not impose global saturation, OKLCH, hue-shift, or chroma bands on the IP.
-- Choose the background freely for the context or from a user-supplied palette. Unless the user asks for vivid color, gently mute the background by lowering its saturation a little; keep it clearly chromatic and intentional rather than vivid, gray, or muddy. Historical palettes and examples are suggestions only, never an allowlist or mandatory default palette.
-- Preserve clear visual separation between the dominant IP silhouette, its facial marks, and the background. If a user-supplied background causes weak separation, adjust the subject colors first rather than replacing the requested background.
-- Across a batch, vary the two-IP-color strategies deliberately instead of repeating the same neutral-heavy combination.
-- Treat the two character colors as semantic color families. Incidental tonal variation within either family does not invalidate an output.
-- Name the intended solid background color directly. Ask for it to fill every open area and the unoccupied corners while the assigned emergence corner is occupied by the character. Do not use image-mode terms such as `opaque`, `alpha`, or `transparency` in the generation prompt.
-- Generate a direct `1:1` square with square outer corners (`aspect_ratio="square"` in `image_generate`). Accept the backend's native square resolution as-is; never resample merely to reach a specific pixel count.
+## 提示词骨架
 
-## Prompt skeleton
+仅以普通图像的方式描述所需画面。绝不要告诉图像生成器该图像是 `logo`、`brand mark`、`app icon`、`icon asset`，或用于上述任何用途。不要在前面加上会暴露此类用途的场景或资产类型框架词。此规则仅适用于生成提示词；外部的用户对话和技能名称仍可描述更广泛的项目背景。
 
-Describe the requested visual as an image only. Never tell the image generator that the image is a `logo`, `brand mark`, `app icon`, `icon asset`, or intended for any of those uses. Do not prepend use-case or asset-type scaffolding that reveals such a use. This rule applies only to the generation prompt; the surrounding user conversation and skill name may still describe the broader project.
-
-`image_generate` takes a single prompt string, so always keep the natural-language `Constraints:` line inside the main prompt (there is no separate negative-prompt channel). Record the prompt and color mapping used per candidate in the generation report.
+`image_generate` 仅接收单个提示词字符串，因此请始终将自然语言的 `Constraints:` 行保留在主提示词内部（没有独立的负向提示词通道）。在生成报告中记录每个候选方案所使用的提示词与色彩映射。
 
 ```text
 Create one complete full-bleed 1:1 square image.
@@ -150,22 +147,22 @@ Finish: show only the character on the full-canvas background, with clean surfac
 Constraints: Use no text or watermark. Add no borders, frames, cards, or presentation masks. Include one character only, with no extra subjects or scenery. Use no fragile lines, sharp tips, unnecessary outlines, tiny details, or decorative marks. Add no photorealistic material, dramatic bevel, glossy hotspot, deep occlusion, extrusion, strong three-dimensional rendering, or external cast shadow. Keep the background solid and uniform, with no texture, vignette, or lighting variation.
 ```
 
-## Delivery behavior
+## 交付行为
 
-- Treat generation as a stochastic draw, not a conformance test.
-- Generate the requested number of independent candidates once and deliver every returned image.
-- Do not inspect or report alpha, transparency, or background mode by default.
-- Do not block delivery, rank candidates as compliant or non-compliant, mark them as recommended or non-recommended, or automatically retry any result because of its background, colors, detail, composition, gradient, shading, or dimensionality.
-- Do not post-process a result to make it appear more compliant. If the user later requests another direction or replacement, generate a new independent candidate in response to that explicit request.
+- 将图像生成视为随机采样过程，而非合规性测试。
+- 一次性生成所请求数量的独立候选图，并将返回的每张图像全部交付。
+- 默认情况下不要检查或报告 Alpha 通道、透明度或背景模式。
+- 不要因为结果的背景、色彩、细节、构图、渐变、明暗或立体感而拦截交付、将候选图评级为合规或不合规、标记为推荐或不推荐，或自动重试任何结果。
+- 不要对结果进行后处理以使其显得更符合规范。如果用户后续要求换个方向或替换某张图，再响应其明确要求生成新的独立候选图。
 
-## Pitfalls
+## 常见陷阱
 
-- The single biggest failure mode is detail creep: models add outlines, texture, extra colors, and scenery. The prompt skeleton's `Constraints:` line is load-bearing — never trim it.
-- Naming the asset a "logo" or "icon" in the generation prompt triggers presentation framing (badges, cards, mockups). Keep the prompt purely pictorial.
-- Asking one call for a grid/contact sheet of variants produces small, inconsistent characters. One candidate per call, always.
-- If two candidates in a batch come back nearly identical, that's normal stochastic behavior — deliver both; do not silently regenerate.
+- 最大的失败模式是细节蔓延（detail creep）：模型会自行添加描边、纹理、多余色彩和背景景物。提示词骨架中的 `Constraints:` 行起着关键承重作用——切勿删减。
+- 在生成提示词中将该资产称为“logo”或“icon”会触发展示性装裱效果（徽章、卡片、样机）。务必保持提示词纯粹描述画面本身。
+- 在单次调用中请求生成多变体的网格/联系表，会导致角色变小且风格不一致。始终坚持每次调用只生成一个候选图。
+- 如果同一批次中的两个候选图几乎一模一样，这属于正常的随机采样行为——将两张图都交付给用户，不要私下重新生成。
 
-## Verification
+## 验证
 
-- Every delivered candidate has a label, direction rationale, assigned corner, prompt/color mapping, and file path or URL in the final report.
-- The batch count matches what the user approved; no candidate was withheld, retried, or post-processed.
+- 最终报告中的每个交付候选图都应包含标签、方向理由、指定出画角落、提示词/色彩映射以及文件路径或 URL。
+- 批次数量与用户批准的数量一致；没有任何候选图被扣留、重试或进行后处理。

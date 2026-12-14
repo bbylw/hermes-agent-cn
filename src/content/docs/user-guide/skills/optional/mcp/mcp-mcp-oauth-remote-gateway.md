@@ -1,161 +1,113 @@
 ---
-title: "Mcp Oauth Remote Gateway — Manual OAuth for remote MCP servers on headless gateways"
-sidebar_label: "Mcp Oauth Remote Gateway"
-description: "Manual OAuth for remote MCP servers on headless gateways"
+title: "MCP OAuth 远程网关 — 无头网关上远程 MCP 服务器的手动 OAuth 流程"
+sidebar_label: "MCP OAuth 远程网关"
+description: "无头网关上远程 MCP 服务器的手动 OAuth 流程"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
-# Mcp Oauth Remote Gateway
+# MCP OAuth 远程网关
 
-Manual OAuth for remote MCP servers on headless gateways.
+用于无头网关上远程 MCP 服务器的手动 OAuth 流程。
 
-## Skill metadata
+## 技能元数据
 
-|                |                                                                                                                                                                                             |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Source         | Optional — install with `hermes skills install official/mcp/mcp-oauth-remote-gateway`                                                                                                       |
-| Path           | `optional-skills/mcp/mcp-oauth-remote-gateway`                                                                                                                                              |
-| Version        | `1.0.0`                                                                                                                                                                                     |
-| Author         | Ben Barclay (benbarclay), Hermes Agent                                                                                                                                                      |
-| License        | MIT                                                                                                                                                                                         |
-| Platforms      | linux, macos                                                                                                                                                                                |
-| Tags           | `MCP`, `OAuth`, `PKCE`, `Remote-Deployment`                                                                                                                                                 |
-| Related skills | [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md), [`mcporter`](../../optional/mcp/mcp-mcporter.md), [`fastmcp`](../../optional/mcp/mcp-fastmcp.md) |
+|          |                                                                                                                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 — 使用 `hermes skills install official/mcp/mcp-oauth-remote-gateway` 安装                                                                                                              |
+| 路径     | `optional-skills/mcp/mcp-oauth-remote-gateway`                                                                                                                                              |
+| 版本     | `1.0.0`                                                                                                                                                                                     |
+| 作者     | Ben Barclay (benbarclay), Hermes Agent                                                                                                                                                      |
+| 许可证   | MIT                                                                                                                                                                                         |
+| 支持平台 | linux, macos                                                                                                                                                                                |
+| 标签     | `MCP`, `OAuth`, `PKCE`, `Remote-Deployment`                                                                                                                                                 |
+| 相关技能 | [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md), [`mcporter`](../../optional/mcp/mcp-mcporter.md), [`fastmcp`](../../optional/mcp/mcp-fastmcp.md) |
 
-## Reference: full SKILL.md
+## 参考：完整 SKILL.md
 
 :::info
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
 :::
 
-# MCP OAuth on a Remote Hermes Gateway
+# 远程 Hermes Gateway 上的 MCP OAuth
 
-## Overview
+## 概述
 
-Hermes' built-in MCP OAuth client runs a one-shot HTTP listener on `127.0.0.1:<port>`
-inside the Hermes process and registers that loopback address as the OAuth
-`redirect_uri`. That works perfectly for a local CLI on the user's own machine.
-It breaks completely when Hermes runs as a remote gateway (container, VPS,
-messaging bot), because the user's browser resolves `127.0.0.1` to the user's own
-laptop, not the remote container — so the authorization code never reaches Hermes.
+Hermes 内置的 MCP OAuth 客户端会在 Hermes 进程内部启动一个监听 `127.0.0.1:<port>` 的一次性 HTTP 监听器，并将该回环地址注册为 OAuth `redirect_uri`。这在用户本机的本地 CLI 中可以完美运行。但当 Hermes 作为远程 Gateway（容器、VPS、消息机器人）运行时，该机制会彻底失效，因为用户的浏览器会将 `127.0.0.1` 解析为用户自己的笔记本电脑，而不是远程容器——因此授权码永远无法到达 Hermes。
 
-This skill does the OAuth dance by hand and writes the resulting tokens into the
-exact files Hermes' token storage expects, so a subsequent `/reload mcp` finds
-cached tokens and skips the browser flow entirely.
+此技能通过手动完成 OAuth 交互流程，并将获得的令牌写入 Hermes 令牌存储所预期的准确文件中，从而使后续的 `/reload mcp` 能够找到已缓存的令牌并完全跳过浏览器流程。
 
-## When to Use
+## 适用场景
 
-Use this skill when **all** of the following are true:
+当以下条件**全部**满足时使用此技能：
 
-1. The user wants to add a remote HTTP MCP server that requires OAuth (not a static Bearer token).
-2. Hermes is running as a **remote gateway** (container, VPS, Docker, managed service) — NOT a local CLI on the user's laptop.
-3. The server supports OAuth 2.1 with PKCE and RFC 7591 Dynamic Client Registration (most modern MCP servers do — Better Stack, Linear, Cloudflare, Datadog, etc.). If it doesn't support DCR (GitHub is the notable exception), this skill does not apply — use a pre-registered OAuth App or a Personal Access Token instead.
+1. 用户希望添加一个需要 OAuth（而非静态 Bearer 令牌）的远程 HTTP MCP 服务器。
+2. Hermes 作为**远程 Gateway**（容器、VPS、Docker、托管服务）运行——而不是用户笔记本电脑上的本地 CLI。
+3. 服务器支持带 PKCE 的 OAuth 2.1 和 RFC 7591 动态客户端注册（Dynamic Client Registration，DCR；大多数现代 MCP 服务器都支持——如 Better Stack、Linear、Cloudflare、Datadog 等）。如果不支持 DCR（GitHub 是最著名的例外），则此技能不适用——请改用预注册的 OAuth App 或个人访问令牌（Personal Access Token）。
 
-Do NOT use this for:
+**不要**将此技能用于以下情况：
 
-- **Local CLI Hermes** — just set `auth: oauth` in `mcp_servers.<name>` and `/reload mcp`. The built-in flow opens a browser and captures the callback on localhost. Works perfectly.
-- **Servers that accept a static Bearer token (API key)** — always prefer `headers.Authorization: "Bearer <token>"` when the user is willing. Simpler, no refresh dance.
-- **GitHub Copilot MCP** (`api.githubcopilot.com/mcp/`) — GitHub does not expose DCR. Use a PAT or a pre-registered OAuth App (see pitfall 12).
+- **本地 CLI 版 Hermes** — 只需在 `mcp_servers.<name>` 中设置 `auth: oauth` 并执行 `/reload mcp`。内置流程会打开浏览器并在 localhost 上捕获回调，运行完全正常。
+- **接受静态 Bearer 令牌（API 密钥）的服务器** — 只要用户愿意，始终优先使用 `headers.Authorization: "Bearer <token>"`。更简单，无需刷新令牌流程。
+- **GitHub Copilot MCP**（`api.githubcopilot.com/mcp/`）— GitHub 不提供 DCR。请使用 PAT 或预注册的 OAuth App（参见陷阱 12）。
 
-## Why the Built-in OAuth Flow Fails on a Remote Gateway
+## 为何内置 OAuth 流程在远程 Gateway 上会失败
 
-Hermes' native MCP OAuth client (`tools/mcp/oauth.py`):
+Hermes 的原生 MCP OAuth 客户端（`tools/mcp/oauth.py`）会执行以下操作：
 
-1. Picks a free local port `P`.
-2. Registers a dynamic OAuth client with the AS, sending `redirect_uri = http://127.0.0.1:P/callback`.
-3. Starts an HTTP server on `127.0.0.1:P` **inside the Hermes process**.
-4. Prints the authorize URL and waits for the code at its local endpoint.
+1. 选择一个空闲的本地端口 `P`。
+2. 向授权服务器（AS）注册动态 OAuth 客户端，并发送 `redirect_uri = http://127.0.0.1:P/callback`。
+3. **在 Hermes 进程内部**启动监听 `127.0.0.1:P` 的 HTTP 服务器。
+4. 打印授权 URL 并在其本地端点等待授权码。
 
-When Hermes runs remotely, the `127.0.0.1` in the `redirect_uri` is the remote
-container's loopback, not the user's. After authorizing, the user's browser 302s
-to `http://127.0.0.1:P/callback?code=...`, which resolves to the user's own
-laptop and fails to connect. The callback never reaches the Hermes process, the
-flow times out, and `/reload mcp` returns "No MCP tools available" with no detail.
+当 Hermes 远程运行时，`redirect_uri` 中的 `127.0.0.1` 指的是远程容器的回环地址，而非用户本机。用户授权后，其浏览器会 302 重定向到 `http://127.0.0.1:P/callback?code=...`，该地址会解析到用户自己的笔记本电脑并导致连接失败。回调永远无法到达 Hermes 进程，流程最终超时，而 `/reload mcp` 仅返回“No MCP tools available”，没有任何详细信息。
 
-Symptoms to recognize: `[xdg-open] <defunct>` processes under the hermes user, an
-empty or missing tokens directory (`$HERMES_HOME/mcp-tokens/`), and a reload that
-responds without any "Added/Reconnected: X" line in `change_detail`.
+需要识别的症状：hermes 用户下出现 `[xdg-open] <defunct>` 进程、令牌目录（`$HERMES_HOME/mcp-tokens/`）为空或缺失，以及重载响应的 `change_detail` 中没有任何“Added/Reconnected: X”行。
 
-## Cheap First Fallbacks: the Built-in Flow's Own Escape Hatches
+## 低成本的首选后备方案：内置流程自带的应急通道
 
-Before any manual token surgery, check whether the built-in flow's fallbacks
-already cover the deployment. When Hermes detects a remote session it prints two
-options alongside the authorize URL (`tools/mcp/oauth.py`):
+在进行任何手动令牌操作之前，请先检查内置流程自带的后备方案是否已能覆盖当前部署环境。当 Hermes 检测到远程会话时，它会在打印授权 URL 的同时提供两个选项（`tools/mcp/oauth.py`）：
 
-1. **Paste-back** — on an interactive TTY, a stdin reader races the HTTP
-   listener. The user authorizes, the browser fails to connect to
-   `127.0.0.1:<port>`, and they paste the full address-bar URL
-   (`?code=...&state=...`) back at the prompt. Works for SSH'd-in CLI sessions.
-2. **SSH port-forward** — `ssh -N -L <port>:127.0.0.1:<port> <user>@<host>`
-   makes the redirect reach the remote listener normally.
+1. **回贴回调 URL（Paste-back）** — 在交互式 TTY 上，标准输入读取器会与 HTTP 监听器并行竞争等待。用户完成授权后，浏览器无法连接到 `127.0.0.1:<port>`，此时用户可以将浏览器地址栏中的完整 URL（`?code=...&state=...`）复制并粘贴回提示符处。适用于通过 SSH 连入的 CLI 会话。
+2. **SSH 端口转发** — `ssh -N -L <port>:127.0.0.1:<port> <user>@<host>` 可使重定向正常到达远程监听器。
 
-Both require an interactive terminal to the Hermes host. The rest of this skill
-is for when there is NO interactive TTY — Hermes running purely as a messaging
-gateway/bot where `/reload mcp` triggers the flow with nobody at a prompt.
+这两种方式都需要连接到 Hermes 宿主机的交互式终端。本技能的其余部分适用于**没有**交互式 TTY 的场景——即 Hermes 纯粹作为消息 Gateway/机器人运行，`/reload mcp` 触发流程时没有任何人在终端提示符前等待。
 
-## Preferred Front Door: the Hermes Dashboard (try this BEFORE manual token surgery)
+## 首选正门：Hermes Dashboard（在手动处理令牌前先尝试此方式）
 
-A remote Hermes gateway often also runs the **dashboard** web UI as a SEPARATE
-process (e.g. `hermes dashboard --host 0.0.0.0 --port <port>`; check with
-`ps aux | grep 'hermes dashboard'`). It exposes a connector/MCP console —
-endpoints like `/api/mcp/servers`, `/api/mcp/status`, and `/connectors` (all
-login-gated; a cookieless curl returning 401/302 confirms they exist).
+远程 Hermes Gateway 通常还会作为**独立进程**运行 **Dashboard** Web UI（例如 `hermes dashboard --host 0.0.0.0 --port <port>`；可用 `ps aux | grep 'hermes dashboard'` 检查）。它暴露了一个连接器/MCP 控制台——包含诸如 `/api/mcp/servers`、`/api/mcp/status` 和 `/connectors` 等端点（均受登录保护；不带 Cookie 的 curl 返回 401/302 即可确认其存在）。
 
-**Why the dashboard solves the core problem:** when the user drives OAuth from
-the dashboard _in their own browser_, the redirect lands in a context the
-dashboard can capture — sidestepping the `127.0.0.1`-callback failure that breaks
-the CLI/manual flow. So the correct escalation order for "add or re-auth an OAuth
-MCP server on a remote gateway" is:
+**为什么 Dashboard 能解决核心问题：** 当用户*在自己的浏览器中*通过 Dashboard 发起 OAuth 时，重定向会落入 Dashboard 能够捕获的上下文中——从而绕开了导致 CLI/手动流程失败的 `127.0.0.1` 回调问题。因此，“在远程 Gateway 上添加或重新认证 OAuth MCP 服务器”的正确排查升级顺序是：
 
-1. **Dashboard, in the user's browser** — the intended front door. Add servers, run OAuth, reload, all authenticated as the user. No copy-paste-callback dance, no hand-writing token files.
-2. **Manual token surgery (the rest of this skill)** — the FALLBACK for when there's no browser session to the dashboard (pure-chat/headless context).
+1. **在用户浏览器中使用 Dashboard** — 这是设计的首选正门。添加服务器、执行 OAuth、重载配置，全程以用户身份完成认证。无需来回复制粘贴回调，也无需手写令牌文件。
+2. **手动处理令牌（本技能其余部分）** — 仅作为无法在浏览器中访问 Dashboard 时（纯聊天/无头上下文）的**后备方案**。
 
-**Finding the dashboard's PUBLIC URL.** The dashboard binds internally to
-`0.0.0.0:<port>`, but the user needs the externally-reachable URL. Most deploy
-platforms inject it into the environment — grep for it rather than making the
-user hunt:
+**查找 Dashboard 的公网 URL。** Dashboard 在内部绑定到 `0.0.0.0:<port>`，但用户需要的是可从外部访问的 URL。大多数部署平台都会将其注入环境变量——请直接通过 grep 查找，而不要让用户自己去翻找：
 
 ```bash
 env | grep -iE "HERMES_DASHBOARD_PUBLIC_URL|RAILWAY_PUBLIC_DOMAIN|RAILWAY_STATIC_URL|RAILWAY_SERVICE_.*_URL|PUBLIC_URL|BASE_URL|DOMAIN" \
   | sed -E 's/(TOKEN|SECRET|KEY|PASSWORD)=.*/\1=***REDACTED***/I'
 ```
 
-`HERMES_DASHBOARD_PUBLIC_URL` is authoritative when present. On Railway also check
-`RAILWAY_PUBLIC_DOMAIN` / `RAILWAY_STATIC_URL` (the `*.up.railway.app` host) and
-`RAILWAY_SERVICE_*_URL` vars, which sometimes carry a friendlier custom domain.
-Hand the user the full `https://` URL and point them at the Connectors/MCP
-section. ALWAYS pipe through the `sed` redaction above — these env greps sit next
-to `*_TOKEN`/`*_SECRET` vars.
+如果存在 `HERMES_DASHBOARD_PUBLIC_URL`，则以它为准。在 Railway 上还应检查 `RAILWAY_PUBLIC_DOMAIN` / `RAILWAY_STATIC_URL`（即 `*.up.railway.app` 主机名）以及 `RAILWAY_SERVICE_*_URL` 变量，它们有时会包含更友好的自定义域名。将完整的 `https://` URL 提供给用户，并引导他们前往 Connectors/MCP 页面。**务必**通过上面的 `sed` 命令进行脱敏处理——这些环境变量 grep 结果往往紧邻 `*_TOKEN`/`*_SECRET` 变量。
 
-**What the dashboard does NOT fix (still host-side / shell):** stdio servers that
-need shell auth state (a CLI `login` command whose credentials may not persist
-across restarts) and anything reading credentials from `$HERMES_HOME/.env`. Those
-are out of the dashboard's scope regardless.
+**Dashboard 无法解决的问题（仍需宿主机/Shell 处理）：** 需要 Shell 认证状态的 stdio 服务器（例如凭据可能无法在重启后持久化的 CLI `login` 命令），以及任何从 `$HERMES_HOME/.env` 读取凭据的配置。无论如何，这些都不在 Dashboard 的能力范围内。
+## 变通方案
 
-## The Workaround
+手动完成 OAuth 认证流程，然后将生成的令牌写入 Hermes 的 `HermesTokenStorage` 预期写入的对应文件中，这样在执行 `/reload mcp` 时，Hermes 就能找到缓存的令牌并完全跳过浏览器流程。
 
-Do the OAuth dance manually, then write the resulting tokens into the exact files
-Hermes' `HermesTokenStorage` would have written, so on `/reload mcp` Hermes finds
-cached tokens and skips the browser flow entirely.
+通过 Gateway 宿主机上的 `terminal` 工具运行以下 shell 命令，并通过 `execute_code` 或在 `terminal` 中调用 `python3` 执行 Python 步骤（PKCE 生成、令牌交换、文件写入）——文件写入必须与令牌交换在同一个代码块中完成（参见陷阱 16）。
 
-Run the shell commands below through the `terminal` tool on the gateway host and
-do the Python steps (PKCE generation, token exchange, file writes) via
-`execute_code` or a `terminal` python3 invocation — file writes must happen in
-the SAME code block as the token exchange (see pitfall 16).
-
-### 1. Confirm it's a remote gateway
+### 1. 确认为远程 Gateway
 
 ```bash
 env | grep -iE "HERMES|RAILWAY|CONTAINER"
 echo "$DISPLAY $WAYLAND_DISPLAY $SSH_CLIENT"
 ```
 
-No display + a remote indicator = remote gateway. `tools/mcp/oauth.py::_can_open_browser()`
-uses these same env vars, so if Hermes' own auto-detect says "headless", the
-built-in flow won't work.
+无图形显示环境 + 远程环境标识 = 远程 Gateway。`tools/mcp/oauth.py::_can_open_browser()` 使用相同的环境变量进行判断，因此如果 Hermes 自身的自动检测判定为“无头（headless）”环境，内置流程将无法正常工作。
 
-### 2. Find HERMES_HOME and the config path
+### 2. 查找 HERMES_HOME 和配置路径
 
 ```bash
 HERMES_HOME=$(python3 -c 'from hermes_constants import get_hermes_home; print(get_hermes_home())')
@@ -163,19 +115,16 @@ echo "config: $HERMES_HOME/config.yaml"
 echo "tokens: $HERMES_HOME/mcp-tokens/"
 ```
 
-### 3. Discover OAuth metadata from the MCP server
+### 3. 从 MCP 服务器发现 OAuth 元数据
 
-MCP servers advertise their OAuth setup via RFC 9728 (OAuth 2.0 Protected
-Resource Metadata). The `WWW-Authenticate` header on a 401 tells you where to look:
+MCP 服务器通过 RFC 9728（OAuth 2.0 受保护资源元数据）公布其 OAuth 配置。401 响应中的 `WWW-Authenticate` 请求头会指明元数据位置：
 
 ```bash
 curl -sI https://mcp.example.com | grep -i www-authenticate
 # → Bearer realm="mcp", resource_metadata="https://mcp.example.com/.well-known/oauth-protected-resource"
 ```
 
-**Not every server returns `WWW-Authenticate`.** Some return a bare
-`{"errors":["Unauthorized"]}` 401 with no auth-discovery hint. When that happens,
-probe well-known paths directly:
+**并非所有服务器都会返回 `WWW-Authenticate`。** 有些服务器仅返回裸露的 `{"errors":["Unauthorized"]}` 401 响应，而不包含任何认证发现提示。遇到这种情况时，直接探测 well-known 路径：
 
 ```bash
 for p in \
@@ -187,16 +136,13 @@ for p in \
 done
 ```
 
-Fetch the resource metadata to get `authorization_servers`, then fetch the AS's
-`/.well-known/oauth-authorization-server` to get `authorization_endpoint`,
-`token_endpoint`, and `registration_endpoint`.
+获取资源元数据以提取 `authorization_servers`，然后请求授权服务器（AS）的 `/.well-known/oauth-authorization-server` 以获取 `authorization_endpoint`、`token_endpoint` 和 `registration_endpoint`。
 
-Pitfall: many servers sit behind Cloudflare and 403 bare `urllib` user agents.
-Always set `User-Agent: python-httpx/0.27` (or similar) on requests in this flow.
+陷阱：许多服务器部署在 Cloudflare 之后，会对裸 `urllib` User-Agent 返回 403 错误。在此流程的所有请求中，务必设置 `User-Agent: python-httpx/0.27`（或类似值）。
 
-### 4. Dynamic Client Registration (RFC 7591)
+### 4. 动态客户端注册（RFC 7591）
 
-POST to the `registration_endpoint` with:
+向 `registration_endpoint` 发送 POST 请求，请求体如下：
 
 ```json
 {
@@ -209,32 +155,21 @@ POST to the `registration_endpoint` with:
 }
 ```
 
-Omit `scope` entirely if the AS's `scopes_supported` is empty — see step 5
-pitfall. Use port `8765` (or any port — nothing will listen).
-`token_endpoint_auth_method: none` marks this as a public PKCE client. Save the
-returned `client_id`.
+如果授权服务器的 `scopes_supported` 为空，请完全省略 `scope` 字段——参见第 5 步的陷阱。端口使用 `8765`（或任意端口——实际上不会有任何服务监听该端口）。`token_endpoint_auth_method: none` 将其标记为公共 PKCE 客户端。保存返回的 `client_id`。
 
-### 5. Build the authorize URL with PKCE
+### 5. 使用 PKCE 构建授权 URL
 
-Generate:
+生成以下参数：
 
 - `code_verifier`: `secrets.token_urlsafe(64)[:128]`
-- `code_challenge`: `base64url(sha256(code_verifier))` (no padding)
+- `code_challenge`: `base64url(sha256(code_verifier))`（无填充符）
 - `state`: `secrets.token_urlsafe(24)`
 
-Query params: `response_type=code`, `client_id`, `redirect_uri`, `code_challenge`,
-`code_challenge_method=S256`, `state`, plus `resource=<mcp_server_url>` (RFC 8707 —
-many servers require this to bind the token to the specific MCP resource). Include
-`scope=<space-separated>` ONLY if the AS metadata's `scopes_supported` is a
-non-empty array AND/OR the resource metadata declares specific scopes. If
-`scopes_supported: []`, omit the `scope` parameter — the server grants its full
-default set on its own. Fabricating scope strings against an empty
-`scopes_supported` can cause `invalid_scope` errors on some ASes.
+查询参数：`response_type=code`、`client_id`、`redirect_uri`、`code_challenge`、`code_challenge_method=S256`、`state`，以及 `resource=<mcp_server_url>`（RFC 8707——许多服务器需要此参数以将令牌绑定到特定的 MCP 资源）。仅当授权服务器元数据中的 `scopes_supported` 为非空数组且/或资源元数据声明了特定作用域时，才包含 `scope=<space-separated>`。如果 `scopes_supported: []`，请省略 `scope` 参数——服务器会自动授予其完整的默认权限集。针对空的 `scopes_supported` 自行构造 scope 字符串可能会导致部分授权服务器返回 `invalid_scope` 错误。
 
-**Stash `code_verifier` and `state` to disk** (e.g. `~/.hermes/cache/scratch/.mcp-oauth-work/<server>.json`,
-0600 perms). You need them for step 7, possibly across multiple chat turns.
+**将 `code_verifier` 和 `state` 暂存到磁盘**（例如 `~/.hermes/cache/scratch/.mcp-oauth-work/<server>.json`，权限为 0600）。第 7 步需要用到它们，且该过程可能会跨越多个对话轮次。
 
-### 6. Give the user the authorize URL
+### 6. 将授权 URL 提供给用户
 
 ```
 Open this URL in your browser:
@@ -245,27 +180,26 @@ and fail to connect — THAT'S EXPECTED. Just copy the entire URL from the
 address bar (it will contain ?code=...&state=...) and paste it back here.
 ```
 
-### 7. Exchange the code for tokens
+### 7. 使用授权码换取令牌
 
-When the user pastes the callback URL:
+当用户粘贴回调 URL 后：
 
-1. Parse `code` and `state` from the query string.
-2. **Verify `state` matches the stashed value** (CSRF check — do not skip).
-3. POST `application/x-www-form-urlencoded` to the `token_endpoint`:
+1. 从查询字符串中解析 `code` 和 `state`。
+2. **验证 `state` 与暂存的值是否匹配**（CSRF 校验——切勿跳过）。
+3. 以 `application/x-www-form-urlencoded` 格式向 `token_endpoint` 发送 POST 请求：
    - `grant_type=authorization_code`
    - `code=<from callback>`
    - `redirect_uri=<same as step 4>`
    - `client_id=<from step 4>`
    - `code_verifier=<stashed>`
-   - `resource=<mcp_server_url>` (if the AS required it in step 5, include here too)
-4. Response contains `access_token`, `refresh_token`, `token_type`, `expires_in`, `scope`.
+   - `resource=<mcp_server_url>`（如果授权服务器在第 5 步中要求此参数，此处也需包含）
+4. 响应中包含 `access_token`、`refresh_token`、`token_type`、`expires_in` 和 `scope`。
 
-### 8. Write tokens in Hermes' exact schema
+### 8. 按 Hermes 精确的格式写入令牌
 
-`tools/mcp/oauth.py::HermesTokenStorage` expects two files under
-`$HERMES_HOME/mcp-tokens/` (create dir with `0o700`, files with `0o600`):
+`tools/mcp/oauth.py::HermesTokenStorage` 要求在 `$HERMES_HOME/mcp-tokens/` 下存放两个文件（目录权限设为 `0o700`，文件权限设为 `0o600`）：
 
-**`<server_name>.json`** — the `OAuthToken` pydantic model:
+**`<server_name>.json`** —— 对应 `OAuthToken` Pydantic 模型：
 
 ```json
 {
@@ -277,7 +211,7 @@ When the user pastes the callback URL:
 }
 ```
 
-**`<server_name>.client.json`** — the `OAuthClientInformationFull` model:
+**`<server_name>.client.json`** —— 对应 `OAuthClientInformationFull` 模型：
 
 ```json
 {
@@ -291,11 +225,9 @@ When the user pastes the callback URL:
 }
 ```
 
-Write each file via `json.dumps(..., indent=2)`. Sanitize the filename with
-`re.sub(r'[^\w\-]', '_', server_name)[:128]` — this matches `_safe_filename()` in
-Hermes' token storage.
+使用 `json.dumps(..., indent=2)` 写入每个文件。使用 `re.sub(r'[^\w\-]', '_', server_name)[:128]` 对文件名进行清理——这与 Hermes 令牌存储中的 `_safe_filename()` 逻辑一致。
 
-### 9. Add the server to config.yaml
+### 9. 将服务器添加到 config.yaml
 
 ```yaml
 mcp_servers:
@@ -306,11 +238,9 @@ mcp_servers:
     connect_timeout: 60
 ```
 
-### 10. Smoke-test the token BEFORE asking the user to reload
+### 10. 在请用户重载之前对令牌进行冒烟测试
 
-Manually POST an MCP `initialize` request to confirm the token works end-to-end —
-this catches scope misconfigurations, wrong `resource` values, and CF blocks
-before the user is confused by another "No MCP tools available" reload:
+手动发送 MCP `initialize` POST 请求以确认令牌端到端可用——这可以在用户因再次重载后看到“No MCP tools available”而感到困惑之前，提前捕获 scope 配置错误、错误的 `resource` 值以及 Cloudflare 拦截等问题：
 
 ```python
 body = json.dumps({
@@ -329,65 +259,59 @@ body = json.dumps({
 #   User-Agent: python-httpx/0.27
 ```
 
-Expect HTTP 200 with `Content-Type: text/event-stream` and a JSON-RPC result
-containing `serverInfo` and `capabilities`. **Do not use `urllib` with its default
-UA** — Cloudflare will 403 you even though Hermes (which uses httpx) will succeed.
-`scripts/diagnose-oauth-mcp.py` automates this smoke test.
+预期返回 HTTP 200，响应头为 `Content-Type: text/event-stream`，且 JSON-RPC 结果包含 `serverInfo` 和 `capabilities`。**切勿使用默认 UA 的 `urllib`**——即使 Hermes（底层使用 httpx）能够成功请求，Cloudflare 也会对你返回 403。`scripts/diagnose-oauth-mcp.py` 可自动执行此冒烟测试。
 
-### 11. Tell the user to run `/reload mcp`
+### 11. 通知用户运行 `/reload mcp`
 
-On reload, Hermes sees `auth: oauth`, calls `HermesTokenStorage.get_tokens()`,
-finds your cached tokens, skips the browser flow, and registers `mcp_<name>_*`
-tools. Refresh happens automatically before `expires_in` elapses.
+重载时，Hermes 会检测到 `auth: oauth`，调用 `HermesTokenStorage.get_tokens()`，找到已缓存的令牌，跳过浏览器认证流程，并注册 `mcp_<name>_*` 工具。在 `expires_in` 到期前，令牌会自动刷新。
+## 常见陷阱与经验教训
 
-## Pitfalls & Lessons Learned
+1. **不要看到“无头（headless）”就以为“无法使用 OAuth”。** 内置流程在本地 CLI 环境下完全可以正常工作；问题仅出现在远程部署场景中，即用户的浏览器与 Hermes 进程运行在不同的机器上。在断言 OAuth 不可行之前，请先确认执行环境。
 
-1. **Do not assume "headless" means "OAuth impossible."** The built-in flow works fine for local CLI; the issue is strictly remote deployments where the user's browser and the Hermes process are on different machines. Check the execution environment before claiming OAuth isn't an option.
+2. **不仅要看技能文档，还要看源码。** `tools/mcp/oauth.py` 以及 `apps/docs/content/en/` 中的 MCP 配置参考才是权威依据。在告诉用户某个功能“不存在”之前，请先用 `search_files` 检索代码树。
 
-2. **Read the source, not just the skill docs.** `tools/mcp/oauth.py` and the MCP config reference in `apps/docs/content/en/` are the authoritative references. `search_files` the tree before telling the user a feature "doesn't exist."
+3. **Cloudflare UA 过滤。** 许多 MCP/OAuth 提供商在其基础设施前端部署了 Cloudflare，即使元数据端点是公开的，Cloudflare 也会对 `python-urllib/*` User-Agent 返回 403。请在此流程的每个请求中都设置 `User-Agent: python-httpx/0.27`（或任意类似浏览器的字符串）。Hermes 本身使用 httpx，因此在实际连接路径中不会遇到此问题。
 
-3. **Cloudflare UA filter.** Many MCP/OAuth providers front their infra with Cloudflare, which 403s `python-urllib/*` user agents on metadata endpoints even though those endpoints are public. Set `User-Agent: python-httpx/0.27` (or any browser-like string) on every request in this flow. Hermes itself uses httpx, so this is never a problem in the real connection path.
+4. **在授权（authorize）和令牌（token）请求中都要包含 `resource`。** 对于大多数现代 MCP 服务器而言，RFC 8707 资源指示符并非可选项——它们会将签发的令牌绑定到特定的 MCP 资源 URL。有时省略该参数也能成功，但随后在访问 MCP 服务器时可能会因作用域（scope）或受众（audience）错误而失败。
 
-4. **Include `resource` in both authorize and token requests.** RFC 8707 resource indicators are not optional for most modern MCP servers — they bind the issued token to the specific MCP resource URL. Leaving it out sometimes still works but may yield a token that later fails at the MCP server with a scope/audience error.
+5. **末尾斜杠很关键。** 某些服务器通告的资源地址带有末尾斜杠（如 `https://mcp.example.com/`），并会拒绝针对无斜杠变体签发的令牌。请从 `.well-known/oauth-protected-resource` 响应中原封不动地复制 `resource` 值。
 
-5. **Trailing slash matters.** Some servers advertise the resource as `https://mcp.example.com/` with a trailing slash and reject tokens issued against the no-slash variant. Copy the `resource` value verbatim from the `.well-known/oauth-protected-resource` response.
+6. **`/reload mcp` 在失败时是静默的。** 如果重载时显示“No MCP tools available”且没有 `change_detail` 行，说明配置中存在服务器但连接失败，且错误没有向上抛出。请查看错误日志尾部，手动发送 `initialize` POST 请求直接对令牌进行冒烟测试；如果一切正常，则请求完整重启进程。
 
-6. **`/reload mcp` is silent on failure.** If the reload shows "No MCP tools available" with no `change_detail` line, a server is in config but failed to connect and no error bubbled up. Tail the error log, smoke-test the token directly with a manual `initialize` POST, and — if everything looks good — ask for a full process restart.
+7. **熔断器状态可能在 `/reload mcp` 后依然保留。** `tools/mcp/client.py` 维护了一个模块级的错误计数字典，且阈值较小。一旦触发熔断（例如令牌过期导致连续几次失败后），工具处理器会在调用服务器之前直接短路，从而没有任何成功的调用来重置计数器。症状表现为：重载提示“Reconnected: X”，但在同一会话中后续调用仍因“server unreachable”而失败。恢复顺序：首先尝试 `/reload mcp`（成本低，不会导致聊天进程中断）——在当前版本中它可以清除计数器；只有在重载后实时调用仍然短路时，才升级为完整重启 Gateway 进程。不要一上来就说“你必须重启”。
 
-7. **Circuit breaker can survive `/reload mcp`.** `tools/mcp/client.py` keeps a module-level error-count dict with a small threshold. Once tripped (e.g. after token expiry produces several consecutive failures), the tool handler can short-circuit before calling the server, so no successful call resets the counter. Symptom: reload says "Reconnected: X" but subsequent calls still fail with "server unreachable" in the same conversation. Recovery order: try `/reload mcp` FIRST (cheap, no chat-process blip) — on current builds it can clear the counter; only escalate to a full gateway process restart if a live call STILL short-circuits after reload. Do not lead with "you must restart."
+8. **在 `access_token` 过期且熔断器已触发的情况下进行刷新会形成死锁。** 自动刷新逻辑运行在 MCP 调用路径内部，而熔断器一旦触发就会短路该路径。仅在磁盘上手动刷新令牌本身并不能解决问题——手动刷新令牌必须配合完整重启，而不是 `/reload mcp`。
 
-8. **Refresh on an expired access_token + a tripped breaker is a deadlock.** The auto-refresh logic runs inside the MCP call path, which the breaker short-circuits once tripped. Manually refreshing the token on disk does not help by itself — pair a manual token refresh with a full restart, not a `/reload mcp`.
+9. **手动刷新时出现 `invalid_grant` 意味着刷新令牌已失效——唯一的解决办法是重新授权，不要陷入重试循环。** 当 `access_token` 过期时间过长时，`refresh_token` 在服务端也可能已被吊销或过期。此时发送 `grant_type=refresh_token` 的 POST 请求会返回 HTTP 400 `{"error":"invalid_grant",...}`（具体措辞可能有所不同，如“Grant not found”、“Token expired”、“refresh token is invalid”）。Gateway 侧无法自行恢复。请交由用户处理，并提供两个选项：(a) 重新执行完整的手动 OAuth 流程（第 3–10 步），或 (b) 如果提供商支持静态个人 API 密钥，则改用 API 密钥——无需刷新/过期轮换周期，对无人值守的远程 Gateway 更加稳定可靠。尽早检测：在针对 OAuth MCP 执行任何创建或更新操作之前，先对比 `expires_at` 与 `time.time()`；如果已经过期，先尝试刷新并立即暴露 `invalid_grant` 错误，而不要等到任务执行到一半才失败。
 
-9. **`invalid_grant` on a manual refresh means the refresh token is DEAD — re-auth is the only fix, do not loop.** When the access_token has been expired long enough, the refresh_token can also be revoked/expired server-side. A `grant_type=refresh_token` POST then returns HTTP 400 `{"error":"invalid_grant",...}` (wording varies: "Grant not found", "Token expired", "refresh token is invalid"). There is NO recovery from the gateway side. Hand back to the user with two options: (a) re-run the full manual OAuth dance (steps 3–10), or (b) if the provider offers a static personal API key, switch to that — no refresh/expiry cycle, more durable for an unattended remote gateway. Detect early: before any create/update operation against an OAuth MCP, check `expires_at` vs `time.time()`; if already expired, attempt the refresh first and surface `invalid_grant` immediately rather than failing mid-task.
+10. **刷新成功但新令牌仍被拒绝，说明服务端吊销了会话（SESSION）；只有重新走一次 `authorization_code` 流程才能修复。** 这与第 9 条陷阱不同。磁盘上保存的令牌文件可能看起来完全正常（`expires_at` 远未到期，且存在 `refresh_token`），但实际发送 `initialize` POST 请求却返回 `401 invalid_token`，并附带类似 `{"error":{"code":-32002,"message":"Session expired. Please re-authenticate."}}` 的 JSON-RPC 响应体。`grant_type=refresh_token` 的 POST 请求可能会**成功**（返回 HTTP 200 和新的 `access_token`）——但这个全新的令牌同样会收到 `-32002`。这是因为提供商在服务端吊销了底层的 MCP *会话*；OAuth 刷新链路只能重新签发凭据，无法重建已被吊销的会话。当 OAuth MCP 报告“not connected”时的决策规则：(1) 使用已保存的 `access_token` 手动发送 `initialize` POST 请求进行冒烟测试；(2) 如果返回 `401 invalid_token`，尝试刷新令牌并对新令牌再次进行冒烟测试；(3a) 新令牌可用 → 写入磁盘并重启以清除熔断器；(3b) 新令牌仍然收到 `-32002` / “Session expired” → 停止排查，这属于会话被吊销，将授权 URL 交给用户进行完整重新授权。`scripts/diagnose-oauth-mcp.py` 会自动执行第 1–2 步并打印你当前所处的分支。对于会话频繁被吊销的无人值守 Gateway，建议优先使用静态个人 API 密钥。有关每周吊销会话的提供商示例，请参阅 `references/stripe-mcp-oauth-revocation.md`。
 
-10. **A successful refresh that STILL yields a rejected token = server-side SESSION revocation; only a fresh authorization_code flow fixes it.** Distinct from pitfall 9. The stored token file can look healthy (`expires_at` well out, refresh_token present), yet a live `initialize` POST returns `401 invalid_token` with a JSON-RPC body like `{"error":{"code":-32002,"message":"Session expired. Please re-authenticate."}}`. The `grant_type=refresh_token` POST may **succeed** (HTTP 200, new access_token) — yet the brand-new token gets the SAME `-32002`. The provider revoked the underlying MCP _session_ server-side; the OAuth refresh chain re-mints credentials but cannot re-establish a revoked session. Decision rule when an OAuth MCP reports "not connected": (1) smoke-test the stored access_token with a manual `initialize` POST; (2) if `401 invalid_token`, attempt a refresh and smoke-test the NEW token; (3a) new token works → write it + restart to clear the breaker; (3b) new token STILL gets `-32002`/"Session expired" → stop, this is session revocation, hand the user the authorize URL for a full re-auth. `scripts/diagnose-oauth-mcp.py` automates steps 1–2 and prints which branch you're in. For an unattended gateway whose session keeps getting revoked, prefer a static Personal API key. See `references/stripe-mcp-oauth-revocation.md` for a worked example of a provider that revokes weekly.
+11. **客户端信息文件并非可选项。** Hermes 需要 `<server>.client.json` 来获取用于刷新授权的 `client_id`。如果跳过此文件，首次刷新就会失败，用户不得不重新授权——同时写入这两个文件正是本技能的核心所在。
 
-11. **Client info file is NOT optional.** Hermes needs `<server>.client.json` to know the `client_id` for refresh grants. Skipping it means the first refresh fails and the user has to re-auth — writing both files is the whole point of this skill.
+12. **切勿手动拼写提供给用户打开的重定向 URL。** 请务必使用 `urllib.parse.urlencode()` 以编程方式生成授权 URL。作用域中的空格以及 `state` 中的特殊字符会导致字符串拼接的 URL 失效。
 
-12. **Never hand-type the redirect URL for the user to open.** Generate the authorize URL programmatically with `urllib.parse.urlencode()`. Spaces in scopes and special chars in `state` break string-concatenated URLs.
+13. **安全提示：暂存文件中包含 `code_verifier`。** 成功完成令牌交换后，请立即删除 `~/.hermes/cache/scratch/.mcp-oauth-work/<server>.json`。一旦身份证明密钥已被使用，就没有理由再保留它。
 
-13. **Security: the stash file contains the `code_verifier`.** Delete `~/.hermes/cache/scratch/.mcp-oauth-work/<server>.json` immediately after successful token exchange. There's no reason to keep a proof-of-identity secret around once it's consumed.
+14. **写入令牌端点实际返回的内容。** 授权服务器（AS）授予的作用域可能比请求的更窄（或更宽）。写入 `<server>.json` 的 `scope` 应来自令牌交换响应，而不是你在第 5 步中请求的值。当 `scopes_supported: []` 时，你发送的显式作用域列表在两方面都具有决定性：某些服务器会精确授予你列出的作用域（如需最小权限请传入窄作用域，若用户需要全部权限则需枚举完整集合），而有些服务器在注册时不会回显已授予的作用域——唯有令牌交换响应才是权威结果。
 
-14. **Write what the token endpoint actually returned.** The AS may grant a narrower (or wider) scope than requested. Write the `scope` from the token-exchange response to `<server>.json`, not what you asked for in step 5. When `scopes_supported: []`, the explicit scope list you send IS authoritative both ways: some servers grant exactly what you list (pass narrow scopes for least-privilege, or enumerate the full set if the user needs everything), and some won't echo the granted scope back at registration time — only the token-exchange response is authoritative.
+15. **OAuth 令牌通常可直接作为 Bearer 令牌用于提供商的公共 REST API。** 只要授予了相应的资源作用域，`<server>.json` 中的 `access_token` 往往并非“仅限 MCP 使用”——将其作为 `Authorization: Bearer <token>` 请求提供商文档中的 REST API 同样能够成功。这是 OAuth 2.0 规范的标准行为，而非某家提供商的特殊癖好。当 MCP 服务器为只读模式而你需要执行写入操作时，在建议用户单独提供 API 密钥之前，请先检查该 OAuth 令牌是否能直接调用提供商的 REST API。
 
-15. **OAuth tokens often double as Bearer tokens against the provider's public REST API.** The access_token in `<server>.json` is frequently not "MCP-only" — `Authorization: Bearer <token>` against the provider's documented REST API succeeds whenever the corresponding resource scope was granted. This is the OAuth 2.0 spec, not a provider quirk. When the MCP server is read-only but you need a write operation, check whether the OAuth token can hit the provider's REST API directly before suggesting a separate API key.
+16. **密钥脱敏可能会在工具输出中遮蔽令牌。** 如果启用了密钥脱敏，令牌和较长的不透明字符串在工具返回结果中会显示为 `***`，因此你不能依赖 `print(response)` 在多轮对话之间保留 `access_token`。再加上 `authorization_code` 授权中的 `code` 只能单次使用：如果你仅打印令牌交换响应，既会丢失令牌，又会消耗掉 `code`，从而被迫使用新的授权 URL 重新开始。**务必在执行令牌交换的同一个代码块中，直接将 `access_token` 写入最终的目标文件。** 如果调试时必须打印信息，请只打印 `len(access_token)`、`token_type`、`scope` 和 `expires_in`——切勿打印密钥本身。
 
-16. **Secret redaction can mask tokens in tool output.** If secret redaction is enabled, tokens and long opaque strings render as `***` in tool-result output, so you cannot `print(response)` to keep the access_token visible across turns. Combined with single-use `code` values from authorization_code grants: if you print the token-exchange response, you may lose the token AND consume the code, forcing a restart with a fresh authorize URL. **Always write the access_token directly to its final destination file in the SAME code block that performs the token exchange.** If you must print for debugging, print only `len(access_token)`, `token_type`, `scope`, `expires_in` — never the secret.
+17. **GitHub MCP（`api.githubcopilot.com/mcp/`）使用的是预注册的机密（confidential）OAuth App，而非 DCR + 公开客户端 PKCE。** 其客户端信息自带真实的 `client_secret` 以及 `token_endpoint_auth_method: client_secret_post`。向 `https://github.com/login/oauth/access_token` 发送令牌交换 POST 请求时，除了 `client_id`、`code`、`code_verifier` 和 `redirect_uri` 之外，还必须以表单字段形式包含 `client_secret`（PKCE 仍会在密钥之外一并校验）。其重定向 URI 在 OAuth App 配置中是**固定不变**的——你无法更改它，因此手动监听端口的技巧并不适用；只需让用户放任浏览器在该端口连接失败，然后将地址栏中的 URL 复制粘贴回来即可。
 
-17. **GitHub MCP (`api.githubcopilot.com/mcp/`) uses a pre-registered confidential OAuth App, not DCR + PKCE-public.** Its client info ships with a real `client_secret` and `token_endpoint_auth_method: client_secret_post`. The token-exchange POST to `https://github.com/login/oauth/access_token` must include `client_secret` as a form field alongside `client_id`, `code`, `code_verifier`, and `redirect_uri` (PKCE is still honored on top of the secret). The redirect URI is **fixed** in the OAuth App config — you cannot change it, so the manual listener-port trick doesn't apply; the user just lets the browser fail to connect on that port and pastes the address-bar URL back.
+## 注意事项（禁止操作）
 
-## What NOT to do
+- **不要使用 `mcp-remote` 作为备选方案。** 它会启动一个 npx 子进程，其 OAuth 回调服务器同样运行在远程容器的 localhost 上——面临完全相同的问题。`mcp-remote` 仅在 MCP 客户端完全不支持远程 HTTP 时才有用（而 Hermes 原生支持）。
+- **如果用户明确要求使用 OAuth，不要强推“把你的 API 令牌贴给我，我来加请求头”。** 仅在向用户解释清楚原生 OAuth 流程为何在远程部署中失败之后，再提供静态令牌这一快捷选项。尊重用户愿意多花些步骤以换取无需手动轮换、作用域受限访问权限的选择。
+- **在未阅读源码前，不要断言 Hermes 不支持某项功能。** 在对系统能力下结论之前，请先使用 `search_files` 检索源码树。
 
-- **Don't use `mcp-remote` as a fallback.** It runs an npx subprocess whose OAuth callback server ALSO sits on the remote container's localhost — same problem. `mcp-remote` only helps when the MCP client doesn't speak remote HTTP at all (Hermes does natively).
-- **Don't push "paste your API token and I'll add headers"** if the user explicitly asked for OAuth. Offer the static-token shortcut only after explaining why the native OAuth flow fails in remote deployments. Respect the user's choice to do the extra legwork for rotation-free, scope-limited access.
-- **Don't claim Hermes doesn't support a feature without reading the source.** `search_files` the source tree before making capability claims.
+## 快速参考文件
 
-## Quick Reference Files
+- `scripts/diagnose-oauth-mcp.py` —— 可重复运行、默认只读的诊断脚本。给定服务器名称后，它会对已保存的 `access_token` 进行冒烟测试、尝试刷新令牌、对新令牌再次进行冒烟测试，并准确打印出你当前所处的恢复分支（`TOKEN_OK` = 熔断器/重启，`REFRESH_FIXED` = 持久化并重启，`SESSION_REVOKED` = 完整重新授权，`REFRESH_DEAD` = 完整重新授权/API 密钥）。传入 `--write` 参数可原子化地将可用的刷新后令牌写入磁盘。该脚本绝不会打印任何密钥值。**当 OAuth MCP 服务器报告“not connected”时，请首先运行此脚本**——它封装了第 7/9/10 条陷阱的完整决策树。
+- `references/stripe-mcp-oauth-revocation.md` —— 一个实战示例（Stripe），展示了周期性吊销 OAuth 会话的提供商案例，以及一劳永逸的解决方案：改用静态受限 API 密钥。
 
-- `scripts/diagnose-oauth-mcp.py` — re-runnable, read-only-by-default diagnostic. Given a server name, it smoke-tests the stored access_token, attempts a refresh, smoke-tests the new token, and prints exactly which recovery branch you're in (`TOKEN_OK` = breaker/restart, `REFRESH_FIXED` = persist+restart, `SESSION_REVOKED` = full re-auth, `REFRESH_DEAD` = full re-auth/API key). Pass `--write` to persist a working refreshed token atomically. Never prints secret values. **Run this FIRST when an OAuth MCP server reports "not connected"** — it encodes the pitfall 7/9/10 decision tree.
-- `references/stripe-mcp-oauth-revocation.md` — a worked example (Stripe) of a provider that revokes its OAuth session on a recurring basis, and the durable fix: switch to a static restricted API key.
+## 相关文档
 
-## Related
-
-- `native-mcp` — general guide to configuring MCP in Hermes. Authoritative config reference lives there.
-- `mcporter` — the external CLI bridge, for ad-hoc MCP calls outside of Hermes' config.
+- `native-mcp` —— 在 Hermes 中配置 MCP 的通用指南。权威的配置参考位于此处。
+- `mcporter` —— 外部 CLI 桥接工具，用于在 Hermes 配置之外执行临时性的 MCP 调用。

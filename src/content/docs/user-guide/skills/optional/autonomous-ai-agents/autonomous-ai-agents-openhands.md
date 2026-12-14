@@ -1,14 +1,14 @@
 ---
-title: "Openhands — 将编码委派给 OpenHands CLI（model-agnostic、LiteLLM）"
+title: "Openhands — 将编码任务委派给 OpenHands CLI（模型无关、LiteLLM）"
 sidebar_label: "Openhands"
-description: "Delegate coding to OpenHands CLI (model-agnostic, LiteLLM)"
+description: "将编码任务委派给 OpenHands CLI（模型无关、LiteLLM）"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Openhands
 
-将编码委派给 OpenHands CLI（model-agnostic、LiteLLM）。
+将编码任务委派给 OpenHands CLI（模型无关、LiteLLM）。
 
 ## 技能元数据
 
@@ -31,29 +31,29 @@ description: "Delegate coding to OpenHands CLI (model-agnostic, LiteLLM)"
 
 # OpenHands CLI
 
-通过 `terminal` tool 把 coding tasks 委派给 [OpenHands CLI](https://github.com/All-Hands-AI/OpenHands)。OpenHands model-agnostic：任何 LiteLLM-supported provider（OpenAI、Anthropic、OpenRouter、DeepSeek、Ollama、vLLM 等）。
+通过 `terminal` 工具将编码任务委派给 [OpenHands CLI](https://github.com/All-Hands-AI/OpenHands)。OpenHands 与具体模型无关，支持任何 LiteLLM 兼容的提供商（OpenAI、Anthropic、OpenRouter、DeepSeek、Ollama、vLLM 等）。
 
-此 skill 是 batch / one-shot delegation 的 headless-mode wrapper。interactive textual UI 不从 Hermes 使用。
+此技能是用于批量或一次性任务委派的无头模式（headless）封装，不会在 Hermes 中使用其交互式文本界面。
 
-## When to Use
+## 适用场景
 
-- 用户想 coding task specifically 委派给 OpenHands。
-- 用户想 coding agent 能跑在 non-Anthropic / non-OpenAI provider（DeepSeek、Qwen、Ollama、vLLM、Nous 等）—— sibling skills `claude-code` 与 `codex` 绑定 single vendor。
-- workspace 内 multi-step file edits + shell commands。
+- 用户明确希望将编码任务委派给 OpenHands。
+- 用户希望编码智能体运行在非 Anthropic / 非 OpenAI 提供商上（如 DeepSeek、Qwen、Ollama、vLLM、Nous 等）—— 同类技能 `claude-code` 与 `codex` 均绑定单一供应商。
+- 需要在工作区（workspace）内执行多步文件编辑和 shell 命令。
 
-Claude-native 优先 `claude-code`。OpenAI-native 优先 `codex`。Hermes-native subagents 用 `delegate_task`。
+对于 Claude 原生场景请优先使用 `claude-code`，OpenAI 原生场景优先使用 `codex`，Hermes 原生子智能体请使用 `delegate_task`。
 
-## Prerequisites
+## 前置条件
 
-1. 安装 upstream（需要 Python 3.12+ 与 `uv`）：
+1. 安装上游工具（需要 Python 3.12+ 与 `uv`）：
 
    ```
    terminal(command="uv tool install openhands --python 3.12")
    ```
 
-   Verify：`openhands --version`（currently `OpenHands CLI 1.16.0` / `SDK v1.21.0` at time of writing）。
+   验证安装：`openhands --version`（撰写本文时当前版本为 `OpenHands CLI 1.16.0` / `SDK v1.21.0`）。
 
-2. 选 model 并为 `--override-with-envs` 设 env vars：
+2. 选择模型并为 `--override-with-envs` 设置环境变量：
 
    ```
    export LLM_MODEL=openrouter/openai/gpt-4o-mini       # or any LiteLLM slug
@@ -61,19 +61,19 @@ Claude-native 优先 `claude-code`。OpenAI-native 优先 `codex`。Hermes-nativ
    export LLM_BASE_URL=https://openrouter.ai/api/v1     # omit for native OpenAI
    ```
 
-   `LLM_MODEL` 用 LiteLLM 的 full slug。provider 是 OpenRouter 时 slug doubly-prefixed：`openrouter/<vendor>/<model>`（例如 `openrouter/anthropic/claude-sonnet-4.5`）。native Anthropic：`anthropic/claude-sonnet-4-5`。native OpenAI：`openai/gpt-4o-mini`。
+   `LLM_MODEL` 需使用 LiteLLM 的完整标识符（slug）。当提供商为 OpenRouter 时，标识符采用双前缀格式：`openrouter/<vendor>/<model>`（例如 `openrouter/anthropic/claude-sonnet-4.5`）。原生 Anthropic 格式为 `anthropic/claude-sonnet-4-5`，原生 OpenAI 格式为 `openai/gpt-4o-mini`。
 
-3. Suppress startup banner so JSON output 不 precede ASCII art：
+3. 禁用启动横幅（banner），避免 JSON 输出前出现 ASCII 字符画：
 
    ```
    export OPENHANDS_SUPPRESS_BANNER=1
    ```
 
-## How to Run
+## 运行方式
 
-始终通过 `terminal` tool invoke。automation 始终 pass `--headless --json --override-with-envs --exit-without-confirmation`。
+始终通过 `terminal` 工具调用。自动化执行时，务必传入 `--headless --json --override-with-envs --exit-without-confirmation`。
 
-### One-shot task
+### 一次性任务
 
 ```
 terminal(
@@ -83,7 +83,7 @@ terminal(
 )
 ```
 
-### Background for long tasks
+### 后台运行长耗时任务
 
 ```
 terminal(command="<same as above>", workdir="/path/to/project", background=true, notify_on_complete=true)
@@ -91,9 +91,9 @@ process(action="poll", session_id="<id>")
 process(action="log", session_id="<id>")
 ```
 
-### Resume a previous conversation
+### 恢复先前的对话
 
-OpenHands prints `Conversation ID: <32-hex>` 与 final 的 `Hint: openhands --resume <dashed-uuid>` line。用 dashed form resume：
+OpenHands 会在结尾输出 `Conversation ID: <32-hex>` 以及提示行 `Hint: openhands --resume <dashed-uuid>`。请使用带连字符的 UUID 格式恢复对话：
 
 ```
 terminal(
@@ -102,53 +102,53 @@ terminal(
 )
 ```
 
-## Real Flag List
+## 实际参数列表
 
-Verified against `openhands --help`（CLI 1.16.0）。Anything not in this table is not a flag——pass via env var 或 settings file。
+已对照 `openhands --help`（CLI 1.16.0）核实。未列于下表的选项均非命令行参数——请改用环境变量或配置文件传入。
 
-| Flag                          | Effect                                                                                                                                |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `--headless`                  | No UI，requires `-t` or `-f`。Auto-approves all actions（no `--llm-approve` in this mode）。                                          |
-| `--json`                      | JSONL event stream（requires `--headless`）。                                                                                         |
-| `-t TEXT`                     | Task prompt。                                                                                                                         |
-| `-f PATH`                     | Read task from file。                                                                                                                 |
-| `--resume [ID]`               | Resume conversation。No ID → list recent。                                                                                            |
-| `--last`                      | Resume most recent（with `--resume`）。                                                                                               |
-| `--override-with-envs`        | Apply `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL` env vars。Without this，OpenHands 用 `~/.openhands/settings.json` 并 ignores env。 |
-| `--exit-without-confirmation` | Don't show "are you sure" exit dialog。                                                                                               |
-| `--always-approve` / `--yolo` | Auto-approve every action（default in `--headless`）。                                                                                |
-| `--llm-approve`               | LLM-based security gate（interactive only——does NOT work in headless）。                                                              |
-| `--version` / `-v`            | Print version and exit。                                                                                                              |
+| 参数                          | 作用                                                                                                                                    |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `--headless`                  | 无界面模式，需配合 `-t` 或 `-f` 使用。自动批准所有操作（此模式下不支持 `--llm-approve`）。                                                |
+| `--json`                      | 输出 JSONL 事件流（需配合 `--headless`）。                                                                                              |
+| `-t TEXT`                     | 任务提示词。                                                                                                                            |
+| `-f PATH`                     | 从文件读取任务提示词。                                                                                                                  |
+| `--resume [ID]`               | 恢复对话。若未指定 ID 则列出最近的对话。                                                                                                |
+| `--last`                      | 恢复最近一次对话（需配合 `--resume`）。                                                                                                 |
+| `--override-with-envs`        | 应用 `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL` 环境变量。若不启用此参数，OpenHands 将读取 `~/.openhands/settings.json` 并忽略环境变量。 |
+| `--exit-without-confirmation` | 退出时不显示确认提示框。                                                                                                                |
+| `--always-approve` / `--yolo` | 自动批准所有操作（`--headless` 模式下默认启用）。                                                                                       |
+| `--llm-approve`               | 基于 LLM 的安全审批机制（仅限交互模式——在无头模式下不可用）。                                                                           |
+| `--version` / `-v`            | 打印版本号并退出。                                                                                                                      |
 
-**There is no `--model`、`--max-iterations`、`--workspace`、`--sandbox`、`--sandbox-type` flag。** Model 是 `LLM_MODEL`。Workspace 是 `terminal` tool 的 `workdir`。Sandbox / runtime 是 `RUNTIME` 与 `SANDBOX_VOLUMES` env vars。
+**注意：不存在 `--model`、`--max-iterations`、`--workspace`、`--sandbox` 或 `--sandbox-type` 参数。** 模型通过 `LLM_MODEL` 指定；工作区通过 `terminal` 工具的 `workdir` 参数指定；沙箱/运行时通过 `RUNTIME` 和 `SANDBOX_VOLUMES` 环境变量配置。
 
-## JSON Event Schema
+## JSON 事件格式
 
-With `--json --headless`，OpenHands emits JSONL——one JSON object per line，plus a handful of non-JSON status lines（`Initializing agent...`、`Agent is working`、`Agent finished`、final summary box、`Goodbye!`、`Conversation ID:`、`Hint:`）。Filter for lines starting with `{`。
+使用 `--json --headless` 时，OpenHands 会输出 JSONL 格式（每行一个 JSON 对象），同时还会穿插少量非 JSON 状态行（如 `Initializing agent...`、`Agent is working`、`Agent finished`、最终摘要框、`Goodbye!`、`Conversation ID:`、`Hint:`）。解析时请筛选以 `{` 开头的行。
 
-Top-level `kind` field discriminates events：
+顶层的 `kind` 字段用于区分事件类型：
 
-- `MessageEvent` — user / agent text turn。`source` is `user` or `agent`。
-- `ActionEvent` — agent picked a tool。Read `tool_name`（`file_editor`、`terminal`、`finish`）与 `action.kind`（`FileEditorAction`、`TerminalAction`、`FinishAction`）。
-- `ObservationEvent` — tool result。`observation.is_error` is success flag。`source` is `environment`。
-- `FinishAction` inside an `ActionEvent` carries agent's final message in `action.message`。
+- `MessageEvent` —— 用户或智能体的文本对话轮次。`source` 为 `user` 或 `agent`。
+- `ActionEvent` —— 智能体调用了工具。可读取 `tool_name`（如 `file_editor`、`terminal`、`finish`）与 `action.kind`（如 `FileEditorAction`、`TerminalAction`、`FinishAction`）。
+- `ObservationEvent` —— 工具执行结果。`observation.is_error` 表示是否出错（成功标志）。`source` 为 `environment`。
+- 位于 `ActionEvent` 内部的 `FinishAction` 会在 `action.message` 中携带智能体的最终消息。
 
-cli prints all stderr from LiteLLM/Authlib first——see Pitfalls。Parse only stdout，line by line，ignoring lines that don't start with `{`。
+CLI 会先输出所有来自 LiteLLM/Authlib 的 stderr 信息——详见下方“常见陷阱”。请仅逐行解析 stdout，并忽略所有不以 `{` 开头的行。
 
-## Pitfalls
+## 常见陷阱
 
-- **LiteLLM warnings on every invocation。** CLI prints `bedrock-runtime` 与 `sagemaker-runtime` warnings to stderr because `botocore` isn't installed。Plus Authlib deprecation。These are noise，not failures。Pipe stderr to `/dev/null` 或 filter out before showing user。
-- **Banner spam。** Without `OPENHANDS_SUPPRESS_BANNER=1`，every run starts with multi-line `+--+` ASCII box advertising SDK。Always export it。
-- **`--override-with-envs` is mandatory for automation。** Without it，OpenHands ignores `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL` 并 falls back to `~/.openhands/settings.json`。fresh install 这个 file 不存在且 CLI hangs waiting for first-run setup。
-- **Model slug 是 LiteLLM's，不是 provider's。** `openrouter/openai/gpt-4o-mini` works；`openai/gpt-4o-mini` while pointed at OpenRouter does not。`anthropic/claude-sonnet-4-5`（hyphen）是 native Anthropic；`openrouter/anthropic/claude-sonnet-4.5`（dot）是 via OpenRouter。Get it wrong → cryptic LiteLLM 400。
-- **`pip install openhands-ai` 是 wrong package。** That's legacy V0 SDK。New CLI 是 `uv tool install openhands --python 3.12`。No maintained conda package。
-- **Resume ID format is fiddly。** CLI ends with `Conversation ID: f46573d9cfdb45e492ca189bde40019b`（no dashes）then `Hint: openhands --resume f46573d9-cfdb-45e4-92ca-189bde40019b`（with dashes）。Use dashed form。
-- **Headless ignores `--llm-approve`。** If you pass it，得到 argparse error。Headless mode hardcodes always-approve。
-- **No Windows support upstream。** OpenHands docs require WSL on Windows。此 skill gated `[linux, macos]` accordingly。
-- **`~/.openhands/conversations/<id>/` accumulates。** Each run persists trajectory。Clean it up if running batches。
-- **Heavy install（~200 packages）。** Use `uv tool install`（isolated venv）to avoid dependency conflicts with active project。
+- **每次调用都会输出 LiteLLM 警告。** 由于未安装 `botocore`，CLI 会向 stderr 打印 `bedrock-runtime` 和 `sagemaker-runtime` 警告，同时还有 Authlib 弃用提示。这些属于无害干扰信息而非执行失败，向用户展示前请将 stderr 重定向至 `/dev/null` 或过滤掉。
+- **横幅刷屏。** 若未设置 `OPENHANDS_SUPPRESS_BANNER=1`，每次运行开头都会输出多行 `+--+` ASCII 边框的 SDK 宣传横幅。请务必导出该环境变量。
+- **自动化场景必须使用 `--override-with-envs`。** 若不传入此参数，OpenHands 会忽略 `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL` 并回退读取 `~/.openhands/settings.json`。在全新安装环境下该文件不存在，CLI 会挂起等待首次运行向导配置。
+- **模型标识符（slug）遵循 LiteLLM 规范而非提供商规范。** 指向 OpenRouter 时，`openrouter/openai/gpt-4o-mini` 可正常工作，而 `openai/gpt-4o-mini` 则无法工作。原生 Anthropic 为 `anthropic/claude-sonnet-4-5`（连字符），而通过 OpenRouter 调用时为 `openrouter/anthropic/claude-sonnet-4.5`（小数点）。格式写错会直接导致难以排查的 LiteLLM 400 错误。
+- **`pip install openhands-ai` 是错误的包。** 那是旧版 V0 SDK。新版 CLI 应通过 `uv tool install openhands --python 3.12` 安装，目前没有官方维护的 conda 包。
+- **恢复会话 ID 的格式容易混淆。** CLI 结束时会先后输出 `Conversation ID: f46573d9cfdb45e492ca189bde40019b`（无连字符）和 `Hint: openhands --resume f46573d9-cfdb-45e4-92ca-189bde40019b`（带连字符）。请务必使用带连字符的格式。
+- **无头模式不支持 `--llm-approve`。** 如果传入该参数会直接报 argparse 参数解析错误。无头模式固定使用自动批准（always-approve）。
+- **上游暂不支持原生 Windows。** OpenHands 官方文档要求在 Windows 上通过 WSL 运行，因此本技能的平台限制为 `[linux, macos]`。
+- **`~/.openhands/conversations/<id>/` 目录会持续累积。** 每次运行都会持久化保存执行轨迹（trajectory）。如果大批量运行任务，请注意定期清理。
+- **安装体积较大（约 200 个依赖包）。** 请使用 `uv tool install`（独立的虚拟环境）进行安装，以避免与当前项目的依赖发生冲突。
 
-## Verification
+## 验证
 
 ```
 terminal(
@@ -158,10 +158,10 @@ terminal(
 )
 ```
 
-如果 JSONL stream ends with `FinishAction` whose `action.message` mentions `OPENHANDS_OK`，install working。
+如果 JSONL 事件流以包含 `FinishAction` 的事件结尾，且其 `action.message` 中提及 `OPENHANDS_OK`，则表明安装正常。
 
-## Related
+## 相关资源
 
 - [OpenHands GitHub](https://github.com/All-Hands-AI/OpenHands)
-- [OpenHands CLI command reference](https://docs.openhands.dev/openhands/usage/cli/command-reference)
-- Sibling skills：`claude-code`（Anthropic-only）、`codex`（OpenAI-only）、`opencode`（multi-provider via OpenCode）、`hermes-agent`（Hermes subagents via `delegate_task`）。
+- [OpenHands CLI 命令参考](https://docs.openhands.dev/openhands/usage/cli/command-reference)
+- 同类技能：`claude-code`（仅限 Anthropic）、`codex`（仅限 OpenAI）、`opencode`（通过 OpenCode 支持多提供商）、`hermes-agent`（通过 `delegate_task` 调用 Hermes 子智能体）。

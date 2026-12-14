@@ -1,232 +1,232 @@
 ---
-title: "Pokemon Player — 通过 headless emulator + RAM reads 玩 Pokemon"
-sidebar_label: "Pokemon Player"
-description: "通过 headless emulator + RAM reads 玩 Pokemon"
+title: "宝可梦玩家 —— 通过无头模拟器与内存读取游玩宝可梦"
+sidebar_label: "宝可梦玩家"
+description: "通过无头模拟器与内存读取游玩宝可梦"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
-# Pokemon Player
+# 宝可梦玩家
 
-通过 headless emulator + RAM reads 玩 Pokemon。
+通过无头模拟器与内存读取（RAM reads）游玩宝可梦。
 
-## Skill metadata
+## 技能元数据
 
-|           |                                                                                |
-| --------- | ------------------------------------------------------------------------------ |
-| Source    | Optional — install with `hermes skills install official/gaming/pokemon-player` |
-| Path      | `optional-skills/gaming/pokemon-player`                                        |
-| Version   | `1.0.0`                                                                        |
-| Author    | Teknium (teknium1), Hermes Agent                                               |
-| License   | MIT                                                                            |
-| Platforms | linux, macos, windows                                                          |
+|        |                                                                          |
+| ------ | ------------------------------------------------------------------------ |
+| 来源   | 可选 —— 使用 `hermes skills install official/gaming/pokemon-player` 安装 |
+| 路径   | `optional-skills/gaming/pokemon-player`                                  |
+| 版本   | `1.0.0`                                                                  |
+| 作者   | Teknium (teknium1), Hermes Agent                                         |
+| 许可证 | MIT                                                                      |
+| 平台   | linux, macos, windows                                                    |
 
-## Reference: full SKILL.md
+## 参考：完整 SKILL.md
 
 :::info
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
 :::
 
-# Pokemon Player
+# 宝可梦玩家
 
-通过 headless emulation 使用 `pokemon-agent` 包玩 Pokemon 游戏。
+通过无头模拟方式使用 `pokemon-agent` 软件包游玩宝可梦游戏。
 
-## When to Use
+## 何时使用
 
-- 用户说 "play pokemon"、"start pokemon"、"pokemon game"
-- 用户问 Pokemon Red、Blue、Yellow、FireRed 等
-- 用户想看 AI 玩 Pokemon
-- 用户引用 ROM 文件（.gb、.gbc、.gba）
+- 用户说 "play pokemon"、"start pokemon"、"pokemon game"（或表达想玩宝可梦）
+- 用户询问《宝可梦 红》（Pokemon Red）、《蓝》（Blue）、《黄》（Yellow）、《火红》（FireRed）等作品
+- 用户想观看 AI 游玩宝可梦
+- 用户提到 ROM 文件（.gb、.gbc、.gba）
 
-## Startup Procedure
+## 启动流程
 
-### 1. First-time setup (clone, venv, install)
+### 1. 首次配置（克隆、虚拟环境与安装）
 
-Repo 是 GitHub 上的 NousResearch/pokemon-agent。Clone 它，然后设置 Python 3.10+ virtual environment。用 uv（speed 首选）创建 venv 并以 editable mode 安装包加上 pyboy extra。若 uv 不可用，fallback 到 python -m venv + pip。
+仓库位于 GitHub 上的 NousResearch/pokemon-agent。将其克隆到本地，然后配置 Python 3.10+ 虚拟环境。优先使用 uv 创建 venv（速度更快），并以可编辑模式（editable mode）安装该包及 pyboy 扩展依赖。如果 uv 不可用，则回退到 python -m venv + pip。
 
-若 checkout 已存在（例如 ~/pokemon-agent 且 venv ready），只需 cd there 并 source .venv/bin/activate，而不是 recloning。
+如果本地已有仓库检出（例如 ~/pokemon-agent 且 venv 已就绪），只需进入该目录并执行 source .venv/bin/activate，无需重新克隆。
 
-你还需要 ROM 文件。问用户 theirs（previous setup 可能已有 one at roms/pokemon_red.gb inside the checkout）。NEVER 下载或提供 ROM 文件 —— 总是问用户。
+你还需要一个 ROM 文件。向用户索取他们的 ROM 文件（之前的配置可能已经在仓库内的 roms/pokemon_red.gb 放有文件）。绝对不要下载或提供 ROM 文件 —— 务必向用户询问。
 
-### 2. Start the game server
+### 2. 启动游戏服务器
 
-从 pokemon-agent 目录内且 venv activated，运行 pokemon-agent serve with --rom 指向 ROM 和 --port 9876。用 & 在后台运行。要从 saved game resume，加 --load-state with save name。等 4 秒 startup，然后用 GET /health 验证。
+在激活了 venv 的 pokemon-agent 目录中，运行 pokemon-agent serve，并通过 --rom 指定 ROM 路径、通过 --port 9876 指定端口。使用 & 将其放在后台运行。如需从已保存的存档恢复游戏，请加上 --load-state 并传入存档名称。等待 4 秒让服务启动，然后通过 GET /health 验证服务是否正常。
 
-### 3. Set up live dashboard for user to watch
+### 3. 为用户搭建实时观战面板
 
-用 SSH reverse tunnel via localhost.run 让用户在 browser 查看 dashboard。用 ssh，forward local port 9876 到 remote port 80 on the keyless localhost.run endpoint（ssh -R 80:localhost:9876 ssh://nokey@localhost.run）。Redirect output 到 log file，等 10 秒，然后 search_files log 找 .lhr.life URL。给用户 URL with /dashboard/ appended。tunnel URL 每次变化 —— 重启时给用户 new one。
+通过 localhost.run 建立 SSH 反向隧道，让用户能在浏览器中查看实时面板。使用 ssh 将本地端口 9876 转发到无密钥的 localhost.run 端点的远程 80 端口（ssh -R 80:localhost:9876 ssh://nokey@localhost.run）。将输出重定向到日志文件，等待 10 秒，然后用 search_files 在日志中查找 .lhr.life URL。将带有 /dashboard/ 后缀的完整 URL 提供给用户。隧道 URL 每次都会变化 —— 重启服务后请向用户提供新的 URL。
 
-## Save and Load
+## 存档与读档
 
-### When to save
+### 何时存档
 
-- 每 15-20 turns gameplay
-- gym battles、rival encounters 或 risky fights 前 ALWAYS
-- 进入 new town 或 dungeon 前
-- 任何你不确定的动作前
+- 游戏过程中每 15-20 个回合存档一次
+- 在道馆战、劲敌遭遇战或高风险战斗前务必存档
+- 进入新城镇或迷宫前存档
+- 执行任何没有把握的操作前存档
 
-### How to save
+### 如何存档
 
-POST /save with descriptive name。好例子：before_brock、route1_start、mt_moon_entrance、got_cut
+发送带描述性名称的 POST /save 请求。好的命名示例：before_brock、route1_start、mt_moon_entrance、got_cut
 
-### How to load
+### 如何读档
 
-POST /load with save name。
+发送带存档名称的 POST /load 请求。
 
-### List available saves
+### 列出可用存档
 
-GET /saves 返回所有 saved states。
+GET /saves 会返回所有已保存的状态。
 
-### Loading on server startup
+### 在服务器启动时自动读档
 
-启动 server 时用 --load-state flag auto-load a save。这比 startup 后 via API load 更快。
+启动服务器时可使用 --load-state 参数自动加载存档。这比启动后再通过 API 读档更快。
 
-## The Gameplay Loop
+## 游戏循环
 
-### Step 1: OBSERVE — check state AND take a screenshot
+### 第 1 步：观察（OBSERVE）—— 检查状态并截取画面
 
-GET /state for position、HP、battle、dialog。GET /screenshot 并保存到 ~/.hermes/cache/scratch/pokemon.png，然后用 vision_analyze。Always do BOTH — RAM state gives numbers，vision gives spatial awareness。
+调用 GET /state 获取位置、HP、战斗状态和对话信息。调用 GET /screenshot 将画面保存到 ~/.hermes/cache/scratch/pokemon.png，然后使用 vision_analyze 进行分析。务必同时执行这两步 —— 内存（RAM）状态提供精确数值，视觉识别提供空间感知。
 
-### Step 2: ORIENT
+### 第 2 步：定位（ORIENT）
 
-- Dialog/text on screen → advance it
-- In battle → fight or run
-- Party hurt → head to Pokemon Center
-- Near objective → navigate carefully
+- 屏幕上出现对话/文本 → 推进对话
+- 处于战斗中 → 选择战斗或逃跑
+- 队伍状态受损 → 前往宝可梦中心回复
+- 接近目标地点 → 谨慎导航移动
 
-### Step 3: DECIDE
+### 第 3 步：决策（DECIDE）
 
-Priority: dialog > battle > heal > story objective > training > explore
+优先级：对话 > 战斗 > 回复 > 主线目标 > 练级培养 > 探索
 
-### Step 4: ACT — move 2-4 steps max, then re-check
+### 第 4 步：行动（ACT）—— 最多移动 2-4 步，然后重新检查
 
-POST /action with a SHORT action list（2-4 actions，不是 10-15）。
+向 POST /action 发送简短的动作列表（2-4 个动作，不要一次发送 10-15 个）。
 
-### Step 5: VERIFY — screenshot after every move sequence
+### 第 5 步：验证（VERIFY）—— 每次移动序列后必须截图
 
-move sequence 后 take screenshot 并用 vision_analyze 确认你 moved where intended。这是 MOST IMPORTANT step。Without vision 你会 get lost。
+完成移动序列后立即截图，并用 vision_analyze 确认你是否移动到了预期位置。这是最关键的一步。没有视觉确认就会迷路。
 
-### Step 6: RECORD progress to memory with PKM: prefix
+### 第 6 步：使用 PKM: 前缀将进度记录到记忆中
 
-### Step 7: SAVE periodically
+### 第 7 步：定期存档
 
-## Action Reference
+## 动作参考
 
-- press_a — confirm, talk, select
-- press_b — cancel, close menu
-- press_start — open game menu
-- walk_up/down/left/right — move one tile
-- hold_b_N — hold B for N frames（use for speeding through text）
-- wait_60 — wait about 1 second（60 frames）
-- a_until_dialog_end — press A repeatedly until dialog clears
+- press_a —— 确认、对话、选择
+- press_b —— 取消、关闭菜单
+- press_start —— 打开游戏菜单
+- walk_up/down/left/right —— 向对应方向移动一格
+- hold_b_N —— 按住 B 键 N 帧（用于加速跳过文本）
+- wait_60 —— 等待约 1 秒（60 帧）
+- a_until_dialog_end —— 重复按 A 键直到对话结束
 
-## Critical Tips from Experience
+## 实战经验与关键提示
 
-### USE VISION CONSTANTLY
+### 持续使用视觉识别
 
-- 每 2-4 movement steps take screenshot
-- RAM state 告诉你 position 和 HP 但 NOT what is around you
-- Ledges、fences、signs、building doors、NPCs —— 只 via screenshot visible
-- Ask vision model specific questions："what is one tile north of me?"
-- When stuck，always screenshot before trying random directions
+- 每移动 2-4 步就截取一次屏幕画面
+- 内存（RAM）状态能告诉你当前位置和 HP，但无法告诉你周围有什么
+- 台阶、栅栏、告示牌、建筑门洞、NPC 等 —— 只能通过截图看清
+- 向视觉模型提出具体问题：“我北面一格是什么？”
+- 卡住时，务必先截图再尝试其他方向，切勿盲目乱走
 
-### Warp Transitions Need Extra Wait Time
+### 地图切换需要额外的等待时间
 
-walking through a door or stairs 时 screen fades to black during map transition。你 MUST wait for it to complete。任何 door/stair warp 后加 2-3 wait_60 actions。Without waiting，position reads as stale 你会 think you are still in old map。
+穿过门或楼梯时，地图切换期间画面会黑屏淡出。你必须等待切换完成。每次经过门或楼梯传送后，追加 2-3 个 wait_60 动作。如果不等待，读取到的坐标位置会是旧数据，让你误以为自己还在原来的地图中。
 
-### Building Exit Trap
+### 走出建筑时的门前陷阱
 
-exit building 时你 appear directly IN FRONT of door。若你 walk north，你 go right back inside。ALWAYS sidestep first by walking left or right 2 tiles，然后 proceed in intended direction。
+走出建筑时，你会直接出现在门口正前方。如果此时直接向北走，就会立刻重新走进建筑里。务必先向左侧或右侧横移 2 格绕开门口，再朝目标方向前进。
 
-### Dialog Handling
+### 对话处理
 
-Gen 1 text scrolls slowly letter-by-letter。To speed through dialog，hold B for 120 frames then press A。Repeat as needed。Holding B makes text display at max speed。Then press A to advance to next line。a_until_dialog_end action checks RAM dialog flag，但 this flag does not catch ALL text states。若 dialog seems stuck，use manual hold_b + press_a pattern instead 并 via screenshot verify。
+第一世代（Gen 1）的文本会逐字缓慢滚动显示。为了加速推进对话，先按住 B 键 120 帧，然后按 A 键，按需重复。按住 B 键可以让文本以最高速度显示，随后按 A 键即可进入下一句。a_until_dialog_end 动作会检查内存中的对话标志位，但该标志位并不能覆盖所有文本状态。如果对话看起来卡住了，请改用手动的 hold_b + press_a 组合，并通过截图确认进度。
 
-### Ledges Are One-Way
+### 单向台阶机制
 
-Ledges（small cliff edges）只能 jumped DOWN（south），never climbed UP（north）。若 blocked by ledge going north，你必须 go left or right to find gap around it。Use vision identify which direction gap is。Ask vision model explicitly。
+游戏中的台阶（小悬崖边缘）只能向下跳（向南），绝不能向上爬（向北）。如果向北时被台阶挡住，你必须向左或向右绕行，寻找可以通行的缺口。使用视觉识别来判断缺口在哪个方向，并在提问时明确向视觉模型确认。
 
-### Navigation Strategy
+### 导航策略
 
-- Move 2-4 steps at a time，然后 screenshot check position
-- 进入 new area 时 screenshot immediately to orient
-- Ask vision model "which direction to [destination]?"
-- If stuck for 3+ attempts，screenshot 并 completely re-evaluate
-- Do not spam 10-15 movements — you will overshoot or get stuck
+- 每次移动 2-4 步，然后截图检查位置
+- 进入新区域时立即截图以辨明方向
+- 向视觉模型询问“前往[目的地]应该走哪个方向？”
+- 如果尝试 3 次以上仍卡住，立刻截图并彻底重新评估路线
+- 不要连续狂发 10-15 个移动指令 —— 这会导致走过头或卡死
 
-### Running from Wild Battles
+### 从野生宝可梦战斗中逃跑
 
-battle menu 上 RUN is bottom-right。To reach it from default cursor position（FIGHT, top-left）：press down then right to move cursor to RUN，then press A。Wrap with hold_b to speed through text/animations。
+在战斗菜单中，RUN（逃跑）位于右下角。从默认光标位置（左上角的 FIGHT）移动过去的方法是：先按向下，再按向右将光标移至 RUN，然后按 A 键。前后可配合 hold_b 来加速文本与动画。
 
-### Battling (FIGHT)
+### 战斗（FIGHT）
 
-battle menu FIGHT is top-left（default cursor position）。Press A to enter move selection，A again to use first move。Then hold B to speed through attack animations and text。
+在战斗菜单中，FIGHT（战斗）位于左上角（默认光标位置）。按 A 键进入招式选择，再按一次 A 键即可使用第一个招式。随后按住 B 键加速攻击动画和战斗文本。
 
-## Battle Strategy
+## 战斗策略
 
-### Decision Tree
+### 决策树
 
-1. Want to catch? → Weaken then throw Poke Ball
-2. Wild you don't need? → RUN
-3. Type advantage? → Use super-effective move
-4. No advantage? → Use strongest STAB move
-5. Low HP? → Switch or use Potion
+1. 想捕捉这只宝可梦？ → 先削弱血量，再投掷精灵球
+2. 不需要的野生宝可梦？ → 选择 RUN 逃跑
+3. 存在属性克制优势？ → 使用效果绝佳的招式
+4. 没有属性优势？ → 使用威力最强的本系加成（STAB）招式
+5. HP 过低？ → 替换宝可梦或使用伤药（Potion）
 
-### Gen 1 Type Chart (key matchups)
+### 第一世代属性克制表（关键对位）
 
-- Water beats Fire, Ground, Rock
-- Fire beats Grass, Bug, Ice
-- Grass beats Water, Ground, Rock
-- Electric beats Water, Flying
-- Ground beats Fire, Electric, Rock, Poison
-- Psychic beats Fighting, Poison（dominant in Gen 1!）
+- 水克制火、地面、岩石
+- 火克制草、虫、冰
+- 草克制水、地面、岩石
+- 电克制水、飞行
+- 地面克制火、电、岩石、毒
+- 超能力克制格斗、毒（在第一世代中处于统治地位！）
 
-### Gen 1 Quirks
+### 第一世代特殊机制与特性
 
-- Special stat = both offense AND defense for special moves
-- Psychic type is overpowered（Ghost moves bugged）
-- Critical hits based on Speed stat
-- Wrap/Bind prevent opponent from acting
-- Focus Energy bug：REDUCES crit rate instead of raising it
+- 特殊（Special）属性同时决定特攻与特防的伤害计算
+- 超能力系过于强势（幽灵系招式存在 Bug 导致对其无效）
+- 暴击率取决于速度属性
+- 紧束/绑紧（Wrap/Bind）会阻止对手行动
+- 聚气（Focus Energy）存在 Bug：会降低暴击率，而非提高
 
-## Memory Conventions
+## 记忆规范
 
-| Prefix        | Purpose              | Example                          |
-| ------------- | -------------------- | -------------------------------- |
-| PKM:OBJECTIVE | Current goal         | Get Parcel from Viridian Mart    |
-| PKM:MAP       | Navigation knowledge | Viridian: mart is northeast      |
-| PKM:STRATEGY  | Battle/team plans    | Need Grass type before Misty     |
-| PKM:PROGRESS  | Milestone tracker    | Beat rival, heading to Viridian  |
-| PKM:STUCK     | Stuck situations     | Ledge at y=28 go right to bypass |
-| PKM:TEAM      | Team notes           | Squirtle Lv6, Tackle + Tail Whip |
+| 前缀          | 用途           | 示例                            |
+| ------------- | -------------- | ------------------------------- |
+| PKM:OBJECTIVE | 当前目标       | 从常磐市商店取回包裹            |
+| PKM:MAP       | 地图导航信息   | 常磐市：友好商店在东北角        |
+| PKM:STRATEGY  | 战斗与配队计划 | 打小霞前需要收服草系宝可梦      |
+| PKM:PROGRESS  | 里程碑进度追踪 | 击败劲敌，正前往常磐市          |
+| PKM:STUCK     | 卡关情况记录   | y=28 处有台阶，向右绕行即可通过 |
+| PKM:TEAM      | 队伍状态备注   | 杰尼龟 Lv6，撞击 + 摇尾巴       |
 
-## Progression Milestones
+## 流程里程碑
 
-- Choose starter
-- Deliver Parcel from Viridian Mart, receive Pokedex
-- Boulder Badge — Brock (Rock) → use Water/Grass
-- Cascade Badge — Misty (Water) → use Grass/Electric
-- Thunder Badge — Lt. Surge (Electric) → use Ground
-- Rainbow Badge — Erika (Grass) → use Fire/Ice/Flying
-- Soul Badge — Koga (Poison) → use Ground/Psychic
-- Marsh Badge — Sabrina (Psychic) → hardest gym
-- Volcano Badge — Blaine (Fire) → use Water/Ground
-- Earth Badge — Giovanni (Ground) → use Water/Grass/Ice
-- Elite Four → Champion!
+- 选择初始宝可梦
+- 从常磐市友好商店送回包裹，获得宝可梦图鉴
+- 灰色徽章 —— 小刚（岩石系） → 使用水系/草系
+- 蓝色徽章 —— 小霞（水系） → 使用草系/电系
+- 橙色徽章 —— 马志士（电系） → 使用地面系
+- 彩虹徽章 —— 莉佳（草系） → 使用火系/冰系/飞行系
+- 粉红徽章 —— 阿桔（毒系） → 使用地面系/超能力系
+- 金色徽章 —— 娜姿（超能力系） → 最难的道馆
+- 深红徽章 —— 夏伯（火系） → 使用水系/地面系
+- 绿色徽章 —— 坂木（地面系） → 使用水系/草系/冰系
+- 四天王 → 成为冠军！
 
-## Stopping Play
+## 停止游玩
 
-1. 用 descriptive name via POST /save save game
-2. 用 PKM:PROGRESS 更新 memory
-3. 告诉用户："Game saved as [name]! Say 'play pokemon' to resume."
-4. Kill server 和 tunnel background processes
+1. 通过 POST /save 使用描述性名称保存游戏进度
+2. 使用 PKM:PROGRESS 更新记忆
+3. 告知用户："游戏已保存为 [name]！只需说 'play pokemon' 即可继续游玩。"
+4. 终止游戏服务器和隧道的后台进程
 
-## Pitfalls
+## 常见陷阱
 
-- NEVER 下载或提供 ROM files
-- Do NOT send more than 4-5 actions without checking vision
-- Always sidestep after exiting buildings before going north
-- Always add wait_60 x2-3 after door/stair warps
-- Dialog detection via RAM is unreliable — verify with screenshots
-- Save BEFORE risky encounters
-- tunnel URL 每次 restart 变化
+- 绝对不要下载或提供 ROM 文件
+- 未做视觉确认前，不要连续发送超过 4-5 个动作指令
+- 走出建筑后，向北移动前务必先向旁侧横移避开门口
+- 每次穿过门或楼梯传送后，务必追加 2-3 个 wait_60 动作
+- 通过内存检测对话并不可靠 —— 请通过截图进行确认
+- 高风险遭遇战前务必提前存档
+- 每次重启服务后，隧道 URL 都会发生变化

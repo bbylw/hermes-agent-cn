@@ -1,293 +1,150 @@
 ---
-title: "Simplify Code — Parallel 4-agent cleanup of recent code changes"
-sidebar_label: "Simplify Code"
-description: "Parallel 4-agent cleanup of recent code changes"
+title: "精简代码 —— 针对近期代码变更的 4 智能体并行清理"
+sidebar_label: "精简代码"
+description: "针对近期代码变更的 4 智能体并行清理"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
-# Simplify Code
+# 精简代码
 
-Parallel 4-agent cleanup of recent code changes.
+针对近期代码变更的 4 智能体并行清理。
 
-## Skill metadata
+## 技能元数据
 
-|                |                                                                                                                                                                                                                                |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Source         | Bundled (installed by default)                                                                                                                                                                                                 |
-| Path           | `skills/software-development/simplify-code`                                                                                                                                                                                    |
-| Version        | `1.1.0`                                                                                                                                                                                                                        |
-| Author         | Hermes Agent (inspired by Claude Code /simplify)                                                                                                                                                                               |
-| License        | MIT                                                                                                                                                                                                                            |
-| Platforms      | linux, macos, windows                                                                                                                                                                                                          |
-| Tags           | `code-review`, `cleanup`, `refactor`, `delegation`, `subagent`, `parallel`, `simplify`                                                                                                                                         |
-| Related skills | [`requesting-code-review`](../../bundled/software-development/software-development-requesting-code-review.md), [`test-driven-development`](../../bundled/software-development/software-development-test-driven-development.md) |
+|          |                                                                                                                                                                                                                                |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 来源     | 内置（默认安装）                                                                                                                                                                                                               |
+| 路径     | `skills/software-development/simplify-code`                                                                                                                                                                                    |
+| 版本     | `1.1.0`                                                                                                                                                                                                                        |
+| 作者     | Hermes Agent（受 Claude Code `/simplify` 启发）                                                                                                                                                                                |
+| 许可证   | MIT                                                                                                                                                                                                                            |
+| 适用平台 | linux, macos, windows                                                                                                                                                                                                          |
+| 标签     | `code-review`, `cleanup`, `refactor`, `delegation`, `subagent`, `parallel`, `simplify`                                                                                                                                         |
+| 相关技能 | [`requesting-code-review`](../../bundled/software-development/software-development-requesting-code-review.md), [`test-driven-development`](../../bundled/software-development/software-development-test-driven-development.md) |
 
-## Reference: full SKILL.md
+## 参考：完整 SKILL.md
 
 :::info
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
 :::
 
-# Simplify Code — Parallel Review & Cleanup
+# 精简代码 —— 并行审查与清理
 
-Review your recent code changes with four focused reviewers running in
-parallel, aggregate their findings, and apply the fixes worth applying.
+使用四个专注的审查器并行审查你近期的代码变更，汇总它们的发现，并应用值得实施的修复。
 
-**This is a cleanup pass, not a bug hunt.** You are improving the quality of
-code that already works — removing duplication, flattening needless
-complexity, cutting waste, and deepening band-aid fixes. Do not go hunting
-for correctness bugs here; that's what `requesting-code-review` is for.
+**这是一次代码清理，而不是排查 Bug。** 你要提升的是*已经能正常工作*的代码质量——消除重复、扁平化不必要的复杂度、削减冗余开销，并将临时性的权宜补丁重构为更扎实的方案。不要在这里去搜寻正确性 Bug；那是 `requesting-code-review` 的职责。
 
-**Core principle:** Four narrow reviewers beat one broad reviewer. Each one
-deeply searches the codebase for a single class of problem — reuse, quality,
-efficiency, altitude — without diluting its attention across all four. They
-run concurrently, so you pay the latency of one review, not four.
+**核心原则：** 四个聚焦单一维度的审查器胜过一个大而全的审查器。每个审查器都会在代码库中深入查找单一类别的问题——复用（reuse）、质量（quality）、效率（efficiency）、抽象层级（altitude）——而不会把注意力分散到四个维度上。它们并发执行，因此你只需付出一次审查的延迟，而不是四次。
 
-## When to Use
+## 适用场景
 
-Trigger this skill when the user says any of:
+当用户说出以下任意表达时触发此技能：
 
-- "simplify" / "simplify my changes" / "simplify these changes"
-- "review my code" / "review my recent changes" / "clean up my changes"
-- "/simplify" (if they're carrying the Claude Code habit over)
+- “simplify” / “simplify my changes” / “simplify these changes”（精简 / 精简我的变更 / 精简这些变更）
+- “review my code” / “review my recent changes” / “clean up my changes”（审查我的代码 / 审查我近期的变更 / 清理我的变更）
+- “/simplify”（如果用户延续了 Claude Code 的使用习惯）
 
-Optional modifiers the user may add — honor them:
+用户可能会附加的可选修饰指令——请予以遵守：
 
-- **Focus:** "simplify focus on efficiency" → run only the efficiency reviewer
-  (or weight the aggregation toward it). Recognized focuses: `reuse`,
-  `quality` (also accepts `simplification`), `efficiency`, `altitude`.
-- **Dry run:** "simplify but don't change anything" / "just report" → run the
-  four reviewers, present findings, apply NOTHING. Ask before applying.
-- **Scope:** "simplify the last commit" / "simplify staged" / "simplify
-  src/foo.py" → narrow the diff source accordingly (see Phase 1).
+- **聚焦（Focus）：** “simplify focus on efficiency”（聚焦效率精简）→ 仅运行效率审查器（或在汇总时提高其权重）。可识别的聚焦维度包括：`reuse`、`quality`（也接受 `simplification`）、`efficiency`、`altitude`。
+- **试运行（Dry run）：** “simplify but don't change anything” / “just report”（精简但不做任何修改 / 仅生成报告）→ 运行四个审查器并呈现发现的问题，**不应用任何修改**，在应用前先询问确认。
+- **范围（Scope）：** “simplify the last commit” / “simplify staged” / “simplify src/foo.py”（精简最近一次提交 / 精简暂存区 / 精简 `src/foo.py`）→ 据此缩小 diff 来源的范围（参见第 1 阶段）。
 
-Do NOT auto-run this after every edit or tack it onto the end of unrelated
-tasks. It costs four subagents' worth of tokens — invoke it only when the
-user explicitly asks.
+切勿在每次编辑后自动运行此技能，也不要将其强加到无关任务的末尾。它会消耗相当于四个子智能体的 token 开销——仅在用户明确要求时调用。
+## 流程
 
-## The Process
+### 第一阶段 — 确定变更内容
 
-### Phase 1 — Identify the changes
-
-Capture the diff to review. Pick the source by what the user asked for, in
-this default order:
+获取需要审查的 diff。根据用户的要求选择来源，默认按以下顺序查找：
 
 ```bash
-# 1. Default: uncommitted working-tree changes (tracked files)
+# 1. 默认：未提交的工作区变更（已追踪文件）
 git diff
 
-# 2. If that's empty, include staged changes
+# 2. 如果为空，则包含已暂存的变更
 git diff HEAD
 
-# 3. Scoped variants the user may request:
-git diff --staged                 # "staged changes"
-git diff HEAD~1                    # "the last commit"
-git diff main...HEAD              # "this branch" / "my PR"
-git diff -- src/foo.py            # specific file(s)
+# 3. 用户可能指定的范围变体：
+git diff --staged                 # "已暂存的变更"
+git diff HEAD~1                    # "上一次提交"
+git diff main...HEAD              # "当前分支" / "我的 PR"
+git diff -- src/foo.py            # 指定文件
 ```
 
-If `git diff` and `git diff HEAD` are both empty and there's no git repo or no
-changes, fall back to the files the user explicitly named or that were
-recently created/edited in this session. If you genuinely can't find any
-changed code, say so and stop — there's nothing to simplify.
+如果 `git diff` 和 `git diff HEAD` 均为空，且当前没有 git 仓库或没有任何变更，则回退到用户明确指定的文件，或者本会话中最近创建/编辑的文件。如果确实找不到任何变更代码，请直接说明并停止——此时没有可简化的内容。
 
-Capture the full diff text. Note its size: if it's very large (say >2000
-changed lines), warn the user that four subagents each carrying the full diff
-will be token-heavy, and offer to scope it down (per-directory, per-commit)
-before proceeding.
+捕获完整的 diff 文本，并注意其体量：如果 diff 非常庞大（例如超过 2000 行变更），请提醒用户：四个子代理各自携带完整 diff 会消耗大量 token，并在继续之前建议先缩小范围（例如按目录或按提交拆分）。
 
-### Phase 2 — Launch four reviewers in parallel
+### 第二阶段 — 并行启动四位审查者
 
-Use `delegate_task` **batch mode** — pass all four tasks in one `tasks`
-array so they run concurrently. Four is the right fan-out for this pattern;
-it's within the `delegation.max_concurrent_children` budget on any default
-install.
+使用 `delegate_task` 的**批量模式**——将全部四个任务放入同一个 `tasks` 数组中传入，使其并发运行。对于此模式而言，四个是恰当的扇出数量；在任何默认安装配置下，它都处于 `delegation.max_concurrent_children` 的预算范围之内。
 
-**No delegation available?** If you can't call `delegate_task` in this
-context (you're a leaf subagent, delegation is disabled, or the budget is
-exhausted), do NOT skip the review or drop angles. Work through all four
-reviewer angles yourself, sequentially, in this context — same search
-standards, same finding format. Then say clearly in your final summary that
-this was a single-pass inline review, not the parallel fan-out, so the user
-knows what actually ran.
+**无法使用任务委派？** 如果你在当前上下文中无法调用 `delegate_task`（例如你本身就是叶子子代理、委派功能已禁用，或并发预算已耗尽），切勿跳过审查或删减审查维度。请在当前上下文中由你亲自按顺序完成全部四个审查维度的检查——采用相同的检索标准与相同的发现结果格式。然后在最终总结中明确说明本次执行的是单轮内联审查，而非并行扇出，以便用户清楚实际运行的方式。
 
-Give **every** reviewer the **complete diff** (not fragments — cross-file
-issues hide in the gaps) plus the absolute repo path so they can search the
-wider codebase. Each reviewer gets `terminal`, `file`, and `search`
-toolsets (so they can `git`, `read_file`, and `search_files`).
+向**每一位**审查者提供**完整的 diff**（不要只给片段——跨文件问题往往潜藏在片段之间的缝隙中），以及仓库的绝对路径，以便他们检索更广泛的代码库。每位审查者都会获得 `terminal`、`file` 和 `search` 工具集（从而能够调用 `git`、`read_file` 和 `search_files`）。
 
-Tell each reviewer to:
+要求每位审查者做到以下几点：
 
-- Search the existing codebase for evidence (don't reason from the diff alone).
-- **Apply Chesterton's Fence:** before flagging anything for removal, run
-  `git blame` on the line to understand why it exists. If you can't determine
-  the original purpose, mark it `confidence: low` — don't guess.
-- Report findings as structured output with the concrete cost, confidence,
-  and risk:
+- 在现有代码库中检索依据（不要仅凭 diff 内容进行推断）。
+- **遵循切斯特顿栅栏原则：** 在标记任何内容需要移除之前，先对该行运行 `git blame` 以了解它为何存在。如果无法确定其最初目的，请标记为 `confidence: low`——不要靠猜测。
+- 以包含具体代价、置信度和风险等级的结构化格式报告发现的问题：
   ```
   file:line → problem → cost (what's duplicated/wasted/harder to maintain) → suggested fix | confidence: high/medium/low | risk: SAFE/CAREFUL/RISKY
   ```
-  The **cost** field forces each finding to justify itself — a finding that
-  can't articulate what the problem actually costs is probably a nit.
-  - **SAFE** = proven not to affect behavior (unused imports, commented-out
-    code, pass-through wrappers). Auto-apply these.
-  - **CAREFUL** = improves without changing semantics (rename local variable,
-    flatten nested ternary, extract helper). Apply with test verification.
-  - **RISKY** = may change behavior or breaks public contracts (N+1
-    restructuring, public API rename, memory lifecycle change). Flag for
-    human review — do NOT auto-apply.
-- Skip nits and style-only churn. Only flag things that materially improve
-  the code.
+  **代价**字段能倒逼每条发现自证其价值——如果一条发现说不清该问题究竟带来了什么实际代价，那它多半只是吹毛求疵的小问题。
+  - **SAFE** = 经证实不会影响行为（未使用的导入、被注释掉的代码、纯透传包装器）。此类修改自动应用。
+  - **CAREFUL** = 在不改变语义的前提下改进代码（重命名局部变量、展平嵌套三元表达式、提取辅助函数）。此类修改需配合测试验证来应用。
+  - **RISKY** = 可能改变行为或破坏公共契约（N+1 重构、公共 API 重命名、内存生命周期变更）。此类修改仅标记供人工审查——切勿自动应用。
+- 跳过琐碎细节和纯代码风格的改动。只标记能够实质性改善代码的问题。
 
-Pass these four goals (drop any the user's focus excludes):
+传入以下四个审查目标（如用户指定了关注范围，则排除其范围之外的目标）：
 
-**Reviewer 1 — Code Reuse**
+**审查者 1 — 代码复用**
 
-> Review this diff for code that duplicates functionality already in the
-> codebase. Search utility modules, shared helpers, and adjacent files
-> (use search_files) for existing functions, constants, or patterns
-> the new code could call instead of reimplementing. Flag: new functions
-> that duplicate existing ones; hand-rolled logic that an existing utility
-> already does (manual string/path manipulation, custom env checks, ad-hoc
-> type guards, re-implemented parsing). For each, name the existing thing to
-> use and where it lives.
+> 审查此 diff 中是否存在与代码库现有功能重复的代码。搜索工具模块、共享辅助函数及邻近文件（使用 search_files），查找新代码本可以直接调用、却又重新实现的现有函数、常量或模式。需要标记的情况包括：与现有函数功能重复的新增函数；现有工具已提供却手写实现的逻辑（手动字符串/路径处理、自定义环境变量检查、临时类型守卫、重复实现的解析逻辑）。对于每一处发现，请指明应当改用的现有实现名称及其所在位置。
 
-**Reviewer 2 — Code Quality**
+**审查者 2 — 代码质量**
 
-> Review this diff for quality problems. Look for: redundant state (values
-> that duplicate or could be derived from existing state; caches that don't
-> need to exist); parameter sprawl (new params bolted on where the function
-> should have been restructured); copy-paste-with-variation (near-duplicate
-> blocks that should share an abstraction); leaky abstractions (exposing
-> internals, breaking an existing encapsulation boundary); stringly-typed
-> code (raw strings where a constant/enum/registry already exists — check the
-> canonical registries before flagging); deeply nested conditionals (ternary
-> chains, 3+-level if/else pyramids — flatten with guard clauses, early
-> returns, or a lookup table); AI-generated slop patterns (extra
-> comments restating obvious code like `// increment counter` above `count++`;
-> unnecessary defensive null-checks on already-validated inputs; `as any`
-> casts that bypass the type system; patterns inconsistent with the rest of
-> the file). For each, give the concrete refactor.
+> 审查此 diff 中的代码质量问题。重点关注：冗余状态（与现有状态重复或本可由其推导出的值、不必要的缓存）；参数膨胀（本应重构函数却硬塞入的新参数）；带微调的复制粘贴（本应共享抽象的近似重复代码块）；泄漏抽象（暴露内部实现细节、打破现有的封装边界）；字符串化类型代码（明明已有常量/枚举/注册表却仍使用原始字符串——标记前先检查规范注册表）；深度嵌套的条件分支（链式三元表达式、3 层及以上的 if/else 金字塔——应使用卫语句、提前返回或查找表将其展平）；AI 生成的粗糙模式（复述显而易见代码的冗余注释，例如在 `count++` 上方写 `// increment counter`；对已经过校验的输入做多余的防御性空值检查；绕过类型系统的 `as any` 强制类型转换；与文件其余部分不一致的编码风格）。针对每一处问题，请给出具体的重构方案。
 
-**Reviewer 3 — Efficiency**
+**审查者 3 — 执行效率**
 
-> Review this diff for efficiency problems. Look for: unnecessary work
-> (redundant computation, repeated file reads, duplicate API calls, N+1
-> access patterns); missed concurrency (independent ops run sequentially);
-> hot-path bloat (heavy/blocking work on startup or per-request paths);
-> TOCTOU anti-patterns (existence pre-checks before an op instead of doing
-> the op and handling the error); memory issues (unbounded growth, missing
-> cleanup, listener/handle leaks; long-lived callbacks or objects built as
-> closures that capture the whole enclosing scope — everything captured
-> stays alive as long as the object does, so prefer a small class or
-> explicit-fields struct that copies only what it needs); overly broad reads
-> (loading whole files when a slice would do); silent failures (empty catch
-> blocks, ignored error returns, `except: pass`, `.catch(() => {})` with no
-> handling, error propagation gaps — these hide bugs and should at minimum
-> log before swallowing). For each, give the concrete fix and why it's
-> faster or safer.
+> 审查此 diff 中的效率问题。重点关注：多余开销（冗余计算、重复读取文件、重复的 API 调用、N+1 访问模式）；错失并发机会（相互独立的操作却按顺序串行执行）；热路径臃肿（在启动流程或每次请求路径上执行繁重/阻塞操作）；TOCTOU 反模式（在操作前先做存在性预检查，而不是直接执行操作并处理错误）；内存问题（无界增长、缺少清理逻辑、监听器/句柄泄漏；以闭包形式构建的长生命周期回调或对象捕获了整个外层作用域——被捕获的所有内容都会随该对象一同存活，因此应优先改用只复制所需字段的小型类或显式字段结构体）；过度读取（只需读取片段时却加载整个文件）；静默失败（空 catch 块、忽略错误返回值、`except: pass`、无任何处理的 `.catch(() => {})`、错误传播断点——这些做法会掩盖 bug，在吞掉错误前至少应当记录日志）。针对每一处问题，请给出具体修复方案，并说明为何这样更快或更安全。
 
-**Reviewer 4 — Altitude**
+**审查者 4 — 修改层级（Altitude）**
 
-> Review this diff for changes implemented at the wrong depth — band-aids
-> layered on top of shared infrastructure instead of fixes to the
-> infrastructure itself. Signs of a too-shallow fix: a special case added to
-> a generic code path to handle one caller (an `if (caller == X)` branch, a
-> type check, a magic-value escape hatch); a symptom patched at the call
-> site while sibling call sites keep the same flaw; a workaround stacked on
-> an earlier workaround; a wrapper added to avoid touching the thing that
-> actually needs changing; configuration or flags introduced to route around
-> a broken default instead of fixing the default. For each, identify the
-> underlying mechanism the change is dodging and describe the deeper fix —
-> generalize the shared path, fix the root default, or fix the whole bug
-> class — and honestly note when the deeper fix is large enough that it
-> should be its own task rather than part of this cleanup. Read the
-> surrounding code and `git blame` first: what looks like a band-aid is
-> sometimes a deliberate boundary (compat shims, staged migrations,
-> vendored-code isolation). Don't flag those.
+> 审查此 diff 是否存在实现层级过浅的问题——即在共享基础设施之上层层打补丁，而不是直接修复基础设施本身。修补过浅的迹象包括：为了照顾单一调用方而在通用代码路径中硬加特例（例如 `if (caller == X)` 分支、类型判断或魔数逃生通道）；仅在调用点修补表象，而同级调用点仍保留相同缺陷；在早前的临时方案之上继续叠加变通方案；为了避免修改真正需要改动的代码而额外套一层包装；引入配置项或开关来绕过有缺陷的默认值，而不是直接修复默认值本身。对于每一处发现，请指出该改动所回避的底层机制，并描述更深层的修复方式——例如泛化共享路径、修复根源默认值或解决整类 bug；如果深层修复工作量足够大，请如实说明它应当作为独立任务处理，而不应纳入本次清理。审查前请先阅读上下文代码和 `git blame`：某些看似补丁的代码有时是有意设置的隔离边界（例如兼容垫片、分阶段迁移或第三方依赖隔离），请勿误报这些情况。
 
-### Phase 3 — Aggregate and apply
+### 第三阶段 — 汇总与应用
 
-Wait for all four to return (batch mode returns them together).
+等待四位审查者全部返回结果（批量模式下它们会一并返回）。
 
-1. **Merge** the findings into one list, deduping where reviewers overlap —
-   when two findings target the same line or the same underlying mechanism,
-   collapse them into one.
-2. **Discard false positives** — you have the most context; you don't have to
-   argue with a reviewer, just drop weak or wrong suggestions silently.
-3. **Resolve conflicts.** Reviewers can disagree (Reviewer 1: "use existing
-   util X"; Reviewer 3: "X is slow, inline it"). Default resolution order:
-   **correctness > the user's stated focus > readability/reuse > micro-perf.**
-   Don't apply a perf "fix" that hurts clarity unless the path is genuinely
-   hot. When two suggestions are mutually exclusive and both defensible, pick
-   the one that touches less code and note the alternative.
-4. **Apply in risk-tier order:**
-   - **SAFE first** (auto-apply): unused imports, commented-out code,
-     pass-through wrappers, redundant type assertions. Run tests after.
-   - **CAREFUL next** (apply with verification, one file at a time): rename
-     locals, flatten ternaries, extract helpers, consolidate dupes. Run tests
-     after each file. Revert any that break.
-   - **RISKY last** (flag for review — do NOT auto-apply): N+1 restructuring,
-     public API changes, concurrency fixes, error-handling changes. Present
-     each with risk description and test coverage status. Altitude findings
-     usually land here — deepening a fix means touching shared
-     infrastructure, so present the deeper fix and let the user decide
-     whether to do it now or as a follow-up.
-     If the user opted for a dry run, present all three tiers and apply nothing.
-5. **Verify** you didn't break anything: run the project's targeted tests for
-   the touched files (not the full suite), and re-run any linter/type check the
-   repo uses. If a fix breaks a test, revert that one fix and report it.
-6. **Summarize** what you changed: a short list of applied fixes grouped by
-   reviewer category and risk tier, plus any findings you deliberately skipped
-   and why. If you ran inline (no delegation), say so here.
+1. **合并**所有发现至同一份清单，对审查者之间重叠的部分进行去重——当两条发现指向同一行代码或同一个底层机制时，将它们合并为一条。
+2. **丢弃误报**——你掌握最完整的上下文，无需与审查者争辩，直接静默剔除站不住脚或错误的建议即可。
+3. **解决冲突。** 审查者之间可能会意见相左（例如审查者 1 建议“复用现有工具函数 X”，而审查者 3 认为“X 性能较慢，应内联展开”）。默认的裁决优先级为：**正确性 > 用户明确指定的关注点 > 可读性/复用性 > 微观性能**。除非该路径确实是热路径，否则不要为了所谓的性能“优化”而牺牲代码清晰度。当两条建议互斥且言之有理时，选择改动代码更少的那一条，并备注另一方案。
+4. **按风险等级顺序应用修改：**
+   - **优先处理 SAFE**（自动应用）：未使用的导入、被注释掉的代码、纯透传包装器、冗余的类型断言。应用后运行测试。
+   - **其次处理 CAREFUL**（逐文件应用并验证）：重命名局部变量、展平三元表达式、提取辅助函数、合并重复代码。每修改完一个文件就运行一次测试，如导致测试失败则立即回滚该修改。
+   - **最后处理 RISKY**（标记供人工审查——切勿自动应用）：N+1 重构、公共 API 变更、并发修复、错误处理调整。逐条列出并附上风险说明与测试覆盖状态。修改层级相关的发现通常归入此类——深化修复意味着触及共享基础设施，因此应将深层修复方案呈现给用户，由其决定是立即实施还是作为后续任务推进。
+     如果用户选择了试运行（dry run），则列出全部三个等级的发现且不做任何实际修改。
+5. **验证**未破坏现有功能：针对改动过的文件运行项目对应的定向测试（而非完整测试套件），并重新运行仓库所使用的 linter 和类型检查。如果某项修复导致测试失败，请仅回滚该项修复并如实报告。
+6. **总结**所做的变更：按审查维度和风险等级分组，简洁列出已应用的修复，并说明你刻意跳过的发现及其原因。如果本次是以内联方式运行（未使用任务委派），也请在此处说明。
 
-## Pitfalls
+## 常见陷阱
 
-- **Don't fan out wider than 4.** More reviewers means more cost and more
-  conflicting suggestions to reconcile, not better coverage. The four
-  categories cover the space.
-- **Give the WHOLE diff to each reviewer.** Splitting the diff across reviewers
-  defeats the design — cross-file duplication and N+1s only show up with the
-  full picture.
-- **Reviewers search, they don't guess.** A reuse finding with no pointer to
-  the existing utility ("there's probably a helper for this") is noise. Require
-  `file:line` evidence; drop findings that lack it.
-- **Apply ≠ rewrite.** This is cleanup of the user's recent changes, not a
-  license to refactor the whole module. Keep edits scoped to what the diff
-  touched plus the minimal surrounding change a fix requires. Altitude
-  findings are the exception that proves the rule: when the right fix is
-  deeper than the diff, FLAG it — don't unilaterally rebuild the shared
-  mechanism inside a cleanup pass.
-- **Don't drift into bug-hunting.** If a reviewer surfaces a genuine
-  correctness bug, report it prominently — but as a separate "found a bug"
-  note, not folded into cleanup fixes. Correctness review is a different
-  pass with different verification standards.
-- **Respect project conventions.** If the repo has AGENTS.md / CLAUDE.md /
-  HERMES.md or a linter config, fold those rules into the reviewer prompts so
-  suggestions match house style instead of fighting it.
-- **Large diffs blow context.** If the diff is huge, scope it down before
-  delegating — four subagents each carrying a 5000-line diff is expensive and
-  may truncate.
-- **Over-trusting dead code tools.** `knip`, `ts-prune`, and `depcheck` flag
-  exports that ARE used dynamically (string-based imports, reflection). Always
-  `search_files` for the symbol name before removing — a clean tool report is not proof.
-- **Renaming without checking public contracts.** Export names, API route
-  paths, DB column names, and config keys are contracts — even if the name is
-  bad, renaming breaks consumers. Tag public-contract changes as RISKY; never
-  auto-rename them.
-- **Removing "unnecessary" error handling.** An empty catch block or ignored
-  error might be intentional — the error is expected and benign in that
-  context. Flag it, don't remove it; let the human decide.
-- **Not every special case is a band-aid.** Compat shims, staged migrations,
-  and isolation layers around vendored code look like altitude violations but
-  are deliberate design. Check `git blame` and surrounding comments before
-  flagging; when the intent is unclear, mark `confidence: low`.
+- **扇出数量不要超过 4 个。** 审查者越多只会带来更高成本和更多互相冲突的建议，并不会提升覆盖率。这四个维度已经完整覆盖了所需检查的范围。
+- **把完整的 diff 交给每一位审查者。** 将 diff 拆分后分别交给不同审查者会破坏本流程的设计初衷——跨文件重复代码和 N+1 问题只有在看到全貌时才能显现。
+- **审查者要基于检索，而非凭空猜测。** 没有指出具体现有工具函数位置的复用建议（例如“应该已经有现成的辅助函数了”）属于无效噪音。必须要求提供 `file:line` 级别的依据，缺少依据的发现一律丢弃。
+- **应用修改 ≠ 重写代码。** 本流程是对用户近期变更的清理，而非重构整个模块的借口。修改范围应严格限制在 diff 涉及的内容以及修复所必需的最小周边改动内。修改层级问题是证明这条原则的例外情况：当正确的修复方式需要深入到 diff 之外时，请标记它——不要在清理过程中擅自重建共享机制。
+- **不要偏离成专门找 bug。** 如果审查者确实发现了一个真正的正确性 bug，请醒目地报告它——但应作为一条单独的“发现 bug”说明呈现，而不要混入清理修复中。正确性审查属于另一道工序，有着不同的验证标准。
+- **遵循项目规范。** 如果仓库中存在 AGENTS.md / CLAUDE.md / HERMES.md 或 linter 配置，请将这些规则融入审查者提示词中，使建议契合项目既定风格，而非与之冲突。
+- **过大的 diff 会撑爆上下文。** 如果 diff 规模庞大，在委派前务必先缩小范围——四个子代理各自携带 5000 行的 diff 不仅开销高昂，还可能被截断。
+- **切勿盲信死代码检测工具。** `knip`、`ts-prune` 和 `depcheck` 可能会误报那些被动态使用的导出（例如基于字符串的导入或反射）。在移除前务必使用 `search_files` 搜索该符号名称——工具报出“未使用”并不足以作为删除依据。
+- **未检查公共契约就贸然重命名。** 导出名称、API 路由路径、数据库列名和配置键都属于外部契约——即便命名不佳，重命名也会破坏调用方。请将涉及公共契约的变更标记为 RISKY，切勿自动重命名。
+- **随意删除“多余”的错误处理。** 空 catch 块或被忽略的错误有时是刻意为之——在该上下文中，该错误是预期内且无害的。请将其标记出来而不要直接删除，留给人工判断。
+- **并非所有特例都是临时补丁。** 兼容垫片、分阶段迁移以及围绕第三方依赖代码的隔离层表面上看起来像是修改层级不当，但实际上往往是有意为之的设计。在标记之前请先查看 `git blame` 和周边注释；当意图不明确时，请标记为 `confidence: low`。
 
-## Related
+## 相关技能
 
-If your install has the `subagent-driven-development` skill (optional), it
-covers the complementary case: parallel review _during_ implementation, per
-task. This skill is the standalone _after-the-fact_ cleanup pass. Use
-`requesting-code-review` for the pre-commit security/quality gate — that's
-the bug hunt; this is the cleanup.
+如果你的环境中安装了 `subagent-driven-development` 技能（可选），它覆盖的是互补场景：在实现*过程中*按任务进行的并行审查。而本技能则是独立的*事后*代码清理流程。至于提交前的安全/质量把关，请使用 `requesting-code-review`——那侧重于排查 bug，而本技能专注于代码清理。

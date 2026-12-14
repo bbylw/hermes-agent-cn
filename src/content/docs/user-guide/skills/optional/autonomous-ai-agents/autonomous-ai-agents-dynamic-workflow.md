@@ -1,131 +1,130 @@
 ---
-title: "Dynamic Workflow — Plan-in-code fan-outs, adversarial verification, waves"
-sidebar_label: "Dynamic Workflow"
-description: "Plan-in-code fan-outs, adversarial verification, waves"
+title: "动态工作流 — 代码内规划扇出、对抗式验证与波次编排"
+sidebar_label: "动态工作流"
+description: "代码内规划扇出、对抗式验证与波次编排"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
-# Dynamic Workflow
+# 动态工作流
 
-Plan-in-code fan-outs, adversarial verification, waves.
+代码内规划扇出、对抗式验证与波次编排。
 
-## Skill metadata
+## 技能元数据
 
-|                |                                                                                                                                                                                        |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Source         | Optional — install with `hermes skills install official/autonomous-ai-agents/dynamic-workflow`                                                                                         |
-| Path           | `optional-skills/autonomous-ai-agents/dynamic-workflow`                                                                                                                                |
-| Version        | `2.1.0`                                                                                                                                                                                |
-| Author         | Teknium + Hermes Agent                                                                                                                                                                 |
-| License        | MIT                                                                                                                                                                                    |
-| Platforms      | linux, macos, windows                                                                                                                                                                  |
-| Tags           | `orchestration`, `fan-out`, `subagents`, `delegation`, `verification`, `migration`, `audit`, `research`, `campaign`                                                                    |
-| Related skills | [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md), [`simplify-code`](../../bundled/software-development/software-development-simplify-code.md) |
+|          |                                                                                                                                                                                        |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 — 使用 `hermes skills install official/autonomous-ai-agents/dynamic-workflow` 安装                                                                                                |
+| 路径     | `optional-skills/autonomous-ai-agents/dynamic-workflow`                                                                                                                                |
+| 版本     | `2.1.0`                                                                                                                                                                                |
+| 作者     | Teknium + Hermes Agent                                                                                                                                                                 |
+| 许可证   | MIT                                                                                                                                                                                    |
+| 平台     | linux, macos, windows                                                                                                                                                                  |
+| 标签     | `orchestration`, `fan-out`, `subagents`, `delegation`, `verification`, `migration`, `audit`, `research`, `campaign`                                                                    |
+| 相关技能 | [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md), [`simplify-code`](../../bundled/software-development/software-development-simplify-code.md) |
 
-## Reference: full SKILL.md
+## 参考：完整 SKILL.md
 
 :::info
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
 :::
 
-# Dynamic Workflow Skill
+# 动态工作流技能
 
-把 large fan-out work 作为 workflow 运行：plan、loop 和 every intermediate result live in a script and on disk，因此 parent's context 只 holds verified results。Covers one-shot fan-outs、adversarial convergence（attempts + refuters）和 multi-wave campaigns that integrate dozens of worker branches。It does not make `delegate_task` durable across restarts；那是 kanban swarm's job。
+将大规模扇出任务作为工作流运行：规划、循环以及每一个中间结果都保存在脚本和磁盘上，因此父级上下文中只保留经过验证的结果。本技能涵盖一次性扇出、对抗式收敛（尝试者 + 反驳者）以及整合数十个工作分支的多波次协同推进。它不会让 `delegate_task` 在重启后保持持久化；那是看板集群（kanban swarm）的职责。
 
-## When to Use
+## 何时使用
 
-当 unit of work clear（a file、an endpoint、a record）且 units more than one context can hold。Skip under ~10 units or serial chains。For refactor or fix campaign on hermes-agent itself，load `hermes-agent`（dev workflow）alongside；this skill owns fan-out shape。
+当工作单元边界清晰（例如一个文件、一个接口端点、一条记录），且单元数量超出单个上下文容量时使用。少于约 10 个单元或串行依赖链路时可跳过。若针对 `hermes-agent` 自身开展重构或修复专项，请同时加载 `hermes-agent`（开发工作流）；本技能负责扇出形态编排。
 
-## Prerequisites
+## 前置条件
 
-- `delegate_task` available and `delegation.max_concurrent_children` sized for wave（default 10；runtime rejects `tasks=[]` larger than that with clear error rather than queueing）。`delegation.max_spawn_depth >= 2` only if children must fan out themselves。
+- `delegate_task` 可用，且 `delegation.max_concurrent_children` 已按波次规模配置妥当（默认值为 10；当 `tasks=[]` 数量超过该限制时，运行时会直接返回明确的错误拒绝执行，而不会排队等待）。仅当子智能体自身也需要继续扇出时，才需要设置 `delegation.max_spawn_depth >= 2`。
 
 <!-- no-tmp: ok — explains why a literal /tmp is wrong -->
 
-- Writable run directory resolved from terminal environment's temp dir (`$TMPDIR`, else platform temp dir)。Never literal `/tmp`：Termux has no such directory and native Windows breaks on it。Use `<tmp>/wf_<name>_<uuid>/`, unique per run，so interrupted earlier run cannot leave stale outputs to be misread。
-- `execute_code` for deterministic layer（only `web_search`, `web_extract`, `read_file`, `write_file`, `search_files`, `terminal`, `patch` exist inside it）。
+- 从终端环境的临时目录（优先使用 `$TMPDIR`，否则回退到平台临时目录）解析出的可写运行目录。切勿硬编码字面量 `/tmp`：Termux 中没有该目录，原生 Windows 也会因此出错。请使用每次运行唯一的 `<tmp>/wf_<name>_<uuid>/`，以免之前中断的运行遗留陈旧输出并导致误读。
+- 确定性处理层使用 `execute_code`（其内部仅提供 `web_search`、`web_extract`、`read_file`、`write_file`、`search_files`、`terminal` 和 `patch` 工具）。
 
-## How to Run
+## 如何运行
 
-Two layers，split by real capability boundary：
+按真实能力边界划分为两层：
 
-|             | Layer A - `execute_code` script                                                                                     | Layer B - `delegate_task` batch                                                                                                                      |
-| ----------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Use for     | DETERMINISTIC work: fetch N URLs, parse N files, run N commands, template N outputs, build manifests, merge outputs | LLM-JUDGMENT work: classify, review, decide, write, refute, refactor one unit                                                                        |
-| Holds       | loop, branching, intermediate variables                                                                             | nothing; one call with `tasks=[...]`, each task its own isolated agent                                                                               |
-| Tools       | sandbox set above; it can NOT call `delegate_task`                                                                  | parent's toolsets, inherited unchanged (no per-task narrowing); children lose `delegate_task`, `clarify`, `memory`, `send_message`, `cronjob_manage` |
-| Concurrency | yours (`ThreadPoolExecutor`, batches)                                                                               | bounded by `delegation.max_concurrent_children`                                                                                                      |
-| Cost        | tool calls only                                                                                                     | one full agent tree per task; multiplies linearly                                                                                                    |
+|          | A 层 — `execute_code` 脚本                                                                     | B 层 — `delegate_task` 批处理                                                                                               |
+| -------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 适用场景 | 确定性工作：抓取 N 个 URL、解析 N 个文件、执行 N 条命令、生成 N 个模板输出、构建清单、合并输出 | 需要 LLM 判断的工作：对单个单元进行分类、审查、决策、编写、反驳、重构                                                       |
+| 持有状态 | 循环、分支逻辑、中间变量                                                                       | 无状态；单次调用传入 `tasks=[...]`，每个任务都是独立的隔离智能体                                                            |
+| 可用工具 | 上述沙箱工具集；无法调用 `delegate_task`                                                       | 原样继承父级工具集（不支持按任务缩减）；子智能体移除 `delegate_task`、`clarify`、`memory`、`send_message`、`cronjob_manage` |
+| 并发控制 | 自行控制（`ThreadPoolExecutor`、分批）                                                         | 受 `delegation.max_concurrent_children` 上限约束                                                                            |
+| 成本     | 仅工具调用开销                                                                                 | 每个任务对应一棵完整的智能体调用树；呈线性倍增                                                                              |
 
-Do deterministic part in Layer A first, fan out only irreducibly-LLM step in Layer B, synthesize on parent。
+先在 A 层完成确定性部分，仅将无法继续拆解、必须由 LLM 完成的步骤在 B 层扇出，最后在父级完成综合汇总。
 
-### Background-first: results re-enter as messages
+### 后台优先：结果以消息形式回流
 
-Top-level `delegate_task` returns immediately with one handle per task；each child's result re-enters conversation as new message when finishes。You cannot read `out_*.csv` on line after call。Finish whatever does not depend on children, give one-line status, and END YOUR TURN；act on each result message as it lands。Ordinary follow-up user message does not cancel children；`/stop`、`/new` and process exit do。Only delegation issued by orchestrator subagent (depth > 0) is synchronous。
+顶层 `delegate_task` 会立即返回，为每个任务提供一个句柄；每个子智能体完成后，其结果会作为新消息重新进入对话。你无法在调用后的下一行立即读取 `out_*.csv`。先完成不依赖子任务的其他工作，输出一行状态说明，然后结束当前回合；待每条结果消息抵达后再分别处理。普通的后续用户消息不会取消子智能体；只有 `/stop`、`/new` 以及进程退出会取消它们。仅由编排器子智能体（depth > 0）发起的委派才是同步的。
 
-## Quick Reference
+## 快速参考
 
-- Unit must be answerable without sibling output, else it is serial。
-- Delete fake edges: an "and then" between two steps is fake only when next step does not read previous one's output, they share no mutable state (files, git index, ports, test runners), and user asked for no order。Then run both in parallel。
-- Manifest: one unit per line in `<run>/manifest.jsonl`；print count + run dir。
-- Per child: ~8-12 mechanical edits, or ~2-3k lines of reading, or ~50-70 KB of corpus；size by LARGEST unit。Structured output goes to files, never `summary` field (it truncates under load)；delimiter-separated lines over JSON。
-- Parent verifies file count and per-run freshness before merging。
-- A "stalled" child usually completed its write; check filesystem first。
-- Scoped slice first (one directory, 20 records), report token cost, then scale。
+- 每个工作单元必须能在不依赖同级输出的情况下独立完成，否则就属于串行任务。
+- 删除伪依赖边：只有当下一步不读取上一步的输出、两者不共享任何可变状态（文件、git 索引、端口、测试运行器）且用户未要求顺序执行时，两步之间的“然后再”才是伪依赖。此时可并行运行两者。
+- 清单：在 `<run>/manifest.jsonl` 中每行记录一个单元；输出总数与运行目录。
+- 每个子智能体的负载：约 8–12 处机械修改，或约 2–3k 行阅读量，或约 50–70 KB 语料；按最大单元的体量来划分。结构化输出必须写入文件，绝不要依赖 `summary` 字段（高负载下会被截断）；优先使用分隔符行格式，而非 JSON。
+- 父级在合并前需校验文件数量以及文件是否属于当前运行批次。
+- 看似“卡住”的子智能体通常已经完成了文件写入；请先检查文件系统。
+- 先用小范围切片试跑（例如一个目录、20 条记录），汇报 token 消耗后再扩大规模。
 
-## Procedure
+## 操作流程
 
-### One-shot fan-out
+### 一次性扇出
 
-1. Decompose into independent units。
-2. Layer A pre-pass writes manifest。
-3. Size chunks against limits above；for more tasks than `max_concurrent_children`, issue bounded waves yourself。
-4. Layer B: one `delegate_task(tasks=[...])`；each task reads its slice, writes `<run>/out_<i>.csv`, prints status word, stops。
-5. End turn。As result messages arrive, read files, verify, merge；cross-cutting synthesis stays on parent。
+1. 分解为相互独立的工作单元。
+2. A 层预处理阶段写入清单文件。
+3. 根据上述限制划分分片大小；当任务数超过 `max_concurrent_children` 时，自行按有界波次分批下发。
+4. B 层：执行一次 `delegate_task(tasks=[...])`；每个任务读取自己的分片，写入 `<run>/out_<i>.csv`，输出状态词后停止。
+5. 结束当前回合。随着结果消息陆续抵达，读取文件、校验并合并；跨分片的综合分析保留在父级完成。
 
-### Adversarial convergence (finding-quality work)
+### 对抗式收敛（用于发现类与高质量结论任务）
 
-1. Independent attempts: SAME question to N children (2-4) with DIFFERENT framings in each `context`, each writing one claim per line to `<run>/attempt_<i>.md`。Located, individually falsifiable claims only (`"POST /api/users/:id/role in src/routes/users.ts:142 has no role check"`); refuter cannot break "the auth layer has problems"。
-2. Merge and dedupe on parent；note agreement count per claim。
-3. Refuters: second batch told to BREAK each claim with counter-evidence, emitting `claim_idx|survives|counter_evidence`。Give them sources, not attempts' reasoning。
-4. Surface only survivors；drop refuted claims with one-line reason。
-5. Feed new claims from round 2 through one more refutation；stop when round adds no survivors, cap at 3 rounds。
+1. 独立尝试：将同一个问题以不同的表述视角（`context`）发给 N 个（2–4 个）子智能体，每个子智能体将每条结论逐行写入 `<run>/attempt_<i>.md`。仅限有明确位置、可单独证伪的断言（例如 `"POST /api/users/:id/role in src/routes/users.ts:142 has no role check"`）；反驳者无法推翻“鉴权层存在问题”这类宽泛说法。
+2. 在父级合并并去重；记录每条断言获得认同的次数。
+3. 反驳者：第二批子智能体负责用反例证据推翻每条断言，并输出 `claim_idx|survives|counter_evidence`。只向其提供原始资料，不要提供尝试者的推理过程。
+4. 仅保留经受住反驳的结论；附带一行理由剔除被证伪的断言。
+5. 将第 2 轮产生的新断言再送入一轮反驳；当某轮不再新增幸存结论时停止，最多不超过 3 轮。
 
-Same mechanic protects parent from own wrong premises：when you hand children a heuristic ("every patch target on a facade is a dead seam"), tell them to refute it with evidence before acting on it。Four squads doing so turned a 647-site blanket rewrite into 59 real fixes and saved 130+ green tests。
+同样的机制也能防止父级自身的前提假设出错：当你向子智能体提供某条启发式判断（例如“外观层上的每个补丁目标都是死接缝”）时，先要求它们在动手前用证据反驳该前提。曾有四个小队通过这一做法，将原本计划中 647 处的全量重写缩减为 59 处真正需要的修复，并保住了 130 多个原本正常的测试。
 
-### Campaign shape (dozens of workers, several waves, hours)
+### 多波次协同推进（数十个工作智能体、多波次、持续数小时）
 
-One-shot recipe does not scale to whole-codebase pass。What did：
+一次性扇出方案无法扩展到全代码库级别的改造。真正行之有效的做法如下：
 
-1. Measure first (LOC, hotspots, dead symbols, oracle corpora) and write ONE shared `BRIEF.md` plus per-cluster `task_<cluster>.md`。Every child reads both。When fleet drifts (children shaving docstrings instead of cutting code), patch brief once and steer；re-dispatched children inherit fix。
-2. Exclusive ownership: one cluster of files per worker, edits outside it discarded at integration。Sub-fan-outs inside one file own line RANGES and define helpers inside their range so diffs merge cleanly。
-3. Commit per verified step, locally, no push, no PR, no rebase from children。Committed state is only handoff；every worker that died mid-campaign lost exactly its uncommitted tail。A worker sharing worktree index commits with `git commit -- <paths>` only；a bare commit swept sibling's staged hunks。
-4. Fleet size 12-16 concurrent。Above ~40 processes on one OAuth grant hourly token refresh stampedes into 401s and kills wave。Queue rest。
-5. Parent liveness: child reporting `completed` with few dozen log lines, or with 0 commits on branch, has not finished；look for sub-branches or re-dispatch with predecessor's worktree and diff。
-6. Integration per round: freeze base SHA, rebase clean branches mechanically, give each conflicting branch own rebase worker ("main's behaviour wins, re-applied inside new structure"), merge onto one integration branch, run FULL suite on combined tree。Collisions every branch passed alone appear only here。Next round branches from integrated commit so workers cannot conflict with each other。
-7. Before declaring round integrated: `git rev-list --count <integration>..<branch>` is 0 for EVERY branch。Workers keep committing after you merge their tip；168 commits across six slices were once left behind that way。
-8. Test runs: exactly one runner on box, behind lock file, at high `-j`。Many parallel low-`-j` runners slower AND killed each other's process groups。Red files re-run on bare `origin/main` worktree in same venv；identical per-file failure sets are pre-existing, not yours。
-9. Forward-port at end, not per round: freeze main's SHA, fan out conflicted files by directory to workers editing ONE merge worktree with no commits, then parent commits merge once。CI never runs on conflicted PR, so re-merge main before every push。
-10. Live QA is own wave: one squad per surface, isolated `HERMES_HOME`, expectation written before check, evidence on disk, report only, and PR-vs-main difference is only thing counts as regression。Green unit tests missed one P0 (logged-in code path no test exercised)。
-11. Reviewer claims get same treatment as child claims: A/B against base before "restoring" anything。Several confidently stated review deltas already behaved that way on base。
-12. Parent restart needs `HANDOFF.md`: why it died, which handles dead, per-branch scorecard (LOC delta, import smoke, targeted tests), and exact re-dispatch text。Snapshot every dirty worktree into `wip:` commit first。
+1. 先测量再动手（代码行数 LOC、热点区域、死符号、基准语料），并编写一份共享的 `BRIEF.md` 以及按集群划分的 `task_<cluster>.md`。每个子智能体都需要阅读这两份文件。当整个队列发生方向偏移时（例如子智能体都在修剪文档字符串而不是删减代码），只需修改一次简报并纠偏；重新派发的子智能体会自动继承修正内容。
+2. 独占所有权：每个工作智能体负责一组独占文件，集成阶段将丢弃其职责范围之外的任何修改。同一文件内的子扇出任务各自认领行号区间（RANGES），并在各自区间内定义辅助函数，确保 diff 能干净合并。
+3. 每完成一个经过验证的步骤就本地提交一次，禁止子智能体执行 push、发起 PR 或 rebase。已提交的状态是唯一的交接依据；推进中途终止的每个工作智能体，丢失的恰好就是未提交的尾部改动。共享同一个工作树索引的工作智能体只能使用 `git commit -- <paths>` 提交；裸 `git commit` 会把同级智能体已暂存的片段一并卷走。
+4. 并发队列规模控制在 12–16 个。在同一个 OAuth 授权下超过约 40 个并发进程时，每小时一次的令牌刷新会产生惊群效应，引发大量 401 错误并摧毁整波任务。其余任务请排队等待。
+5. 父级存活检查：若子智能体报告 `completed`，但日志只有区区几十行，或分支上提交数为 0，说明它并未真正完成；检查是否存在子分支，或携带前任的工作树和 diff 重新派发。
+6. 每轮集成：冻结基准 SHA，机械地 rebase 干净分支，为每个存在冲突的分支单独分配一名 rebase 工作智能体（原则是“以 main 的行为为准，在新结构中重新应用”），全部合并到同一条集成分支上，然后在合并后的代码树上运行完整测试套件。各个分支单独运行都能通过的冲突，往往只会在这一步暴露出来。下一轮任务从这个已集成的提交切出分支，从而避免工作智能体之间互相冲突。
+7. 在宣布本轮集成完成前：必须确认每个分支的 `git rev-list --count <integration>..<branch>` 均为 0。工作智能体在你合并其分支尖端后仍可能继续提交；曾经就有六个分片合计 168 个提交因此被遗漏。
+8. 测试运行：整台机器上同时只允许一个测试运行器在锁文件保护下以高 `-j` 并发运行。多个并行运行的低 `-j` 运行器不仅更慢，还会互相杀掉对方的进程组。对于标红的测试文件，在同一个 venv 中用纯净的 `origin/main` 工作树重跑；如果单文件失败集合完全一致，则属于既有问题，而非你的改动导致。
+9. 在收尾阶段统一前向移植（forward-port），而非每轮都做：冻结 main 的 SHA，将冲突文件按目录扇出给多个工作智能体，让它们在同一个合并工作树中编辑但不提交，最后由父级一次性提交合并结果。CI 永远不会在存在冲突的 PR 上运行，因此每次 push 前都应重新合入 main。
+10. 线上实测 QA 单独作为一波：每个界面分配一个小队，使用隔离的 `HERMES_HOME`，在检查前先写明预期结果，将证据落盘，仅输出报告不改代码，且只有 PR 与 main 的行为差异才算作回归问题。单元测试全绿曾漏掉过一个 P0 缺陷（某个已登录路径没有任何测试覆盖）。
+11. 对评审意见中的断言采用与子智能体断言相同的处理标准：在“恢复”任何东西之前，先对照基准分支做 A/B 验证。不少语气笃定的评审差异，其实在基准分支上本来就是那样表现的。
+12. 父级重启需要一份 `HANDOFF.md`：记录中止原因、哪些句柄已失效、各分支记分卡（LOC 变化量、import 冒烟检查、定向测试结果）以及精确的重新派发文本。动手前先将所有脏工作树打包为 `wip:` 提交以保存现场。
 
-## Pitfalls
+## 常见陷阱
 
-- Calling `delegate_task` inside an `execute_code` script: not in sandbox。
-- Synthesizing on same turn as fan-out call: files do not exist yet。
-- Promising background-durable-for-days from `delegate_task`: it is turn-scoped and dies with process。Durable graph = kanban swarm；one-off = `cronjob`。
-- Trusting `summary` for content, or `status=completed` for completion。
-- Same framing in every "independent" attempt: they collapse to one answer。
-- Splitting sequential work: multi-agent setups lose to one agent when each step needs full picture。Split only pieces that never read each other's results, and keep exactly one owner of merge (unowned merges compound errors)。
-- Irreversible steps (send, publish, delete, deploy, refund) inside fan-out: route each through user's approval, placed where mistake expensive to undo, not on every step。
-- `git stash` anywhere in worktree campaign: `refs/stash` shared across worktrees and another worker will pop your edits。Compare via temp worktree。
-- Reporting hit target when honest number lower。Say "16% so far, here is path to 30%" and run next round。
+- 在 `execute_code` 脚本中调用 `delegate_task`：沙箱内不提供该工具。
+- 在发起扇出调用的同一回合就尝试综合结果：此时输出文件尚未生成。
+- 承诺 `delegate_task` 能在后台持久化运行数天：它是回合作用域（turn-scoped）的，会随进程退出而终止。持久化任务图请使用看板集群（kanban swarm）；一次性定时任务请使用 `cronjob`。
+- 轻信 `summary` 字段包含完整内容，或认为 `status=completed` 就代表任务真正完成。
+- 在每次“独立尝试”中使用相同的提问框架：这会导致多个结果坍缩成同一个答案。
+- 强行拆分串行任务：当每一步都需要全局上下文时，多智能体方案反而不如单个智能体。只拆分彼此绝不读取对方结果的片段，并确保合并操作有且仅有一名负责人（无人认领的合并会放大错误）。
+- 在扇出过程中执行不可逆操作（发送、发布、删除、部署、退款）：应在出错代价高昂的节点设置用户审批门禁，而不是每一步都询问。
+- 在工作树协同推进中的任何地方使用 `git stash`：`refs/stash` 在所有工作树间共享，其他工作智能体可能会 pop 走你的修改。需要对比时请通过临时工作树完成。
+- 实际进度更低时却汇报已达成目标。应当如实说明“目前完成 16%，以下是通往 30% 的路径”，然后启动下一轮。
+## 验证
 
-## Verification
-
-- Manifest line count matches expected unit count。
-- Every `out_*.csv` exists and was written this run。
-- Every dropped claim has recorded counter-evidence；every surfaced claim went through refutation。
-- Campaign: every branch at 0 unmerged commits, full suite on integrated tree with reds triaged against bare main, live QA report per surface, token cost reported on scoped slice before full run。
+- 清单行数与预期单元数一致。
+- 每个 `out_*.csv` 文件均已存在且是在本次运行中写入的。
+- 每条被淘汰的论断均记录有反证；每条保留呈现的论断均经过了反驳验证。
+- 战役（Campaign）：每个分支均保持 0 个未合并提交；在集成后的代码树上运行完整测试套件，并对照纯净 main 分支对失败用例进行分诊排查；针对每个交互面提供实时 QA 报告；在全量运行前先报告限定切片范围的 token 成本。

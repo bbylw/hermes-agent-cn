@@ -1,29 +1,29 @@
 ---
-title: "Draw Your Font — Turn a handwriting photo into an installable TTF font"
-sidebar_label: "Draw Your Font"
-description: "Turn a handwriting photo into an installable TTF font"
+title: "绘制专属字体 — 将手写照片转换为可安装的 TTF 字体"
+sidebar_label: "绘制专属字体"
+description: "将手写照片转换为可安装的 TTF 字体"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
-# Draw Your Font
+# 绘制专属字体
 
-Turn a handwriting photo into an installable TTF font.
+将手写照片转换为可安装的 TTF 字体。
 
-## Skill metadata
+## 技能元数据
 
-|                |                                                                                                       |
-| -------------- | ----------------------------------------------------------------------------------------------------- |
-| Source         | Optional — install with `hermes skills install official/creative/draw-your-font`                      |
-| Path           | `optional-skills/creative/draw-your-font`                                                             |
-| Version        | `0.1.0`                                                                                               |
-| Author         | Danilo Znamerovszkij (https://github.com/danilo-znamerovszkij/draw-your-font), ported by Hermes Agent |
-| License        | MIT                                                                                                   |
-| Platforms      | linux, macos, windows                                                                                 |
-| Tags           | `font`, `handwriting`, `typography`, `ttf`, `woff`, `vision`, `creative`                              |
-| Related skills | [`pixel-art`](../../optional/creative/creative-pixel-art.md)                                          |
+|          |                                                                                                       |
+| -------- | ----------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 — 使用 `hermes skills install official/creative/draw-your-font` 安装                             |
+| 路径     | `optional-skills/creative/draw-your-font`                                                             |
+| 版本     | `0.1.0`                                                                                               |
+| 作者     | Danilo Znamerovszkij (https://github.com/danilo-znamerovszkij/draw-your-font)，由 Hermes Agent 移植  |
+| 许可证   | MIT                                                                                                   |
+| 支持平台 | linux, macos, windows                                                                                 |
+| 标签     | `font`, `handwriting`, `typography`, `ttf`, `woff`, `vision`, `creative`                              |
+| 相关技能 | [`pixel-art`](../../optional/creative/creative-pixel-art.md)                                          |
 
-## Reference: full SKILL.md
+## 参考：完整 SKILL.md
 
 :::info
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
@@ -31,103 +31,103 @@ Turn a handwriting photo into an installable TTF font.
 
 # draw-your-font
 
-Photo of handwritten letters in → installable font out. You do the seeing (find and label letters, judge quality); the CLI does all geometry (trace, metrics, font assembly). Never edit SVG paths or coordinates yourself.
+输入手写字母照片 → 输出可安装字体。你负责视觉判断（查找并标注字母、评估质量）；CLI 负责所有几何处理（轮廓矢量化、字形度量、字体组装）。切勿自行编辑 SVG 路径或坐标。
 
-## Setup in Hermes (once per session)
+## 在 Hermes 中配置（每次会话一次）
 
-The CLI is the pinned npm package `draw-your-font@0.1.0` — run it via npx (Node ≥ 18 required, no global install needed):
+该 CLI 为固定版本的 npm 包 `draw-your-font@0.1.0` — 通过 npx 运行（需要 Node ≥ 18，无需全局安装）：
 
 ```bash
 npx -y draw-your-font@0.1.0 --help
 ```
 
-Wherever the examples below show `$DYF`, use `npx -y draw-your-font@0.1.0`. Shell variables do not persist between tool calls, so paste the full command each time. Everything runs locally; the user's handwriting never leaves the machine.
+下文示例中的 `$DYF` 均指代 `npx -y draw-your-font@0.1.0`。由于 Shell 变量不会在工具调用之间保留，请每次都粘贴完整命令。所有处理均在本地运行，用户的手写笔迹永远不会离开本机。
 
-Photos arrive in Hermes either as a file path in the message or via the gateway image cache — use the actual file path with the CLI. When a photo lands in the conversation with no path, ask the user for the file (the CLI needs a real file, not your memory of the image).
+照片会以消息中的文件路径或通过网关图像缓存的形式传入 Hermes — 请向 CLI 传入实际的文件路径。当对话中收到的照片没有路径时，请向用户索要文件（CLI 需要真实文件，而不是你对图像的记忆）。
 
-Do the visual steps (contact sheets, previews, glyph sheets) by loading the PNGs with `vision_analyze`.
+请通过 `vision_analyze` 加载 PNG 图像来执行视觉检查步骤（联系表、预览图、字形表）。
 
-## Decide the flow
+## 确定工作流程
 
-- **User has no photo yet** → offer the template: print, write, photograph.
-- **User shares photo(s) of handwriting** → main flow below.
-- **User pasted an image but there is no file path** → you can see it, but the CLI needs a file. Ask them to drag the image file into the terminal (that inserts its path) or give the path directly. Do not proceed from memory.
-- **User wants changes to a font built this session** → Refine section.
+- **用户尚未拍摄照片** → 提供模板：打印、书写、拍照。
+- **用户分享了手写照片** → 按照下方主流程操作。
+- **用户粘贴了图片但没有文件路径** → 虽然你能看到图片，但 CLI 需要文件路径。请提示用户将图片文件拖入终端（会自动插入路径）或直接提供路径，不要凭记忆继续。
+- **用户想修改本次会话生成的字体** → 跳转至「微调优化」部分。
 
-## Template flow (best quality)
+## 模板流程（效果最佳）
 
 ```bash
 $DYF template -o template.pdf --charset minimal   # or: spanish
 ```
 
-Tell the user: print it, write one character per box with a dark pen (0.5 mm+), keep the letter sitting on the solid line, then photograph each page from above in good light and share the file paths. The grid prints in light grey and vanishes during processing - only their ink survives.
+告知用户：打印模板，使用深色笔（0.5 mm 及以上）在每个方框内写一个字符，让字母贴合实线底部书写，然后在光线充足的条件下从正上方拍摄每页照片并分享文件路径。网格线会以浅灰色打印并在处理过程中自动消除——只有墨迹会保留下来。
 
-## Main flow: photo(s) → font
+## 主流程：照片 → 字体
 
-**1. Segment.** Works for template pages and freeform photos alike:
+**1. 分割（Segment）。** 模板页面和自由书写照片均适用：
 
 ```bash
 $DYF segment photo1.jpg photo2.jpg -d work
 ```
 
-**2. Look, then label.** Load `work/contact-1.png` with `vision_analyze` (one per photo): every detected blob is numbered. This is the step where your eyes matter - check:
+**2. 观察并标注。** 使用 `vision_analyze` 加载 `work/contact-1.png`（每张照片对应一张联系表）：每个检测到的色块都带有编号。这一步需要靠你的视觉来检查：
 
-- Did every written character get exactly one box? A letter drawn with separate strokes may appear as two boxes (relabel handles it: give the main box the character and mark the fragment `""`), and two touching letters may share one box (ask the user to re-shoot just those, or accept the gap).
-- Junk boxes (shadows, ruled lines, smudges, page edges) → label them `""`.
+- 每个手写字符是否恰好对应一个方框？由分开笔画组成的字母可能会被拆成两个框（可通过重新标注解决：主框填入该字符，碎片框标记为 `""`）；而相互接触的两个字母可能会共用一个框（请用户单独重拍这两个字母，或接受该字符缺失）。
+- 干扰框（阴影、格线、污渍、纸张边缘）→ 将其标注为 `""`。
 
-Then write `work/labels.json` mapping blob id → character, e.g. `{"0": "A", "1": "B", "7": "", "8": "a"}`:
+然后编写 `work/labels.json`，建立色块 ID → 字符的映射，例如 `{"0": "A", "1": "B", "7": "", "8": "a"}`：
 
-- Template page: order is the charset order printed on the template - verify against the sheet instead of trusting it blindly. minimal order: A–Z, a–z, 0–9, then `.,;:!?'\"-()@#&+/$`; spanish appends `ÑñÁÉÍÓÚáéíóúü¿¡`.
-- Freeform: identify each letter from the contact sheet. Uppercase vs lowercase for shape-twins (S/s, O/o, C/c, X/x…) is decided by relative size and position - compare against neighbors you're sure of.
-- The user told you what they wrote (e.g. "ABC then abc")? Trust it, map in reading order (top row first, left to right), and verify visually.
-- Same letter appears twice → label the better-drawn one, `""` the other.
+- 模板页面：顺序与模板上印制的字符集顺序一致 — 请对照联系表逐一核对，切勿盲目套用。minimal 顺序为：A–Z、a–z、0–9，接着是 `.,;:!?'\"-()@#&+/$`；spanish 在此基础上追加 `ÑñÁÉÍÓÚáéíóúü¿¡`。
+- 自由书写：根据联系表逐个识别字母。对于大小写形状相似的字母（S/s、O/o、C/c、X/x…），根据相对大小和位置来判断 — 与周边已确定的字母对比即可。
+- 用户明确说明了书写内容（例如“先写 ABC 再写 abc”）？可据此按阅读顺序（从上行到下行、从左到右）映射，并通过视觉检查确认。
+- 同一个字母出现多次 → 标注写得更好的那个，另一个标为 `""`。
 
-**3. Build.**
+**3. 构建（Build）。**
 
 ```bash
 $DYF build -d work --labels work/labels.json --name "Dan's Hand"
 ```
 
-Name the font after the user (ask if unclear - one short question max).
+以用户的名字命名字体（若不明确可询问 — 最多提一个简短问题）。
 
-**4. Judge before delivering.** Load `work/preview.png` and `work/glyphs.png` with `vision_analyze` and critique like an art director:
+**4. 交付前评审。** 使用 `vision_analyze` 加载 `work/preview.png` 和 `work/glyphs.png`，像艺术总监一样严格审视：
 
-- Broken or blotchy letters (bad trace) → often a faint pen stroke; try `--weight 1`, or ask for a re-shoot of just that letter.
-- Everything too thin/thick → rebuild with `--weight 1` / `--weight -1`.
-- Jagged edges → rebuild with `--smooth 1.5` (up to 2).
-- A letter placed wrong (e.g. a `g` not descending) → usually a mislabel; fix labels.json and rebuild.
-- Filled-in bowls (b, o, g look solid): should never happen - if it does, the crop is smudged; ask for a re-shoot.
+- 字母断裂或呈斑块状（描摹效果差）→ 通常是笔迹过淡导致；可尝试 `--weight 1`，或请用户单独重拍该字母。
+- 整体过细或过粗 → 使用 `--weight 1` / `--weight -1` 重新构建。
+- 边缘呈锯齿状 → 使用 `--smooth 1.5`（最高支持 2）重新构建。
+- 字母位置错乱（例如 `g` 没有下伸部分）→ 通常是标注错误；修正 labels.json 后重新构建。
+- 封闭区域被填实（b、o、g 看起来成了实心块）：正常情况下不应出现 — 若出现则说明裁剪区域有污迹或粘连，请用户重拍。
 
-Rebuilds are cheap and safe to iterate. Fix what you can yourself first; only bother the user for re-shoots when the source ink is the problem.
+重新构建成本极低且可安全迭代。请先自行修正能解决的问题；只有当原始墨迹本身有问题时才麻烦用户重拍。
 
-**5. Deliver.** The font lands at `<workdir>/<NameWithoutSpaces>.ttf` (the build output prints the exact path). Give that path and how to install: macOS - double-click → "Install Font"; Windows - right-click → "Install". Mention what's missing (the build prints uncovered letters) and offer, without pushing:
+**5. 交付。** 生成的字体位于 `<workdir>/<NameWithoutSpaces>.ttf`（构建输出会打印确切路径）。将路径和安装方式告知用户：macOS — 双击后点击“安装字体”；Windows — 右键点击后选择“安装”。说明缺失的字符（构建过程会打印未覆盖的字母），并温和地提供以下可选后续操作（不要强推）：
 
-- Web formats + CSS: rebuild with `--formats ttf,woff,woff2,css`.
-- A legibility read (below).
-- Their next photo to fill missing characters: re-run segment with ALL photos (old and new) into a fresh workdir - `$DYF segment p1.jpg p2.jpg -d work2` - then relabel from the new contact sheets (blob ids renumber; the old labels.json does not carry over) and build from the new workdir.
+- Web 格式与 CSS：使用 `--formats ttf,woff,woff2,css` 重新构建。
+- 可读性报告（见下文）。
+- 拍摄新照片补充缺失字符：使用全部照片（旧照片与新照片）重新运行分割命令输出到新目录 — `$DYF segment p1.jpg p2.jpg -d work2` — 然后根据新的联系表重新标注（色块 ID 会重新编号，旧的 labels.json 无法沿用），最后基于新工作目录构建字体。
 
-## Refine (conversational iteration)
+## 微调优化（对话式迭代）
 
-| User says             | Do                                                                        |
-| --------------------- | ------------------------------------------------------------------------- |
-| "smoother / rounder"  | `build … --smooth 1.5` (max 2)                                            |
-| "thicker / bolder"    | `build … --weight 1` (max 2)                                              |
-| "thinner / lighter"   | `build … --weight=-1` (negative needs the `=` form)                       |
-| "the g looks bad"     | show them `work/crops/<id>.png` for that letter; offer re-shoot or smooth |
-| "wrong letter" / swap | edit labels.json, rebuild                                                 |
-| "give me woff2 / web" | `build … --formats ttf,woff,woff2,css`                                    |
-| custom preview text   | `$DYF preview -d work --text "…"` (after a build)                         |
+| 用户反馈                | 执行操作                                                                  |
+| ----------------------- | ------------------------------------------------------------------------- |
+| “更平滑 / 更圆润”       | `build … --smooth 1.5`（最大 2）                                          |
+| “更粗 / 更厚重”         | `build … --weight 1`（最大 2）                                            |
+| “更细 / 更轻盈”         | `build … --weight=-1`（负数需要使用 `=` 形式）                            |
+| “g 看起来不好看”        | 向其展示该字母对应的 `work/crops/<id>.png`；建议重拍或平滑处理            |
+| “字母标错了” / 互换     | 修改 labels.json，重新构建                                                |
+| “给我 woff2 / 网页版”   | `build … --formats ttf,woff,woff2,css`                                    |
+| 自定义预览文本          | `$DYF preview -d work --text "…"`（需在构建后运行）                       |
 
-All refine commands rebuild from the stored crops - no re-photographing needed unless the ink itself is the problem.
+所有微调命令均基于已保存的裁剪图重新构建 — 除非墨迹本身存在问题，否则无需重新拍照。
 
-## Legibility report (offer after delivering)
+## 可读性报告（交付后可提供）
 
 ```bash
 $DYF preview -d work --text "minimum mill rn m cl d I l 1 O 0 quick brown fox" -o work/legibility.png
 ```
 
-Read it and give an honest, kind read: a score out of 10 for body-text use, the 2–3 letter pairs most likely to confuse (rn→m, cl→d, I/l/1, O/0), and one or two concrete fixes (rewrite those letters larger, more spacing). Note that display use (headings, notes) is more forgiving than paragraphs. Never gate delivery on this - it's advice, not a blocker.
+查看生成的图像并给出坦诚而友善的评价：正文排版场景的 10 分制评分、最容易混淆的 2–3 组字母对（rn→m、cl→d、I/l/1、O/0），以及一两条具体改进建议（将易混字母写大一些、增加字间距）。说明展示用途（标题、便签）对细节的宽容度比长段落更高。切勿以此阻断交付 — 这只是建议，而非前置门槛。
 
-## Troubleshooting
+## 故障排查
 
-Segmentation found far too many / too few blobs, grey guide lines surviving, shadow blobs, faint ballpoint strokes → see `references/troubleshooting.md`.
+分割出的色块数量过多/过少、灰色辅助线未被清除、出现阴影色块、圆珠笔迹过淡 → 请参阅 `references/troubleshooting.md`。

@@ -1,62 +1,62 @@
 ---
 title: "Unreal MCP"
-description: "Control Unreal Engine 5 editor via Model Context Protocol"
+description: "通过 Model Context Protocol 控制 Unreal Engine 5 编辑器"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Unreal MCP
 
-Control Unreal Engine 5 editor via Model Context Protocol。
+通过 Model Context Protocol 控制 Unreal Engine 5 编辑器。
 
-## Skill metadata
+## 技能元数据
 
-|           |                                                                              |
-| --------- | ---------------------------------------------------------------------------- |
-| Source    | Optional — install with `hermes skills install official/creative/unreal-mcp` |
-| Path      | `optional-skills/creative/unreal-mcp`                                        |
-| Version   | `1.0.0`                                                                      |
-| Author    | Hermes Agent                                                                 |
-| License   | MIT                                                                          |
-| Platforms | windows                                                                      |
-| Tags      | `unreal-engine`, `gamedev`, `mcp`, `3d`, `automation`                        |
+|      |                                                                              |
+| ---- | ---------------------------------------------------------------------------- |
+| 来源 | 可选 — 使用 `hermes skills install official/creative/unreal-mcp` 安装        |
+| 路径 | `optional-skills/creative/unreal-mcp`                                        |
+| 版本 | `1.0.0`                                                                      |
+| 作者 | Hermes Agent                                                                 |
+| 许可证 | MIT                                                                        |
+| 平台 | windows                                                                      |
+| 标签 | `unreal-engine`, `gamedev`, `mcp`, `3d`, `automation`                        |
 
-## Reference: full SKILL.md
+## 参考：完整 SKILL.md
 
 :::info
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
 :::
 
-# Unreal Engine MCP Integration
+# Unreal Engine MCP 集成
 
-Control Unreal Engine 5 editor through Model Context Protocol (MCP) for automated scene building, actor management, material creation, and more。
+通过 Model Context Protocol (MCP) 控制 Unreal Engine 5 编辑器，实现自动化场景构建、Actor 管理、材质创建等操作。
 
-## Prerequisites
+## 前置条件
 
-- **Unreal Engine 5.5+** installed
-- **Python 3.10+** with uv package manager
-- **UnrealMCP plugin** compiled and enabled in your UE project
-- Windows OS (plugin currently Windows-only)
+- 已安装 **Unreal Engine 5.5+**
+- 已安装 **Python 3.10+** 及 uv 包管理器
+- 已在你的 UE 项目中编译并启用 **UnrealMCP 插件**
+- Windows 操作系统（该插件目前仅支持 Windows）
 
-## Setup
+## 安装与配置
 
-### 1. Install UnrealMCP Plugin
+### 1. 安装 UnrealMCP 插件
 
-1. Copy `UnrealMCP` folder to your project's `Plugins/` directory
-2. Rebuild project (Visual Studio or Rider)
-3. Enable plugin in Edit → Plugins → "UnrealMCP"
+1. 将 `UnrealMCP` 文件夹复制到项目的 `Plugins/` 目录中
+2. 重新构建项目（Visual Studio 或 Rider）
+3. 在 Edit → Plugins → "UnrealMCP" 中启用该插件
 
-### 2. Verify Plugin Connection
+### 2. 验证插件连接
 
-Plugin starts TCP server on port 55557 by default。Check Output Log for:
+该插件默认在端口 55557 上启动 TCP 服务器。检查 Output Log 中是否出现：
 
 ```
 UnrealMCP: Server started on port 55557
 ```
 
-### 3. Configure Hermes
+### 3. 配置 Hermes
 
-Add to `~/.hermes/config.yaml`:
+添加到 `~/.hermes/config.yaml`：
 
 ```yaml
 mcp_servers:
@@ -68,7 +68,7 @@ mcp_servers:
       UE_PORT: "55557"
 ```
 
-### 4. Start Connection
+### 4. 启动连接
 
 ```bash
 # Test manually
@@ -76,52 +76,52 @@ cd path/to/unreal-mcp/Python
 uv run unreal_mcp_server.py
 ```
 
-## Available Tools
+## 可用工具
 
-### Actor Management
+### Actor 管理
 
-| Tool                   | Description                      |
-| ---------------------- | -------------------------------- |
-| `create_actor`         | Spawn new actor in level         |
-| `delete_actor`         | Remove actor from level          |
-| `get_actor_properties` | Read actor transform, components |
-| `set_actor_transform`  | Move/rotate/scale actor          |
-| `find_actors_by_name`  | Search actors by name pattern    |
+| 工具                   | 说明                           |
+| ---------------------- | ------------------------------ |
+| `create_actor`         | 在关卡中生成新的 Actor         |
+| `delete_actor`         | 从关卡中移除 Actor             |
+| `get_actor_properties` | 读取 Actor 的变换和组件属性    |
+| `set_actor_transform`  | 移动/旋转/缩放 Actor           |
+| `find_actors_by_name`  | 按名称模式搜索 Actor           |
 
-### Asset Management
+### 资产管理
 
-| Tool              | Description              |
-| ----------------- | ------------------------ |
-| `list_assets`     | Browse content browser   |
-| `import_asset`    | Import external files    |
-| `create_material` | Generate material assets |
-| `apply_material`  | Assign material to actor |
+| 工具              | 说明                                 |
+| ----------------- | ------------------------------------ |
+| `list_assets`     | 浏览内容浏览器（Content Browser）    |
+| `import_asset`    | 导入外部文件                         |
+| `create_material` | 生成材质资产                         |
+| `apply_material`  | 为 Actor 指定材质                    |
 
-### Level Operations
+### 关卡操作
 
-| Tool             | Description                      |
-| ---------------- | -------------------------------- |
-| `get_level_info` | Current level name, actors count |
-| `save_level`     | Persist level changes            |
-| `new_level`      | Create fresh level               |
+| 工具             | 说明                         |
+| ---------------- | ---------------------------- |
+| `get_level_info` | 获取当前关卡名称和 Actor 数量 |
+| `save_level`     | 持久化保存关卡更改           |
+| `new_level`      | 创建新关卡                   |
 
-### Lighting
+### 灯光
 
-| Tool                   | Description                        |
-| ---------------------- | ---------------------------------- |
-| `create_light`         | Spawn point/spot/directional light |
-| `set_light_properties` | Intensity, color, shadows          |
+| 工具                   | 说明                         |
+| ---------------------- | ---------------------------- |
+| `create_light`         | 生成点光源/聚光源/定向光源   |
+| `set_light_properties` | 设置光照强度、颜色和阴影     |
 
-### Camera
+### 摄像机
 
-| Tool                 | Description              |
+| 工具                 | 说明                     |
 | -------------------- | ------------------------ |
-| `set_camera_view`    | Position viewport camera |
-| `capture_screenshot` | Render viewport to image |
+| `set_camera_view`    | 设置视口摄像机位置       |
+| `capture_screenshot` | 将视口画面渲染导出为图像 |
 
-## Usage Examples
+## 使用示例
 
-### Create a Scene
+### 创建场景
 
 ```
 User: Create a simple scene with a cube and red material
@@ -133,7 +133,7 @@ Agent uses:
 4. set_actor_transform (position at origin)
 ```
 
-### Batch Operations
+### 批量操作
 
 ```
 User: Create 10 random spheres scattered in a 1000x1000 area
@@ -145,7 +145,7 @@ Agent creates loop:
   - set_actor_transform
 ```
 
-### Lighting Setup
+### 灯光设置
 
 ```
 User: Set up dramatic lighting for product shot
@@ -157,27 +157,27 @@ Agent:
 4. set_camera_view (optimal angle)
 ```
 
-## Troubleshooting
+## 故障排查
 
-### Connection Failed
+### 连接失败
 
-- Verify plugin is enabled and server started
-- Check port 55557 is not blocked
-- Ensure UE editor is running
+- 确认插件已启用且服务器已启动
+- 检查 55557 端口未被拦截
+- 确保 UE 编辑器正在运行
 
-### Commands Timeout
+### 命令超时
 
-- Complex operations may take time
-- Increase timeout in MCP config
-- Check UE Output Log for errors
+- 复杂操作可能需要较长时间
+- 在 MCP 配置中增大超时时间
+- 检查 UE Output Log 中的错误信息
 
-### Plugin Not Found
+### 未找到插件
 
-- Rebuild project after adding plugin
-- Verify plugin in Edit → Plugins
-- Check for compilation errors
+- 添加插件后重新构建项目
+- 在 Edit → Plugins 中确认插件状态
+- 检查是否存在编译错误
 
-## Architecture
+## 架构
 
 ```
 Hermes Agent
@@ -195,10 +195,10 @@ UnrealMCP Plugin (C++)
 Unreal Engine 5 Editor
 ```
 
-## Notes
+## 注意事项
 
-- Windows-only currently
-- Requires UE editor to be running
-- Changes are live in editor (not saved automatically)
-- Use `save_level` to persist
-- Some operations require editor not in Play mode
+- 目前仅支持 Windows
+- 需要保持 UE 编辑器处于运行状态
+- 更改会在编辑器中实时生效（不会自动保存）
+- 使用 `save_level` 持久化保存更改
+- 部分操作要求编辑器处于非运行（非 Play）模式

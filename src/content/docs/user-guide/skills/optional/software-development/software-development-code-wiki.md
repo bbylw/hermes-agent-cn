@@ -1,86 +1,85 @@
 ---
-title: "Code Wiki — Generate wiki docs + Mermaid diagrams for any codebase"
+title: "Code Wiki — 为任意代码库生成 Wiki 文档与 Mermaid 图表"
 sidebar_label: "Code Wiki"
-description: "Generate wiki docs + Mermaid diagrams for any codebase"
+description: "为任意代码库生成 Wiki 文档与 Mermaid 图表"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Code Wiki
 
-Generate wiki docs + Mermaid diagrams for any codebase.
+为任意代码库生成 Wiki 文档与 Mermaid 图表。
 
-## Skill metadata
+## 技能元数据
 
-|                |                                                                                                                                                                                        |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Source         | Optional — install with `hermes skills install official/software-development/code-wiki`                                                                                                |
-| Path           | `optional-skills/software-development/code-wiki`                                                                                                                                       |
-| Version        | `0.1.0`                                                                                                                                                                                |
-| Author         | Teknium (teknium1), Hermes Agent                                                                                                                                                       |
-| License        | MIT                                                                                                                                                                                    |
-| Platforms      | linux, macos, windows                                                                                                                                                                  |
-| Tags           | `Documentation`, `Mermaid`, `Architecture`, `Diagrams`, `Wiki`, `Code-Analysis`                                                                                                        |
-| Related skills | [`codebase-inspection`](../../bundled/software-development/software-development-codebase-inspection.md), [`github`](../../bundled/software-development/software-development-github.md) |
+|          |                                                                                                                                                                                        |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 — 使用 `hermes skills install official/software-development/code-wiki` 安装                                                                                                       |
+| 路径     | `optional-skills/software-development/code-wiki`                                                                                                                                       |
+| 版本     | `0.1.0`                                                                                                                                                                                |
+| 作者     | Teknium (teknium1), Hermes Agent                                                                                                                                                       |
+| 许可证   | MIT                                                                                                                                                                                    |
+| 平台     | linux, macos, windows                                                                                                                                                                  |
+| 标签     | `Documentation`, `Mermaid`, `Architecture`, `Diagrams`, `Wiki`, `Code-Analysis`                                                                                                        |
+| 相关技能 | [`codebase-inspection`](../../bundled/software-development/software-development-codebase-inspection.md), [`github`](../../bundled/software-development/software-development-github.md) |
 
-## Reference: full SKILL.md
+## 参考：完整 SKILL.md
 
 :::info
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
 :::
 
-# Code Wiki Skill
+# Code Wiki 技能
 
-Generate a full wiki for any codebase — overview, architecture, per-module deep-dives, Mermaid class and sequence diagrams. Inspired by Google CodeWiki, but works on local repos, private repos, and any language. Uses only existing Hermes tools (`terminal`, `read_file`, `search_files`, `write_file`); no Docker, no external services, no extra dependencies.
+为任意代码库生成完整的 Wiki——包括概览、架构、各模块深度解析、Mermaid 类图和时序图。灵感源自 Google CodeWiki，但适用于本地仓库、私有仓库以及任何编程语言。仅使用现有的 Hermes 工具（`terminal`、`read_file`、`search_files`、`write_file`）；无需 Docker、无需外部服务，也无需额外依赖。
 
-This skill produces **reference documentation** (what/how). It does not produce strategic narrative (why — that's a different skill).
+此技能生成**参考文档**（是什么 / 如何运作），而不生成战略性叙事文档（为什么——那是另一项技能的职责）。
 
-## When to Use
+## 适用场景
 
-- User says "document this codebase", "generate a wiki", "make architecture diagrams"
-- Onboarding to an unfamiliar repo and wants a structured reference
-- User points at a GitHub URL and asks for documentation
-- Need a stable artifact (markdown + Mermaid) that renders on GitHub
+- 用户提出“为这个代码库编写文档”、“生成 Wiki”、“绘制架构图”等需求
+- 刚接触一个不熟悉的仓库，希望获得结构化的参考资料
+- 用户提供了一个 GitHub URL 并要求生成文档
+- 需要一份可在 GitHub 上正常渲染的稳定产物（Markdown + Mermaid）
 
-Do NOT use this for:
+以下情况请**不要**使用此技能：
 
-- Single-file or single-function documentation — just answer directly
-- API reference for one specific endpoint — use `read_file` and answer inline
-- Strategic "why does this exist" narrative — different skill, different purpose
-- Codebases the user is actively developing in this session — just answer questions as they come
+- 单个文件或单个函数的文档——直接回答即可
+- 某个特定端点的 API 参考——使用 `read_file` 查看并直接在对话中解答
+- 战略性的“为什么存在此项目”叙事说明——属于不同技能、不同用途
+- 用户在当前会话中正在积极开发的代码库——随问随答即可
 
-## Prerequisites
+## 前置条件
 
-- No env vars required.
-- `git` on PATH for repo SHA tracking and remote clones.
-- Optional: `pygount` for language-breakdown stats (see the `codebase-inspection` skill).
+- 无需环境变量。
+- `PATH` 中需包含 `git`，用于仓库 SHA 追踪和远程仓库克隆。
+- 可选：`pygount`，用于语言分布统计（参见 `codebase-inspection` 技能）。
 
-## How to Run
+## 运行方式
 
-Invoke through the `terminal` tool from the target repo's root, then use `read_file` / `search_files` / `write_file` to produce the wiki. Default output location is `~/.hermes/wikis/<repo-name>/`. Only write into the repo (`docs/wiki/`) when the user explicitly requests it.
+在目标仓库根目录中通过 `terminal` 工具调用，然后使用 `read_file` / `search_files` / `write_file` 生成 Wiki。默认输出位置为 `~/.hermes/wikis/<repo-name>/`。仅在用户明确要求时，才写入仓库内部（`docs/wiki/`）。
 
-## Quick Reference
+## 快速参考
 
-| Step | Action                                                                                |
-| ---- | ------------------------------------------------------------------------------------- |
-| 1    | Resolve target — local cwd, given path, or `git clone --depth 50 <url>` to a temp dir |
-| 2    | Scan structure — `ls`, `find -maxdepth 3`, manifest files, README                     |
-| 3    | Pick 8–10 modules to document                                                         |
-| 4    | Write `README.md` (overview + module map)                                             |
-| 5    | Write `architecture.md` with Mermaid flowchart                                        |
-| 6    | Write per-module docs in `modules/`                                                   |
-| 7    | Write `diagrams/class-diagram.md` (Mermaid classDiagram)                              |
-| 8    | Write `diagrams/sequences.md` (Mermaid sequenceDiagram, 2–4 workflows)                |
-| 9    | Write `getting-started.md`                                                            |
-| 10   | Write `api.md` if applicable, else skip                                               |
-| 11   | Write `.codewiki-state.json`                                                          |
-| 12   | Report paths to user                                                                  |
+| 步骤 | 操作                                                                                     |
+| ---- | ---------------------------------------------------------------------------------------- |
+| 1    | 解析目标——当前本地工作目录、指定路径，或使用 `git clone --depth 50 <url>` 克隆到临时目录 |
+| 2    | 扫描结构——执行 `ls`、`find -maxdepth 3`，查看清单文件和 README                          |
+| 3    | 挑选 8–10 个要记录的模块                                                                 |
+| 4    | 编写 `README.md`（概览 + 模块映射）                                                      |
+| 5    | 编写带有 Mermaid 流程图的 `architecture.md`                                              |
+| 6    | 在 `modules/` 下编写各模块文档                                                           |
+| 7    | 编写 `diagrams/class-diagram.md`（Mermaid classDiagram）                                 |
+| 8    | 编写 `diagrams/sequences.md`（Mermaid sequenceDiagram，包含 2–4 个工作流）               |
+| 9    | 编写 `getting-started.md`                                                                |
+| 10   | 如适用则编写 `api.md`，否则跳过                                                          |
+| 11   | 编写 `.codewiki-state.json`                                                              |
+| 12   | 向用户汇报文件路径                                                                       |
+## 执行步骤
 
-## Procedure
+### 1. 解析目标仓库
 
-### 1. Resolve the target
-
-For a GitHub URL:
+对于 GitHub URL：
 
 ```bash
 WIKI_TMP=$(mktemp -d)
@@ -90,7 +89,7 @@ REPO_SHA=$(git rev-parse HEAD)
 REPO_NAME=$(basename <url> .git)
 ```
 
-For a local path (or cwd if none given):
+对于本地路径（若未提供则使用当前工作目录）：
 
 ```bash
 cd <path>
@@ -98,16 +97,16 @@ REPO_SHA=$(git rev-parse HEAD 2>/dev/null || echo "uncommitted")
 REPO_NAME=$(basename "$PWD")
 ```
 
-Then set the output dir:
+然后设置输出目录：
 
 ```bash
 OUTPUT_DIR="$HOME/.hermes/wikis/$REPO_NAME"
 mkdir -p "$OUTPUT_DIR/modules" "$OUTPUT_DIR/diagrams"
 ```
 
-### 2. Scan repo structure
+### 2. 扫描仓库结构
 
-Map the tree with `search_files` (`target="files"`, `pattern="*.<ext>"` per main language, `path="."`; skip hits under `node_modules`, `venv`, `dist`, `build`, `target`), `read_file` the manifests, and use the `terminal` tool for the rest:
+使用 `search_files` 梳理目录树（`target="files"`，按主要语言设置 `pattern="*.<ext>"`，`path="."`；跳过 `node_modules`、`venv`、`dist`、`build`、`target` 下的匹配项），使用 `read_file` 读取清单文件，其余部分使用 `terminal` 工具完成：
 
 ```bash
 # Language breakdown (skip if pygount unavailable)
@@ -116,29 +115,29 @@ pygount --format=summary \
   . 2>/dev/null || true
 ```
 
-Then `read_file` the relevant manifests (`package.json`, `pyproject.toml`, `setup.py`, `Cargo.toml`, `go.mod`, `pom.xml`, `build.gradle`) and the project README. Use `search_files target='files'` to find them rather than guessing names.
+接着使用 `read_file` 读取相关的清单文件（`package.json`、`pyproject.toml`、`setup.py`、`Cargo.toml`、`go.mod`、`pom.xml`、`build.gradle`）以及项目 README。应使用 `search_files target='files'` 查找这些文件，而不要凭猜测使用文件名。
 
-### 3. Pick modules to document
+### 3. 选择要编写文档的模块
 
-Cap initial pass at **8–10 modules**. Heuristics by language:
+首轮分析将模块数上限控制为 **8–10 个**。按语言的划分经验如下：
 
-- Python: top-level packages (dirs with `__init__.py`), plus subsystem dirs
-- JS/TS: `src/<subdir>`, top-level workspace dirs
-- Rust: each crate in a workspace, or top-level `src/<module>` dirs
-- Go: each top-level package directory
-- Mixed/unfamiliar: top-level directories that contain source code (not config, not tests)
+- Python：顶层包（包含 `__init__.py` 的目录），以及子系统目录
+- JS/TS：`src/<subdir>`、顶层工作区目录
+- Rust：工作区中的每个 crate，或顶层 `src/<module>` 目录
+- Go：每个顶层包目录
+- 混合语言/不熟悉的项目：包含源码的顶层目录（不含配置文件与测试目录）
 
-For very large repos, prioritize by:
+对于超大型仓库，按以下顺序确定优先级：
 
-1. Imported-from count (a module imported by many is core)
-2. LOC (bigger modules usually warrant their own doc)
-3. Mentions in README / top-level docs
+1. 被导入次数（被众多其他模块导入的通常是核心模块）
+2. 代码行数（LOC，体量较大的模块通常值得单独成文）
+3. 在 README / 顶层文档中提及的频率
 
-State the module list to the user before generating per-module docs on big repos — gives them a chance to redirect.
+在为大型仓库生成各模块文档之前，先向用户列出模块清单——这样用户有机会调整方向。
 
-### 4. Write `README.md`
+### 4. 编写 `README.md`
 
-`read_file` the actual project README plus the top 2–3 entry-point files. Then `write_file`:
+使用 `read_file` 读取项目本身的 README 以及最核心的 2–3 个入口文件，然后通过 `write_file` 写入：
 
 ```markdown
 # <Project Name>
@@ -173,9 +172,9 @@ See [architecture.md](https://github.com/NousResearch/hermes-agent/blob/main/opt
 See [getting-started.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/software-development/code-wiki/getting-started.md).
 ```
 
-For link targets in local mode use relative paths. For cloned repos use `https://github.com/<owner>/<repo>/blob/<sha>/<path>` so links survive future commits.
+在本地模式下，链接目标使用相对路径；对于克隆的仓库，则使用 `https://github.com/<owner>/<repo>/blob/<sha>/<path>`，以确保链接在后续提交后依然有效。
 
-### 5. Write `architecture.md`
+### 5. 编写 `architecture.md`
 
 ````markdown
 # Architecture
@@ -207,19 +206,19 @@ flowchart TD
 - <Anything load-bearing the reader should know>
 ````
 
-**Mermaid shape semantics:**
+**Mermaid 形状语义：**
 
-- `[]` = component
-- `[()]` = database / storage
-- `{{}}` = external service
-- `(())` = entry point or terminal
-- `-->` = sync call, `-.->` = async/event
+- `[]` = 组件
+- `[()]` = 数据库 / 存储
+- `{{}}` = 外部服务
+- `(())` = 入口点或终端
+- `-->` = 同步调用，`-.->` = 异步/事件
 
-Cap at ~20 nodes per diagram. Split into sub-diagrams if larger.
+每张图限制在约 20 个节点以内。如果规模更大，请拆分为多张子图。
 
-### 6. Write per-module docs in `modules/`
+### 6. 在 `modules/` 中编写各模块文档
 
-For each selected module, inspect its layout with `ls`, identify 3–5 most important files (by size, by being named `core.py` / `main.py` / `__init__.py`, by being imported a lot), then `read_file` those files (use `offset` / `limit` to read only what you need; prefer `search_files` for specific symbols).
+对于每个选定的模块，使用 `ls` 查看其目录结构，找出最重要的 3–5 个文件（依据文件大小、是否命名为 `core.py` / `main.py` / `__init__.py`，或是否被频繁导入），然后用 `read_file` 读取这些文件（使用 `offset` / `limit` 仅读取所需内容；查找特定符号时优先使用 `search_files`）。
 
 ```markdown
 # Module: `<module>`
@@ -254,9 +253,9 @@ signatures, not full implementations.>
 - <Anything non-obvious>
 ```
 
-### 7. Write `diagrams/class-diagram.md`
+### 7. 编写 `diagrams/class-diagram.md`
 
-Pick the 5–10 most important classes/types. `read_file` them, then write:
+挑选最重要的 5–10 个类或类型，使用 `read_file` 读取后按以下格式编写：
 
 ````markdown
 # Class Diagram
@@ -285,11 +284,11 @@ classDiagram
 <Anything the diagram can't express — lifecycle, threading, etc.>
 ````
 
-For languages without classes (Go, C, Rust): use the diagram for struct relationships, or skip class-diagram.md and explain it in prose in architecture.md. Don't force-fit.
+对于没有“类”概念的语言（如 Go、C、Rust）：可用该图表示结构体（struct）之间的关系，或直接跳过 `class-diagram.md`，改在 `architecture.md` 中用文字说明。不要生搬硬套。
 
-### 8. Write `diagrams/sequences.md`
+### 8. 编写 `diagrams/sequences.md`
 
-Pick 2–4 of the most important workflows. Trace each call path through the code (read entry point, follow function calls), then:
+挑选最重要的 2–4 个工作流。在代码中追踪每条调用路径（读取入口点并跟进函数调用），然后按以下格式编写：
 
 ````markdown
 # Sequence Diagrams
@@ -318,9 +317,9 @@ sequenceDiagram
 2. **Message dispatch** — [`run_agent.py:AIAgent.chat`](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/software-development/code-wiki/<link>)
 ````
 
-Don't invent participants. Every box must correspond to a real component the reader can find in the code.
+不要凭空捏造参与者。图中的每个方框都必须对应代码里真实存在的组件，确保读者能在源码中找到。
 
-### 9. Write `getting-started.md`
+### 9. 编写 `getting-started.md`
 
 ````markdown
 # Getting Started
@@ -358,17 +357,17 @@ Don't invent participants. Every box must correspond to a real component the rea
 - Module reference: [README.md#module-map](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/software-development/code-wiki/README.md#module-map)
 ````
 
-### 10. Write `api.md` (skip if not applicable)
+### 10. 编写 `api.md`（若不适用则跳过）
 
-Only write this if the project is a library or API server. If it is:
+仅当项目是程序库（library）或 API 服务器时才编写此文件。若适用：
 
-- Find the public API surface (`__init__.py` exports, OpenAPI specs, route handlers, exported types)
-- Document each public entry with signature, parameters, return type, one-line description
-- Group by category
+- 查找公共 API 暴露面（`__init__.py` 导出项、OpenAPI 规范、路由处理器、导出类型）
+- 为每个公共入口记录签名、参数、返回类型及一行简述
+- 按类别分组整理
 
-### 11. Write the state file
+### 11. 写入状态文件
 
-`write_file` `$OUTPUT_DIR/.codewiki-state.json` with the values filled in:
+使用 `write_file` 将填充好实际值的状态写入 `$OUTPUT_DIR/.codewiki-state.json`：
 
 ```json
 {
@@ -381,9 +380,9 @@ Only write this if the project is a library or API server. If it is:
 }
 ```
 
-### 12. Report to user
+### 12. 向用户汇报
 
-State exactly what was generated and where:
+明确说明生成了哪些内容以及存放位置：
 
 ```
 Generated wiki at ~/.hermes/wikis/<repo-name>/:
@@ -396,47 +395,47 @@ Generated wiki at ~/.hermes/wikis/<repo-name>/:
   diagrams/sequences.md       Mermaid sequence diagrams
 ```
 
-If you cloned to a temp dir, remind the user it can be removed (`rm -rf "$WIKI_TMP"`) after they've reviewed the wiki.
+如果你曾将仓库克隆到临时目录，请提醒用户在检查完 Wiki 后可以将其删除（`rm -rf "$WIKI_TMP"`）。
 
-## Scope Control
+## 范围控制
 
-Generating a full wiki for a 500K-LOC monorepo is wildly token-expensive. Default to bounded scope:
+为一个 50 万行代码（500K-LOC）的 monorepo 生成完整 Wiki 会消耗大量 token。默认应限制探索范围：
 
-- Initial scan: max depth 3 directories
-- Per-module docs: cap at 10 modules unless user expands scope
-- Per-file reads: prefer `search_files` for symbols + `read_file` with `offset`/`limit` over full reads
-- Skip vendored code (`vendor/`, `third_party/`, generated code, `_pb2.py`, `.min.js`)
+- 初始扫描：目录深度最多 3 层
+- 模块文档：除非用户主动扩大范围，否则最多涵盖 10 个模块
+- 文件读取：优先用 `search_files` 查找符号并配合带 `offset`/`limit` 的 `read_file`，而非通篇读取全文
+- 跳过第三方引入或自动生成的代码（`vendor/`、`third_party/`、生成代码、`_pb2.py`、`.min.js`）
 
-If the user says "do the whole thing exhaustively", believe them — but ballpark the cost first: "this repo has ~340 source files, comprehensive coverage will be expensive — confirm?"
+如果用户明确要求“全面详尽地处理整个项目”，请照办——但先大致估算开销并确认：“该仓库约有 ~340 个源文件，全面覆盖开销较大——是否确认继续？”
 
-## Re-Run / Update
+## 重新运行 / 更新
 
-If `.codewiki-state.json` already exists at the target path:
+如果目标路径下已存在 `.codewiki-state.json`：
 
-- Read it for previous SHA and module list
-- If source SHA matches: ask user if they want to regenerate or skip
-- If SHA differs: offer to regenerate only modules with changed files (`git diff --name-only <old-sha> HEAD`)
+- 读取其中记录的上一次 SHA 与模块列表
+- 如果源码 SHA 一致：询问用户是要重新生成还是跳过
+- 如果 SHA 不同：建议仅重新生成包含变更文件的模块（`git diff --name-only <old-sha> HEAD`）
 
-Full incremental-regeneration is a future enhancement — for now, regenerating the whole thing is acceptable.
+完整的增量重新生成是未来的增强方向——目前来说，重新生成整套文档也是可接受的。
 
-## Pitfalls
+## 常见陷阱
 
-- **Fabricating components.** Every diagram node and claimed function call must be in the source. `read_file` before writing. The single biggest failure mode for auto-generated docs is plausible-sounding fabrication.
-- **Generic AI prose.** "This module is responsible for..." is content-free. Say what the module actually does in domain-specific terms.
-- **Restating code as prose.** A module doc that says "the `process` function processes things by calling `process_item` on each item" is worse than just linking to the function.
-- **Mermaid > 50 nodes.** They don't render legibly. Split them.
-- **Documenting tests, generated code, or vendored deps as if they were product code.** Skip them.
-- **In-repo output without asking.** Default is `~/.hermes/wikis/`. Only write into the repo when the user explicitly requests it.
-- **Mermaid special chars need quotes:** `A["Tool / Agent"]` not `A[Tool / Agent]`. `<br>` for line breaks inside a node.
-- **Nested code fences in SKILL.md.** When writing a markdown example that contains a Mermaid block, use 4-backtick outer fences so the 3-backtick inner ` ```mermaid ` doesn't close the outer. (This SKILL.md does it.)
-- **classDiagram generics** render as `~T~` (e.g. `List~Tool~`), not `<T>`.
-- **GitHub Mermaid theme is fixed** — don't include `%%{init: ...}%%` blocks; they're stripped on render.
+- **杜撰组件。** 图表中的每个节点和声称存在的函数调用都必须真实存在于源码中。先 `read_file` 再编写。自动生成文档最常见的严重错误就是“听起来很合理”的虚构内容。
+- **空洞的 AI 套话。** 诸如“This module is responsible for...”之类的表述毫无信息量。请使用贴合业务领域的具体术语，说明该模块实际做什么。
+- **用散文复述代码。** 如果模块文档写着“the `process` function processes things by calling `process_item` on each item”，这还不如直接附上函数链接。
+- **Mermaid 节点超过 50 个。** 节点过多会导致渲染难以辨认。请将其拆分。
+- **把测试、生成代码或第三方依赖当成产品代码来写文档。** 应跳过这些内容。
+- **未经询问就写入仓库目录。** 默认输出路径为 `~/.hermes/wikis/`。仅在用户明确要求时才写入仓库内部。
+- **Mermaid 特殊字符需要加引号：** 应写为 `A["Tool / Agent"]`，而不是 `A[Tool / Agent]`。节点内部换行使用 `<br>`。
+- **`SKILL.md` 中的嵌套代码围栏。** 编写包含 Mermaid 代码块的 Markdown 示例时，外层请使用 4 个反引号，以免内层的 3 反引号 ` ```mermaid ` 提前闭合外层代码块。（本 `SKILL.md` 即采用此写法。）
+- **`classDiagram` 泛型** 应写成 `~T~`（例如 `List~Tool~`），而不是 `<T>`。
+- **GitHub Mermaid 主题是固定的** —— 不要包含 `%%{init: ...}%%` 配置块，它们在渲染时会被剥离。
 
-## Verification
+## 验证
 
-After writing, verify:
+编写完成后，请执行以下检查：
 
-1. **Mermaid blocks balance** — opens equal closes per file:
+1. **Mermaid 代码块配对平衡** —— 每个文件的起始与结束围栏数量相等：
    ````bash
    for f in "$OUTPUT_DIR"/diagrams/*.md "$OUTPUT_DIR"/architecture.md; do
      opens=$(grep -c '^```mermaid' "$f")
@@ -444,10 +443,10 @@ After writing, verify:
      echo "$f: $opens mermaid blocks, $total total fences (expect total = opens*2)"
    done
    ````
-2. **All expected files exist** —
+2. **所有预期文件均已生成** ——
    ```bash
    ls "$OUTPUT_DIR"/{README.md,architecture.md,getting-started.md,.codewiki-state.json} \
       "$OUTPUT_DIR"/modules/ "$OUTPUT_DIR"/diagrams/
    ```
-3. **Module count matches what you intended** — `ls "$OUTPUT_DIR/modules" | wc -l` should equal the number of modules you committed to in Step 3.
-4. **No fabricated paths** — sanity-check 2–3 source links resolve to real files.
+3. **模块数量与计划一致** —— `ls "$OUTPUT_DIR/modules" | wc -l` 的结果应等于你在第 3 步中确定的模块数量。
+4. **不存在虚构路径** —— 抽查 2–3 个源码链接，确认它们均能解析到真实存在的文件。

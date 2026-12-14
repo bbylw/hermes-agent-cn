@@ -1,65 +1,65 @@
 ---
-title: "Box — Box Cloud Storage skill"
+title: "Box — Box 云存储技能"
 sidebar_label: "Box"
-description: "Box Cloud Storage skill"
+description: "Box 云存储技能"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Box
 
-Box Cloud Storage skill。
+Box 云存储技能。
 
-## Skill metadata
+## 技能元数据
 
-|           |                                                                           |
-| --------- | ------------------------------------------------------------------------- |
-| Source    | Optional — install with `hermes skills install official/productivity/box` |
-| Path      | `optional-skills/productivity/box`                                        |
-| Version   | `1.0.0`                                                                   |
-| Author    | Hermes Agent                                                              |
-| License   | MIT                                                                       |
-| Platforms | linux, macos, windows                                                     |
-| Tags      | `box`, `cloud-storage`, `files`, `api`                                    |
+|        |                                                                           |
+| ------ | ------------------------------------------------------------------------- |
+| 来源   | 可选 — 使用 `hermes skills install official/productivity/box` 安装        |
+| 路径   | `optional-skills/productivity/box`                                        |
+| 版本   | `1.0.0`                                                                   |
+| 作者   | Hermes Agent                                                              |
+| 许可证 | MIT                                                                       |
+| 平台   | linux, macos, windows                                                     |
+| 标签   | `box`, `cloud-storage`, `files`, `api`                                    |
 
-## Reference: full SKILL.md
+## 参考：完整 SKILL.md
 
 :::info
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
 :::
 
-# Box Cloud Storage
+# Box 云存储
 
-使用 Box 的 REST API 从命令行管理 files、folders、comments、collaborations、shared links 和 metadata。Primary use cases 是 file upload/download、folder management、sharing 以及与其他 workflows 的 integration。
+使用 Box REST API 从命令行管理文件、文件夹、评论、协作、共享链接和元数据。主要用例包括文件上传/下载、文件夹管理、共享以及与其他工作流的集成。
 
-## Prerequisites
+## 先决条件
 
-- **Box Developer App** configured at [Box Developer Console](https://app.box.com/developers/console)
-- **Access Token**（或用于 user authentication 的 OAuth2 flow）
-- **Python 3** with `requests` library
+- 已在 [Box Developer Console](https://app.box.com/developers/console) 配置 **Box 开发者应用**
+- **访问令牌**（或用于用户身份验证的 OAuth2 流程）
+- **Python 3** 及 `requests` 库
 
-## Setup
+## 配置步骤
 
-### 1. Create Box App
+### 1. 创建 Box 应用
 
-1. Go to [Box Developer Console](https://app.box.com/developers/console)
-2. Create new app (Custom App with OAuth 2.0 or JWT)
-3. Configure scopes (Read/Write as needed)
-4. Note **Client ID** and **Client Secret**
+1. 前往 [Box Developer Console](https://app.box.com/developers/console)
+2. 创建新应用（使用 OAuth 2.0 或 JWT 的自定义应用）
+3. 配置权限范围（按需选择读取/写入）
+4. 记录 **Client ID** 和 **Client Secret**
 
-### 2. Get Access Token
+### 2. 获取访问令牌
 
-**Option A: Developer Token (quick testing)**
+**选项 A：开发者令牌（快速测试）**
 
-- In Developer Console → your app → Configuration → Developer Token
-- Generate token (expires in 60 minutes)
+- 在 Developer Console → 你的应用 → Configuration → Developer Token
+- 生成令牌（60 分钟后过期）
 
-**Option B: OAuth2 (production)**
+**选项 B：OAuth2（生产环境）**
 
-- Use OAuth2 flow to get user access token
-- Store refresh token for long-term access
+- 使用 OAuth2 流程获取用户访问令牌
+- 保存刷新令牌（Refresh Token）以进行长期访问
 
-### 3. Set Environment Variables
+### 3. 设置环境变量
 
 ```bash
 export BOX_ACCESS_TOKEN="your_access_token_here"
@@ -69,11 +69,11 @@ export BOX_CLIENT_SECRET="your_client_secret"
 export BOX_REFRESH_TOKEN="your_refresh_token"
 ```
 
-## Core Operations
+## 核心操作
 
-### File Operations
+### 文件操作
 
-**List folder contents:**
+**列出文件夹内容：**
 
 ```bash
 python3 scripts/box_api.py list /path/to/folder
@@ -81,7 +81,7 @@ python3 scripts/box_api.py list /path/to/folder
 python3 scripts/box_api.py list --id 12345
 ```
 
-**Upload file:**
+**上传文件：**
 
 ```bash
 python3 scripts/box_api.py upload local_file.txt /remote/folder/
@@ -89,7 +89,7 @@ python3 scripts/box_api.py upload local_file.txt /remote/folder/
 python3 scripts/box_api.py upload local_file.txt
 ```
 
-**Download file:**
+**下载文件：**
 
 ```bash
 python3 scripts/box_api.py download 12345 ./local_file.txt
@@ -97,150 +97,150 @@ python3 scripts/box_api.py download 12345 ./local_file.txt
 python3 scripts/box_api.py download /path/to/file.txt ./local_file.txt
 ```
 
-**Get file info:**
+**获取文件信息：**
 
 ```bash
 python3 scripts/box_api.py info 12345
 ```
 
-**Delete file:**
+**删除文件：**
 
 ```bash
 python3 scripts/box_api.py delete 12345
 ```
 
-**Move file:**
+**移动文件：**
 
 ```bash
 python3 scripts/box_api.py move 12345 /new/folder/path
 ```
 
-**Copy file:**
+**复制文件：**
 
 ```bash
 python3 scripts/box_api.py copy 12345 /destination/folder/
 ```
 
-### Folder Operations
+### 文件夹操作
 
-**Create folder:**
+**创建文件夹：**
 
 ```bash
 python3 scripts/box_api.py mkdir "New Folder" /parent/path
 ```
 
-**Delete folder:**
+**删除文件夹：**
 
 ```bash
 python3 scripts/box_api.py rmdir 12345
 ```
 
-### Sharing & Collaboration
+### 共享与协作
 
-**Create shared link:**
+**创建共享链接：**
 
 ```bash
 python3 scripts/box_api.py share 12345 --access open
 # access: open, company, collaborators
 ```
 
-**Add collaborator:**
+**添加协作者：**
 
 ```bash
 python3 scripts/box_api.py collaborate 12345 user@example.com editor
 # roles: editor, viewer, previewer, uploader, previewer uploader, viewer uploader, co-owner
 ```
 
-### Search
+### 搜索
 
-**Search files:**
+**搜索文件：**
 
 ```bash
 python3 scripts/box_api.py search "quarterly report"
 ```
 
-### Metadata
+### 元数据
 
-**Get file metadata:**
+**获取文件元数据：**
 
 ```bash
 python3 scripts/box_api.py metadata 12345
 ```
 
-### Comments
+### 评论
 
-**Add comment:**
+**添加评论：**
 
 ```bash
 python3 scripts/box_api.py comment 12345 "Great work on this document!"
 ```
 
-## Advanced Features
+## 高级功能
 
-### Chunked Upload for Large Files
+### 大文件分块上传
 
-For files > 50MB, use chunked upload:
+对于大于 50MB 的文件，请使用分块上传：
 
 ```bash
 python3 scripts/box_api.py upload-large large_file.zip /folder/
 ```
 
-### Batch Operations
+### 批量操作
 
-Process multiple files:
+批量处理多个文件：
 
 ```bash
 python3 scripts/box_api.py batch upload *.pdf /documents/
 ```
 
-### Webhooks
+### Webhook
 
-Set up webhooks for file events:
+为文件事件设置 Webhook：
 
 ```bash
 python3 scripts/box_api.py webhook create /folder/ https://your-server.com/webhook
 ```
 
-## Error Handling
+## 错误处理
 
-Common errors and solutions:
+常见错误及解决方案：
 
-| Error                   | Cause                     | Solution                                 |
-| ----------------------- | ------------------------- | ---------------------------------------- |
-| `401 Unauthorized`      | Invalid/expired token     | Refresh token or get new developer token |
-| `403 Forbidden`         | Insufficient permissions  | Check app scopes and folder permissions  |
-| `404 Not Found`         | File/folder doesn't exist | Verify ID or path                        |
-| `409 Conflict`          | Item already exists       | Use different name or handle conflict    |
-| `429 Too Many Requests` | Rate limit                | Wait and retry with backoff              |
+| 错误                    | 原因                   | 解决方案                           |
+| ----------------------- | ---------------------- | ---------------------------------- |
+| `401 Unauthorized`      | 令牌无效或已过期       | 刷新令牌或获取新的开发者令牌       |
+| `403 Forbidden`         | 权限不足               | 检查应用权限范围和文件夹权限       |
+| `404 Not Found`         | 文件或文件夹不存在     | 核对 ID 或路径                     |
+| `409 Conflict`          | 项目已存在             | 使用其他名称或处理冲突             |
+| `429 Too Many Requests` | 触发速率限制           | 等待后使用退避策略重试             |
 
-## Security Best Practices
+## 安全最佳实践
 
-1. **Never commit tokens** to version control
-2. **Use environment variables** for credentials
-3. **Rotate tokens regularly** (developer tokens expire in 60 min)
-4. **Use least privilege** - request only needed scopes
-5. **Validate file paths** to prevent path traversal
-6. **Use HTTPS** for all API calls
+1. **切勿将令牌提交到**版本控制系统中
+2. **使用环境变量**存储凭据
+3. **定期轮换令牌**（开发者令牌将在 60 分钟后过期）
+4. **遵循最小权限原则** - 仅申请所需的权限范围
+5. **校验文件路径**，防止路径遍历攻击
+6. **所有 API 调用均使用 HTTPS**
 
-## Reference Documentation
+## 参考文档
 
 - [Box API Reference](https://developer.box.com/reference/)
 - [Box Python SDK](https://github.com/box/box-python-sdk)
 - [Authentication Guide](https://developer.box.com/guides/authentication/)
 - [Rate Limiting](https://developer.box.com/guides/api-calls/permissions-and-errors/rate-limits/)
 
-## Files
+## 文件说明
 
-Scripts available in this skill:
+本技能包含的脚本：
 
-- `scripts/box_api.py` - Main API wrapper
+- `scripts/box_api.py` - 主 API 封装脚本
 
-## Notes
+## 注意事项
 
-- Box API has rate limits (typically 1000 requests per minute)
-- Large files (>50MB) require chunked upload
-- Some operations require specific permissions
-- Developer tokens expire after 60 minutes
-- For production, use OAuth2 with refresh tokens
-- Folder ID "0" represents root folder
-- File/folder names are case-sensitive
+- Box API 设有速率限制（通常为每分钟 1000 次请求）
+- 大文件（>50MB）需要使用分块上传
+- 部分操作需要特定权限
+- 开发者令牌将在 60 分钟后过期
+- 生产环境中请使用带刷新令牌的 OAuth2
+- 文件夹 ID "0" 代表根文件夹
+- 文件和文件夹名称区分大小写

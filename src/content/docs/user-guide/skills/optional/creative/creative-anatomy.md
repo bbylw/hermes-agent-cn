@@ -1,29 +1,29 @@
 ---
-title: "Anatomy — Explain an idea as an interactive isometric machine figure"
-sidebar_label: "Anatomy"
-description: "Explain an idea as an interactive isometric machine figure"
+title: "Anatomy — 以交互式等轴测机械图阐释概念"
+sidebar_label: "Anatomy（机械解剖图）"
+description: "以交互式等轴测机械图阐释概念"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Anatomy
 
-Explain an idea as an interactive isometric machine figure.
+以交互式等轴测机械图阐释概念。
 
-## Skill metadata
+## 技能元数据
 
-|                |                                                                                                                                                                                                                                   |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Source         | Optional — install with `hermes skills install official/creative/anatomy`                                                                                                                                                         |
-| Path           | `optional-skills/creative/anatomy`                                                                                                                                                                                                |
-| Version        | `1.0.0`                                                                                                                                                                                                                           |
-| Author         | Ryan (wheresryan22), ported to Hermes by Nous Research                                                                                                                                                                            |
-| License        | MIT                                                                                                                                                                                                                               |
-| Platforms      | linux, macos, windows                                                                                                                                                                                                             |
-| Tags           | `isometric`, `svg`, `webgl`, `3d`, `diagram`, `explainer`, `illustration`, `docs`, `html`, `react`                                                                                                                                |
-| Related skills | [`concept-diagrams`](../../optional/creative/creative-concept-diagrams.md), [`system-atlas`](../../optional/creative/creative-system-atlas.md), [`architecture-diagram`](../../bundled/creative/creative-architecture-diagram.md) |
+|          |                                                                                                                                                                                                                                   |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 — 使用 `hermes skills install official/creative/anatomy` 安装                                                                                                                                                                |
+| 路径     | `optional-skills/creative/anatomy`                                                                                                                                                                                                |
+| 版本     | `1.0.0`                                                                                                                                                                                                                           |
+| 作者     | Ryan (wheresryan22)，由 Nous Research 移植至 Hermes                                                                                                                                                                                |
+| 许可证   | MIT                                                                                                                                                                                                                               |
+| 支持平台 | linux, macos, windows                                                                                                                                                                                                             |
+| 标签     | `isometric`, `svg`, `webgl`, `3d`, `diagram`, `explainer`, `illustration`, `docs`, `html`, `react`                                                                                                                                |
+| 相关技能 | [`concept-diagrams`](../../optional/creative/creative-concept-diagrams.md), [`system-atlas`](../../optional/creative/creative-system-atlas.md), [`architecture-diagram`](../../bundled/creative/creative-architecture-diagram.md) |
 
-## Reference: full SKILL.md
+## 参考：完整 SKILL.md
 
 :::info
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
@@ -31,19 +31,19 @@ Explain an idea as an interactive isometric machine figure.
 
 # Anatomy
 
-This skill builds figures that work like a small instrument on a bench: a heavy base on feet, rails with tick rulers, a carriage on bushings, knurled knobs, coil springs, a dial gauge whose needle moves, and screws drawn as tiny dots. The reader understands the idea because they recognise the machine. Every number the figure shows comes from the same model that moves its parts.
+本技能用于构建如同实验台上的精密仪器一般的图形：带有支脚的厚重底座、带刻度尺的导轨、装在衬套上的滑架、滚花旋钮、螺旋弹簧、指针可动的千分表，以及绘制为微小圆点的螺钉。读者之所以能够理解其中的概念，正是因为他们认出了这台机器。图形中展示的每一个数值，都来自驱动其部件运动的同一个模型。
 
-Output is a standalone HTML page (SVG plus optional WebGL layers), a lone `.svg`, or React/Next.js components. The kit uses only Node built-ins, so there is nothing to `npm install`.
+输出形式可以是独立的 HTML 页面（SVG 加可选的 WebGL 图层）、单独的 `.svg` 文件，或 React/Next.js 组件。该工具套件仅使用 Node 内置模块，因此无需执行 `npm install`。
 
-## Running it in Hermes
+## 在 Hermes 中运行
 
-**Skill directory.** Hermes expands `${HERMES_SKILL_DIR}` to this skill's installed directory. Shell variables don't carry over between terminal calls, so repeat the assignment in every call that uses it:
+**技能目录。** Hermes 会将 `${HERMES_SKILL_DIR}` 展开为本技能的安装目录。由于 Shell 变量不会在多次终端调用之间保留，请在每次需要使用该变量的调用中重复赋值：
 
 ```bash
 SKILL_DIR="${HERMES_SKILL_DIR}"
 ```
 
-**Never build inside the skill directory.** Every `build.mjs` writes its HTML next to itself, and the examples import `../../kit/` and `../../scripts/`. Lay out a workspace with the same shape: the user's project if they have one, otherwise a folder they name.
+**切勿在技能目录内构建。** 每个 `build.mjs` 都会将生成的 HTML 写入其同级目录，且示例会从 `../../kit/` 和 `../../scripts/` 导入模块。请按相同的目录结构布置工作区：如果用户已有项目，就放在其项目中；否则放在用户指定的文件夹内。
 
 ```bash
 SKILL_DIR="${HERMES_SKILL_DIR}"
@@ -54,180 +54,177 @@ cp -r "$SKILL_DIR/examples/dial-indicator" "$WORK/figures/"
 cd "$WORK/figures/dial-indicator" && node build.mjs && node build.mjs --light
 ```
 
-Start a new figure by copying the closest example into `$WORK/figures/<name>/` and renaming it. Leaving the installed skill untouched keeps `hermes skills update` from flagging it as locally modified.
+开始制作新图形时，请将最接近的示例复制到 `$WORK/figures/<name>/` 并重命名。保持已安装技能目录原样不变，可避免 `hermes skills update` 将其标记为本地已修改。
 
-**The examples ship as source only.** Upstream's built pages are 9 MB of generated HTML. Build an example (as above) to open or capture it, since it takes a few seconds.
+**示例仅随附源码。** 上游构建出的页面包含 9 MB 的生成 HTML。如需打开或截图查看某个示例，按上述命令构建即可，只需几秒钟。
 
-**Looking at your work.** The upstream workflow says "read every PNG". In Hermes that means `vision_analyze` on each capture, and the 4× close-ups use its `region` crop on a high-DPR capture or a `--zoom` capture. Ask specific questions ("does the pipe at the flange end on the flange face?"), not "does this look good".
+**检查绘制结果。** 上游工作流要求“查看每一张 PNG”。在 Hermes 中，这意味着对每张截图调用 `vision_analyze`，而 4× 局部特写则基于高 DPR 截图或 `--zoom` 截图使用其 `region` 裁剪参数。提问时要问具体问题（例如“法兰处的管道是否终止于法兰端面上？”），而不要笼统地问“这看起来好不好？”。
 
-**Browser.** The capture, drive, line-end and 3D checks start a headless Chrome over a loopback DevTools port. They use `CHROME_PATH` if set, then a Playwright headless shell if one is installed (`chromium_headless_shell-*` in the Playwright cache, e.g. from `npx playwright install chromium`), then a system Chrome or Chromium. Prefer the headless shell: it renders the WebGL layers through SwiftShader and makes no outbound connections. A full desktop Chrome opens background connections to Google services even with a throwaway profile, and it fails to start ("Socket path too long", then "Chrome did not start") when `TMPDIR` is a long path, as Hermes' per-profile scratch dir can be. If you must use one, set `TMPDIR` to a short directory for that command. Building a figure needs no browser at all.
+**浏览器。** 截图、驱动（drive）、线端（line-end）与 3D 检查脚本会通过回环 DevTools 端口启动无头 Chrome。它们会优先使用已设置的 `CHROME_PATH`，其次查找已安装的 Playwright headless shell（位于 Playwright 缓存中的 `chromium_headless_shell-*`，例如通过 `npx playwright install chromium` 安装），最后回退到系统中的 Chrome 或 Chromium。建议优先使用 headless shell：它通过 SwiftShader 渲染 WebGL 图层，且不会发起任何外部网络连接。完整的桌面版 Chrome 即使使用临时配置文件也会在后台连接 Google 服务，而且当 `TMPDIR` 路径过长时（Hermes 按配置文件分配的临时目录就可能出现这种情况），它会启动失败（先报错“Socket path too long”，随后报错“Chrome did not start”）。如果必须使用桌面版 Chrome，请为该命令将 `TMPDIR` 设为一个较短的目录。仅构建图形本身完全不需要浏览器。
 
-**Long runs.** `node build.mjs --audit` takes about two minutes on a dense Hero, and a full 3D orbit audit takes 15 to 20 minutes for 30 parts. Run those with `terminal(background=true, notify=true)` and keep working on something else.
+**长耗时运行。** 在结构密集的 Hero 级图形上执行 `node build.mjs --audit` 大约需要两分钟，而针对 30 个部件执行完整的 3D 环绕审计则需要 15 到 20 分钟。运行这类命令时请使用 `terminal(background=true, notify=true)`，然后继续处理其他工作。
 
-**Asking about scope.** The workflow's sizing step decides whether to build or ask. For an Epic, put the estimate and the Hero alternative to the user with `clarify`, and wait for their choice.
+**确认范围。** 工作流中的规模评估（sizing）步骤会决定直接构建还是先询问用户。对于 Epic 级别的任务，请使用 `clarify` 向用户列出工作量估算以及 Hero 级替代方案，等待用户选择后再继续。
 
-**Delivering.** Hand over the absolute path of the built HTML (both themes) plus the PNG captures you verified. On a messaging platform, attach the desktop and phone PNGs, since a chat can't run the page.
+**交付产物。** 请交付构建后的 HTML 文件绝对路径（包含亮/暗双主题）以及你已验证过的 PNG 截图。在即时通讯平台上，请附上桌面端与手机端 PNG 截图，因为聊天窗口无法直接运行该页面。
 
-## The examples
+## 示例目录
 
-Open the closest one before you start. Each framework-free example builds with `node build.mjs` in its directory; add `--light` for the light theme.
+动手前请先打开最接近目标的示例参考。每个无框架示例都可在其目录内通过 `node build.mjs` 构建；添加 `--light` 参数即可生成浅色主题版本。
 
-- `examples/dial-indicator/` is the smallest: a dial gauge on a stand, about 300 lines in all.
-- `examples/desk-computer/` is framework-free SVG: a desk computer with a keyboard you can type on. The typed line appears on a CRT screen drawn in the plane of the case front, and the picture collapses to a line and a dot when you switch it off. It has about 85 solids and 850 paths.
-- `examples/arcade-cabinet/` is an upright arcade cabinet with its side panel off, a Hero of about 240 solids and 15 cables. A quarter flies into the slot, rolls down the coin chute at the speed a rolling disc reaches on a 30° slope, trips the coin-switch wire and drops into the cash box. The switch's pulse runs chunk by chunk along its cable to the board, and the CRT warms up, self-tests and runs an attract mode drawn in the plane of the tilted monitor. The stick tilts and closes a microswitch under the panel. It shows how to place a camera so a cutaway's mechanism stays in view, a concave board drawn as a prism along any axis, moving parts rebuilt in the page from the same module the build uses, and live coins and a wire drawn in reserved slots of the settled order. `node build.mjs --audit` proves the geometry.
-- `examples/raptor-engine/` is a rocket engine hanging in a test stand. Its round parts come from `kit/lathe.mjs` and its pipes and harness from `kit/tube.mjs`. It comes apart into 11 assemblies with staggered springs and per-frame depth re-sorting. Every part records its true shape, and `node build.mjs --audit` (`kit/audit.mjs`) proves several things at rest, apart and in every replayed frame of the explode: nothing passes through anything, every end sits on a real mount, no bend pinches, folds or lands on another line, no curved profile's slope wobbles, and every overlap is drawn in depth order. A WebGL plume, shock, splash and steam render between the back and front SVG. It is the reference for dense pipework, smooth shading and fades.
-- `examples/ripple-tank/` is a school ripple tank on tall legs over a paper screen, seen from 44° up. Two WebGL layers (lamp light, shadows and caustics on the paper, and the water's reflections and glass) are registered to the isometric planes and driven by a pure dispersion and optics model (`model.mjs`). A frequency change travels out from the dippers through a history texture.
-- `examples/test-rig/` is a production figure from a real site (React/Next): a glass button on a spring-mounted carriage, a finger probe on a rail that presses and pulls, and a dial gauge reading the lean. It has 53 solids and about 470 paths.
-- `examples/spot-plate/` is a second production figure from the same site: six pairs of glass drops on a spot plate, each pair drawn from one distance field, so a pair closer than `merge` runs together into one piece of glass. A fan of feeler blades sets `merge`, one blade per gap. It is the reference for shapes that morph into each other and for one control driving many parts.
-- `examples/turning-dial/` is the optional 3D mode: a combination dial that turns in true 3D with a small robot hand on it. It has about 90 live parts in metal materials, a second turn group, a hinge, a three-hinge finger that lifts and a pod that breaks off as a free body. A WebGL LED, its light pool and sparks follow the moving parts. `stress.mjs` beside it is a dense hand of about 380 parts in a cluttered workshop, used to measure performance.
+- `examples/dial-indicator/` 体积最小：一个装在支架上的千分表，总共约 300 行代码。
+- `examples/desk-computer/` 是无框架 SVG 示例：一台带有可输入键盘的桌面计算机。键入的文字会显示在绘制于机箱前面板平面上的 CRT 屏幕上，关机时画面会坍缩成一条线和一个光点。它包含约 85 个实体（solid）和 850 条路径（path）。
+- `examples/arcade-cabinet/` 是一台拆下侧板的立式街机机柜，属于包含约 240 个实体和 15 根线缆的 Hero 级示例。一枚 25 美分硬币飞入投币口，以圆盘在 30° 斜坡上滚动的物理速度沿滑道滚落，拨动投币开关拨片后落入钱箱。开关触发的脉冲会沿线缆分段传输至主板，随后 CRT 屏幕预热、执行自检并运行绘制在倾斜显示器平面上的演示待机画面（attract mode）。摇杆倾斜时会闭合面板下方的微动开关。该示例展示了：如何布置相机视角使剖视结构中的机构始终处于视野内、如何沿任意轴向将凹面主板绘制为棱柱、如何在页面中利用构建阶段所用的同一模块重建运动部件，以及如何在已排序渲染队列的预留槽位中实时绘制动态硬币与导线。运行 `node build.mjs --audit` 可验证其几何正确性。
+- `examples/raptor-engine/` 是一台悬挂在试车架上的火箭发动机。其回转体部件由 `kit/lathe.mjs` 生成，管道与线束由 `kit/tube.mjs` 生成。整机可拆解为 11 个组件，配有错峰弹性动画与逐帧深度重排序。每个部件都记录了自身真实几何形状，`node build.mjs --audit`（`kit/audit.mjs`）会在静止状态、拆解状态以及爆炸视图回放的每一帧中验证多项约束：没有任何部件相互穿透，每个端点都落在实际安装座上，弯管不存在捏瘪、折叠或压到另一条管线上的情况，曲面轮廓的斜率不会抖动，且所有遮挡重叠均按正确深度顺序绘制。WebGL 羽流、激波、飞溅与蒸汽渲染在前后两层 SVG 之间。它是密集管路、平滑着色与渐变淡出效果的标杆示例。
+- `examples/ripple-tank/` 是一个架在高脚支架上、下方铺有纸屏的教学水波槽，采用 44° 俯角观察。两个 WebGL 图层（纸面上的灯光、阴影与焦散，以及水面反射与玻璃质感）精确对齐到等轴测平面，并由纯色散与光学模型（`model.mjs`）驱动。频率变化会通过历史纹理从振子向外传播。
+- `examples/test-rig/` 是来自真实生产环境网站（React/Next）的图形：装在弹簧滑架上的玻璃按钮、沿导轨按压与拉拽的指形探头，以及读取倾斜度的千分表。共包含 53 个实体与约 470 条路径。
+- `examples/spot-plate/` 是同一网站的第二个生产级图形：点滴板上的六对玻璃液滴，每对液滴由同一个距离场绘制，因此当两滴距离小于 `merge` 时就会融合成一整块玻璃。一组扇形塞尺叶片负责设定 `merge` 值，每个间隙对应一片塞尺。它是相互融合变形形状以及单控制器驱动多部件的参考示例。
+- `examples/turning-dial/` 展示了可选的 3D 模式：一个在真三维空间中旋转的密码拨盘，上方配有一只小型机械手。它包含约 90 个金属材质的活动部件、第二旋转组、铰链、可抬起的三铰链手指以及可作为自由体脱离的吊舱。一个 WebGL LED 指示灯及其光斑和火花会跟随运动部件移动。同目录下的 `stress.mjs` 是一个置于杂乱工作台中的高密度机械手（约 380 个部件），用于测试性能。
 
-The test rig sets the quality bar for the drawing itself. The Raptor sets the bar for shader work: a WebGL effect has to match its world-space, no-pop, seamless rendering.
+测试台（test rig）树立了绘图本身的品质标杆；Raptor 发动机则树立了着色器（shader）效果的标杆：任何 WebGL 特效都必须达到其世界空间一致、无跳变、无缝融合的渲染水准。
 
-## The one idea that matters
+## 最核心的设计理念
 
-**The object is the explanation.** Don't draw boxes, arrows and labels. Invent a real, well-made physical thing whose working _is_ the concept. Here is how earlier figures mapped:
+**物体本身就是解释。** 不要画方框、箭头和标签。请构思一个真实、做工精良的实体机械装置，让它的运转原理_直接等同于_你要解释的概念。以下是过往图形的概念映射方式：
 
-| Concept                                             | Object                                                                            |
-| --------------------------------------------------- | --------------------------------------------------------------------------------- |
-| One shared GPU context serving many canvases        | A gantry plotter: one print head visiting 16 wells                                |
-| A cache key that skips work when nothing changed    | A pin-tumbler lock: when every pin matches, the plug turns and nothing is redrawn |
-| Seven render targets with different bytes per texel | A chest of seven drawers, each as deep as its bytes                               |
-| A separable blur (49 × 49 taps vs 49 + 49)          | A bed-of-nails stamp beside two combs on rails                                    |
-| A spring that presses and leans                     | A test rig with springs, a probe and a dial gauge                                 |
-| A height profile                                    | A profile (contour) gauge pressed against the edge                                |
-| Light that depends on facing                        | A small photo studio: key and fill lamps around a turntable                       |
+| 概念                                      | 实体装置                                                     |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| 共用一个 GPU 上下文为多个画布服务         | 龙门绘图仪：单个打印头依次访问 16 个墨槽                     |
+| 当内容未变时跳过工作的缓存键              | 弹子锁：当所有弹子都吻合时，锁芯旋转，无需重绘任何内容       |
+| 具有不同每纹素字节数的七个渲染目标        | 七层抽屉柜，每层抽屉的深度对应其字节数                       |
+| 可分离模糊（49 × 49 次采样 vs 49 + 49 次采样） | 钉床印章旁放置两把安装在导轨上的梳齿                         |
+| 会产生按压与倾斜的弹簧                    | 装有弹簧、探头与千分表的测试台                               |
+| 高度轮廓曲线                              | 紧压在边缘上的轮廓规（仿形规）                               |
+| 随朝向变化的光照                          | 小型摄影棚：围绕转盘布置的主光灯与补光灯                     |
 
-Two ways this fails, both seen in practice:
+实践中有两种常见的失败方式：
 
-- **Too abstract.** Stacked plates, floating slabs or labelled boxes don't read as anything.
-- **Too flat and bland.** One big slab with a few lines on it has no volume, no parts and nothing to discover.
+- **过于抽象。** 堆叠的平板、悬浮的块体或贴着标签的方盒无法让人联想到任何真实物体。
+- **过于扁平单调。** 一块大平板上只画几条线条，既没有体量感，也没有零件结构，更没有任何可供探索的细节。
 
-The fix for both is the same: a recognisable machine, built from many small, precise, purposeful parts.
+解决这两种问题的办法是同一个：设计一台一眼就能认出的机器，由许多小巧、精密且各司其职的零件组成。
 
-**Every creation is highly detailed.** This holds for every figure, however small the idea or the request: a quick explainer is still a dense, real machine, never a few slabs. What scales with the size (workflow step 1) is how far you push it: a Figure gets the 4× sweep over its subject and mechanism, a Hero or an Epic over the whole drawing.
+**每一个作品都必须高度精细。** 无论所要表达的概念多简单、需求多小，这条原则都适用：即便是快速示意，也必须是一台结构紧凑、真实可信的机器，绝不能只是几块光秃秃的板子。随规模等级（工作流第 1 步）变化的，只是你打磨细节的覆盖范围：Figure 级只需对主体与核心机构进行 4× 放大检查，而 Hero 级或 Epic 级则需要对整幅画面全面排查。
 
-- **Read the real thing.** Build it the way the real object is built: every screw, seam, bevel, bushing, label plate, cable with its connector, scale with its ticks, and the parts that hold the parts.
-- **Two looks.** At 1× it reads as one clear machine. At 4× every region still has something true to find; a bare face or an empty corner is unfinished work, not calm.
-- **Purposeful, never noise.** Detail comes from parts that belong to the mechanism. Each one sits on another part, ends on an edge, and fades rather than stops.
-- **Check it last.** Before you finish, zoom to 4× (over the subject and mechanism for a Figure, the whole drawing for a Hero or an Epic) and add the real parts that are missing wherever a region is plain.
+- **还原实物构造。** 按照真实物体的制造方式来构建它：每一颗螺钉、接缝、倒角、衬套、铭牌、带接头的线缆、带刻度的标尺，以及用来固定零件的紧固结构都应到位。
+- **经得起两种倍率审视。** 在 1× 视图下，它整体读起来是一台清晰明了的机器；放大到 4× 后，每个区域依然能看到真实合理的构造。光秃秃的表面或空荡的角落是尚未完工的表现，而不是“留白克制”。
+- **细节必须服务于功能，绝不堆砌噪点。** 细节应当来自属于该机械机构的真实零件。每个零件都稳固地安装在另一个零件之上、终止于明确的边缘，并且采用自然渐变而非生硬截断。
+- **收尾前放大检查。** 在定稿前放大至 4× 倍率检查（Figure 级检查主体与核心机构，Hero 级或 Epic 级检查整幅图形），在任何显得单调空洞的区域补全缺失的真实零件。
+## 工作流程
 
-## Workflow
+按此顺序开展工作。在绘制任何几何体之前，先写好概念构思和零件清单。作品的绝大部分质量都在这一步决定。
 
-Work in this order. Write the concept and the parts list before any geometry. Most of the quality is decided there.
+1. **动手前先评估规模。** 在开展其他工作之前，先告知用户当前需求属于哪种规模，以及大约需要多长时间。
+   - **Figure**：单一机构，40–80 个零件，SVG 搭配至多一个 WebGL 图层。约 30–90 分钟。无需询问即可直接构建。
+   - **Hero**：高密度对象，多个 WebGL 图层或单一 3D 主体，80–150 个零件。约 2–4 小时。说明预估工作量后即可构建，除非用户要求快速简版。
+   - **Epic**：包含多个运动系统的完整载具、建筑或成套设备，或对多个主体启用 3D 模式。耗时 6 小时及以上。不要直接开始构建。给出时间估算，提出一个保留核心创意的 Hero 版本方案，并列出完整版会额外增加的内容（使用 `clarify` 询问用户）。仅在用户明确选择 Epic 方案时才开始构建。
+   - 无论哪种规模，都要在第一小时内做出一个可在浏览器中打开运行的页面，并在此基础上逐步深化。在开始时以及每个步骤开始时运行 `date`，当某一步骤耗时超过其预估份额的两倍时，告知用户当前进度以及剩余工作。
+2. **真实性优先。** 收集所解释事物的真实数据与行为特征：尺寸、数量、阈值、曲线。读数、运动和图注都必须真实准确。如果可行，将模型编写为一个小型的纯函数模块（类似测试台示例中的 `rig.ts`），并由它驱动其余所有部分。
+3. **构思具体对象。** 选择一种机械、工具、仪器或家具，使它的机械结构与目标概念形成一对一映射。用一句话说明什么部件在运动、以及这种运动代表什么含义。绝不照搬参考图：借鉴其质感与工艺，而非照抄其对象。
+4. **零件清单。** 列出至少 40 个零件（Figure 为 40–80 个，Hero 为 80–150 个，Epic 则更多），并按组分类：底座（底板、支脚、凹槽、角螺钉、铭牌、标尺条）、结构（立柱、导轨、框架杆、限位块）、机构（滑架、衬套、弹簧、柱塞、指针）、控制件（滚花旋钮、指旋螺钉、表冠）以及主体本身（即唯一被重点打光的部件）。每个零件都必须承托于另一个零件之上。`references/craft.md` 中包含零件词汇表及制作配方。
+5. **规划世界坐标系。** 使用约等于实物 1 px 的世界单位：x 和 y 位于地面平面，z 轴朝上。将平面布局规划为圆角矩形 `{x, y, w, d, r}` 和圆形。选择相机角度：默认方位角（azimuth）为 45°，需要展示长边时取 35–60°；仰角（elevation）为 30°（需要俯视开口内部时取更高角度，例如水波槽示例中的 44°）。然后使用 `fitProjection(points, width, height, { pad, azimuth })` 进行适配。
+6. **一次性构建几何体。** 在几何模块中利用工具包预计算所有静态路径：`slabOf`、`cylinder`、`extrude`、`planOutline`、`topTicks`、`knurl`、`coil`、`radialTicks` 等。任意轴向上的圆形旋转件（钟形罩、法兰、阀门、执行器）由 `kit/lathe.mjs` 生成，管道与线缆由 `kit/tube.mjs` 生成。运动部件在静止位置构建一次，随后通过 `translateAlong` 移动。只有形状会随时间变化的部件才会在每帧重建。
+7. **从后向前、从下向上绘制。** 使用 `depthOf` 对重复零件进行排序。凡是包覆其他零件的部件，都要拆分为后半部分和前半部分：例如套在连杆外侧的弹簧、环绕滑架的框架杆。运动部件应在其物理位置对应的槽位中绘制。参见 `references/craft.md` 中的“Painter's order（画家算法顺序）”。一旦图示包含管道、线缆和圆形件，就不要再凭肉眼微调排序键：在将每个图元放入 `A.recorder(P, { order, spring })` 时记录其形状，让 `A.settle(R, P)` 在任意两项重叠处测量真实深度并自动设定排序键，最后以 `A.auditOrExit(R, P)` 结束构建。绘制管道前先规划路径：两端连接真实端口，支路沿结构件走线，交叉仅发生在直管段上，并用卡箍在管道间留出间隙（`references/craft.md` 第 8 节）。记录你实际绘制物体的真实形状：用替身形状来敷衍审查是一个 Bug，且审查会直接判定失败。从填料函中滑出的连杆应是由 `G.rodOut` 生成的一整根杆，并使用 `A.slide` 记录。
+8. **装裱成卡片。** 将图示放入卡片中：左上角放置 `Fig n`，右上角放置简短标题，左下角放置交互提示，右下角放置实时读数。图例说明与真实准确的图注放在卡片下方；除至多一处微小的蚀刻标签外，绘图内部不放置文字。
+9. **赋予动态交互。** 采用沉稳的基于时间的运动：指数平滑跟随或真实弹簧物理模型。无人操作时循环播放空闲导览。图示响应指针与键盘操作，离开视口时停止更新，并在开启减弱动态效果（reduced motion）时保持静止。直接更新 ref 上的属性，不要每帧触发重新渲染。参见 `references/motion.md`。
+10. **像挑剔的评论家一样验收。** 所有者会通过放大细节来挑刺，所以你要先自己放大检查。使用 `vision_analyze` 查看你生成的每一张 PNG。
 
-1. **Size it before you start.** Tell the user which size the request is and roughly how long it will take, before any other work.
-   - **Figure**: one mechanism, 40–80 parts, SVG with at most one WebGL layer. About 30–90 minutes. Build it without asking.
-   - **Hero**: a dense object, several WebGL layers or one 3D subject, 80–150 parts. About 2–4 hours. Say so, then build it unless the user asked for something quick.
-   - **Epic**: a whole vehicle, building or plant with many moving systems, or the 3D mode on more than one subject. 6 hours or more. Do not start it. Give the estimate, propose a Hero version that keeps the core of the idea, and list what the full version would add (ask with `clarify`). Build the Epic only when the user chooses it.
-   - Whatever the size, have a working page that opens in the browser within the first hour, and deepen it from there. Run `date` at the start and at each step, and when a step runs past twice its share of the estimate, tell the user where it stands and what is left.
-2. **Truth first.** Collect the real numbers and behaviour of the thing being explained: sizes, counts, thresholds, curves. The readout, motion and caption must all be true. If you can, write the model as a small pure module, like `rig.ts` in the test-rig example, and drive everything from it.
-3. **Invent the object.** Pick a machine, tool, instrument or piece of furniture whose mechanism maps one-to-one onto the concept. Say in one sentence what moves and what that motion means. Never copy a reference image: take its finish, not its object.
-4. **Parts list.** Write at least 40 parts (40–80 for a Figure, 80–150 for a Hero, more for an Epic), grouped: base (plate, feet, groove, corner screws, label plate, ruler strip), structure (posts, rails, frame bars, end stops), mechanism (carriage, bushings, springs, plunger, needle), controls (knurled knob, thumb screw, crown) and the subject itself, which is the one lit part. Each part sits on another part. `references/craft.md` has a vocabulary of parts with recipes.
-5. **Plan the world.** Use world units of about 1 px of the real thing: x and y on the floor, z up. Lay out plans as rounded rectangles `{x, y, w, d, r}` and circles. Choose the camera: azimuth 45° by default, 35–60° to show the long side, elevation 30° (higher, like the ripple tank's 44°, to look into something open). Then fit with `fitProjection(points, width, height, { pad, azimuth })`.
-6. **Build geometry once.** Precompute every static path in a geometry module with the kit: `slabOf`, `cylinder`, `extrude`, `planOutline`, `topTicks`, `knurl`, `coil`, `radialTicks` and so on. Round parts on any axis (bells, flanges, valves, actuators) come from `kit/lathe.mjs`, and pipes and cables from `kit/tube.mjs`. Moving parts are built once at a rest position and moved with `translateAlong`. Only parts whose shape changes are rebuilt per frame.
-7. **Paint back to front, bottom to top.** Sort repeated parts with `depthOf`. Split anything that wraps another part into a back half and a front half: the springs around a rod, the bars of a frame around a carriage. A moving part is drawn in the slot where it physically sits. See "Painter's order" in `references/craft.md`. Once a figure has pipes, cables and round parts, stop tuning keys by eye: record each item's shape as you put it into `A.recorder(P, { order, spring })`, let `A.settle(R, P)` measure true depth wherever two items overlap and set the keys, and end the build with `A.auditOrExit(R, P)`. Route pipes before you draw them: real ports at both ends, legs along the structure, crossings on straights, collars gapping the pipe (`references/craft.md`, section 8). Record the true shape of what you draw: a stand-in shape that silences the audit is a bug, and the audit fails one. A rod that slides out of a gland is one rod from `G.rodOut`, recorded with `A.slide`.
-8. **Frame it.** Put the figure in a card: `Fig n` at top left, a short title at top right, the interaction hint at bottom left and the live readout at bottom right. Legend keys and a true caption go under the card, and words stay out of the drawing apart from at most one tiny engraved label.
-9. **Make it live.** Use calm time-based motion: exponential follow or real springs. An idle tour loops when nobody touches it. The figure responds to pointer and keyboard, stops when offscreen, and goes still under reduced motion. Write attributes on refs and don't re-render per frame. See `references/motion.md`.
-10. **Verify like a critic.** The owner finds faults by zooming in, so you zoom in first. Read every PNG you make with `vision_analyze`.
+- 使用 `scripts/capture.mjs` 截取桌面端、手机端（390 宽）、悬停状态以及运动过程中的多个瞬间；使用 `scripts/drive.mjs` 验证序列动作、拆解姿态（apart pose）以及 `--no-webgl` 降级回退方案。
+- **将审查错误清零。** 只要存在管道、线缆或圆形件，`node build.mjs --audit` 必须以 `audit passed` 结束，且所有失败项计数均为 0：静止/拆解/运动途中的间隙、端子、悬空端、折皱、自重叠、拥挤度（包括与细长实体之间）、替身形状、支撑关系、晃动、管鞍以及深度顺序。穿插咬合问题必须在几何结构中修复，绝不能通过排序键偏移（key bias）来掩盖。
+- **将线条检查错误清零。** 上述审查工具无法识别线条标记。`node scripts/lines.mjs page.html --out shots/lines.png`（以及在 `-light` 页面上，和通过 `drive.mjs` 的 `["lines"]` 动作在每个静止姿态下运行）必须输出 `line ends: 0`：每条接缝、标尺线、加强筋、刻度线和指针都必须终结于一条描边、一个圆点或一条轮廓线上。仔细查看带红圈标记的 PNG 结果。
+- **在两种主题下对每个连接处进行 4× 特写检查**（同时构建 `--light` 版本），涵盖组装态与拆解态：每一处法兰、三通、弯头、卡箍、阀门、波纹管、箍带、管鞍、球接头与交叉点；每一个曲面主体（不得出现色调阶梯感）；每一处纹理结束的位置（必须收束在边缘或自然淡出）；带有接缝的平面箱体表面；分段接头处的每一根带纹理软管；处于静止和满行程状态的每一根滑动连杆；以及包含文本或着色器内容的每一个窗口。
+- **着色器（Shaders）：** 在每个过渡阶段使用 `["slow", 0.05]` 生成慢放接触表（contact sheet）；不得出现跳变、色彩突换，且边缘检测读数为 0。在浅色主题下，还需记录每个过渡过程中每一帧的墨量（必须随光照单调变化），并将墨迹与描边交界处放大 8–16× 裁切检查（参见 `references/verify.md` 中的“Light-theme shaders”）。
+- 将你的 PNG 与示例并排对比并自问：它是否第一眼看上去就是一件真实存在的物体，富含具有体积感的小零件，且每条线都落在实处？它在 1× 视图下是否细节饱满，放大到 4× 后依然耐看，没有任何光秃的表面或空荡的角落？不断迭代直至答案肯定。检查清单参见 `references/verify.md`。
+## 环境配置
 
-- Capture desktop, phone (390 wide), hover and several moments of motion with `scripts/capture.mjs`; use `scripts/drive.mjs` for sequences, the apart pose and the `--no-webgl` fallback.
-- **Run the audit to zero.** With pipes, cables or round parts, `node build.mjs --audit` must end `audit passed`, every failing line at 0: clearance at rest, apart and in mid-flight, terminals, loose ends, folds, self-overlap, crowding (against slender solids too), stand-in shapes, support, wobble, saddles and depth order. Fix an interlock in the geometry, never with a key bias.
-- **Run the line check to zero.** The audit never sees line markup. `node scripts/lines.mjs page.html --out shots/lines.png` (and on the `-light` page, and in every resting pose with `drive.mjs`'s `["lines"]` action) must print `line ends: 0`: every seam, rule, rib, tick and pointer ends on a stroke, a dot or an outline. Read the ringed PNG.
-- **4× close-ups of every junction in both themes** (build `--light` too), assembled and apart: every flange, tee, elbow, clamp, valve, bellows, band, saddle, ball joint and crossing, every curved body (no tone staircase), every place a texture ends (on an edge or fading), flat box faces with their seams, every textured hose at a chunk joint, every sliding rod at rest and at full stroke, and every window with text or shader content in it.
-- **Shaders:** a contact sheet slowed with `["slow", 0.05]` across every transition; nothing pops, no colour switch, edges read 0. In light, also log ink per frame through each transition (it must follow the light monotonically) and crop where the ink meets strokes at 8–16× (`references/verify.md`, "Light-theme shaders").
-- Put your PNG next to the examples and ask: is it instantly a real object, rich in small parts with volume, with every line ending on something? Is it highly detailed at 1× and still rewarding at 4×, with no bare face or empty corner? Iterate until yes. Checklist: `references/verify.md`.
+该工具包位于 `kit/` 目录中：
 
-## Setup
+| 文件 | 用途 |
+| --- | --- |
+| `kit/iso-kit.ts` | 将整个核心功能集中在一个文件中：相机、实体、部件库、SVG 字符串渲染器、卡片和页面构建器，以及 CSS（`ISO_CSS`）。可将其复制到 TypeScript 项目中使用。 |
+| `kit/iso-kit.mjs` | 编译为纯 ESM 格式的同一核心，适用于 Node 脚本。可直接导入使用。 |
+| `kit/iso.css` | 导出的 `ISO_CSS` 样式表。导入一次后，在容器元素或 `<body>` 上添加 `class="iso"`（浅色主题还需加上 `data-theme="light"`）。 |
+| `kit/react/draw.tsx` | 服务端安全的 React 组件：`Solid`、`Line`、`Wire`、`Dots`、`FaceText`、`IsoFigure`、`Plate`。 |
+| `kit/react/live.tsx` | `"use client"` Hooks：`useReadout`、`useLoop`、`useEased`、`useInView`、`useStillness`，以及 `spring` 和 `follow`。 |
+| `kit/lathe.mjs` | 沿任意轴旋转的圆形部件：`frameAlong`、`lathe`（对于带有平滑节点的任何轮廓，平滑着色会自动开启）、`solidOf`、`disc`、`ringBand`、`sphereOf`、`saddleOf`、`bandsOf`（将单个曲面主体切割为支持深度排序的条带，这些条带共享同一表面，并由 `sidesOf` 生成单一外轮廓）、圆形表面上的可见圆弧、肋条和螺栓圆（`ribsOf` 和 `dotsOf` 接受 `fade` 参数，`ribsOf` 接受 `seams` 参数）、用于从填料函中滑出的杆件的 `rodOut`，以及用于管道路径的 `fillet`。 |
+| `kit/tube.mjs` | `tubePieces` 将 3D 管道或线缆拆分为支持深度排序的片段（支持 `breaks`、卡箍和管夹下的 `gaps`、椭圆端盖，以及沿每个接头跟随横截面的编织、波纹或缠绕结构的 `rings`），`tubeSvg` 用于绘制单个管道；`crossingsOf` 用于查找路径穿过管夹的位置，`runsOf` 返回已绘制的管段。其 `.tb-*` 填充样式位于 `ISO_CSS` 中。 |
+| `kit/audit.mjs` | 用于验证几何结构。`recorder(P, { order, spring })` 会在辅助函数绘制时收集元素、形状（旋转体、平板、棱柱、方盒、球体、管材、被宿主裁切的焊盘）和路径；`settle(R, P)` 对每一对重叠图元进行光线投射，以获取静止、分离以及回放爆炸视图时的真实深度，并设置画家算法排序键（`overlapsOf`、`orderKeys`）；`auditOrExit(R, P)` 是 `--audit` 钩子，用于运行全部检查（`clearances`、`solidClearances`、`terminals`、`looseEnds`、`supports`、`folds`、`selfOverlaps`、将细长实体视为线条的 `crowding`、针对占位形状的 `coverage`、`wobble`、`seats`、`depthOrder`），并在发现任何问题时以非零状态码退出。`A.slide` 用于记录从填料函中滑出的杆件。参见 `references/kit.md` 第 12 节。 |
+| `kit/gl.mjs` | 用于在绘图中嵌入着色器的 WebGL 层：`GLSL_ISO`（GLSL 中的相机，包括 `rayOf` 和 `pixelOf`）、`glCamera(P)`、`glLayer(...)`，以及 JS 包络函数 `smooth`、`burst` 和 `settle`。对于 3D 图形，`GLSL_TURN` 和 `glslPose(name)` 可将世界坐标点转换到移动组中，并使用 `coverOf` 遮罩前景画布。 |
+| `kit/turn.mjs`, `kit/turn-build.mjs`, `kit/turn-audit.mjs` | 可选的 3D 模式。`turn-build.mjs` 提供 `turning(P, { recorder })`：分组（旋转、滑动、铰接、自由）、实时图层、带材质的凸面部件以及 `T.build`。`turn.mjs` 为运行时：`TURN.mount`、控制器、`TURN.cover`、`TURN.poseUniforms` 和 `TURN_CSS`。`turn-audit.mjs` 提供 `orbitOrExit`，用于对每个旋转角度和动作片段执行环绕审查。参见 `references/3d.md`。 |
+| `scripts/capture.mjs` | 在开启 WebGL 的情况下使用无头 Chrome 进行截图、特写拍摄和控制台检查。通过 `node` 运行。 |
+| `scripts/drive.mjs` | 带 WebGL 的脚本化无头 Chrome 驱动：支持移动、点击、按键、慢动作、条件等待、脚本求值、截图以及用于捕捉画面跳变的接触表；支持 `--no-webgl` 和 `--preload`。 |
+| `scripts/lines.mjs` | 在无头 Chrome 中对已构建页面进行线条端点检查：每条纹理线都必须终止于描边、圆点或外轮廓上。使用 `--out` 圈出失败位置；若存在任何错误则以状态码 1 退出。 |
+| `scripts/inline-kit.mjs` | `kitScript()`、`glScript()` 和 `turnScript()` 将工具包、WebGL 层和 3D 运行时作为源码返回，以便内联到独立页面中。 |
+| `scripts/turn-check.mjs`, `scripts/turn-bench.mjs` | 3D 图形检测：与工具包构建器的一致性校验、z-buffer 排序检查、像素跳变、24 个角度下的线条端点检查以及浏览器中的帧耗时统计；按部件类型统计 Node CPU 耗时。 |
 
-The kit is in `kit/`:
+选择适合项目的路径：
+- **独立 HTML、静态 SVG、博客文章或任何非 React 站点。** 在“在 Hermes 中运行”一节所布局的工作区中，编写一个类似 `examples/dial-indicator/build.mjs` 的 Node 构建脚本。它导入 `kit/iso-kit.mjs`，使用 `solidSvg`、`lineSvg`、`dotsSvg`、`wireSvg` 和 `faceTextSvg` 拼装字符串，用 `figureSvg` 和 `plateHtml` 包装它们，并通过 `pageHtml({ script: kitScript() + live })`（包含着色器时为 `kitScript() + glScript() + live`）输出页面。对于单独的 `.svg` 文件，请使用 `figureSvg({ standalone: "dark" | "light" })`，它会将样式内嵌其中。
+- **React 或 Next.js。** 将 `kit/` 复制到项目中（例如 `components/iso/`）。将几何图形保留在纯 `.ts` 模块中，在服务端组件中使用 `draw.tsx` 组件构建静态图形，并将其作为元素属性传递给一个负责驱动交互的 `"use client"` 实时组件。`references/react.md` 解释了这种拆分方式以及大型页面需要注意的陷阱。
 
-| File                                                       | Use it for                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kit/iso-kit.ts`                                           | The whole core in one file: camera, solids, a parts library, an SVG string renderer, card and page builders, and the CSS (`ISO_CSS`). Copy it into a TypeScript project.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `kit/iso-kit.mjs`                                          | The same core compiled to plain ESM, for Node scripts. Import it directly.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `kit/iso.css`                                              | `ISO_CSS` written out. Import it once and put `class="iso"` (plus `data-theme="light"` for light) on a wrapper or `<body>`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `kit/react/draw.tsx`                                       | Server-safe React components: `Solid`, `Line`, `Wire`, `Dots`, `FaceText`, `IsoFigure`, `Plate`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `kit/react/live.tsx`                                       | `"use client"` hooks: `useReadout`, `useLoop`, `useEased`, `useInView`, `useStillness`, plus `spring` and `follow`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `kit/lathe.mjs`                                            | Round parts along any axis: `frameAlong`, `lathe` (smooth shading switches on by itself for any profile with a smooth knot), `solidOf`, `disc`, `ringBand`, `sphereOf`, `saddleOf`, `bandsOf` (one curved body cut into depth-sortable bands that share one surface, with one outline from `sidesOf`), visible arcs, ribs and bolt circles on round surfaces (`ribsOf` and `dotsOf` take `fade`, `ribsOf` takes `seams`), `rodOut` for a rod that slides out of a gland, and `fillet` for pipe routes.                                                                                                                                                                                                                                                                |
-| `kit/tube.mjs`                                             | `tubePieces` splits a 3D pipe or cable into depth-sortable chunks (with `breaks`, `gaps` under collars and clamps, elliptical end caps, and `rings` for a braid, corrugation or wrap that follows the cross-section through every joint), and `tubeSvg` draws one; `crossingsOf` finds where a route passes through a clamp, `runsOf` the drawn runs. Its `.tb-*` fills are in `ISO_CSS`.                                                                                                                                                                                                                                                                                                                                                                             |
-| `kit/audit.mjs`                                            | Proves the geometry. `recorder(P, { order, spring })` collects items, shapes (turned bodies, slabs, prisms, boxes, balls, tubes, pads cut by their host) and routes as the helpers draw them; `settle(R, P)` ray-casts every overlapping pair for true depth, at rest, apart and in the replayed explode, and sets the painter's keys (`overlapsOf`, `orderKeys`); `auditOrExit(R, P)` is the `--audit` hook that runs every check (`clearances`, `solidClearances`, `terminals`, `looseEnds`, `supports`, `folds`, `selfOverlaps`, `crowding` with slender solids as lines, `coverage` for stand-in shapes, `wobble`, `seats`, `depthOrder`) and exits non-zero on any problem. `A.slide` records a rod that slides out of a gland. `references/kit.md`, section 12. |
-| `kit/gl.mjs`                                               | The WebGL layer for shaders inside the drawing: `GLSL_ISO` (the camera in GLSL, including `rayOf` and `pixelOf`), `glCamera(P)`, `glLayer(...)`, and the JS envelopes `smooth`, `burst` and `settle`. For 3D figures, `GLSL_TURN` and `glslPose(name)` bring world points into a moving group and mask a front canvas with `coverOf`.                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `kit/turn.mjs`, `kit/turn-build.mjs`, `kit/turn-audit.mjs` | The optional 3D mode. `turn-build.mjs` has `turning(P, { recorder })`: groups (turn, slide, hinge, free), live layers, convex parts with materials, and `T.build`. `turn.mjs` is the runtime: `TURN.mount`, the controller, `TURN.cover`, `TURN.poseUniforms` and `TURN_CSS`. `turn-audit.mjs` has `orbitOrExit`, the orbit audit over every turn angle and motion clip. `references/3d.md`.                                                                                                                                                                                                                                                                                                                                                                          |
-| `scripts/capture.mjs`                                      | Headless Chrome screenshots, close-ups and console checks, with WebGL on. Run with `node`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `scripts/drive.mjs`                                        | Scripted headless Chrome with WebGL: move, click, key, slow motion, wait-until, eval, shots and contact sheets that catch pops; `--no-webgl` and `--preload`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `scripts/lines.mjs`                                        | The line-end check on a built page, in headless Chrome: every texture line must end on a stroke, a dot or an outline. Rings the failures with `--out`; exits 1 on any.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `scripts/inline-kit.mjs`                                   | `kitScript()`, `glScript()` and `turnScript()` return the kit, the WebGL layer and the 3D runtime as source to inline into a standalone page.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `scripts/turn-check.mjs`, `scripts/turn-bench.mjs`         | 3D figures: fidelity against the kit builders, a z-buffer order check, pixel pops, line ends at 24 angles and frame timing in the browser; Node CPU time per part kind.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+## 制作规范（精简版）
 
-Pick the path that fits the project:
+正是这些规则让精心绘制的图解与普通示意图区分开来。`references/craft.md` 给出了完整的原理说明和实现配方。
 
-- **Standalone HTML, a static SVG, a blog post or any non-React site.** Write a Node build script like `examples/dial-indicator/build.mjs` in the workspace laid out under "Running it in Hermes". It imports `kit/iso-kit.mjs`, assembles strings with `solidSvg`, `lineSvg`, `dotsSvg`, `wireSvg` and `faceTextSvg`, wraps them with `figureSvg` and `plateHtml`, and writes the page with `pageHtml({ script: kitScript() + live })`, or `kitScript() + glScript() + live` when it has a shader. For a lone `.svg` file use `figureSvg({ standalone: "dark" | "light" })`, which embeds the styles.
-- **React or Next.js.** Copy `kit/` into the project (for example `components/iso/`). Keep geometry in plain `.ts` modules, build the static art in a server component with the `draw.tsx` components, and pass it as element props to one `"use client"` live component that moves things. `references/react.md` explains the split and a trap with large pages.
+- **实心体，而非线框。** 每个部件都使用纸面底色填充并按顺序绘制，从而让前方物体遮挡后方物体。不要出现透视穿帮的边缘，也不要使用虚线表示隐藏线。
+- **让工具包自动着色。** `extrude` 会根据朝向返回四种侧面色调以及一个更亮的顶面。任何具有高度的物体都应使用它，仅对地面以及厚度小于 1 个单位的镶嵌物使用 `flat`。
+- **色调层级。** 底座和支脚为 `lo`，结构件为 `mid`，主体为 `hi`。有且仅有一个重点部件使用 `lit`（深色主题下为白色，浅色主题下为黑色），即希望读者关注的部分。凹槽为 `faint`，次刻度为 `lo`，主刻度为 `mid`，零刻度标记为 `hi`。仅当颜色本身就是表达主题时（如红、绿、蓝通道）才使用彩色。
+- **精准的微细节，而非杂乱噪点。** 使用 0.4–1.6 的倒角，距边缘内缩 3–5 单位的凹槽，板材角落带圆环的 0.4–0.55 螺钉圆点，旋钮上的滚花纹，每隔 4–5 个单位绘制一条刻度（每第 5 条为主刻度）的标尺，以及带有三条分割线的铭牌。每一处细节都必须隶属于某个具体部件。
+- **线条有归宿。** 每条线都必须落在某个实体上：一个平面、另一条线或一个端点圆点。连接线是端点圆点落在物体上的 `Wire`。禁止出现引线、气泡框、尺寸箭头或悬浮在空中的标签。
+- **管道或线缆不得穿过任何物体。** 无论在静止状态、拆开状态还是爆炸视图的任何一帧中，都不得穿过其他管道、线缆或实体。除管线自身连接处外，与所有物体保持约 1.5 倍半径的间隙；沿结构外侧布线而非横穿主体正面；只要管道被法兰、箍带、波纹管、卡箍或阀门包覆，就应在包覆处留出断开间隙。部件之间应齐平、相切或沿缘面贴合，切勿相互嵌入：法兰背面贴合在接口上（若接口为曲面，则通过 `G.saddleOf` 鞍座垫片贴合），分支从球形三通引出，且每个末端（包括拆开状态下）都应终结于法兰、接头、连接器外壳或端点圆点。
+- **所有交叉都按真实深度顺序绘制。** 屏幕上有两个元素重叠时，较近的必须绘制在上方——这一点由 `A.settle` 与审计逻辑严格证明，而非凭肉眼微调。管线应在直段处交叉，且在深度上充分错开：若弯头、端头或卡箍落在另一条管线的轮廓线上，视觉上就会像一个接头（连杆、拉杆、立柱或导轨也算作管线：管道的最后一段切勿在屏幕上与它们共线重合）；若某段管线正对观察者方向延伸后再转弯，画面会挤压成一个尖 V 形（从此类接口引出时应使用球形弯头）；路径也绝不能在屏幕上折返重叠。如果一对物体无法排定先后顺序，说明它们发生了互锁，正确的修复方式是做截断或相切接触，绝不要硬加偏移量。
+- **曲面平滑着色，绝不呈阶梯状。** 将曲面节点标记为平滑（`[s, r, 1]`），`lathe` 就会根据同时用于绘制轮廓的那条单调曲线为其着色；对于任何大于管件的曲面主体，使用 `smooth: { slope }` 提供解析轮廓，用 `G.bandsOf` 切分较长的主体，并用 `G.sphereOf` 绘制球体。色带应渐细至消失，而不是在一条直切口处戛然而止；接缝应置于轮廓线下方（`inner`）。
+- **纹理要么终止于真实边缘，要么渐隐。** 加强筋、螺栓孔圆周阵列、标尺线、接缝和凹槽无论在平面还是曲面上都绝不能在表面中央突然中止：`ribsOf` 和 `dotsOf` 可传入 `fade`（渐隐加强筋使用 `fadedSvg` 绘制），一排加强筋应终止于其接缝处（`ribsOf(…, { seams: true })`），箱体上的接缝或焊缝应绕过转角（`k.sideSeam`，作为板块的 `inner`），单个表面上的线条应从一边贯通至另一边，散热孔应为封闭槽口，刻度应从标尺条边缘悬出，必须中途停止的单条线条应使用 `fadeLineSvg` 渐隐收尾，而特征朝上的一圈元素（例如圆环顶部的孔）则需环绕整周绘制（`all: true`）。管道上的纹理（编织网、波纹、缠绕带）必须顺着其横截面走向并贯穿每一个分段接头：请使用 `tubePieces(…, { rings })`，切勿沿中心线画虚线。管道的高光与阴影也要延续到端盖上并贯穿每个分段接头。只有代表印刷文字的线条、表针尾部以及指针尖端才允许停留在空白表面上，并需标记为 `free`。
+- **着色器绝不跳变或硬截断。** 每个 uniform 变量都必须挂载带有起音（attack）和衰减（decay）的包络线，阶段切换必须是由物理量驱动的交叉淡变，每一项在到达任何边界或画布边缘前都必须衰减至零，且效果必须位于图形自身相机所对应的世界空间中（见下文）。
+- **表面上的元素必须严丝合缝。** 设备屏幕上显示的文本即使在最宽字符串状态下也必须能完整容纳于窗口并被其裁剪；透过开口看到的内容除了受自身所在平面裁剪外，还必须受该开口裁剪，并绘制出凹槽侧壁。
+- **体量感。** 赋予物体真实的厚度，让它们稳固地立于其他物体之上，并在底座下方以及任何抬升物体下方添加柔和的底影光晕。
+- **构图。** 将图形居中放置，使其占据卡片约 55–65% 的面积。同一组图解之间保持一致的比例尺，并确保在 390 px 宽度下依然清晰易读。
 
-## Craft rules (short form)
+## 绘图中的 WebGL
 
-These are the rules that separate a crafted figure from a diagram. `references/craft.md` gives the full reasoning and recipes.
+仅在矢量线条无法表达的场景才使用着色器：火焰与尾焰、水体与焦散、真实灯光、辉光、蒸汽。其余机械部件仍保持为 SVG。核心规范源自第一张引入着色器的图解——当时其不同阶段之间的颜色切换看起来像是生硬切变，而非平滑交叉淡变：
 
-- **Solids, not wireframes.** Every part is filled in paper colour and painted in order, so things in front hide things behind. No see-through edges and no dashed hidden lines.
-- **Let the kit shade.** `extrude` returns four side tones by facing plus a lighter top. Keep it for anything with height, and use `flat` only for floors and inlays thinner than 1 unit.
-- **Tone hierarchy.** Base and feet are `lo`, structure is `mid` and the subject is `hi`. Exactly one accent is `lit` (white in dark, black in light): the part the reader should watch. Grooves are `faint`, minor ticks `lo`, major ticks `mid` and the zero mark `hi`. Use colour only when colour is the subject, such as red, green and blue channels.
-- **Small precise detail, never noise.** Use bevels of 0.4–1.6, grooves inset 3–5 from an edge, screws as 0.4–0.55 dots with a ring at the corners of plates, knurls on knobs, ruler ticks every 4–5 units with a major every 5th, and a label plate with three rule lines. Each detail belongs to a part.
-- **Lines resolve.** Every line ends on something: a face, another line or a terminal dot. Connectors are `Wire`s whose terminal dots land on objects. There are no leader lines, balloons, dimension arrows or labels floating in the air.
-- **No pipe or cable passes through anything.** Not through another pipe, cable or solid, at rest, apart or in any frame of the explode. Keep about 1.5 radii of clearance to everything but a line's own connection, run lines beside the structure rather than across the subject's face, and gap a pipe wherever a flange, band, bellows, clamp or valve wraps it. Parts meet flush, tangent or rim-on-surface, never sunk in: a flange's back face lands on its port (on a saddle pad, `G.saddleOf`, when the port is curved), a branch leaves from a ball tee, and every end, apart too, finishes on a flange, coupling, connector shell or terminal dot.
-- **Every crossing is drawn in true depth order.** Where two items overlap on screen, the nearer is drawn on top, proved by `A.settle` and the audit, not tuned by eye. Lines cross on straights, well apart in depth: a bend, end or clamp that lands on another line's outline reads as a joint (a rod, tie rod, post or rail counts as a line: a pipe's last leg never runs along one on screen), a leg that points at the viewer and then turns pinches to a V (leave such a port through an elbow ball), and a route never doubles back on screen. A pair that can't be ordered interlocks, and the fix is a cut or a tangent contact, never a bias.
-- **Curved surfaces shade smoothly, never in a staircase.** Mark curved knots smooth (`[s, r, 1]`) and `lathe` shades them from one monotone curve that also draws the outline; give any curved body larger than a fitting an analytic profile with `smooth: { slope }`, cut long bodies with `G.bandsOf`, and use `G.sphereOf` for balls. Tone bands taper to nothing instead of ending on a straight cut, and seams go under the outline (`inner`).
-- **A texture ends on a real edge or fades.** Ribs, bolt circles, rule lines, seams and grooves never stop in the middle of a surface, flat or curved: `ribsOf` and `dotsOf` take `fade` (draw faded ribs with `fadedSvg`), a rib row ends on its seams (`ribsOf(…, { seams: true })`), a seam or weld on a box wraps its corners (`k.sideSeam`, as the slab's `inner`), a line on one face runs edge to edge, vents are closed slots, ticks hang from a ruler strip's edge, a single line that must stop ramps out with `fadeLineSvg`, and a row whose features face up (holes on top of a ring) is seen all round (`all: true`). A texture on a pipe (braid, corrugation, wrap) follows its cross-section and runs through every chunk joint: `tubePieces(…, { rings })`, never a dashed stroke down the centreline. A pipe's shine and shade run onto its end caps and through every chunk joint. Only rule lines that stand for printed text, a needle's tail and a pointer's tip may stop on a bare face, marked `free`.
-- **Shaders never pop or cut off.** Every uniform rides an envelope with an attack and a decay, phase changes are crossfades driven by the physical quantity, every term reaches zero before any bound or canvas edge, and the effect lives in world space in the figure's own camera (see below).
-- **Things on faces fit them.** Text a machine displays fits its window at its widest string and is clipped to it; content seen through an opening is clipped by the opening as well as by its own plane, with the recess walls drawn.
-- **Volume.** Give things real thickness, make them stand on other things, and put a soft halo under the base and under anything lifted.
-- **Composition.** Centre the figure and let it fill about 55–65% of the card. Keep a consistent scale across a set of figures, and make sure it still reads at 390 px wide.
+- **三层结构。** 后层 SVG 容纳被特效遮挡的内容，画布承载特效本身（`pointer-events: none`），前层 SVG 容纳遮挡特效的内容。当某个部件或特效横跨前后两侧时，将其拆分处理。
+- **世界空间，同一相机。** 通过 `onFloor`、`onWallX` 和 `onWallY` 构建每个着色器坐标点，或沿着像素射线 `rayOf(vb) + t·towardViewer()` 进行光线步进。所有尺寸均以世界单位乘以 `uK` 计算。落在某个平面上的任何元素都会与该平面上的 SVG 线条精确对齐。
+- **绝不突变跳闪。** 每个 uniform 变量都遵循带起音与衰减的包络线（工具包中事件用 `burst`，状态量用 `settle`）。阶段变化采用交叉淡变，颜色随物理量连续过渡，且淡出过程只能逐渐变暗。
+- **无硬截断。** 每一项在触及任何 `if` 分支条件、边界、画布边缘以及晶胞噪声的晶胞边界之前，都必须平稳归零。
+- **透过开口可见的内容需双重遮罩。** 窗口或凹槽后方的内容必须先在自身所在平面内做遮罩，再受表面开口平面遮罩，两者相乘（`references/webgl.md` 第 5 节）。
+- **混合模式。** 使用 `tonemap()` 与抖动（dither）。在深色主题下，仅叠加光效的画布采用预乘输出配合 `mix-blend-mode: screen`；而同时需要压暗画面的画布（如波纹水槽的水体）则保持正常混合模式。
+- **浅色主题需正式交付，且其着色器专为纸面设计。** 使用常规预乘 Alpha 混合，绝不使用滤色（screen）。先确定纸面上最终应呈现的颜色，再反推出对应的墨色。辉光应表现为高饱和度的主体、浅色核心、彩色边缘以及最低 Alpha 底限，切忌简单把深色主题的颜色变暗——猛禽发动机（Raptor）那版的“红墨水烟雾”就是这么来的。
+  - 光线照到的表面应带上一层色调，容纳光源的腔体内部则应铺设更深的物理底色（烟灰、耐火内衬、水深阴影）。
+  - 高温发光体遵循与降级方案共用的同一套黑体墨色查找表。
+  - 墨色浓度只能随光照增强而增加：只对最终合成的墨色整体做一次衰减，切勿逐项单独衰减。
+  - 墨色应止步于每条描边的内边缘。
+  - 逐帧测量墨色总量。`references/webgl.md` 第 8 节收录了具体配方以及评审曾发现的问题。
+- **保持克制。** 将设备像素比上限设为 1.5，仅在特效处于激活状态且位于视口内时才渲染。在“减少动态效果”模式下仅渲染一帧静止画面，且即使没有 WebGL，SVG 本身也必须清晰可读。
 
-## WebGL inside the drawing
+在编写任何着色器之前，请先阅读 `references/webgl.md`。
 
-Use a shader only for what lines can't draw: fire and exhaust, water and caustics, real lamp light, glow, steam. The parts stay SVG. The core rules come from the first shader figure, whose colour change between phases looked cut rather than crossfaded:
+## 3D：可旋转图解（beta）
 
-- **Three layers.** A back SVG holds what the effect covers, the canvas holds the effect (`pointer-events: none`), and a front SVG holds what covers it. Split a part, or the effect, when it is on both sides.
-- **World space, same camera.** Build every shader point from `onFloor`, `onWallX` and `onWallY`, or march the pixel's ray `rayOf(vb) + t·towardViewer()`. Size everything in world units times `uK`. Anything lying on a plane registers exactly with that plane's SVG lines.
-- **Nothing pops.** Every uniform follows an envelope with an attack and a decay (the kit's `burst` for events, `settle` for levels). Phase changes are crossfades where colour shifts continuously with the physical quantity, and a fade-out only gets darker.
-- **No hard cut-offs.** Every term reaches zero before any `if`, bound or canvas edge, and before any cell edge of a cell noise.
-- **Seen through an opening, masked twice.** Content behind a window or a recess is masked in its own plane and by the opening in the face plane, multiplied (`references/webgl.md`, section 5).
-- **Blending.** Use `tonemap()` and dither. In dark, a canvas that only adds light uses premultiplied output with `mix-blend-mode: screen`, and one that must also darken (the ripple tank's water) stays normal-blended.
-- **Light theme ships, and its shaders are designed for paper.** Use normal premultiplied alpha, never screen. Write the colour the paper should show and solve for the ink. A glow is a saturated body with a pale core, a coloured rim and an alpha floor, never a darkened dark-theme colour: that gave the Raptor's "red ink smoke".
-  - What the light falls on takes a tint, and the cavity that holds it gets a darker physical ground (soot, refractory, water depth).
-  - Hot bodies follow one blackbody ink table shared with the fallback.
-  - Ink only grows with light: fade the finished ink once, never one term at a time.
-  - Ink ends at each stroke's inner edge.
-  - Measure ink per frame. `references/webgl.md`, section 8, has the recipes and the faults reviewers found.
-- **Restraint.** Cap the device ratio at 1.5 and render only while the effect is active and onscreen. Reduced motion gets one still frame, and the SVG must still read without WebGL.
+3D 与 WebGL 一样是可选能力。当核心表达意图涉及部件在深度方向上的运动时——例如转动的表盘或转台、弯曲的手指、断裂掉落的零件——即可使用 3D。图解的其余部分仍保持静态工具包绘制。
 
-Read `references/webgl.md` before writing any shader.
+该功能目前处于 beta 阶段：引擎已在自带示例和一张测试图解上得到验证，但尚未经过生产级图解检验。每次只旋转一个主体，让周围的环境元素保持静止。小型图解可跑满 60 fps；而在一台高负载机器上，包含 380 个部件的密集屈伸手部模型在 1440 分辨率下实测约为 20 fps，在手机配置（390 px，4× CPU 限速）下为 13–15 fps。
 
-## 3D: figures that turn (beta)
+- **动态部件本身就是工具包绘制的画面。** 每一帧都会按工具包规则对凸面图元（棱柱、圆角柱、穹顶、切面球体、旋转体、管道）重新投影并重新着色。旋转 θ 角度即相当于在方位角 `a − θ` 处重新绘制工具包图形。
+- **绘制顺序源自分离平面。** 同组内的部件对使用固定在该组内的分离平面，位于不同连杆上的部件对使用固定在公共参考系中的平面，其余部件对则逐帧求解。审计会证明在任何角度和任何裁剪帧中都不存在遮挡环。
+- **接触关系应为齐平、相切或轮缘贴平面。** 关节表现为子组上与父连杆相接触的同轴铰链圆盘，否则审计会将整个子组判定为悬空松动。任何动态管线都不得直接跨越两个运动组：线缆穿过关节时必须在两侧各设线卡固定，或通过轮毂处的滑环接入转台。
+- **动态管道只能在近水平面内或管件内部弯曲，绝不能正对视线方向。** 弯曲半径必须满足 R ≥ 2r / sin²(e − θmax)，其中 θmax 包含其所附着的全部铰链的俯仰活动范围：平放时下界为 8r，挂载于 ±12° 铰链上时则为 21r。每条管路都必须从安装面延伸至安装面，并将其端口列入 `gaps`。这一约束在所有角度和姿态下均须成立。
+- **材质对色阶进行重映射。** 金、铬、钢、炮铜、橡胶、黄铜和铜各自拥有一套浅色和深色配色；明暗色调依然取决于朝向。
+- **游离组脱离时不得发生跳变。** 同轴部件保持固定轮廓，仅旋转其表面纹理。
+- **着色器跟随运动。** 使用 `controller.anchor` 或 `toGroup` 将着色器锚定到对应组，使用 `coverOf` 遮挡前置画布，并将世界空间特效（烟雾、飘落火星、工作台上的油渍）保留在组空间之外。
+- **使用 `--audit` 进行验证**（`turn audit passed`），并运行 `scripts/turn-check.mjs`（`--fidelity`、`--order`、`--pops`、`--lines`、`--perf`）。迭代调试时可使用 `--quick --only=…`。只有完整跑完一遍才能最终验证整张图解；包含 30 个部件的模型完整运行大约需要 15–20 分钟，因此请使用 `terminal(background=true, notify=true)` 在后台执行。
 
-3D is an option like WebGL. Use it when a part moving in depth is the idea: a dial or turntable that turns, fingers that flex, a piece that breaks off and falls. The rest of the figure stays static kit art.
+请先阅读 `references/3d.md`。
 
-It is in beta: the engine is proved on its example and one test figure, not yet on a production figure. Turn one subject at a time and keep the clutter around it static. A small figure runs at 60 fps; a dense 380-part flexing hand measured about 20 fps at 1440 and 13–15 fps on a phone profile (390 px, 4× CPU throttle) on a heavily loaded machine.
+## 参考资料
 
-- **Live parts are the kit's own picture.** Each frame, convex kit primitives (prisms, rounds, domes, balls with flats, lathes, tubes) are re-projected and re-shaded by the kit's rules. A turn by θ is the kit drawing at azimuth `a − θ`.
-- **Order comes from separating planes.** Same-group pairs get a plane fixed in the group, pairs on different links get one fixed in their common frame, and the rest are solved each frame. The audit proves there are no cycles at any angle or in any clip frame.
-- **Contacts are flush, tangent or rim-on-flat.** Joints are coaxial knuckle discs on the child group that touch the parent's link, or the audit calls the whole child group loose. No live line spans two moving groups: a cable crosses a joint through a clip on each side, or reaches the turntable through a slip ring at the hub.
-- **Live tubes bend in near-horizontal planes or inside fittings, and never point along the view.** A bend needs R ≥ 2r / sin²(e − θmax), where θmax includes the pitch range of every hinge it rides: 8r is the bound when flat, and on a ±12° hinge it is 21r. Each route runs from mount surface to mount surface, with its ports in `gaps`. That holds at every angle and in every pose.
-- **Materials remap the ramp.** Gold, chrome, steel, gunmetal, rubber, brass and copper each have a light and a dark set; tones still come from facing.
-- **Free groups break off without a jump.** Coaxial parts are fixed pictures with turning textures.
-- **Shaders follow the motion.** Anchor them to a group with `controller.anchor` or `toGroup`, occlude a front canvas with `coverOf`, and keep world effects (smoke, falling sparks, oil on the bench) out of group space.
-- **Verify with `--audit`** (`turn audit passed`) and `scripts/turn-check.mjs` (`--fidelity`, `--order`, `--pops`, `--lines`, `--perf`). Iterate with `--quick --only=…`. Only a full run proves the figure, and it takes 15–20 minutes for 30 parts, so run it with `terminal(background=true, notify=true)`.
+按需查阅以下文档：
 
-Read `references/3d.md` first.
-
-## References
-
-Read these as you need them:
-
-- `references/craft.md`: the look in depth, including the parts vocabulary with code, tone tables, painter's order patterns, round parts, pipes and harnesses, exploded views, screens on faces, and the anti-patterns that got figures rejected. Read it before designing.
-- `references/kit.md`: the API, with signatures and examples.
-- `references/motion.md`: live behaviour (loops, springs, tours, pointer, keyboard, accessibility, reduced motion), plus envelopes for one-shot events, exploded views, depth re-sorting and arming, in vanilla JS and React.
-- `references/react.md`: the React/Next.js server/client split, element props and the large-payload key-warning trap.
-- `references/verify.md`: the `capture.mjs` and `drive.mjs` commands, the review checklist (including shaders) and common faults.
-- `references/webgl.md`: shaders inside the drawing: when one earns its place, the layer stack, the camera contract, ray-marching in the iso camera, the full API with a minimal page, the craft rules with the bugs that taught them, the light theme (inks on paper, per-phenomenon recipes, the reviewers' faults), and how to verify them.
-- `references/walkthrough.md`: how the test rig was designed, step by step, from concept to code.
-- `references/3d.md`: the optional 3D mode: groups and poses, live layers, convex parts and their rules, materials, free groups, hinge chains, painter's order, static clutter around a turntable, shaders that follow the turn, the orbit audit, browser checks, performance and limits.
+- `references/craft.md`：深入讲解视觉风格，包括带代码的部件词汇表、色调表、画家算法排序模式、圆形部件、管道与线束、爆炸视图、表面屏幕，以及曾导致图解被打回的反模式。设计前请先阅读此文件。
+- `references/kit.md`：API 文档，包含函数签名和示例。
+- `references/motion.md`：动态交互行为（循环、弹簧物理、导览、指针、键盘、无障碍支持、减少动态效果），以及单次事件包络线、爆炸视图、深度重排序与待机触发，涵盖原生 JS 与 React 用法。
+- `references/react.md`：React/Next.js 服务端/客户端拆分方案、元素属性传递以及大体积数据下的 key 警告陷阱。
+- `references/verify.md`：`capture.mjs` 与 `drive.mjs` 命令说明、评审检查清单（含着色器检查项）及常见缺陷。
+- `references/webgl.md`：绘图中的着色器指南——何时值得引入着色器、图层栈、相机契约、等轴测相机中的光线步进、完整 API 与最小页面示例、由历史 Bug 总结出的制作规范、浅色主题（纸面墨色、各类现象配方、评审指出的缺陷）以及验证方法。
+- `references/walkthrough.md`：测试台是如何从概念一步步设计并落地为代码的。
+- `references/3d.md`：可选 3D 模式——分组与姿态、动态图层、凸面部件及其规则、材质、游离组、铰链链条、画家算法排序、转台周围的静态环境物、跟随旋转的着色器、轨道审计、浏览器检查、性能表现与限制。

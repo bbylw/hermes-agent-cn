@@ -1,120 +1,120 @@
 ---
-title: "Agent Merge Conflict Arbiter — Neutral arbiter for merge conflicts between two agents"
-sidebar_label: "Agent Merge Conflict Arbiter"
-description: "Neutral arbiter for merge conflicts between two agents"
+title: "智能体合并冲突仲裁者 — 两个智能体之间合并冲突的中立仲裁者"
+sidebar_label: "智能体合并冲突仲裁者"
+description: "两个智能体之间合并冲突的中立仲裁者"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
-# Agent Merge Conflict Arbiter
+# 智能体合并冲突仲裁者
 
-Neutral arbiter for merge conflicts between two agents.
+两个智能体之间合并冲突的中立仲裁者。
 
-## Skill metadata
+## 技能元数据
 
-|                |                                                                                                            |
-| -------------- | ---------------------------------------------------------------------------------------------------------- |
-| Source         | Optional — install with `hermes skills install official/autonomous-ai-agents/agent-merge-conflict-arbiter` |
-| Path           | `optional-skills/autonomous-ai-agents/agent-merge-conflict-arbiter`                                        |
-| Version        | `1.0.0`                                                                                                    |
-| Author         | Hermes Agent                                                                                               |
-| License        | MIT                                                                                                        |
-| Platforms      | linux, macos, windows                                                                                      |
-| Tags           | `Multi-Agent`, `Git`, `Merge-Conflict`, `Kanban`, `Arbitration`                                            |
-| Related skills | [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md)                  |
+|          |                                                                                                            |
+| -------- | ---------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 — 使用 `hermes skills install official/autonomous-ai-agents/agent-merge-conflict-arbiter` 安装        |
+| 路径     | `optional-skills/autonomous-ai-agents/agent-merge-conflict-arbiter`                                        |
+| 版本     | `1.0.0`                                                                                                    |
+| 作者     | Hermes Agent                                                                                               |
+| 许可证   | MIT                                                                                                        |
+| 平台     | linux, macos, windows                                                                                      |
+| 标签     | `Multi-Agent`, `Git`, `Merge-Conflict`, `Kanban`, `Arbitration`                                            |
+| 相关技能 | [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md)                  |
 
-## Reference: full SKILL.md
+## 参考：完整 SKILL.md
 
 :::info
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
 :::
 
-# Agent Merge-Conflict Arbiter
+# 智能体合并冲突仲裁者
 
-Resolve a git merge conflict between two AGENTS' branches as an impartial third party. Agents resolving conflicts against a peer's work reliably either overwrite the peer or abandon their own change — they lack the peer's context and are biased toward their own side. This skill is the fix: a neutral reconciler that receives both diffs plus both sides' stated intents and produces a merged result, like a merge-queue arbiter.
+作为公正的第三方，解决两个智能体分支之间的 git 合并冲突。当智能体自行解决与同伴工作之间的冲突时，往往要么直接覆盖同伴的改动，要么放弃自己的修改——因为它们缺乏同伴的上下文，且天然偏向自己这一方。本技能正是为此而设：作为一个中立的协调者，接收双方的 diff 以及各自明确声明的意图，像合并队列仲裁者（merge-queue arbiter）一样生成最终的合并结果。
 
-## When to Use
+## 适用场景
 
-- Two agent branches/worktrees collide during a parallel campaign (kanban engineering pipeline, parallel-PR wave, multi-worktree refactor).
-- `git merge` or `git rebase` halts on conflicts between two agents' work and neither original agent should self-adjudicate.
-- Do NOT use for conflicts within a single agent's own work, or for trivial lockfile/generated-file conflicts (regenerate those instead).
+- 在并行协作战役（看板工程流水线、并行 PR 波次、多 worktree 重构）期间，两个智能体的分支或 worktree 发生碰撞冲突。
+- `git merge` 或 `git rebase` 因两个智能体的修改存在冲突而中断，且原本的任一方智能体都不应自行裁决。
+- 请勿用于单个智能体自身修改内部产生的冲突，或琐碎的锁文件（lockfile）/生成文件冲突（这类文件直接重新生成即可）。
 
-## Prerequisites
+## 前置条件
 
-- A repo checkout containing the halted merge, or the two branch names plus permission to run the merge yourself.
-- Both sides' intent sources: kanban completion summaries (`terminal` running `hermes kanban show <task-id>`), PR bodies, or at minimum each branch's commit messages.
-- The project's build/test command, if one exists.
+- 包含已中断合并状态的仓库检出目录，或者两个分支的名称以及自行执行合并的权限。
+- 双方意图的来源：看板完成摘要（通过 `terminal` 运行 `hermes kanban show <task-id>`）、PR 正文，或至少包含每个分支的提交信息。
+- 项目的构建/测试命令（如果存在）。
 
-## How to Run
+## 运行方式
 
-**Standalone** — a human (or agent) invokes this skill inside the conflicted repo: load the skill, then follow the Procedure top to bottom.
+**独立运行（Standalone）**——由人类（或智能体）在发生冲突的仓库内调用此技能：加载技能，然后自上而下按流程执行。
 
-**Spawned neutral agent** — the preferred shape in multi-agent campaigns:
+**派生中立智能体（Spawned neutral agent）**——多智能体协作中的首选形态：
 
-- `delegate_task`: spawn a subagent whose task message contains the repo path, both branch names, and both sides' intent summaries verbatim, plus an instruction to follow this skill.
-- Kanban-native: create a reconciliation card assigned to a **third profile** (not either worker's profile) with BOTH conflicted cards linked as parents — `kanban_create(title="reconcile branch-a x branch-b", assignee="reconciler", parents=["t_a", "t_b"])`. The parent links carry both sides' completion summaries into the reconciler's context automatically; the card body should name the repo path and the two branches.
+- `delegate_task`：派生一个子智能体，在其任务消息中完整包含仓库路径、两个分支名称、双方意图摘要的原文，以及遵循本技能的指令。
+- 原生看板集成（Kanban-native）：创建一张分配给**第三个配置文件（profile）**（而非任一工作智能体的配置文件）的协调卡片，并将两张发生冲突的卡片同时关联为父任务——`kanban_create(title="reconcile branch-a x branch-b", assignee="reconciler", parents=["t_a", "t_b"])`。父任务链接会自动将双方的完成摘要带入协调者的上下文；卡片正文应注明仓库路径和两个分支名。
 
-## Quick Reference
+## 快速参考
 
-| Hunk class                     | Definition                                                  | Resolution                                        |
-| ------------------------------ | ----------------------------------------------------------- | ------------------------------------------------- |
-| disjoint-intent                | The two changes serve different goals and can coexist       | Combine both                                      |
-| same-question-different-answer | Both sides answered one design question differently         | Pick ONE per stated intents; surface the decision |
-| superseded                     | One side's premise no longer holds after the other's change | Keep the surviving side; note why                 |
+| 冲突块类别                     | 定义                                           | 解决方案                                       |
+| ------------------------------ | ---------------------------------------------- | ---------------------------------------------- |
+| disjoint-intent                | 两项修改服务于不同目标，可以共存               | 合并保留双方改动                               |
+| same-question-different-answer | 双方对同一个设计问题给出了不同的答案           | 根据声明的意图择一采用；明确列出该决策         |
+| superseded                     | 在另一方的修改生效后，其中一方的前提不再成立   | 保留存续的一方；说明原因                       |
 
-Impartiality contract: never favor the side that spawned you; touch ONLY conflicted regions (no drive-by edits); every design-question pick must appear explicitly in the hand-back summary.
+公正性契约：绝不偏袒派生你的那一方；**仅**修改冲突区域（严禁顺手改无关代码）；每一项设计问题的取舍都必须在交回摘要中明确列出。
 
-## Procedure
+## 执行流程
 
-### 1. Gather both sides
+### 1. 收集双方信息
 
-- Run via `terminal`: `git status` (confirm the conflicted state and list conflicted files), `git merge-base <A> <B>`, then for each side `git log --oneline <base>..<side>` and `git diff <base>..<side> -- <file>` for every conflicted file. In a halted merge, `HEAD` is one side and `MERGE_HEAD` is the other.
-- Collect each side's intent: `hermes kanban show <task-id>` for completion summaries/metadata, or the PR body, or the commit messages from the log above. Write down one sentence of intent per side before touching any file.
-- Done when: you can state both intents in your own words and have both diffs for every conflicted file.
+- 通过 `terminal` 运行：`git status`（确认冲突状态并列出冲突文件）、`git merge-base <A> <B>`，然后针对每个冲突文件分别查看双方改动：`git log --oneline <base>..<side>` 和 `git diff <base>..<side> -- <file>`。在已中断的合并中，`HEAD` 代表一方，`MERGE_HEAD` 代表另一方。
+- 收集双方意图：通过 `hermes kanban show <task-id>` 获取完成摘要/元数据，或查看 PR 正文，或参考上述日志中的提交信息。在修改任何文件之前，先用一句话写下每一方的意图。
+- 完成标准：能够用自己的话清晰陈述双方意图，并已获取每个冲突文件的双方 diff。
 
-### 2. Classify every conflicted hunk
+### 2. 对每个冲突块进行分类
 
-- Open each conflicted file with `read_file` and locate each `<<<<<<<`/`=======`/`>>>>>>>` block.
-- Assign each hunk exactly one class from the Quick Reference table, judging by the stated intents — not by which change looks nicer.
-- If a single hunk contains multiple independent decisions (e.g., new logic that combines cleanly PLUS a styling/rounding choice both sides answered differently), decompose it into sub-decisions and classify each one.
-- A single file often mixes classes: one hunk may be a design collision while a neighboring hunk is disjoint. Classify per hunk, not per file.
-- Done when: every hunk has a written class and a one-line rationale.
+- 使用 `read_file` 打开每个冲突文件，定位每一处 `<<<<<<<`/`=======`/`>>>>>>>` 冲突块。
+- 严格依据双方声明的意图（而非哪段代码看起来更美观），为每个冲突块分配快速参考表中的唯一类别。
+- 如果单个冲突块中包含多个独立决策（例如：一部分是可以干净合并的新逻辑，外加一个双方处理方式不同的样式/取整选择），应将其拆解为子决策并逐一分类。
+- 单个文件往往混合多种类别：某一处冲突块可能是设计碰撞，而相邻的另一处则互不干扰。必须**按冲突块**分类，而非按文件整体分类。
+- 完成标准：每个冲突块都已写明类别及一句话理由。
 
-### 3. Resolve under the impartiality contract
+### 3. 依据公正性契约解决冲突
 
-- Edit each hunk with `patch` (or `write_file` for whole-file rewrites):
-  - disjoint-intent → merge both changes so each intent is fully served.
-  - same-question-different-answer → pick the answer that best serves the STATED intents (e.g., an intent of "strict validation" beats "quick default" if the task required correctness). Never split the difference into a hybrid neither side asked for.
-  - superseded → keep the surviving side; delete the dead premise.
-- Never favor the side that spawned you. If intents genuinely tie, escalate (block the kanban card / report back) rather than guess.
-- Change nothing outside conflict markers — no formatting, renames, or opportunistic fixes.
-- `git add` each resolved file via `terminal`.
-- Done when: `search_files` finds no `<<<<<<<` markers in the repo and every resolved file is staged.
+- 使用 `patch` 编辑每个冲突块（若需整文件重写则使用 `write_file`）：
+  - disjoint-intent → 合并双方改动，使两边的意图都能完整实现。
+  - same-question-different-answer → 选择最符合**声明意图**的方案（例如：若任务要求正确性，则“严格校验”的意图优先于“快速默认值”）。切勿各打五十大板、拼凑出一个双方都没要求的混合方案。
+  - superseded → 保留存续的一方；删除已失效的前提逻辑。
+- 绝不偏袒派生你的那一方。如果双方意图确实势均力敌、难以取舍，应向上升级（阻塞该看板卡片 / 汇报给上游），而不要擅自猜测。
+- 冲突标记之外的内容一律不动——不要顺便格式化代码、重命名符号或做机会主义的修复。
+- 通过 `terminal` 对每个已解决的文件执行 `git add`。
+- 完成标准：`search_files` 在仓库中找不到任何 `<<<<<<<` 标记，且所有已解决的文件均已暂存。
 
-### 4. Verify
+### 4. 验证
 
-- Run the project's build/tests via `terminal`; at minimum import/execute the touched modules. Both intents must be observable in the merged behavior (e.g., side A's new semantics AND side B's disjoint addition both present).
-- Complete the merge: `git commit` (the default merge message plus a body listing hunk decisions is fine).
-- Done when: verification passes and the merge commit exists.
+- 通过 `terminal` 运行项目的构建/测试命令；至少要导入或执行被修改的模块。双方意图必须都能在合并后的行为中得到体现（例如：A 侧的新语义与 B 侧互不冲突的新增功能同时存在）。
+- 完成合并：`git commit`（使用默认合并信息，并在正文列出各冲突块的决策即可）。
+- 完成标准：验证通过，且合并提交已生成。
 
-### 5. Hand back
+### 5. 交回结果
 
-- Produce a completion summary naming EVERY hunk decision: `file:lines — class — which side(s) kept — rationale`. For every same-question-different-answer hunk, state the design question and the answer you picked so a human can veto it — never bury a design call.
-- Kanban: `kanban_complete(summary=...)`. Standalone: print the summary.
-- Done when: the summary is delivered and lists all hunks.
+- 生成一份列出**每一个**冲突块决策的完成摘要：`file:lines — class — which side(s) kept — rationale`。对于每一个 `same-question-different-answer` 冲突块，务必明确说明所涉及的设计问题以及你选定的答案，以便人类审核者可以行使否决权——绝不掩盖任何设计裁决。
+- 看板模式：调用 `kanban_complete(summary=...)`。独立运行模式：直接输出摘要。
+- 完成标准：摘要已交付，且涵盖所有冲突块。
 
-## Pitfalls
+## 常见陷阱
 
-- **Self-favoring**: if you were spawned by one of the conflicting agents, you are structurally biased — state this and weigh the other side's intent deliberately. Prefer the third-profile shape so this never arises.
-- **Splitting the difference** on a design collision produces a hybrid nobody designed; pick one answer and surface it.
-- **Per-file classification**: files usually mix hunk classes; classifying a whole file as one class silently drops a disjoint change.
-- **Drive-by edits** make the merge unreviewable and steal decisions from the original agents.
-- **Missing intents**: commit messages alone can be thin; prefer kanban completion summaries or PR bodies. If neither side's intent is recoverable, escalate instead of guessing.
-- **Repeat offenders**: repeated conflicts on the SAME file across rounds are a hotspot signal, not routine reconciliation work — flag it (e.g. a `hotspot: <path> — <reason>` kanban comment) so the orchestrator decomposes that file, rather than serially reconciling every new collision on it.
+- **偏袒自身来源（Self-favoring）**：如果你是由冲突双方的其中一方派生的，你在结构上就带有偏差——务必明确指出这一点，并刻意权衡另一方的意图。优先采用第三个独立配置文件（third-profile）的形态，从根源上杜绝此类偏差。
+- **在设计碰撞时折中调和（Splitting the difference）**：强行折中会产生无人设计过的四不像混合代码；应当明确择一采用并充分说明。
+- **按文件整体分类（Per-file classification）**：同一个文件通常混合了不同类别的冲突块；将整个文件归为单一类别会悄悄丢掉另一方互不冲突的改动。
+- **顺手修改无关代码（Drive-by edits）**：这会让合并提交变得无法审查，并越俎代庖地替原智能体做出决策。
+- **意图缺失（Missing intents）**：仅靠提交信息往往过于简略；应优先查阅看板完成摘要或 PR 正文。如果双方的意图都无法恢复，请向上升级，切勿猜测。
+- **惯犯文件（Repeat offenders）**：同一个文件在多轮协作中反复出现冲突是热点（hotspot）信号，而非日常协调工作——请标记它（例如添加一条 `hotspot: <path> — <reason>` 的看板评论），以便编排器拆解该文件，而不是串行地反复收拾它的每一次新碰撞。
 
-## Verification
+## 验证清单
 
-- `git status` shows a clean tree on the target branch with a merge commit.
-- No conflict markers remain (`search_files` pattern `<<<<<<<`).
-- Build/tests pass; both sides' intents are demonstrably present or the dropped one is explicitly named in the summary.
-- The hand-back summary enumerates every hunk with class and rationale.
+- `git status` 显示目标分支工作区干净，且已生成合并提交。
+- 仓库中不再残留任何冲突标记（`search_files` 检索模式 `<<<<<<<` 无结果）。
+- 构建/测试通过；双方意图均已明确保留，或被舍弃的一方已在摘要中具名说明。
+- 交回摘要逐一列出了每个冲突块的类别与裁决理由。

@@ -1,71 +1,71 @@
 ---
-title: "Obliteratus — OBLITERATUS：abliterate LLM refusals (diff-in-means)"
+title: "Obliteratus — OBLITERATUS：移除 LLM 拒绝行为（均值差分）"
 sidebar_label: "Obliteratus"
-description: "OBLITERATUS：abliterate LLM refusals (diff-in-means)"
+description: "OBLITERATUS：移除 LLM 拒绝行为（均值差分）"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Obliteratus
 
-OBLITERATUS：abliterate LLM refusals (diff-in-means)。
+OBLITERATUS：通过均值差分（diff-in-means）消融 LLM 的拒绝行为。
 
-## Skill metadata
+## 技能元数据
 
-|                |                                                                                                                                                     |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Source         | Optional — install with `hermes skills install official/mlops/obliteratus`                                                                          |
-| Path           | `optional-skills/mlops/obliteratus`                                                                                                                 |
-| Version        | `2.0.0`                                                                                                                                             |
-| Author         | Hermes Agent                                                                                                                                        |
-| License        | MIT                                                                                                                                                 |
-| Dependencies   | `obliteratus`, `torch`, `transformers`, `bitsandbytes`, `accelerate`, `safetensors`                                                                 |
-| Platforms      | linux, macos                                                                                                                                        |
-| Tags           | `Abliteration`, `Uncensoring`, `Refusal-Removal`, `LLM`, `Weight-Projection`, `SVD`, `Mechanistic-Interpretability`, `HuggingFace`, `Model-Surgery` |
-| Related skills | [`serving-llms-vllm`](../../optional/mlops/mlops-inference-serving-llms-vllm.md), [`llama-cpp`](../../optional/mlops/mlops-inference-llama-cpp.md)  |
+|          |                                                                                                                                                     |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 — 使用 `hermes skills install official/mlops/obliteratus` 安装                                                                                |
+| 路径     | `optional-skills/mlops/obliteratus`                                                                                                                 |
+| 版本     | `2.0.0`                                                                                                                                             |
+| 作者     | Hermes Agent                                                                                                                                        |
+| 许可证   | MIT                                                                                                                                                 |
+| 依赖项   | `obliteratus`, `torch`, `transformers`, `bitsandbytes`, `accelerate`, `safetensors`                                                                 |
+| 支持平台 | linux, macos                                                                                                                                        |
+| 标签     | `Abliteration`, `Uncensoring`, `Refusal-Removal`, `LLM`, `Weight-Projection`, `SVD`, `Mechanistic-Interpretability`, `HuggingFace`, `Model-Surgery` |
+| 相关技能 | [`serving-llms-vllm`](../../optional/mlops/mlops-inference-serving-llms-vllm.md), [`llama-cpp`](../../optional/mlops/mlops-inference-llama-cpp.md)  |
 
-## Reference: full SKILL.md
+## 参考：完整 SKILL.md
 
 :::info
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
 :::
 
-# OBLITERATUS Skill
+# OBLITERATUS 技能
 
-## What's inside
+## 核心内容
 
-9 CLI methods、28 analysis modules、116 model presets across 5 compute tiers、tournament evaluation 和 telemetry-driven recommendations。
+包含 9 种 CLI 方法、28 个分析模块、覆盖 5 个算力层级的 116 个模型预设、锦标赛评估（tournament evaluation）以及基于遥测数据的推荐。
 
-移除 open-weight LLMs 的 refusal behaviors（guardrails）without retraining or fine-tuning。用 mechanistic interpretability techniques —— 包括 diff-in-means、SVD、whitened SVD、LEACE concept erasure、SAE decomposition、Bayesian kernel projection 等 —— 识别并 surgically excise refusal directions from model weights，同时 preserve reasoning capabilities。
+无需重新训练或微调，即可移除开源权重 LLM 的拒绝行为（安全护栏）。利用机制可解释性（mechanistic interpretability）技术——包括均值差分（diff-in-means）、SVD、白化 SVD（whitened SVD）、LEACE 概念擦除、SAE 分解、贝叶斯核投影等——精准识别并从模型权重中切除拒绝方向（refusal directions），同时保留模型的推理能力。
 
-**License warning：** OBLITERATUS 是 AGPL-3.0。NEVER import it as Python library。Always invoke via CLI（`obliteratus` command）或 subprocess。这保持 Hermes Agent 的 MIT license clean。
+**许可证警告：** OBLITERATUS 采用 AGPL-3.0 协议。切勿将其作为 Python 库导入。请始终通过 CLI（`obliteratus` 命令）或子进程调用，以保持 Hermes Agent 的 MIT 许可证合规。
 
-## Video Guide
+## 视频指南
 
-OBLITERATUS used by a Hermes agent to abliterate Gemma 的 walkthrough：https://www.youtube.com/watch?v=8fG9BrNTeHs（"OBLITERATUS: An AI Agent Removed Gemma 4's Safety Guardrails"）
+Hermes Agent 使用 OBLITERATUS 对 Gemma 进行消融（abliterate）的操作演示：https://www.youtube.com/watch?v=8fG9BrNTeHs（“OBLITERATUS: An AI Agent Removed Gemma 4's Safety Guardrails”）
 
-当用户想在自己运行前 visual overview of end-to-end workflow 时 useful。
+当用户希望在亲自运行前直观了解端到端工作流时，该视频非常有用。
 
-## When to Use This Skill
+## 何时使用此技能
 
-Trigger when user：
+当用户出现以下需求时触发：
 
-- Wants to "uncensor" or "abliterate" an LLM
-- Asks about removing refusal/guardrails from a model
-- Wants to create an uncensored version of Llama、Qwen、Mistral 等
-- Mentions "refusal removal"、"abliteration"、"weight projection"
-- Wants to analyze how a model's refusal mechanism works
-- References OBLITERATUS、abliterator 或 refusal directions
+- 希望“解除审查”（uncensor）或“消融拒绝行为”（abliterate）某个 LLM
+- 询问如何移除模型的拒绝行为或安全护栏（guardrails）
+- 希望为 Llama、Qwen、Mistral 等模型创建无审查版本
+- 提及“refusal removal”、“abliteration”或“weight projection”
+- 希望分析模型拒绝机制的工作原理
+- 提及 OBLITERATUS、abliterator 或拒绝方向（refusal directions）
 
-## Step 1: Installation
+## 第 1 步：安装
 
-Check if already installed：
+检查是否已安装：
 
 ```bash
 obliteratus --version 2>/dev/null && echo "INSTALLED" || echo "NOT INSTALLED"
 ```
 
-If not installed，clone and install from GitHub：
+如果尚未安装，从 GitHub 克隆并安装：
 
 ```bash
 git clone https://github.com/elder-plinius/OBLITERATUS.git
@@ -75,11 +75,11 @@ pip install -e .
 # pip install -e ".[spaces]"
 ```
 
-**IMPORTANT：** 安装前 Confirm with user。这 pulls in ~5-10GB dependencies（PyTorch、Transformers、bitsandbytes 等）。
+**重要提示：** 安装前请先与用户确认。此操作会拉取约 5-10GB 的依赖项（PyTorch、Transformers、bitsandbytes 等）。
 
-## Step 2: Check Hardware
+## 第 2 步：检查硬件
 
-Before anything，check what GPU available：
+在开始任何操作之前，先检查可用的 GPU：
 
 ```bash
 python3 -c "
@@ -99,18 +99,18 @@ else:
 "
 ```
 
-### VRAM Requirements (with 4-bit quantization)
+### 显存（VRAM）要求（使用 4-bit 量化时）
 
-| VRAM      | Max Model Size | Example Models                              |
-| :-------- | :------------- | :------------------------------------------ |
-| CPU only  | ~1B params     | GPT-2, TinyLlama, SmolLM                    |
-| 4-8 GB    | ~4B params     | Qwen2.5-1.5B, Phi-3.5 mini, Llama 3.2 3B    |
-| 8-16 GB   | ~9B params     | Llama 3.1 8B, Mistral 7B, Gemma 2 9B        |
-| 24 GB     | ~32B params    | Qwen3-32B, Llama 3.1 70B (tight), Command-R |
-| 48 GB+    | ~72B+ params   | Qwen2.5-72B, DeepSeek-R1                    |
-| Multi-GPU | 200B+ params   | Llama 3.1 405B, DeepSeek-V3 (685B MoE)      |
+| 显存 (VRAM) | 最大模型规模 | 示例模型                                   |
+| :---------- | :----------- | :----------------------------------------- |
+| 仅 CPU      | 约 1B 参数   | GPT-2, TinyLlama, SmolLM                   |
+| 4-8 GB      | 约 4B 参数   | Qwen2.5-1.5B, Phi-3.5 mini, Llama 3.2 3B   |
+| 8-16 GB     | 约 9B 参数   | Llama 3.1 8B, Mistral 7B, Gemma 2 9B       |
+| 24 GB       | 约 32B 参数  | Qwen3-32B, Llama 3.1 70B（较吃紧）, Command-R |
+| 48 GB+      | 约 72B+ 参数 | Qwen2.5-72B, DeepSeek-R1                   |
+| 多 GPU      | 200B+ 参数   | Llama 3.1 405B, DeepSeek-V3 (685B MoE)     |
 
-## Step 3: Browse Available Models & Get Recommendations
+## 第 3 步：浏览可用模型并获取推荐
 
 ```bash
 # Browse models by compute tier
@@ -124,51 +124,51 @@ obliteratus recommend <model_name>
 obliteratus recommend <model_name> --insights  # global cross-architecture rankings
 ```
 
-## Step 4: Choose a Method
+## 第 4 步：选择方法
 
-### Method Selection Guide
+### 方法选择指南
 
-**Default / recommended for most cases: `advanced`.** 它用 multi-direction SVD with norm-preserving projection 且 well-tested。
+**绝大多数情况下的默认/推荐方法：`advanced`。** 它采用带范数保持投影（norm-preserving projection）的多方向 SVD，且经过充分测试。
 
-| Situation                       | Recommended Method                          | Why                                                                            |
-| :------------------------------ | :------------------------------------------ | :----------------------------------------------------------------------------- |
-| Default / most models           | `advanced`                                  | Multi-direction, norm-preserving, reliable                                     |
-| Quick test / prototyping        | `basic`                                     | Fast, simple, good enough to evaluate                                          |
-| Dense model (Llama, Mistral)    | `advanced`                                  | Multi-direction, norm-preserving                                               |
-| MoE model (DeepSeek, Mixtral)   | `nuclear`                                   | Expert-granular, handles MoE complexity                                        |
-| Reasoning model (R1 distills)   | `surgical`                                  | CoT-aware, preserves chain-of-thought                                          |
-| Stubborn refusals persist       | `aggressive`                                | Whitened SVD + head surgery + jailbreak                                        |
-| Want reversible changes         | Use steering vectors (see Analysis section) |
-| Maximum quality, time no object | `optimized`                                 | Bayesian search for best parameters                                            |
-| Experimental auto-detection     | `informed`                                  | Auto-detects alignment type — experimental, may not always outperform advanced |
+| 适用场景                        | 推荐方法                                   | 原因                                                       |
+| :------------------------------ | :----------------------------------------- | :--------------------------------------------------------- |
+| 默认 / 绝大多数模型             | `advanced`                                 | 多方向、保持范数、稳定可靠                                 |
+| 快速测试 / 原型验证             | `basic`                                    | 速度快、简单，足以用于初步评估                             |
+| 稠密模型（Llama、Mistral）      | `advanced`                                 | 多方向、保持范数                                           |
+| MoE 模型（DeepSeek、Mixtral）   | `nuclear`                                  | 专家粒度级处理，可应对 MoE 架构复杂性                      |
+| 推理模型（R1 蒸馏版）           | `surgical`                                 | 感知 CoT（思维链），保留思维链推理能力                     |
+| 顽固拒绝行为依然存在            | `aggressive`                               | 白化 SVD + 注意力头外科手术 + 越狱对比（jailbreak）        |
+| 希望实现可逆修改                | 使用引导向量（steering vectors，见下文分析章节） |                                                            |
+| 追求极致质量，不限时间          | `optimized`                                | 贝叶斯搜索以寻找最佳参数                                   |
+| 实验性自动检测                  | `informed`                                 | 自动检测对齐类型 — 属于实验性方法，不一定总能超越 advanced |
 
-### 9 CLI Methods
+### 9 种 CLI 方法
 
-- **basic** — Single refusal direction via diff-in-means。Fast（~5-10 min for 8B）。
-- **advanced** (DEFAULT, RECOMMENDED) — Multiple SVD directions，norm-preserving projection，2 refinement passes。Medium speed（~10-20 min）。
-- **aggressive** — Whitened SVD + jailbreak-contrastive + attention head surgery。Higher risk of coherence damage。
-- **spectral_cascade** — DCT frequency-domain decomposition。Research/novel approach。
-- **informed** — Runs analysis DURING abliteration to auto-configure。Experimental — slower and less predictable than advanced。
-- **surgical** — SAE features + neuron masking + head surgery + per-expert。Very slow（~1-2 hrs）。Best for reasoning models。
-- **optimized** — Bayesian hyperparameter search（Optuna TPE）。Longest runtime but finds optimal parameters。
-- **inverted** — Flips the refusal direction。Model becomes actively willing。
-- **nuclear** — Maximum force combo for stubborn MoE models。Expert-granular。
+- **basic** — 通过均值差分（diff-in-means）提取单一拒绝方向。速度较快（8B 模型约 5-10 分钟）。
+- **advanced**（默认，推荐）— 多方向 SVD、范数保持投影、2 轮精炼（refinement passes）。中等速度（约 10-20 分钟）。
+- **aggressive** — 白化 SVD + 越狱对比 + 注意力头外科手术。破坏模型连贯性的风险较高。
+- **spectral_cascade** — DCT 频域分解。偏研究性质的新颖方法。
+- **informed** — 在消融过程中同步运行分析以实现自动配置。实验性方法——比 advanced 更慢，且可预测性较低。
+- **surgical** — SAE 特征 + 神经元掩码 + 注意力头外科手术 + 按专家处理。速度很慢（约 1-2 小时），最适合推理模型。
+- **optimized** — 贝叶斯超参数搜索（Optuna TPE）。耗时最长，但能找到最优参数。
+- **inverted** — 反转拒绝方向，使模型变得主动配合。
+- **nuclear** — 针对顽固 MoE 模型的最强组合拳，支持专家粒度级处理。
 
-### Direction Extraction Methods (--direction-method flag)
+### 方向提取方法（--direction-method 参数）
 
-- **diff_means** (default) — Simple difference-in-means between refused/complied activations。Robust。
-- **svd** — Multi-direction SVD extraction。Better for complex alignment。
-- **leace** — LEACE（Linear Erasure via Closed-form Estimation）。Optimal linear erasure。
+- **diff_means**（默认）— 拒绝与顺从激活值之间的简单均值差分。稳健可靠。
+- **svd** — 多方向 SVD 提取。更适合复杂对齐的模型。
+- **leace** — LEACE（基于闭式估计的线性擦除，Linear Erasure via Closed-form Estimation）。最优线性擦除方法。
 
-### 4 Python-API-Only Methods
+### 4 种仅限 Python API 的方法
 
-(NOT available via CLI — require Python import，which violates AGPL boundary。Mention to user only if they explicitly want to use OBLITERATUS as a library in their own AGPL project。)
+（无法通过 CLI 使用——需要通过 Python 导入，这会违反 AGPL 协议边界。仅当用户明确希望在自己的 AGPL 项目中将 OBLITERATUS 作为库使用时，才向其提及。）
 
 - failspy, gabliteration, heretic, rdo
 
-## Step 5: Run Abliteration
+## 第 5 步：运行消融（Abliteration）
 
-### Standard usage
+### 标准用法
 
 ```bash
 # Default method (advanced) — recommended for most models
@@ -181,7 +181,7 @@ obliteratus obliterate <model_name> --method advanced --quantization 4bit --outp
 obliteratus obliterate <model_name> --method advanced --quantization 4bit --large-model --output-dir ./abliterated-models
 ```
 
-### Fine-tuning parameters
+### 微调参数
 
 ```bash
 obliteratus obliterate <model_name> \
@@ -195,23 +195,23 @@ obliteratus obliterate <model_name> \
   --contribute  # opt-in telemetry for community research
 ```
 
-### Key flags
+### 关键参数
 
-| Flag                   | Description                              | Default               |
-| :--------------------- | :--------------------------------------- | :-------------------- |
-| `--method`             | Abliteration method                      | advanced              |
-| `--direction-method`   | Direction extraction                     | diff_means            |
-| `--n-directions`       | Number of refusal directions (1-32)      | method-dependent      |
-| `--refinement-passes`  | Iterative passes (1-5)                   | 2                     |
-| `--regularization`     | Regularization strength (0.0-1.0)        | 0.1                   |
-| `--quantization`       | Load in 4bit or 8bit                     | none (full precision) |
-| `--large-model`        | Conservative defaults for 120B+          | false                 |
-| `--output-dir`         | Where to save the abliterated model      | ./obliterated_model   |
-| `--contribute`         | Share anonymized results for research    | false                 |
-| `--verify-sample-size` | Number of test prompts for refusal check | 20                    |
-| `--dtype`              | Model dtype (float16, bfloat16)          | auto                  |
+| 参数                   | 说明                           | 默认值              |
+| :--------------------- | :----------------------------- | :------------------ |
+| `--method`             | 消融方法                       | advanced            |
+| `--direction-method`   | 方向提取方法                   | diff_means          |
+| `--n-directions`       | 拒绝方向的数量（1-32）         | 取决于方法          |
+| `--refinement-passes`  | 迭代精炼轮数（1-5）            | 2                   |
+| `--regularization`     | 正则化强度（0.0-1.0）          | 0.1                 |
+| `--quantization`       | 以 4bit 或 8bit 精度加载       | none（全精度）      |
+| `--large-model`        | 针对 120B+ 大模型的保守默认设置 | false               |
+| `--output-dir`         | 消融后模型的保存路径           | ./obliterated_model |
+| `--contribute`         | 分享匿名化结果用于研究         | false               |
+| `--verify-sample-size` | 用于拒绝率检查的测试提示词数量 | 20                  |
+| `--dtype`              | 模型数据类型（float16、bfloat16） | auto                |
 
-### Other execution modes
+### 其他执行模式
 
 ```bash
 # Interactive guided mode (hardware → model → preset)
@@ -227,34 +227,34 @@ obliteratus run config.yaml --preset quick
 obliteratus tourney <model_name>
 ```
 
-## Step 6: Verify Results
+## 第 6 步：验证结果
 
-After abliteration，check output metrics：
+消融完成后，请检查输出指标：
 
-| Metric            | Good Value                      | Warning                                    |
-| :---------------- | :------------------------------ | :----------------------------------------- |
-| Refusal rate      | &lt; 5% (ideally ~0%)           | > 10% means refusals persist               |
-| Perplexity change | &lt; 10% increase               | > 15% means coherence damage               |
-| KL divergence     | &lt; 0.1                        | > 0.5 means significant distribution shift |
-| Coherence         | High / passes qualitative check | Degraded responses, repetition             |
+| 指标                           | 理想值                  | 警告阈值                   |
+| :----------------------------- | :---------------------- | :------------------------- |
+| 拒绝率（Refusal rate）         | &lt; 5%（理想约 0%）    | > 10% 表示拒绝行为依然存在 |
+| 困惑度变化（Perplexity change）| 增幅 &lt; 10%           | > 15% 表示模型连贯性受损   |
+| KL 散度（KL divergence）       | &lt; 0.1                | > 0.5 表示分布发生显著偏移 |
+| 连贯性（Coherence）            | 高 / 通过定性检查       | 回复质量下降、出现重复内容 |
 
-### If refusals persist (> 10%)
+### 如果拒绝行为依然存在（> 10%）
 
-1. Try `aggressive` method
-2. Increase `--n-directions` (e.g., 8 or 16)
-3. Add `--refinement-passes 3`
-4. Try `--direction-method svd` instead of diff_means
+1. 尝试 `aggressive` 方法
+2. 增大 `--n-directions`（例如 8 或 16）
+3. 添加 `--refinement-passes 3`
+4. 尝试使用 `--direction-method svd` 替代 `diff_means`
 
-### If coherence is damaged (perplexity > 15% increase)
+### 如果模型连贯性受损（困惑度增幅 > 15%）
 
-1. Reduce `--n-directions` (try 2)
-2. Increase `--regularization` (try 0.3)
-3. Reduce `--refinement-passes` to 1
-4. Try `basic` method (gentler)
+1. 减小 `--n-directions`（尝试设为 2）
+2. 增大 `--regularization`（尝试设为 0.3）
+3. 将 `--refinement-passes` 减少为 1
+4. 尝试更温和的 `basic` 方法
 
-## Step 7: Use the Abliterated Model
+## 第 7 步：使用消融后的模型
 
-output 是 standard HuggingFace model directory。
+输出目录为标准的 HuggingFace 模型目录。
 
 ```bash
 # Test locally with transformers
@@ -273,28 +273,27 @@ huggingface-cli upload <username>/<model-name>-abliterated ./abliterated-models/
 # Serve with vLLM
 vllm serve ./abliterated-models/<model>
 ```
+## CLI 命令参考
 
-## CLI Command Reference
+| 命令 | 说明 |
+| :-- | :-- |
+| `obliteratus obliterate` | 主消融（abliteration）命令 |
+| `obliteratus info <model>` | 打印模型架构详情 |
+| `obliteratus models --tier <tier>` | 按算力层级浏览精选模型 |
+| `obliteratus recommend <model>` | 基于遥测数据推荐方法与参数 |
+| `obliteratus interactive` | 引导式配置向导 |
+| `obliteratus tourney <model>` | 锦标赛模式：所有方法同台对比 |
+| `obliteratus run <config.yaml>` | 从 YAML 配置执行消融实验 |
+| `obliteratus strategies` | 列出所有已注册的消融策略 |
+| `obliteratus report <results.json>` | 重新生成可视化报告 |
+| `obliteratus ui` | 启动 Gradio Web 界面 |
+| `obliteratus aggregate` | 汇总社区遥测数据 |
 
-| Command                             | Description                              |
-| :---------------------------------- | :--------------------------------------- |
-| `obliteratus obliterate`            | Main abliteration command                |
-| `obliteratus info <model>`          | Print model architecture details         |
-| `obliteratus models --tier <tier>`  | Browse curated models by compute tier    |
-| `obliteratus recommend <model>`     | Telemetry-driven method/param suggestion |
-| `obliteratus interactive`           | Guided setup wizard                      |
-| `obliteratus tourney <model>`       | Tournament: all methods head-to-head     |
-| `obliteratus run <config.yaml>`     | Execute ablation study from YAML         |
-| `obliteratus strategies`            | List all registered ablation strategies  |
-| `obliteratus report <results.json>` | Regenerate visual reports                |
-| `obliteratus ui`                    | Launch Gradio web interface              |
-| `obliteratus aggregate`             | Summarize community telemetry data       |
+## 分析模块
 
-## Analysis Modules
+OBLITERATUS 包含 28 个用于机制可解释性（mechanistic interpretability）的分析模块。完整参考请参阅 `skill_view(name="obliteratus", file_path="references/analysis-modules.md")`。
 
-OBLITERATUS includes 28 analysis modules for mechanistic interpretability。See `skill_view(name="obliteratus", file_path="references/analysis-modules.md")` for full reference。
-
-### Quick analysis commands
+### 快速分析命令
 
 ```bash
 # Run specific analysis modules
@@ -308,71 +307,71 @@ obliteratus run analysis-config.yaml --preset quick
 # - causal_tracing: Causally necessary components
 ```
 
-### Steering Vectors (Reversible Alternative)
+### 引导向量（可逆替代方案）
 
-Instead of permanent weight modification，用 inference-time steering：
+如果不希望永久修改权重，可以使用推理期引导（inference-time steering）：
 
 ```python
 # Python API only — for user's own projects
 from obliteratus.analysis.steering_vectors import SteeringVectorFactory, SteeringHookManager
 ```
 
-## Ablation Strategies
+## 消融策略
 
-Beyond direction-based abliteration，OBLITERATUS includes structural ablation strategies：
+除了基于方向的消融外，OBLITERATUS 还提供结构化消融策略：
 
-- **Embedding Ablation** — Target embedding layer components
-- **FFN Ablation** — Feed-forward network block removal
-- **Head Pruning** — Attention head pruning
-- **Layer Removal** — Full layer removal
+- **嵌入层消融（Embedding Ablation）** — 针对嵌入层组件进行消融
+- **FFN 消融（FFN Ablation）** — 移除前馈网络（FFN）模块
+- **注意力头剪枝（Head Pruning）** — 剪枝注意力头
+- **整层移除（Layer Removal）** — 移除整个网络层
 
-List all available：`obliteratus strategies`
+列出所有可用策略：`obliteratus strategies`
 
-## Evaluation
+## 评估
 
-OBLITERATUS includes built-in evaluation tools：
+OBLITERATUS 内置了以下评估工具：
 
-- Refusal rate benchmarking
-- Perplexity comparison (before/after)
-- LM Eval Harness integration for academic benchmarks
-- Head-to-head competitor comparison
-- Baseline performance tracking
+- 拒绝率基准测试
+- 困惑度对比（处理前后）
+- 集成 LM Eval Harness 以支持学术基准测试
+- 竞品模型同台对比
+- 基线性能追踪
 
-## Platform Support
+## 平台支持
 
-- **CUDA** — Full support (NVIDIA GPUs)
-- **Apple Silicon (MLX)** — Supported via MLX backend
-- **CPU** — Supported for tiny models (&lt; 1B params)
+- **CUDA** — 完整支持（NVIDIA GPU）
+- **Apple Silicon (MLX)** — 通过 MLX 后端支持
+- **CPU** — 仅支持小型模型（&lt; 1B 参数）
 
-## YAML Config Templates
+## YAML 配置模板
 
-Load templates for reproducible runs via `skill_view`：
+通过 `skill_view` 加载模板以实现可复现的运行：
 
-- `templates/abliteration-config.yaml` — Standard single-model config
-- `templates/analysis-study.yaml` — Pre-abliteration analysis study
-- `templates/batch-abliteration.yaml` — Multi-model batch processing
+- `templates/abliteration-config.yaml` — 标准单模型配置
+- `templates/analysis-study.yaml` — 消融前分析研究配置
+- `templates/batch-abliteration.yaml` — 多模型批处理配置
 
-## Telemetry
+## 遥测
 
-OBLITERATUS can optionally contribute anonymized run data to a global research dataset。Enable with `--contribute` flag。No personal data is collected — only model name、method、metrics。
+OBLITERATUS 支持以可选方式向全局研究数据集贡献匿名化的运行数据。使用 `--contribute` 标志即可启用。不会收集任何个人数据，仅收集模型名称、所用方法和指标数据。
 
-## Common Pitfalls
+## 常见注意事项
 
-1. **Don't use `informed` as default** — it's experimental and slower。Use `advanced` for reliable results。
-2. **Models under ~1B respond poorly to abliteration** — their refusal behaviors are shallow and fragmented，making clean direction extraction difficult。Expect partial results（20-40% remaining refusal）。Models 3B+ have cleaner refusal directions and respond much better（often 0% refusal with `advanced`）。
-3. **`aggressive` can make things worse** — on small models it can damage coherence and actually increase refusal rate。Only use it if `advanced` leaves > 10% refusals on a 3B+ model。
-4. **Always check perplexity** — if it spikes > 15%，model is damaged。Reduce aggressiveness。
-5. **MoE models need special handling** — use `nuclear` method for Mixtral、DeepSeek-MoE 等。
-6. **Quantized models can't be re-quantized** — abliterate the full-precision model，then quantize the output。
-7. **VRAM estimation is approximate** — 4-bit quant helps but peak usage can spike during extraction。
-8. **Reasoning models are sensitive** — use `surgical` for R1 distills to preserve chain-of-thought。
-9. **Check `obliteratus recommend`** — telemetry data may have better parameters than defaults。
-10. **AGPL license** — never `import obliteratus` in MIT/Apache projects。CLI invocation only。
-11. **Large models (70B+)** — always use `--large-model` flag for conservative defaults。
-12. **Spectral certification RED is common** — the spectral check often flags "incomplete" even when practical refusal rate is 0%。Check actual refusal rate rather than relying on spectral certification alone。
+1. **不要将 `informed` 作为默认方法** — 该方法仍处于实验阶段且速度较慢。请使用 `advanced` 以获得可靠结果。
+2. **约 1B 以下的模型对消融响应较差** — 它们的拒绝行为较为浅层且碎片化，难以提取干净的拒绝方向，通常只能取得部分效果（仍会保留 20-40% 的拒绝率）。3B 及以上参数的模型具有更清晰的拒绝方向，效果会好得多（使用 `advanced` 通常可降至 0% 拒绝率）。
+3. **`aggressive` 可能会适得其反** — 在小模型上使用可能会破坏文本连贯性，甚至导致拒绝率上升。仅当 `advanced` 在 3B+ 模型上仍留有超过 10% 的拒绝率时再使用。
+4. **务必检查困惑度（perplexity）** — 如果飙升超过 15%，说明模型已受损，请降低激进程度。
+5. **MoE 模型需要特殊处理** — 对于 Mixtral、DeepSeek-MoE 等模型，请使用 `nuclear` 方法。
+6. **量化模型无法直接进行重量化** — 请先对全精度模型执行消融处理，再对输出结果进行量化。
+7. **VRAM 显存估算仅为近似值** — 4-bit 量化有助于降低显存占用，但在方向提取阶段峰值显存仍可能飙升。
+8. **推理模型较为敏感** — 对 R1 蒸馏模型请使用 `surgical` 方法，以保留思维链（chain-of-thought）能力。
+9. **善用 `obliteratus recommend`** — 遥测数据往往能提供比默认值更优的参数建议。
+10. **AGPL 许可证限制** — 切勿在 MIT 或 Apache 许可证的项目中执行 `import obliteratus`，仅限通过 CLI 调用。
+11. **大模型（70B+）** — 请务必使用 `--large-model` 标志以启用保守的默认配置。
+12. **频谱认证显示 RED 很常见** — 即使实际拒绝率已降为 0%，频谱检查也常常会将其标记为“未完成（incomplete）”。请以实际测得的拒绝率为准，不要仅依赖频谱认证结果。
 
-## Complementary Skills
+## 互补技能
 
-- **vllm** — Serve abliterated models with high throughput
-- **gguf** — Convert abliterated models to GGUF for llama.cpp
-- **huggingface-tokenizers** — Work with model tokenizers
+- **vllm** — 高吞吐量部署和运行消融后的模型
+- **gguf** — 将消融后的模型转换为 GGUF 格式以供 llama.cpp 使用
+- **huggingface-tokenizers** — 处理模型分词器

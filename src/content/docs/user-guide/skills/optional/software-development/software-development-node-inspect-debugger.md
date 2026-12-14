@@ -1,60 +1,60 @@
 ---
-title: "Node Inspect Debugger — Debug Node.js via --inspect + Chrome DevTools Protocol CLI"
-sidebar_label: "Node Inspect Debugger"
-description: "Debug Node.js via --inspect + Chrome DevTools Protocol CLI"
+title: "Node Inspect 调试器 — 通过 --inspect + Chrome DevTools Protocol CLI 调试 Node.js"
+sidebar_label: "Node Inspect 调试器"
+description: "通过 --inspect + Chrome DevTools Protocol CLI 调试 Node.js"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
-# Node Inspect Debugger
+# Node Inspect 调试器
 
-Debug Node.js via --inspect + Chrome DevTools Protocol CLI.
+通过 `--inspect` + Chrome DevTools Protocol CLI 调试 Node.js。
 
-## Skill metadata
+## 技能元数据
 
-|                |                                                                                                                                                                                                           |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Source         | Optional — install with `hermes skills install official/software-development/node-inspect-debugger`                                                                                                       |
-| Path           | `optional-skills/software-development/node-inspect-debugger`                                                                                                                                              |
-| Version        | `1.0.0`                                                                                                                                                                                                   |
-| Author         | Hermes Agent                                                                                                                                                                                              |
-| License        | MIT                                                                                                                                                                                                       |
-| Platforms      | linux, macos, windows                                                                                                                                                                                     |
-| Tags           | `debugging`, `nodejs`, `node-inspect`, `cdp`, `breakpoints`, `ui-tui`                                                                                                                                     |
-| Related skills | [`systematic-debugging`](../../bundled/software-development/software-development-systematic-debugging.md), [`python-debugpy`](../../optional/software-development/software-development-python-debugpy.md) |
+|          |                                                                                                                                                                                                           |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 — 使用 `hermes skills install official/software-development/node-inspect-debugger` 安装                                                                                                              |
+| 路径     | `optional-skills/software-development/node-inspect-debugger`                                                                                                                                              |
+| 版本     | `1.0.0`                                                                                                                                                                                                   |
+| 作者     | Hermes Agent                                                                                                                                                                                              |
+| 许可证   | MIT                                                                                                                                                                                                       |
+| 支持平台 | linux, macos, windows                                                                                                                                                                                     |
+| 标签     | `debugging`, `nodejs`, `node-inspect`, `cdp`, `breakpoints`, `ui-tui`                                                                                                                                     |
+| 相关技能 | [`systematic-debugging`](../../bundled/software-development/software-development-systematic-debugging.md), [`python-debugpy`](../../optional/software-development/software-development-python-debugpy.md) |
 
-## Reference: full SKILL.md
+## 参考：完整 SKILL.md
 
 :::info
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
 :::
 
-# Node.js Inspect Debugger
+# Node.js Inspect 调试器
 
-## Overview
+## 概述
 
-When `console.log` isn't enough, drive Node's built-in V8 inspector programmatically from the terminal. You get real breakpoints, step in/over/out, call-stack walking, local/closure scope dumps, and arbitrary expression evaluation in the paused frame.
+当 `console.log` 不够用时，可以通过终端以编程方式驱动 Node 内置的 V8 检查器。你可以获得真正的断点调试、单步步入/步过/步出、调用栈回溯、局部/闭包作用域转储，以及在暂停的栈帧中执行任意表达式求值。
 
-Two tools, pick one:
+有两种工具可供选择：
 
-- **`node inspect`** — built-in, zero install, CLI REPL. Best for quick poking.
-- **`ndb` / CDP via `chrome-remote-interface`** — scriptable from Node/Python; best when you want to automate many breakpoints, collect state across runs, or debug non-interactively from an agent loop.
+- **`node inspect`** — 内置、零安装、CLI REPL。最适合快速排查。
+- **通过 `chrome-remote-interface` 使用 `ndb` / CDP** — 可从 Node/Python 脚本化驱动；最适合自动化设置大量断点、跨运行收集状态，或从智能体循环中进行非交互式调试。
 
-**Prefer `node inspect` first.** It's always available and the REPL is fast.
+**优先使用 `node inspect`。**它随时可用，且 REPL 响应迅速。
 
-## When to Use
+## 适用场景
 
-- A Node test fails and you need to see intermediate state
-- ui-tui crashes or behaves wrong and you want to inspect React/Ink state pre-render
-- tui_gateway child processes (`_SlashWorker`, PTY bridge workers) misbehave
-- You need to inspect a value in a closure that `console.log` can't reach without patching
-- Perf: attach to a running process to capture a CPU profile or heap snapshot
+- 某个 Node 测试失败，需要查看中间状态
+- ui-tui 崩溃或行为异常，希望在渲染前检查 React/Ink 状态
+- tui_gateway 子进程（`_SlashWorker`、PTY 桥接 worker）行为异常
+- 需要检查闭包中的某个值，而在不修改代码的情况下 `console.log` 无法触及
+- 性能分析：附加到正在运行的进程以捕获 CPU Profile 或堆快照
 
-**Don't use for:** things `console.log` solves in under a minute. Breakpoint-driven debugging is heavier; use it when the payoff is real.
+**不适用场景：**用 `console.log` 在一分钟内就能解决的问题。基于断点的调试开销更大，请在确实值得时使用。
 
-## Quick Reference: `node inspect` REPL
+## 快速参考：`node inspect` REPL
 
-Launch paused on first line:
+在第一行暂停启动：
 
 ```bash
 node inspect path/to/script.js
@@ -62,35 +62,35 @@ node inspect path/to/script.js
 node --inspect-brk $(which tsx) path/to/script.ts
 ```
 
-The `debug>` prompt accepts:
+`debug>` 提示符支持以下命令：
 
-| Command              | Action                                                |
+| 命令                 | 操作                                                  |
 | -------------------- | ----------------------------------------------------- |
-| `c` or `cont`        | continue                                              |
-| `n` or `next`        | step over                                             |
-| `s` or `step`        | step into                                             |
-| `o` or `out`         | step out                                              |
-| `pause`              | pause running code                                    |
-| `sb('file.js', 42)`  | set breakpoint at file.js line 42                     |
-| `sb(42)`             | set breakpoint at line 42 of current file             |
-| `sb('functionName')` | break when function is called                         |
-| `cb('file.js', 42)`  | clear breakpoint                                      |
-| `breakpoints`        | list all breakpoints                                  |
-| `bt`                 | backtrace (call stack)                                |
-| `list(5)`            | show 5 lines of source around current position        |
-| `watch('expr')`      | evaluate expr on every pause                          |
-| `watchers`           | show watched expressions                              |
-| `repl`               | drop into REPL in current scope (Ctrl+C to exit REPL) |
-| `exec expr`          | evaluate expression once                              |
-| `restart`            | restart script                                        |
-| `kill`               | kill the script                                       |
-| `.exit`              | quit debugger                                         |
+| `c` or `cont`        | 继续执行                                              |
+| `n` or `next`        | 单步步过（step over）                                 |
+| `s` or `step`        | 单步步入（step into）                                 |
+| `o` or `out`         | 单步步出（step out）                                  |
+| `pause`              | 暂停正在运行的代码                                    |
+| `sb('file.js', 42)`  | 在 `file.js` 第 42 行设置断点                         |
+| `sb(42)`             | 在当前文件第 42 行设置断点                            |
+| `sb('functionName')` | 当函数被调用时断下                                    |
+| `cb('file.js', 42)`  | 清除断点                                              |
+| `breakpoints`        | 列出所有断点                                          |
+| `bt`                 | 查看回溯（调用栈）                                    |
+| `list(5)`            | 显示当前位置前后 5 行源码                             |
+| `watch('expr')`      | 在每次暂停时计算表达式 `expr`                         |
+| `watchers`           | 显示已监视的表达式                                    |
+| `repl`               | 进入当前作用域的 REPL（按 Ctrl+C 退出 REPL）          |
+| `exec expr`          | 单次计算表达式                                        |
+| `restart`            | 重启脚本                                              |
+| `kill`               | 终止脚本                                              |
+| `.exit`              | 退出调试器                                            |
 
-**In the `repl` sub-mode:** type any JS expression, including access to locals/closure variables. `Ctrl+C` exits back to `debug>`.
+**在 `repl` 子模式中：**可以输入任意 JS 表达式，包括访问局部变量和闭包变量。按 `Ctrl+C` 即可退出返回 `debug>`。
 
-## Attaching to a Running Process
+## 附加到正在运行的进程
 
-When the process is already running (e.g. a long-lived dev server or the TUI gateway):
+当进程已经在运行时（例如长期运行的开发服务器或 TUI gateway）：
 
 ```bash
 # 1. Send SIGUSR1 to enable the inspector on an existing process
@@ -103,7 +103,7 @@ node inspect -p <pid>
 node inspect ws://127.0.0.1:9229/<uuid>
 ```
 
-To start a process with the inspector from the beginning:
+要在启动进程时就开启检查器：
 
 ```bash
 node --inspect script.js           # listen on 127.0.0.1:9229, keep running
@@ -111,7 +111,7 @@ node --inspect-brk script.js       # listen AND pause on first line
 node --inspect=0.0.0.0:9230 script.js   # custom host:port
 ```
 
-For TypeScript via tsx:
+通过 tsx 运行 TypeScript：
 
 ```bash
 node --inspect-brk --import tsx script.ts
@@ -119,9 +119,9 @@ node --inspect-brk --import tsx script.ts
 node --inspect-brk -r tsx/cjs script.ts
 ```
 
-## Programmatic CDP (scripting from terminal)
+## 编程式 CDP（从终端脚本化调试）
 
-When you want to automate — set many breakpoints, capture scope state, script a repro — use `chrome-remote-interface`:
+当你需要自动化操作时——例如设置大量断点、捕获作用域状态、编写复现脚本——可以使用 `chrome-remote-interface`：
 
 ```bash
 npm i -g chrome-remote-interface        # or project-local
@@ -129,7 +129,7 @@ npm i -g chrome-remote-interface        # or project-local
 node --inspect-brk=9229 target.js &
 ```
 
-Driver script (save as `~/.hermes/cache/scratch/cdp-debug.js`):
+驱动脚本（保存为 `~/.hermes/cache/scratch/cdp-debug.js`）：
 
 ```javascript
 const CDP = require("chrome-remote-interface");
@@ -179,26 +179,26 @@ const CDP = require("chrome-remote-interface");
 })();
 ```
 
-Run it:
+运行它：
 
 ```bash
 node ~/.hermes/cache/scratch/cdp-debug.js
 ```
 
-Hermes-specific note: `chrome-remote-interface` is NOT in `ui-tui/package.json`. Install it to a throwaway location if you don't want to dirty the project:
+Hermes 专属说明：`chrome-remote-interface` 并未包含在 `ui-tui/package.json` 中。如果不想污染项目依赖，可以将其安装到一个临时目录：
 
 ```bash
 mkdir -p ~/.hermes/cache/scratch/cdp-tools && cd ~/.hermes/cache/scratch/cdp-tools && npm i chrome-remote-interface
 NODE_PATH=~/.hermes/cache/scratch/cdp-tools/node_modules node ~/.hermes/cache/scratch/cdp-debug.js
 ```
 
-## Debugging Hermes ui-tui
+## 调试 Hermes ui-tui
 
-The TUI is built Ink + tsx. Two common scenarios:
+TUI 基于 Ink + tsx 构建。常见场景有两种：
 
-### Debugging a single Ink component under dev
+### 在开发模式下调试单个 Ink 组件
 
-`ui-tui/package.json` has `pnpm run dev` (tsx --watch). Add `--inspect-brk` by running tsx directly:
+`ui-tui/package.json` 中有 `pnpm run dev`（`tsx --watch`）。直接运行构建产物并添加 `--inspect-brk`：
 
 ```bash
 cd <hermes-agent-repo>/ui-tui
@@ -208,18 +208,18 @@ node --inspect-brk dist/entry.js
 node inspect -p <node pid>
 ```
 
-Then inside `debug>`:
+然后在 `debug>` 中执行：
 
 ```
 sb('dist/app.js', 220)     # or wherever the suspect render is
 cont
 ```
 
-When it pauses, `repl` → inspect `props`, state refs, `useInput` handler values, etc.
+当触发暂停时，进入 `repl` → 检查 `props`、状态引用、`useInput` 处理函数中的值等。
 
-### Debugging a running `hermes --tui`
+### 调试正在运行的 `hermes --tui`
 
-The TUI spawns Node from the Python CLI. Easiest path:
+TUI 是由 Python CLI 拉起 Node 进程的。最简单的方法如下：
 
 ```bash
 # 1. Launch TUI
@@ -236,13 +236,13 @@ curl -s http://127.0.0.1:9229/json/list | jq -r '.[0].webSocketDebuggerUrl'
 node inspect ws://127.0.0.1:9229/<uuid>
 ```
 
-Interacting with the TUI (typing in its window) continues to advance execution; your debugger can pause it on a breakpoint at any `sb(...)`.
+与 TUI 交互（在其窗口中输入内容）会继续推进代码执行；你的调试器可以在任意 `sb(...)` 断点处将其暂停。
 
-### Debugging `_SlashWorker` / PTY child processes
+### 调试 `_SlashWorker` / PTY 子进程
 
-Those are Python, not Node — use the `python-debugpy` skill for them. Only Node portions (Ink UI, tui_gateway client, tsx-run tests under `ui-tui/`) use this skill.
+这些是 Python 进程而非 Node 进程——请使用 `python-debugpy` 技能来调试它们。只有 Node 部分（Ink UI、tui_gateway 客户端、`ui-tui/` 下通过 tsx 运行的测试）才适用本技能。
 
-## Running Vitest Tests Under the Debugger
+## 在调试器下运行 Vitest 测试
 
 ```bash
 cd <hermes-agent-repo>/ui-tui
@@ -250,13 +250,13 @@ cd <hermes-agent-repo>/ui-tui
 node --inspect-brk ./node_modules/vitest/vitest.mjs run --no-file-parallelism src/app/foo.test.tsx
 ```
 
-In another terminal: `node inspect -p <pid>`, then `sb('src/app/foo.tsx', 42)`, `cont`.
+在另一个终端中运行 `node inspect -p <pid>`，然后执行 `sb('src/app/foo.tsx', 42)`、`cont`。
 
-Use `--no-file-parallelism` (vitest) or `--runInBand` (jest) so only one worker exists — debugging a pool is painful.
+请务必加上 `--no-file-parallelism`（vitest）或 `--runInBand`（jest），确保只存在一个 worker——调试 worker 池非常痛苦。
 
-## Heap Snapshots & CPU Profiles (Non-interactive)
+## 堆快照与 CPU Profile（非交互式）
 
-From the CDP driver above, swap Debugger for `HeapProfiler` / `Profiler`:
+基于上面的 CDP 驱动脚本，将 `Debugger` 替换为 `HeapProfiler` / `Profiler`：
 
 ```javascript
 // CPU profile for 5 seconds
@@ -277,31 +277,30 @@ await client.HeapProfiler.takeHeapSnapshot({ reportProgress: false });
 require("fs").writeFileSync("~/.hermes/cache/scratch/heap.heapsnapshot", chunks.join(""));
 ```
 
-## Common Pitfalls
+## 常见陷阱
 
-1. **Wrong line numbers in TS source.** Breakpoints hit the emitted JS, not the `.ts`. Either (a) break in the built `dist/*.js`, or (b) enable sourcemaps (`node --enable-source-maps`) and use `sb('src/app.tsx', N)` — but only with CDP clients that follow sourcemaps. `node inspect` CLI does not.
-2. **`--inspect` vs `--inspect-brk`.** `--inspect` starts the inspector but doesn't pause; your script races past your first breakpoint if you attach too late. Use `--inspect-brk` when you need to set breakpoints before any code runs.
-3. **Port collisions.** Default is `9229`. If multiple Node processes are inspecting, pass `--inspect=0` (random port) and read the actual URL from `/json/list`:
+1. **TS 源码中的行号不匹配。**断点命中的是编译生成的 JS，而不是 `.ts` 源码。要么（a）直接在构建后的 `dist/*.js` 中打断点，要么（b）启用 sourcemap（`node --enable-source-maps`）并使用 `sb('src/app.tsx', N)`——但仅支持能够跟踪 sourcemap 的 CDP 客户端，`node inspect` CLI 不支持。
+2. **`--inspect` 与 `--inspect-brk`。**`--inspect` 会启动检查器但不会暂停；如果附加太晚，脚本会在你的第一个断点生效前就跑过去了。当需要在任何代码执行前设置断点时，请使用 `--inspect-brk`。
+3. **端口冲突。**默认端口是 `9229`。如果有多个 Node 进程都在启用检查器，请传入 `--inspect=0`（随机端口），并从 `/json/list` 读取实际 URL：
    ```bash
    curl -s http://127.0.0.1:9229/json/list   # lists all inspectable targets on the host
    ```
-4. **Child processes.** `--inspect` on a parent does NOT inspect its children. Use `NODE_OPTIONS='--inspect-brk' node parent.js` to propagate to every child; be aware they all need unique ports (Node auto-increments when `NODE_OPTIONS='--inspect'` is inherited).
-5. **Background kills.** If you `Ctrl+C` out of `node inspect` while the target is paused, the target stays paused. Either `cont` first, or `kill` the target explicitly.
-6. **Running `node inspect` through an agent terminal.** It's a PTY-friendly REPL. In Hermes, launch it with `terminal(pty=true)` or `background=true` + `process(action='submit', data='...')`. Non-PTY foreground mode will work for one-shot commands but not for interactive stepping.
-7. **Security.** `--inspect=0.0.0.0:9229` exposes arbitrary code execution. Always bind to `127.0.0.1` (the default) unless you have an isolated network.
+4. **子进程。**在父进程上加 `--inspect` 并不会检查其子进程。使用 `NODE_OPTIONS='--inspect-brk' node parent.js` 可传播到每个子进程；注意它们都需要各自唯一的端口（继承 `NODE_OPTIONS='--inspect'` 时 Node 会自动递增端口号）。
+5. **后台残留挂起。**如果在目标进程处于暂停状态时对 `node inspect` 按 `Ctrl+C` 退出，目标进程仍会保持暂停。请先执行 `cont`，或者显式 `kill` 目标进程。
+6. **通过智能体终端运行 `node inspect`。**它是一个需要 PTY 支持的 REPL。在 Hermes 中，请使用 `terminal(pty=true)` 或 `background=true` + `process(action='submit', data='...')` 启动它。非 PTY 的前台模式只能用于一次性命令，无法用于交互式单步调试。
+7. **安全性。**`--inspect=0.0.0.0:9229` 会暴露任意代码执行能力。除非处于隔离网络中，否则请始终绑定到 `127.0.0.1`（默认值）。
 
-## Verification Checklist
+## 验证清单
 
-After setting up a debug session, verify:
+搭建好调试会话后，请核对以下各项：
 
-- [ ] `curl -s http://127.0.0.1:9229/json/list` returns exactly the target you expect
-- [ ] First breakpoint actually hits (if it doesn't, you likely missed `--inspect-brk` or attached after execution completed)
-- [ ] Source listing at pause shows the right file (mismatch = sourcemap issue, see pitfall 1)
-- [ ] `exec process.pid` in `repl` returns the PID you meant to attach to
+- [ ] `curl -s http://127.0.0.1:9229/json/list` 返回的正是你预期的目标进程
+- [ ] 第一个断点确实能命中（如果没有命中，很可能是漏掉了 `--inspect-brk`，或者是在执行完成后才附加上的）
+- [ ] 暂停时列出的源码显示的是正确的文件（若不匹配则为 sourcemap 问题，参见陷阱 1）
+- [ ] 在 `repl` 中执行 `exec process.pid` 返回的正是你想附加的 PID
+## 常见场景速查
 
-## One-Shot Recipes
-
-**"Why is this variable undefined at line X?"**
+**“为什么这个变量在第 X 行是 undefined？”**
 
 ```bash
 node --inspect-brk script.js &
@@ -309,26 +308,26 @@ node inspect -p $!
 # debug>
 sb('script.js', X)
 cont
-# paused. Now:
+# 已暂停。现在：
 repl
 > myVariable
 > Object.keys(this)
 ```
 
-**"What's the call path into this function?"**
+**“进入这个函数的调用路径是什么？”**
 
 ```
 debug> sb('suspectFn')
 debug> cont
-# paused on entry
+# 进入函数时暂停
 debug> bt
 ```
 
-**"This async chain hangs — where?"**
+**“这条异步链卡住了——卡在哪里？”**
 
 ```
-# Start with --inspect (no -brk), let it run to the hang, then:
+# 使用 --inspect 启动（不带 -brk），让它运行到卡住的位置，然后：
 debug> pause
 debug> bt
-# Now you see the stuck frame
+# 此时即可看到卡住的栈帧
 ```

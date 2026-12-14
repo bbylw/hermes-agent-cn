@@ -1,78 +1,78 @@
 ---
-title: "Live Dashboard — Build self-updating dashboards from live sources"
-sidebar_label: "Live Dashboard"
-description: "Build self-updating dashboards from live sources"
+title: "实时仪表板 — 从实时数据源构建自动更新的仪表板"
+sidebar_label: "实时仪表板"
+description: "从实时数据源构建自动更新的仪表板"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
-# Live Dashboard
+# 实时仪表板
 
-Build self-updating dashboards from live sources.
+从实时数据源构建自动更新的仪表板。
 
-## Skill metadata
+## 技能元数据
 
-|                |                                                                                                                                                                                                                                                                                                                                                   |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Source         | Optional — install with `hermes skills install official/productivity/live-dashboard`                                                                                                                                                                                                                                                              |
-| Path           | `optional-skills/productivity/live-dashboard`                                                                                                                                                                                                                                                                                                     |
-| Version        | `0.2.0`                                                                                                                                                                                                                                                                                                                                           |
-| Author         | Teknium (teknium1), Hermes Agent                                                                                                                                                                                                                                                                                                                  |
-| License        | MIT                                                                                                                                                                                                                                                                                                                                               |
-| Platforms      | linux, macos, windows                                                                                                                                                                                                                                                                                                                             |
-| Tags           | `dashboards`, `monitoring`, `status`, `automation`, `reporting`                                                                                                                                                                                                                                                                                   |
-| Related skills | [`product-price-monitor`](../../bundled/productivity/productivity-product-price-monitor.md), [`competitor-news-monitor`](../../bundled/research/research-competitor-news-monitor.md), [`email-inbox-triage`](../../bundled/email/email-email-inbox-triage.md), [`google-workspace`](../../optional/productivity/productivity-google-workspace.md) |
+|          |                                                                                                                                                                                                                                                                                                                                                   |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 来源     | 可选 — 使用 `hermes skills install official/productivity/live-dashboard` 安装                                                                                                                                                                                                                                     |
+| 路径     | `optional-skills/productivity/live-dashboard`                                                                                                                                                                                                                                                                                                     |
+| 版本     | `0.2.0`                                                                                                                                                                                                                                                                                                                                           |
+| 作者     | Teknium (teknium1), Hermes Agent                                                                                                                                                                                                                                                                                                                  |
+| 许可证   | MIT                                                                                                                                                                                                                                                                                                                                               |
+| 平台     | linux, macos, windows                                                                                                                                                                                                                                                                                                                             |
+| 标签     | `dashboards`、`monitoring`、`status`、`automation`、`reporting`                                                                                                                                                                                                                                                                                   |
+| 相关技能 | [`product-price-monitor`](../../bundled/productivity/productivity-product-price-monitor.md)、[`competitor-news-monitor`](../../bundled/research/research-competitor-news-monitor.md)、[`email-inbox-triage`](../../bundled/email/email-email-inbox-triage.md)、[`google-workspace`](../../optional/productivity/productivity-google-workspace.md) |
 
-## Reference: full SKILL.md
+## 参考：完整 SKILL.md
 
 :::info
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
 :::
 
-# Live Dashboard
+# 实时仪表板
 
-Turn one sentence — "make a dashboard for our visa applications, update it daily from the email threads and the case-status site" — into a persistent, self-refreshing status page. The user describes what they want to see; you define the data contract, build a self-contained HTML dashboard, verify one live refresh, then schedule the recurring tick.
+将一句话需求——例如“为我们的签证申请做一个仪表板，每天根据邮件往来和案件状态网站更新”——转化为一个持久化、可自动刷新的状态页面。用户只需描述想看到的内容，你来定义数据契约、构建自包含的 HTML 仪表板、验证一次实时刷新，然后安排周期性触发任务。
 
-Setup runs once in the foreground; the recurring refresh runs as a `cronjob` tick. Installing this skill offers a daily all-dashboards sweep via `/suggestions` (the frontmatter blueprint).
+初始化设置在前台运行一次；周期性刷新则作为 `cronjob` 定时任务（tick）运行。安装此技能后，系统会通过 `/suggestions`（前置元数据蓝图）提供每日全量仪表板巡检任务。
 
-## When to Use
+## 适用场景
 
-- "Make a dashboard for &lt;project/process> and keep it updated."
-- "I want one place to see the status of &lt;deals / applications / bugs / shipments>."
-- "Track &lt;thing> across my email and &lt;website> and show me where it stands."
-- "Show me the &lt;slug> dashboard." (re-render/preview an existing one)
-- A cron tick fires for an existing dashboard (steps 5-7).
+- “为 &lt;项目/流程> 制作一个仪表板并持续更新。”
+- “我想在一个地方集中查看 &lt;交易 / 申请 / 缺陷 / 物流> 的状态。”
+- “在我的邮件和 &lt;网站> 中追踪 &lt;事项>，并向我展示当前进展。”
+- “给我看看 &lt;slug> 仪表板。”（重新渲染/预览已有仪表板）
+- 已有仪表板的定时任务（cron tick）触发时（步骤 5–7）。
 
-Don't use for: one-off status questions (answer directly), price/availability thresholds on a single item (use `product-price-monitor`), or company news tracking (use `competitor-news-monitor`).
+不适用于：一次性状态查询（直接回答即可）、单个商品的价格或库存阈值监控（请使用 `product-price-monitor`），或公司新闻动态追踪（请使用 `competitor-news-monitor`）。
 
-## Prerequisites
+## 前置条件
 
-- At least one source connector the dashboard will read from: email/calendar via `himalaya` or `google-workspace`, websites via `web_extract` or `browser_exec`, local files via `read_file`. If none is configured, renegotiate the sources in step 1 before writing any artifact.
-- `cronjob` for the recurring tick.
-- Optional: the `desktop_preview` tool (Hermes desktop app sessions). When it is in the toolset, dashboards render in the in-app preview pane; otherwise the user is given the file path.
+- 至少需要一个供仪表板读取数据的数据源连接器：通过 `himalaya` 或 `google-workspace` 读取邮件/日历，通过 `web_extract` 或 `browser_exec` 读取网页，通过 `read_file` 读取本地文件。如果尚未配置任何数据源，请在写入任何产物之前先在步骤 1 中与用户重新确认数据源。
+- 用于执行周期性刷新的 `cronjob`。
+- 可选：`desktop_preview` 工具（Hermes 桌面端应用会话）。当工具集中包含该工具时，仪表板会在应用内预览窗格中渲染；否则直接向用户提供文件路径。
 
-## Procedure — Setup (foreground, once)
+## 流程 — 初始化设置（前台执行，仅一次）
 
-### 1. Define the dashboard contract
+### 1. 定义仪表板契约
 
-From the user's sentence, pin down: the dashboard's purpose in one line, the entities being tracked (rows), the fields per entity (columns/indicators), what "needs attention" means, the sources each field is read from, and the refresh cadence. Ask about anything ambiguous — a dashboard that tracks the wrong grain is worthless. Done when every field on the dashboard names the source it will be read from.
+根据用户的一句话描述，明确以下要素：用一句话概括仪表板用途、要追踪的实体（行）、每个实体的字段（列/指标）、“需要关注（needs attention）”的判定条件、每个字段对应的数据源，以及刷新频率。任何不明确的地方都要向用户确认——粒度追踪错误的仪表板毫无价值。当仪表板上的每个字段都明确指定了读取来源时，即完成本步。
 
-### 2. Verify each source with one live read
+### 2. 通过一次实时读取验证每个数据源
 
-For each source, do one bounded foreground read now: email/calendar via the connector skills (`himalaya`, `google-workspace`), websites via `web_extract` or `browser_exec`, local files via `read_file`. Record what was actually retrievable — auth walls, missing permissions, or empty results surface here, not on the first scheduled run. Drop or replace sources that fail. Done when every field's source returned real data or was explicitly renegotiated with the user.
+立即对每个数据源执行一次有界的前台读取：通过连接器技能（`himalaya`、`google-workspace`）读取邮件/日历，通过 `web_extract` 或 `browser_exec` 读取网页，通过 `read_file` 读取本地文件。记录实际可获取的内容——登录认证限制、权限缺失或结果为空等问题应在此阶段暴露，而不是留到第一次定时任务运行时才发现。剔除或替换失败的数据源。当每个字段的数据源都返回了真实数据，或已与用户明确重新协商替代方案时，即完成本步。
 
-### 3. Build the dashboard artifact
+### 3. 构建仪表板产物
 
-Write two files under the Hermes home directory's `dashboards/<slug>/` (the same directory that holds `config.yaml`; never assume a fixed location):
+在 Hermes 主目录下的 `dashboards/<slug>/` 中写入两个文件（即包含 `config.yaml` 的同一目录；切勿硬编码假定固定路径）：
 
-- `dashboard.json` — the contract plus current state: purpose, entities, per-field values, per-field source + retrieval timestamp, a `needs_attention` list, and a change log (append-only, most recent first).
-- `index.html` — a single self-contained HTML page (inline CSS, no external requests) rendering the state: a header with purpose and last-updated time, a "Needs attention" section on top, the entity table, and the recent-changes list. Regenerate it from `dashboard.json` on every refresh; never hand-edit HTML state.
+- `dashboard.json` — 包含契约与当前状态：用途、实体列表、各字段值、各字段来源及获取时间戳、`needs_attention` 列表，以及变更日志（仅追加，最新记录排在最前）。
+- `index.html` — 用于渲染状态的单个自包含 HTML 页面（内联 CSS，无外部网络请求）：包含展示用途和最后更新时间的页眉、顶部的“需要关注”区块、实体状态表格以及近期变更列表。每次刷新都必须根据 `dashboard.json` 重新生成，切勿手动编辑 HTML 中的状态内容。
 
-Populate both from the step-2 reads, then show the result (step 8). Done when the page renders the live data and every value on it carries a retrieval timestamp in `dashboard.json`.
+使用步骤 2 读取到的数据填充这两个文件，然后展示结果（步骤 8）。当页面渲染出实时数据且其中的每个值在 `dashboard.json` 中都带有获取时间戳时，即完成本步。
 
-### 4. Schedule the refresh
+### 4. 安排定时刷新
 
-Only after step 3 succeeded, schedule the tick. If the daily all-dashboards sweep from `/suggestions` is already scheduled and its cadence suits, it will pick this dashboard up — say so and stop. Otherwise create a per-dashboard job whose prompt names the state file:
+仅在步骤 3 成功后，才安排定时触发任务。如果来自 `/suggestions` 的每日全量仪表板巡检任务已经启用且频率合适，它会自动涵盖这个新仪表板——告知用户即可结束。否则，创建一个针对该仪表板的定时任务，并在提示词中指明状态文件路径：
 
 ```
 cronjob(action="create",
@@ -81,46 +81,46 @@ cronjob(action="create",
         deliver=<user's destination>)
 ```
 
-Pick a cadence that respects source rate limits. Done when a job covering this dashboard exists and its prompt names the state-file path (or the sweep).
+选择符合数据源速率限制的刷新频率。当覆盖该仪表板的定时任务已存在，且其提示词中指明了状态文件路径（或已纳入全量巡检任务）时，即完成本步。
 
-## Procedure — Tick (each scheduled run)
+## 流程 — 定时刷新（每次计划运行时）
 
-### 5. Re-read sources and diff
+### 5. 重新读取数据源并计算差异
 
-Load `dashboard.json` (for the sweep: every `dashboards/*/dashboard.json`, one at a time), re-read each field from its named source, and compute a field-level diff against the stored state. A failed source read means unknown state: keep the last good value, mark the field stale with the failure time, and never overwrite good data with an error. Done when every field is either updated, unchanged, or explicitly marked stale.
+加载 `dashboard.json`（若为全量巡检，则逐个加载每个 `dashboards/*/dashboard.json`），从各自指定的数据源重新读取每个字段，并与已存储的状态进行字段级差异比对。数据源读取失败意味着状态未知：保留上一次的有效值，用失败时间将该字段标记为过期（stale），切勿用错误信息覆盖有效数据。当每个字段都已更新、保持不变或被明确标记为过期时，即完成本步。
 
-### 6. Update state and re-render
+### 6. 更新状态并重新渲染
 
-Apply the diff to `dashboard.json`: update values and timestamps, append material changes to the change log, and recompute `needs_attention` against the contract's attention rules. Regenerate `index.html` from the updated state, then show the result (step 8). Done when the JSON and HTML agree and the change log entry for this run exists (or the run is recorded as no-change).
+将差异应用到 `dashboard.json`：更新字段值和时间戳，将实质性变更追加到变更日志，并根据契约中的关注规则重新计算 `needs_attention`。基于更新后的状态重新生成 `index.html`，然后展示结果（步骤 8）。当 JSON 与 HTML 内容一致，且本次运行的变更日志条目已记录（或已记录为无变更）时，即完成本步。
 
-### 7. Deliver on material change, else stay silent
+### 7. 仅在发生实质性变更时推送通知，否则保持静默
 
-If the diff contains material changes or new needs-attention items, deliver a short summary: what changed, what needs attention, and where the dashboard is. Otherwise respond with `[SILENT]` — no "still watching" noise unless the user asked for a periodic digest. Done when delivery matches the diff.
+如果差异中包含实质性变更或新增的需要关注项，则推送一条简短摘要：说明发生了什么变化、哪些事项需要关注，以及仪表板所在位置。否则返回 `[SILENT]`——除非用户明确要求定期汇总，否则不要发送“仍在监控中”之类的无意义通知。当推送内容与差异结果一致时，即完成本步。
 
-## Procedure — Show the dashboard (after every build or re-render, and on request)
+## 流程 — 展示仪表板（每次构建、重新渲染后及用户请求时）
 
-### 8. Render where the user can see it
+### 8. 在用户可见的位置渲染展示
 
-- Desktop/GUI session (`desktop_preview` is in the toolset): `desktop_preview(action="open", url=<absolute path to index.html>, label=<dashboard purpose>)` so the page renders live in the preview pane beside the chat; re-open after each re-render so the pane shows the new state.
-- Any other session (CLI, messenger, cron tick without a GUI): report the absolute path of `index.html` and offer to open it where the platform allows.
+- 桌面/GUI 会话（工具集中包含 `desktop_preview`）：调用 `desktop_preview(action="open", url=<absolute path to index.html>, label=<dashboard purpose>)`，使页面在对话旁边的预览窗格中实时渲染；每次重新渲染后都应重新打开，以确保窗格显示最新状态。
+- 其他会话（CLI、即时通讯工具或无 GUI 的定时任务）：报告 `index.html` 的绝对路径，并在平台支持的情况下主动询问是否需要打开它。
 
-Done when the user has either seen the rendered page or been told exactly where it lives.
+当用户已经看到渲染后的页面，或已被明确告知其具体路径时，即完成本步。
 
-## Pitfalls
+## 常见陷阱
 
-- Building the page before verifying the sources — auth failures then surface on an unattended run.
-- Overwriting last-known-good values with an error page or empty read.
-- Rendering state into HTML only — `dashboard.json` is the source of truth; HTML is a projection.
-- Alerting on every refresh instead of on material change.
-- Tracking the wrong grain (per-thread when the user thinks per-application).
-- Hardcoding the Hermes home path — resolve it from the running install (the directory holding `config.yaml`) and write absolute paths into cron prompts.
-- Calling `desktop_preview` outside a desktop session — it is only in the toolset for GUI sessions; fall back to the path.
+- 在验证数据源之前就构建页面——认证失败会在无人值守的定时任务运行时才暴露出来。
+- 用错误页面或空读取结果覆盖上一次已知的有效值。
+- 仅将状态渲染进 HTML——`dashboard.json` 才是唯一真实数据源，HTML 只是其投影视图。
+- 每次刷新都发送提醒，而不是仅在发生实质性变更时提醒。
+- 追踪粒度错误（例如用户关心的是每份申请的状态，而系统却按每封邮件线索追踪）。
+- 硬编码 Hermes 主目录路径——应从当前运行的安装环境动态解析（即包含 `config.yaml` 的目录），并在 cron 提示词中写入绝对路径。
+- 在非桌面会话中调用 `desktop_preview`——该工具仅存在于 GUI 会话的工具集中，其他环境应回退为提供文件路径。
 
-## Verification
+## 验证清单
 
-- [ ] Every dashboard field names its source, and each source passed one foreground read before scheduling.
-- [ ] `dashboard.json` and `index.html` exist and agree; every value carries a retrieval timestamp.
-- [ ] Failed reads marked fields stale without destroying last-known-good state.
-- [ ] Ticks deliver only on material change; no-change runs were `[SILENT]`.
-- [ ] The change log replays the dashboard's history from the state file alone.
-- [ ] The dashboard was shown in the preview pane (desktop) or its path reported (elsewhere).
+- [ ] 仪表板的每个字段都明确指定了数据源，且每个数据源在安排定时任务前都通过了一次前台读取验证。
+- [ ] `dashboard.json` 和 `index.html` 均已存在且内容一致；每个值都带有获取时间戳。
+- [ ] 读取失败时已将对应字段标记为过期，且未破坏上一次已知的有效状态。
+- [ ] 定时刷新仅在发生实质性变更时推送通知；无变更的运行均返回了 `[SILENT]`。
+- [ ] 仅凭状态文件中的变更日志即可完整重现该仪表板的历史记录。
+- [ ] 仪表板已在预览窗格中展示（桌面端），或已报告其文件路径（其他环境）。

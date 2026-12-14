@@ -1,57 +1,57 @@
 ---
 sidebar_position: 4
-title: "Which File Does What?"
-description: "SOUL.md vs USER.md vs MEMORY.md vs AGENTS.md — a one-page map of the agent's files, who writes each one, and when the agent actually sees them"
+title: "哪个文件负责什么？"
+description: "SOUL.md、USER.md、MEMORY.md 与 AGENTS.md 对比——一页看懂智能体的各个文件、由谁写入，以及智能体何时真正读取它们"
 ---
 
-# Which File Does What?
+# 哪个文件负责什么？
 
-"I told my agent something and it forgot." "Which file is my agent's brain?" "I edited SOUL.md — why doesn't it know my name?" 这些 questions all come down to same thing：Hermes Agent shaped by several markdown files，each one has different job。这页 maps them all in one place。depth on any follow links to [Persistent Memory](./features/memory.md)、[Personality & SOUL.md](./features/personality.md) 与 [Context Files](./features/context-files.md)。
+“我告诉过智能体一件事，但它忘了。”“哪个文件才是智能体的大脑？”“我编辑了 SOUL.md——为什么它还是不知道我的名字？”这些问题归根结底都指向同一件事：Hermes Agent 由多个 Markdown 文件共同塑造，每个文件各有分工。本页在一处为你梳理所有这些文件。如需深入了解某一项，请查看 [持久化记忆](./features/memory.md)、[性格与 SOUL.md](./features/personality.md) 与 [上下文文件](./features/context-files.md)。
 
-## The Master Table
+## 总览表
 
-| File                           | What it holds                                                                                     | Who writes it                                                                                                   | When the agent sees it                                                                                                                | Where it lives                                                                              |
-| ------------------------------ | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **SOUL.md**                    | agent's primary identity — personality、tone、communication style、what to avoid stylistically    | You。Hermes seeds starter file automatically if one doesn't exist；existing files never overwritten             | Slot #1 of system prompt，at session start                                                                                            | `~/.hermes/SOUL.md`（or `$HERMES_HOME/SOUL.md` with custom home）—— never working directory |
-| **USER.md**                    | User profile — your name、role、preferences、communication style、expectations                    | agent，via `memory` tool（you can gate saves with `write_approval`，或 edit entries via `hermes journey edit`） | Injected into system prompt as frozen snapshot at session start                                                                       | `~/.hermes/memories/`                                                                       |
-| **MEMORY.md**                  | Agent's personal notes — environment facts、project conventions、tool quirks、things learned      | agent，via `memory` tool（same gating 与 editing options as USER.md）                                           | Injected into system prompt as frozen snapshot at session start                                                                       | `~/.hermes/memories/`                                                                       |
-| **AGENTS.md**                  | Project instructions、conventions、architecture — commands、ports、paths、repo-specific workflows | You（or whoever authors project）                                                                               | Loaded into system prompt at startup from working directory；nested copies discovered progressively as agent navigates subdirectories | Project working directory + subdirectories                                                  |
-| **.hermes.md** / **HERMES.md** | Project instructions，like AGENTS.md but Hermes-specific 且 highest priority                      | You                                                                                                             | Loaded into system prompt at startup（first match wins over AGENTS.md）                                                               | Your project — discovery walks up to git root                                               |
+| 文件                           | 保存内容                                                                                   | 由谁写入                                                                                                 | 智能体何时读取                                                                                                     | 存放位置                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| **SOUL.md**                    | 智能体的核心身份——性格、语气、沟通风格，以及行文风格上应避免的内容                         | 你。如果不存在，Hermes 会自动生成初始文件；现有文件绝不会被覆盖                                          | 在会话开始时，置于系统提示词的第 1 号位置（Slot #1）                                                               | `~/.hermes/SOUL.md`（若设置了自定义主目录，则为 `$HERMES_HOME/SOUL.md`）——绝不在工作目录中 |
+| **USER.md**                    | 用户画像——你的姓名、角色、偏好、沟通风格与期望                                             | 智能体通过 `memory` 工具写入（你可以通过 `write_approval` 控制保存审批，或通过 `hermes journey edit` 编辑条目） | 在会话开始时作为冻结快照注入系统提示词                                                                             | `~/.hermes/memories/`                                                                   |
+| **MEMORY.md**                  | 智能体的个人笔记——环境信息、项目约定、工具特性及学到的经验                                 | 智能体通过 `memory` 工具写入（审批控制与编辑方式同 USER.md）                                             | 在会话开始时作为冻结快照注入系统提示词                                                                             | `~/.hermes/memories/`                                                                   |
+| **AGENTS.md**                  | 项目指令、约定与架构——命令、端口、路径、仓库专属工作流                                     | 你（或项目作者）                                                                                         | 启动时从工作目录加载至系统提示词；随着智能体进入子目录，嵌套副本会被渐进式发现                                     | 项目工作目录 + 子目录                                                                   |
+| **.hermes.md** / **HERMES.md** | 项目指令，与 AGENTS.md 类似，但专为 Hermes 设计且优先级最高                                | 你                                                                                                       | 启动时加载至系统提示词（优先匹配，覆盖 AGENTS.md）                                                                 | 你的项目中——向上查找到 Git 根目录为止                                                   |
 
-:::info[One project context file per session]
-Only **one** project context type loaded per session，first match wins：`.hermes.md` → `AGENTS.md` → `CLAUDE.md` → `.cursorrules`。`SOUL.md` always loaded independently as agent identity——it is not part of that priority chain。full list including `CLAUDE.md` 与 `.cursorrules` compatibility 见 [Context Files](./features/context-files.md)。
+:::info[每次会话仅加载一个项目上下文文件]
+每次会话只会加载**一种**项目上下文文件，按优先顺序匹配生效：`.hermes.md` → `AGENTS.md` → `CLAUDE.md` → `.cursorrules`。`SOUL.md` 始终作为智能体身份独立加载——它不属于该优先级链。完整列表（包括 `CLAUDE.md` 与 `.cursorrules` 的兼容性说明）见 [上下文文件](./features/context-files.md)。
 :::
 
-Useful shorthand：
+实用速记：
 
-- **SOUL.md** 是 who agent _is_ —— if it should follow you everywhere，it belongs here。
-- **USER.md** 是 who _you_ are —— agent maintains it for you。
-- **MEMORY.md** 是 what agent has _learned_ —— it maintains this itself too。
-- **AGENTS.md**（or `.hermes.md`）是 what _project_ needs —— if it belongs to a project，it belongs here。
+- **SOUL.md** 是智能体_是谁_——如果某项设定应该随时随地跟着你，就放这里。
+- **USER.md** 是_你_是谁——由智能体为你维护。
+- **MEMORY.md** 是智能体_学到了什么_——同样由它自己维护。
+- **AGENTS.md**（或 `.hermes.md`）是_项目_需要什么——如果它属于某个项目，就放这里。
 
-## "Why did it forget what I just said?"
+## “为什么它刚说完就忘了？”
 
-Memory（MEMORY.md 与 USER.md）injected into system prompt as **frozen snapshot** captured once at session start——when agent saves something mid-session，change persisted to disk immediately but won't appear in system prompt until next session starts。这是 intentional：preserves LLM's prefix cache for performance，且 tool responses always show live state，so nothing is lost——start new session 且 updated memory is there。full details in [How Memory Appears in the System Prompt](./features/memory.md#how-memory-appears-in-the-system-prompt)。
+记忆（MEMORY.md 与 USER.md）会在会话开始时被捕获为**冻结快照**并注入系统提示词——当智能体在会话中途保存了新内容时，变更会立即持久化到磁盘，但直到下次会话开始时才会出现在系统提示词中。这是有意为之的设计：它能保留 LLM 的前缀缓存以提升性能，而且工具响应始终会反映实时状态，因此信息不会丢失——开启一个新会话，更新后的记忆就会在那里。完整细节见 [记忆如何出现在系统提示词中](./features/memory.md#how-memory-appears-in-the-system-prompt)。
 
-## Common Mix-Ups
+## 常见混淆
 
-### "I put facts about myself in SOUL.md, but USER.md stayed empty"
+### “我把自己的信息写进了 SOUL.md，但 USER.md 还是空的”
 
-`SOUL.md` 与 `USER.md` 是 separate systems that never feed each other。`SOUL.md` 是 personality file **you** edit directly——it shapes tone 与 identity，its content injected verbatim as slot #1 of prompt。`USER.md` 是 part of persistent memory 且 written by **agent** through `memory` tool。如果你 want facts about yourself in USER.md，tell agent（"remember that I prefer concise answers"）且 it saves them——editing SOUL.md won't populate memory，且 memory entries won't change persona。Use SOUL.md for durable voice 与 personality guidance；leave preferences 与 profile facts to memory。见 [What should go in SOUL.md?](./features/personality.md#what-should-go-in-soulmd) 与 [Two Targets Explained](./features/memory.md#two-targets-explained)。
+`SOUL.md` 与 `USER.md` 是两套互不连通的系统，彼此不会同步数据。`SOUL.md` 是由**你**直接编辑的性格文件——它塑造语气与身份，其内容会原封不动地注入提示词的第 1 号位置。`USER.md` 属于持久化记忆，由**智能体**通过 `memory` 工具写入。如果你想让自己的信息进入 USER.md，请直接告诉智能体（例如“记住我偏好简洁的回答”），它会自行保存——编辑 SOUL.md 不会填充记忆，而记忆条目也不会改变人设。请用 SOUL.md 来提供长期的声音与性格指引；将个人偏好与画像信息交给记忆系统处理。见 [SOUL.md 里应该写什么？](./features/personality.md#what-should-go-in-soulmd) 与 [两种记忆目标详解](./features/memory.md#two-targets-explained)。
 
-### "I told it my name mid-session and it acted like it never heard it"
+### “我在会话中途告诉了它我的名字，但它表现得像从未听过一样”
 
-If agent saved your name to memory，save worked——check with `memory` tool's responses 或 `hermes journey list`。你 seeing 是 frozen-snapshot rule above：system prompt doesn't refresh mid-session，so _injected_ memory block still shows session-start state。agent can still use what you told it within current conversation（it's in context），且 saved entry will be in system prompt from next session onward。same applies to edits you make to `SOUL.md` 或 `AGENTS.md` while session running：context assembled at session start，so restart session to pick up changes。long-running gateway conversations 你 don't want to reset，`hermes sessions refresh-prompts` makes them adopt updated files on next turn while keeping history（见 [Refresh Prompts After a Profile Update](./sessions.mdx#refresh-prompts-after-a-profile-update)）。
+如果智能体已将你的名字保存到记忆中，那么保存本身已经生效——可以通过 `memory` 工具的返回结果或 `hermes journey list` 来确认。你看到的现象正是上文提到的冻结快照规则：系统提示词不会在会话中途刷新，因此_已注入_的记忆区块仍然显示会话开始时的状态。智能体在当前对话中依然可以使用你告诉它的内容（因为它仍在上下文里），而保存下来的条目会从下一次会话开始出现在系统提示词中。你在会话运行期间对 `SOUL.md` 或 `AGENTS.md` 所做的编辑也是如此：上下文是在会话开始时组装的，因此需要重启会话才能加载变更。对于不想重置的长期运行 Gateway 对话，使用 `hermes sessions refresh-prompts` 可以让它们在下一轮对话时采用更新后的文件，同时保留对话历史（见 [更新配置后刷新提示词](./sessions.mdx#refresh-prompts-after-a-profile-update)）。
 
-:::tip[Quick decision guide]
-- Want to change how agent **talks**? Edit `~/.hermes/SOUL.md` — [Personality & SOUL.md](./features/personality.md)。
-- Want agent to **remember a fact**? Just tell it — it saves to memory itself。[Persistent Memory](./features/memory.md)。
-- Want to set **project rules**? Put an `AGENTS.md`（or `.hermes.md`）in project — [Context Files](./features/context-files.md)。
-- Need a **temporary** personality change? Use `/personality` — it's session-level overlay，no file edits needed。
+:::tip[快速决策指南]
+- 想改变智能体**说话的方式**？编辑 `~/.hermes/SOUL.md` —— [性格与 SOUL.md](./features/personality.md)。
+- 想让智能体**记住某个事实**？直接告诉它——它会自己保存到记忆中。[持久化记忆](./features/memory.md)。
+- 想设定**项目规则**？在项目中放入 `AGENTS.md`（或 `.hermes.md`）—— [上下文文件](./features/context-files.md)。
+- 需要**临时**切换性格？使用 `/personality` ——这是会话级别的覆盖设置，无需编辑文件。
 :::
 
-## Related Docs
+## 相关文档
 
-- [Persistent Memory](./features/memory.md) — MEMORY.md、USER.md、`memory` tool、capacity limits、`write_approval`
-- [Personality & SOUL.md](./features/personality.md) — SOUL.md content guidance、`/personality` presets、prompt stack
-- [Context Files](./features/context-files.md) — AGENTS.md、`.hermes.md`、progressive discovery、security scanning
+- [持久化记忆](./features/memory.md) — MEMORY.md、USER.md、`memory` 工具、容量限制、`write_approval`
+- [性格与 SOUL.md](./features/personality.md) — SOUL.md 内容指引、`/personality` 预设、提示词栈
+- [上下文文件](./features/context-files.md) — AGENTS.md、`.hermes.md`、渐进式发现、安全扫描

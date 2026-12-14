@@ -4,88 +4,88 @@ sidebar_position: 18
 
 # Photon iMessage
 
-Connect Hermes to **iMessage** through [Photon][photon], a managed service that handles the Apple line allocation and abuse-prevention layer so you don't have to run your own Mac relay.
+通过 [Photon][photon] 将 Hermes 接入 **iMessage**。Photon 是一项托管服务，负责处理 Apple 号码分配与防滥用层，因此你无需自己搭建和维护 Mac 中继服务器。
 
-The free tier uses Photon's shared iMessage line pool — different recipients may see different sending numbers, but each conversation stays stable. The paid Business tier gives every user the same dedicated number; the plugin supports both, and the free tier is the recommended starting point.
+免费版使用 Photon 的共享 iMessage 号码池——不同收件人看到的发送号码可能不同，但同一段会话会保持号码稳定。付费的商业版（Business）会为所有用户提供同一个专属号码；插件同时支持这两种方案，推荐从免费版开始上手。
 
-:::info[Free to start]
-Photon's shared-line pool is free. No subscription is required to send your first iMessage from Hermes — just a phone number we can bind to your account.
+:::info[免费开始]
+Photon 的共享号码池完全免费。从 Hermes 发送你的第一条 iMessage 无需任何订阅——只需一个可绑定到你账号的手机号即可。
 :::
 
-## Architecture
+## 架构
 
-Photon is a **persistent-connection** channel, like Discord or Slack — **no webhook, no public URL, no signing secret to manage.**
+Photon 是一个与 Discord 或 Slack 类似的**长连接**通道——**无需配置 Webhook、无需公网 URL，也无需管理签名密钥。**
 
-The `spectrum-ts` SDK holds a long-lived **gRPC stream** to Photon for both directions. Because the SDK is TypeScript-only, Hermes runs it in a small supervised **Node sidecar** and talks to it over loopback:
+`spectrum-ts` SDK 通过一条长生命周期的 **gRPC 流**与 Photon 进行双向通信。由于该 SDK 仅支持 TypeScript，Hermes 会在一个受监控的轻量级 **Node sidecar** 中运行它，并通过回环地址（loopback）与其通信：
 
-- **Inbound** — the sidecar consumes the SDK's `app.messages` gRPC stream and forwards each message to the Python adapter over a loopback `GET /inbound` (NDJSON). The adapter dedupes and dispatches it to the agent, reconnecting automatically if the stream drops.
-- **Outbound** — replies are loopback POSTs to the sidecar, which calls `space.send(...)` on the SDK.
+- **入站（Inbound）**——sidecar 消费 SDK 的 `app.messages` gRPC 流，并通过回环地址 `GET /inbound`（NDJSON 格式）将每条消息转发给 Python 适配器。适配器会进行去重并分发给智能体；如果流断开，会自动重连。
+- **出站（Outbound）**——回复会通过回环 POST 请求发送给 sidecar，再由 sidecar 调用 SDK 的 `space.send(...)`。
 
-The Python plugin starts, supervises, and shuts down the sidecar automatically.
+Python 插件会自动启动、监控并关闭 sidecar。
 
-## Prerequisites
+## 前置条件
 
-- A Photon account — sign up at [app.photon.codes][app]
-- Node.js: Hermes uses its managed Node when available. `hermes pm install node` provisions the pin; the adapter can fall back to PATH.
-- A phone number that can receive iMessage (used to bind your account)
+- 一个 Photon 账号——前往 [app.photon.codes][app] 注册
+- Node.js：当可用时，Hermes 会使用其托管的 Node。`hermes pm install node` 可安装固定版本；适配器也可回退使用 PATH 中的 Node。
+- 一个可以接收 iMessage 的手机号（用于绑定你的账号）
 
-That's it — there is no public URL or tunnel to set up.
+就是这么简单——无需配置公网 URL 或内网穿透隧道。
 
-## First-time setup
+## 首次配置
 
-Either run the unified gateway wizard and pick **Photon iMessage**:
+你可以运行统一的网关配置向导并选择 **Photon iMessage**：
 
 ```bash
 hermes gateway setup
 ```
 
-…or run the Photon setup directly (the wizard calls the same flow):
+……或者直接运行 Photon 配置命令（向导内部调用的也是同一流程）：
 
 ```bash
-# Device-code login + project + user + sidecar deps, all in one
+# 一次性完成设备码登录 + 项目配置 + 用户注册 + sidecar 依赖安装
 hermes photon setup --phone +15551234567
 ```
 
-The setup, in order:
+该配置流程会按顺序执行以下操作：
 
-1. **Device login** (`client_id=photon-cli`) — opens `https://app.photon.codes/` for approval and stores the bearer token.
-2. **Finds or creates** the `Hermes Agent` project on your account.
-3. **Enables Spectrum**, reads the project's Spectrum id, and rotates the project secret.
-4. **Registers your phone number** as a Spectrum user — skipped if a user with that number already exists, so re-running is safe.
-5. **Prints your assigned iMessage line** — the number you text to reach your agent.
-6. **Runs `npm install`** inside the plugin's sidecar directory. On read-only / immutable install trees (hosted Docker images, Podman, Nix) the sidecar automatically falls back to a writable mirror under `~/.hermes/photon/sidecar`; set `PHOTON_SIDECAR_DIR` to pin an explicit location.
+1. **设备码登录**（`client_id=photon-cli`）——打开 `https://app.photon.codes/` 进行授权并保存 bearer token。
+2. **查找或创建**你账号下的 `Hermes Agent` 项目。
+3. **启用 Spectrum**，读取该项目的 Spectrum ID，并轮换项目密钥（project secret）。
+4. **注册你的手机号**为 Spectrum 用户——如果该号码对应的用户已存在则会跳过，因此重复运行也是安全的。
+5. **输出分配给你的 iMessage 号码**——即你发送短信联系智能体时使用的号码。
+6. **在插件的 sidecar 目录中运行 `npm install`**。在只读/不可变安装目录（如托管 Docker 镜像、Podman、Nix）中，sidecar 会自动回退到 `~/.hermes/photon/sidecar` 下的可写镜像目录；如需显式指定位置，可设置 `PHOTON_SIDECAR_DIR`。
 
-Runtime credentials are written to `~/.hermes/.env` (`PHOTON_PROJECT_ID` = the Spectrum project id, `PHOTON_PROJECT_SECRET`), the same place every other channel keeps its token. Management metadata (device token, dashboard project id) lives in `~/.hermes/auth.json` under `credential_pool.photon` / `credential_pool.photon_project`.
+运行时凭据会写入 `~/.hermes/.env`（`PHOTON_PROJECT_ID` 为 Spectrum 项目 ID，以及 `PHOTON_PROJECT_SECRET`），与其他所有通道保存令牌的位置一致。管理元数据（设备令牌、控制台项目 ID）则保存在 `~/.hermes/auth.json` 的 `credential_pool.photon` / `credential_pool.photon_project` 下。
 
-## Authorizing users
+## 授权用户
 
-Photon uses the same authorization model as every other Hermes channel. Choose one approach:
+Photon 采用与其他所有 Hermes 通道相同的授权模型。可任选以下一种方式：
 
-**DM pairing (default).** When an unknown number messages your Photon line, Hermes replies with a pairing code. Approve it with:
+**私信配对（默认）。** 当未知号码向你的 Photon 号码发送消息时，Hermes 会回复一个配对码。使用以下命令批准：
 
 ```bash
 hermes pairing approve photon <CODE>
 ```
 
-Use `hermes pairing list` to see pending codes and approved users.
+使用 `hermes pairing list` 查看待处理的配对码和已批准的用户。
 
-**Pre-authorize specific numbers** (in `~/.hermes/.env`):
+**预先授权指定号码**（在 `~/.hermes/.env` 中配置）：
 
 ```bash
 PHOTON_ALLOWED_USERS=+15551234567,+15559876543
 ```
 
-**Open access** (dev only, in `~/.hermes/.env`):
+**开放访问**（仅限开发环境，在 `~/.hermes/.env` 中配置）：
 
 ```bash
 PHOTON_ALLOW_ALL_USERS=true
 ```
 
-When `PHOTON_ALLOWED_USERS` is set, unknown senders are silently ignored rather than offered a pairing code (the allowlist signals you deliberately restricted access).
+当设置了 `PHOTON_ALLOWED_USERS` 时，来自未知发送者的消息会被静默忽略，而不会收到配对码（配置白名单即表明你有意限制访问）。
 
-### Require mentions in group chats
+### 在群聊中要求提及（@）
 
-By default Hermes responds to every authorized DM and group message. To make group chats opt-in, enable mention gating (DMs still always work):
+默认情况下，Hermes 会回复所有已授权的私信和群聊消息。若想让群聊改为按需触发，可启用提及限制（私信仍始终响应）：
 
 ```yaml
 gateway:
@@ -95,7 +95,7 @@ gateway:
       require_mention: true
 ```
 
-With `require_mention: true`, group-chat messages are ignored unless they match a wake-word pattern. The defaults match `Hermes` and `@Hermes agent` variants. For a custom agent name, set regex patterns:
+启用 `require_mention: true` 后，群聊消息除非匹配唤醒词模式，否则将被忽略。默认模式会匹配 `Hermes` 及 `@Hermes agent` 的各种变体。如需自定义智能体名称，可设置正则表达式模式：
 
 ```yaml
 gateway:
@@ -106,29 +106,29 @@ gateway:
         - '(?<![\\w@])@?amos\\b[,:\\-]?'
 ```
 
-Both keys also accept env vars (`PHOTON_REQUIRE_MENTION`, `PHOTON_MENTION_PATTERNS`). This is the same mention-gating model the BlueBubbles iMessage channel uses.
+这两个配置项也均支持环境变量（`PHOTON_REQUIRE_MENTION`、`PHOTON_MENTION_PATTERNS`）。这与 BlueBubbles iMessage 通道使用的是同一套提及限制模型。
 
-## Start the gateway
+## 启动网关
 
 ```bash
 hermes gateway start
 ```
 
-You'll see something like:
+你会看到类似如下输出：
 
 ```
 [photon] connected — sidecar on 127.0.0.1:8789, streaming inbound over gRPC
 ```
 
-Send an iMessage to your assigned number and Hermes will reply.
+向分配给你的号码发送一条 iMessage，Hermes 就会回复。
 
-## Status & troubleshooting
+## 状态与故障排查
 
 ```bash
 hermes photon status
 ```
 
-Prints saved credentials, sidecar health, your registered number, and the assigned iMessage line Hermes uses. When a Photon token and dashboard project are available, `status` refreshes missing number rows from the dashboard without provisioning new lines.
+该命令会输出已保存的凭据、sidecar 健康状态、你注册的手机号以及 Hermes 使用的已分配 iMessage 号码。当存在 Photon 令牌和控制台项目时，`status` 会从控制台刷新缺失的号码行，而不会分配新号码。
 
 ```
 Photon iMessage status
@@ -143,40 +143,40 @@ Photon iMessage status
   sidecar deps        : ✓ installed
 ```
 
-Common issues:
+常见问题：
 
-- **`sidecar deps : ✗ run hermes photon install-sidecar`** — Node is installed but `spectrum-ts` isn't. Run the suggested command.
-- **`device token : ✗ missing`** — run `hermes photon setup` to log in.
-- **`No iMessage line assigned yet`** — Spectrum is enabled but no line has been provisioned; re-run `hermes photon setup` or check the [dashboard][app].
-- **Sidecar won't start** — confirm `node --version` is 18.17+ and that `hermes photon install-sidecar` completed without errors.
+- **`sidecar deps : ✗ run hermes photon install-sidecar`** — 已安装 Node，但尚未安装 `spectrum-ts`。请运行提示的命令。
+- **`device token : ✗ missing`** — 请运行 `hermes photon setup` 进行登录。
+- **`No iMessage line assigned yet`** — 已启用 Spectrum 但尚未分配号码；请重新运行 `hermes photon setup` 或前往[控制台][app]检查。
+- **Sidecar 无法启动** — 请确认 `node --version` 为 18.17+，且 `hermes photon install-sidecar` 已无错完成。
 
-## Limits today
+## 当前限制
 
-- **Inbound attachments are metadata-only.** Inbound events carry the filename + MIME type; the agent sees a marker but can't yet read the bytes. The SDK exposes attachment bytes via `content.read()`, so this is a sidecar follow-up.
-- **Outbound attachments are supported.** Hermes sends images, voice notes, video, and documents through spectrum-ts' `attachment()` / `voice()` content builders via the sidecar's `/send-attachment` endpoint. Captions arrive as a separate iMessage bubble after the media.
-- **Native polls are supported.** Hermes sends poll content through spectrum-ts' `poll()` builder via the sidecar's `/send-poll` endpoint.
-- **Read receipts are supported.** The sidecar marks an inbound iMessage read after forwarding it to Hermes, so the sender sees `Read` without waiting for a model/tool turn. Inbound receipts for Hermes-sent messages are consumed as presence telemetry and never create an agent turn. Set `PHOTON_READ_RECEIPTS=false` to keep messages at `Delivered`.
-- **Message effects are supported.** Hermes sends text with native iMessage bubble/screen effects through spectrum-ts' iMessage `effect()` builder via the sidecar's `/send-effect` endpoint.
-- **Photon's free quotas:** 5,000 messages per server per day, 50 new-conversation initiations per shared line per day. Increases available — email `help@photon.codes`.
-- **Cron and standalone sends need the gateway running.** Out-of-process senders (cron jobs, `hermes send`, the dashboard) reuse the sidecar the gateway spawned — they read its port/token from `<hermes-home>/photon-sidecar.json`, written once the sidecar passes its health check and removed when it stops. If a standalone send reports the gateway appears to be down, start (or restart) the gateway first.
-- **Shared/free-tier lines can't initiate conversations with new targets.** Photon-side policy: a shared line can only message a number after that number has texted the line first. A cron/standalone send to a brand-new recipient will be rejected by Photon even when Hermes is set up correctly — either have the recipient message the line once, or move to a dedicated line.
+- **入站附件仅支持元数据。** 入站事件会携带文件名和 MIME 类型；智能体会看到一个标记，但尚无法读取字节内容。SDK 已通过 `content.read()` 暴露了附件字节数据，因此这一能力将在后续的 sidecar 更新中补齐。
+- **支持出站附件。** Hermes 可通过 sidecar 的 `/send-attachment` 端点，借助 spectrum-ts 的 `attachment()` / `voice()` 内容构造器发送图片、语音消息、视频和文档。附带说明文字（caption）会在媒体消息之后作为一条独立的 iMessage 气泡发出。
+- **支持原生投票。** Hermes 可通过 sidecar 的 `/send-poll` 端点，借助 spectrum-ts 的 `poll()` 构造器发送投票内容。
+- **支持已读回执。** sidecar 在将入站 iMessage 转发给 Hermes 后会将其标为已读，因此发送方无需等待模型或工具轮次执行即可看到 `Read` 状态。针对 Hermes 已发送消息的入站回执会被当作在线状态遥测数据消费，不会触发新的智能体轮次。设置 `PHOTON_READ_RECEIPTS=false` 可使消息保持在 `Delivered` 状态。
+- **支持消息特效。** Hermes 可通过 sidecar 的 `/send-effect` 端点，借助 spectrum-ts 的 iMessage `effect()` 构造器发送带有原生 iMessage 气泡/全屏特效的文本。
+- **Photon 的免费额度：** 每个服务器每天 5,000 条消息，每个共享号码每天 50 次新会话发起。如需提高额度，请发送邮件至 `help@photon.codes`。
+- **定时任务（Cron）与独立发送命令需要网关处于运行状态。** 进程外发送方（cron 任务、`hermes send`、控制台）会复用网关启动的 sidecar——它们会从 `<hermes-home>/photon-sidecar.json` 读取其端口和令牌（该文件在 sidecar 通过健康检查后写入，并在其停止时移除）。如果独立发送命令提示网关似乎未运行，请先启动（或重启）网关。
+- **共享/免费版号码无法主动向新目标发起会话。** 这是 Photon 侧的策略限制：共享号码只能在对方号码先给该号码发过短信后，才能向对方发送消息。即使 Hermes 配置完全正确，通过 cron 或独立发送命令向全新收件人发送消息仍会被 Photon 拒绝——你可以先让收件人给该号码发一次消息，或者升级使用专属号码。
 
-## Env vars
+## 环境变量
 
-| Variable                   | Default                 | Notes                                                         |
+| 变量 | 默认值 | 说明 |
 | -------------------------- | ----------------------- | ------------------------------------------------------------- |
-| `PHOTON_PROJECT_ID`        | from `.env`             | Spectrum project id (the SDK's `projectId`); set by setup     |
-| `PHOTON_PROJECT_SECRET`    | from `.env`             | Project secret; set by setup                                  |
-| `PHOTON_SIDECAR_PORT`      | `8789`                  | Loopback port for the sidecar control + inbound channel       |
-| `PHOTON_SIDECAR_AUTOSTART` | `true`                  | Whether the adapter spawns the sidecar                        |
-| `PHOTON_HOME_CHANNEL`      | (unset)                 | Default space id for cron / notifications                     |
-| `PHOTON_HOME_CHANNEL_NAME` | (unset)                 | Human label for the home channel                              |
-| `PHOTON_ALLOWED_USERS`     | (unset)                 | Comma-separated E.164 allowlist                               |
-| `PHOTON_ALLOW_ALL_USERS`   | `false`                 | Dev only — accept any sender                                  |
-| `PHOTON_REQUIRE_MENTION`   | `false`                 | Require a wake word before responding in groups               |
-| `PHOTON_MENTION_PATTERNS`  | Hermes wake words       | JSON list / comma / newline regex patterns for group mentions |
-| `PHOTON_DASHBOARD_HOST`    | `app.photon.codes`      | Override the dashboard / device-login host                    |
-| `PHOTON_SPECTRUM_HOST`     | `spectrum.photon.codes` | Override the Spectrum API host                                |
+| `PHOTON_PROJECT_ID` | 来自 `.env` | Spectrum 项目 ID（即 SDK 中的 `projectId`）；由 setup 自动设置 |
+| `PHOTON_PROJECT_SECRET` | 来自 `.env` | 项目密钥；由 setup 自动设置 |
+| `PHOTON_SIDECAR_PORT` | `8789` | sidecar 控制与入站通道使用的回环端口 |
+| `PHOTON_SIDECAR_AUTOSTART` | `true` | 适配器是否自动拉起 sidecar |
+| `PHOTON_HOME_CHANNEL` | （未设置） | 用于 cron / 通知的默认 space ID |
+| `PHOTON_HOME_CHANNEL_NAME` | （未设置） | 主通道的可读名称标签 |
+| `PHOTON_ALLOWED_USERS` | （未设置） | 以逗号分隔的 E.164 号码白名单 |
+| `PHOTON_ALLOW_ALL_USERS` | `false` | 仅限开发环境——允许任何发送者 |
+| `PHOTON_REQUIRE_MENTION` | `false` | 在群聊中响应前是否需要唤醒词 |
+| `PHOTON_MENTION_PATTERNS` | Hermes 唤醒词 | 群聊提及匹配的正则表达式（支持 JSON 列表 / 逗号 / 换行分隔） |
+| `PHOTON_DASHBOARD_HOST` | `app.photon.codes` | 覆盖控制台 / 设备登录主机地址 |
+| `PHOTON_SPECTRUM_HOST` | `spectrum.photon.codes` | 覆盖 Spectrum API 主机地址 |
 
 [photon]: https://photon.codes/
 [app]: https://app.photon.codes/

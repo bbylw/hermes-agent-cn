@@ -1,312 +1,199 @@
 ---
 sidebar_position: 3
-title: "Hermes Desktop"
-sidebar_label: "Desktop & Webapp"
-description: "The native Hermes desktop app and browser Webapp — chat with streaming tool output, side-by-side previews, a file browser, voice, cron, agents, skills, and settings on macOS, Windows, and Linux."
+title: "Hermes 桌面端"
+sidebar_label: "桌面端与 Webapp"
+description: "原生 Hermes 桌面应用与浏览器 Webapp——支持在 macOS、Windows 和 Linux 上进行流式工具输出对话、并排预览、文件浏览，以及语音、定时任务、Agent、技能和设置管理。"
 ---
 
-# Hermes Desktop
+# Hermes 桌面端
 
-The Hermes desktop app is a native app built around the **same** agent you get from the CLI and the gateway: same config, same API keys, same sessions, same skills, same memory. It drives the same Hermes Agent core through a graphical workspace. Everything you configure in the terminal carries over, and everything you do in the app shows up back in the CLI.
+Hermes 桌面应用是一款围绕与 CLI 和 Gateway **完全相同**的 Agent 构建的原生应用：共享相同的配置、API 密钥、会话、技能和记忆。它通过图形化工作区驱动同一个 Hermes Agent 核心。你在终端中配置的所有内容都会同步过来，你在应用中所做的任何操作也会实时反映在 CLI 中。
 
-It runs on **macOS (Apple Silicon), Windows, and Linux**. Packaged bundles cover macOS (DMG/ZIP) and Windows (Microsoft Store and `.appinstaller` MSIX). Linux AppImages are built on canary and opt-in `--with linux` stable releases, but no download page lists them yet. [Platform Support](../getting-started/platform-support.md) lists the OS versions each bundle requires and the installers to use on other systems.
+它支持 **macOS（Apple Silicon）、Windows 和 Linux**。打包安装包涵盖 macOS（DMG/ZIP）和 Windows（Microsoft Store 与 `.appinstaller` MSIX）。Linux AppImage 会在 canary 版本以及显式开启 `--with linux` 的稳定版中构建，但目前尚未在下载页面列出。各安装包所需的操作系统版本以及其他系统适用的安装程序，请参阅[平台支持](../getting-started/platform-support.md)。
 
-:::tip[Which interface is which?]
-Hermes ships several front ends that all talk to the same agent and share state:
+:::tip[各个界面有何区别？]
+Hermes 提供多个前端界面，它们全部连接到同一个 Agent 并共享状态：
 
-- **Desktop App** (this page) — a native application (`hermes desktop`) with a graphical workspace for chat, files, previews, terminals, and settings.
-- **Webapp** ([below](#use-the-desktop-workspace-from-a-browser)) — the same Desktop workspace served directly by the gateway to any browser (`hermes webapp`), locally or over the network with [Webapp Authentication](./features/webapp-auth.md).
-- **CLI** (`hermes`) and **[TUI](./tui.mdx)** (`hermes --tui`) — terminal interfaces.
-- **[Web Dashboard](./features/web-dashboard.md)** (`hermes dashboard`, _deprecated_) — the legacy browser admin panel, slated for removal in favor of the Webapp and Desktop app.
+- **桌面应用**（本页）——原生应用程序（`hermes desktop`），提供用于对话、文件管理、预览、终端和设置的图形化工作区。
+- **Webapp**（[见下文](#use-the-desktop-workspace-from-a-browser)）——由 Gateway 直接向任意浏览器提供的同一套桌面工作区（`hermes webapp`），既可本地访问，也可配合 [Webapp 身份验证](./features/webapp-auth.md)通过网络访问。
+- **CLI**（`hermes`）与 **[TUI](./tui.mdx)**（`hermes --tui`）——终端界面。
+- **[Web 控制台](./features/web-dashboard.md)**（`hermes dashboard`，_已弃用_）——旧版浏览器管理面板，计划在后续版本中移除，由 Webapp 和桌面应用取代。
 
-Pick whichever fits the moment. You can start a session in one and resume it in another.
+可根据当前场景自由选择。你可以在一个界面中开启会话，并在另一个界面中继续。
 :::
 
-## Install
+## 安装
 
-Download the desktop package from the [Hermes Desktop product page](https://hermesagent.com/desktop), or follow the [installation instructions for Hermes Desktop](../getting-started/installation.md), which give each package's OS requirements and the installer to use on older systems.
+你可以从 [Hermes 桌面端产品页](https://hermesagent.com/desktop)下载桌面安装包，或按照 [Hermes 桌面端安装指南](../getting-started/installation.md)进行操作，其中列出了各个安装包的操作系统要求以及适用于较旧系统的安装程序。
 
-On Linux, follow the [source install instructions](../getting-started/installation.md#linux--macos--wsl2) and run
+在 Linux 上，请按照[源码安装说明](../getting-started/installation.md#linux--macos--wsl2)操作并运行：
 
 ```bash
 hermes desktop
 ```
 
-That uses your current config, keys, sessions, and skills. An AppImage you build yourself uses them too; [Desktop packages on macOS, Windows, and Linux](../getting-started/installation.md#desktop-packages-on-macos-windows-and-linux) covers running one.
+这会直接沿用你当前的配置、密钥、会话和技能。你自己构建的 AppImage 同样会使用这些数据；关于运行方式，请参阅 [macOS、Windows 和 Linux 上的桌面安装包](../getting-started/installation.md#desktop-packages-on-macos-windows-and-linux)。
 
-## Setup guide
+## 设置向导
 
-With **Redesigned interface** enabled, first-run setup is a guide, not a chat:
-choose appearance and optional metrics, then check your model connection.
-A working provider is retained. Where available, you can choose the free model
-without starting a trial conversation, or connect your own provider.
+开启**新版界面**后，首次运行时的设置流程是一个引导向导，而非对话式配置：你可以先选择外观和可选的指标收集设置，然后检查模型连接。可用的服务商将被保留。在支持的环境中，你可以直接选择免费模型而无需开启试用对话，也可以连接自己的服务商。
 
-The guide resumes after reload. Finish opens an ordinary chat draft; the first
-message creates the conversation. Skip leaves your current workspace intact.
-Use **Settings → Advanced → Run again** to revisit setup, unless your installation
-administrator has disabled it. Turning off **Redesigned interface** restores the
-classic conversational setup flow.
+刷新或重新加载页面后，向导会从断点恢复。点击“完成”会打开一个普通的对话草稿，发送第一条消息后才会真正创建会话。点击“跳过”则会完整保留你当前的工作区。之后可通过**设置 → 高级 → 重新运行**再次打开设置向导，除非安装管理员已禁用该选项。关闭**新版界面**即可恢复经典的对话式设置流程。
 
-## Agent workspace
+## Agent 工作区
 
-The redesigned workspace is the default for both new and existing installations, with a global
-navigation rail beside New session, pinned chats, and chats nested under their agents.
-The layout does not require the Hermes Portal skin: your saved skin, including custom skins,
-and light/dark/system appearance continue to apply independently of the layout.
-The rail opens Chats, Agent settings (the existing Agents view), Capabilities,
-Library (Artifacts), and Routines (Scheduled jobs). Capabilities opens the existing page
-for Skills, Connectors, Plugins, and Tools. The gear at the bottom opens an index of existing settings and utilities;
-these shortcuts preserve each destination's current agent and machine scope. The global rail
-stays visible when sessions are hidden. Sessions appear only in Chats; other global pages
-use that space, and returning to Chats preserves your sidebar visibility preference.
+全新安装与现有安装均默认使用新版工作区，其左侧全局导航栏旁依次排列着“新建会话”、已置顶的对话，以及按所属 Agent 分组嵌套的对话。该布局不依赖 Hermes Portal 皮肤：你已保存的皮肤（包括自定义皮肤）以及浅色/深色/跟随系统的外观设置，都会独立于布局继续生效。通过导航栏可以打开“对话”、“Agent 设置”（即原有的 Agents 视图）、“能力”、“资料库（Artifacts）”以及“例行任务（定时任务）”。“能力”会打开原有的技能、连接器、插件和工具页面。底部的齿轮图标会打开现有设置与实用工具的索引；这些快捷入口都会保留各目标页面当前所选的 Agent 和机器作用域。当会话列表隐藏时，全局导航栏依然保持可见。会话列表仅在“对话”视图中显示；其他全局页面会复用这部分空间，切回“对话”时会保留你之前的侧边栏显示/隐藏偏好。
 
-Enabled plugins that contribute pages appear beneath Routines in the rail.
-Select a page to open it; use the Plugins tab in Capabilities to manage plugin settings. Pinned chats
-live in Pinned and are not duplicated under their agents; pinned rows show the agent name, while
-rows under an agent show age.
-Agents are grouped by machine; clicking an agent's name or avatar opens its Bot Chat.
-Use its separate settings action to configure it. New session lets you choose
-an agent when there is more than one; Start blank uses the current machine's default agent.
+已启用且提供独立页面的插件会出现在导航栏“例行任务”的下方。点击对应页面即可打开；要管理插件设置，请前往“能力”中的“插件”选项卡。已置顶的对话会集中在“已置顶”区域显示，不会在所属 Agent 下重复出现；置顶列表行会显示所属 Agent 名称，而 Agent 下的对话行则显示创建/活跃时间。Agent 按机器分组；点击 Agent 的名称或头像可打开其 Bot 对话，若要进行配置请使用其独立的设置操作。当存在多个 Agent 时，“新建会话”允许你从中选择一个；“空白开始”则会使用当前机器的默认 Agent。
 
-The sidebar replaces the Bots tab and machine/agent selectors with machine-grouped agents.
-Each agent includes its canonical **Bot Chat**. Changing the layout does not migrate, relabel or
-delete agents, conversations or pins. For recovery, turn off **Settings → Appearance →
-Redesigned interface** to return to the classic shell; turn it on to restore the redesigned
-workspace.
-If the redesigned shell fails before Settings loads, use **Switch back to classic** on the crash
-screen, **Start in classic** on the boot-failure screen, open the Webapp with `?shell=classic` (the
-native app has no URL bar), or as a last resort set `"hermes.desktop.agentShell.v1": "false"` in
-`~/.hermes/ui-preferences.json`.
+侧边栏以按机器分组的 Agent 列表取代了原有的 Bots 选项卡以及机器/Agent 选择器。每个 Agent 都包含其标准化的 **Bot 对话**。切换布局不会迁移、重命名或删除任何 Agent、会话或置顶项。如需恢复旧版布局，请关闭**设置 → 外观 → 新版界面**即可退回经典界面；重新开启即可恢复新版工作区。如果新版界面在“设置”加载之前就发生故障，你可以在崩溃界面点击**切换回经典界面**、在启动失败界面点击**以经典模式启动**、在 Webapp 中使用 `?shell=classic` 参数打开（原生应用没有地址栏），或作为最后手段在 `~/.hermes/ui-preferences.json` 中设置 `"hermes.desktop.agentShell.v1": "false"`。
 
-Global **Capabilities** browses available and installed capabilities; agent
-settings controls which ones an agent can use. Agent **Tools** separates On and
-Off, with credentials and endpoints under **Advanced**. Installation and account
-actions still target the agent and machine shown on the page; they do not
-silently share credentials across agents. Existing conversations keep their tools.
+全局**能力**页面用于浏览可用及已安装的能力；而某个 Agent 具体可以使用哪些能力，则由 Agent 设置控制。Agent 的**工具**页面将“已启用”和“已禁用”分开展示，凭据与端点配置位于**高级**选项下。安装和账号操作仍然仅针对页面当前显示的 Agent 和机器生效，不会在各个 Agent 之间静默共享凭据。已有会话会保留其原本的工具配置。
 
-The redesigned composer places model and reasoning controls above the input and
-attachments, microphone, and Send below. The machine status menu reports connection
-and inference readiness separately. Simple mode keeps reconnect and recent
-activity; Advanced adds system details, restart, and logs.
+新版消息编辑区将模型与推理控制项置于输入框上方，而附件、麦克风和发送按钮则位于输入框下方。机器状态菜单会分别报告连接状态和推理就绪状态。简洁模式保留了重新连接与近期活动信息；高级模式则在此基础上增加了系统详情、重启与日志功能。
+## 在浏览器中使用 Desktop 工作区
 
-## Use the Desktop workspace from a browser
+Gateway 可以将同一个工作区直接提供给任何常规浏览器使用：包括会话、Agent、能力（Capabilities）、消息（Messaging）、产物（Artifacts）、定时任务、宿主机文件树、Git 审查、预览以及终端栏。这就是 **Webapp**（用于替代已弃用的 Web Dashboard）。
 
-The gateway can serve this same workspace directly to any normal browser: sessions, agents, Capabilities, Messaging, Artifacts, scheduled jobs, the host file tree, Git review, previews, and the terminal rail. This is the **Webapp** (the replacement for the deprecated Web Dashboard).
-
-To open it locally, run one command:
+要在本地打开它，只需运行一条命令：
 
 ```bash
 hermes webapp
 ```
 
-`hermes webapp` turns `webapp.enabled` on if it is still off, builds the bundle when out of date, starts or restarts the gateway if needed, and opens a one-use sign-in link at `http://127.0.0.1:9120` (see [Configuration → Webapp](./configuration.mdx#webapp) for host and port options). Chats run inside that gateway, the same process that serves the CLI, native Desktop, and messaging, so every client sees one conversation and one queue.
+`hermes webapp` 会在 `webapp.enabled` 仍处于关闭状态时将其开启，在前端构建产物过期时重新构建，按需启动或重启 Gateway，并在 `http://127.0.0.1:9120` 打开一个一次性登录链接（主机和端口选项请参阅[配置 → Webapp](./configuration.mdx#webapp)）。对话运行在该 Gateway 内部——即同时为 CLI、原生 Desktop 和消息平台提供服务的同一个进程，因此所有客户端看到的都是同一份对话和同一个队列。
 
-For a named agent, run `hermes -p work webapp`. Agents served by the default gateway share its Webapp; a standalone agent with its own gateway serves its own.
+对于具名 Agent，请运行 `hermes -p work webapp`。由默认 Gateway 提供服务的 Agent 会共享其 Webapp；拥有独立 Gateway 的独立 Agent 则提供各自的 Webapp。
 
-### How local sign-in and sessions work
+### 本地登录与会话的工作方式
 
-- **One-use launch links:** On loopback (`127.0.0.1`), `hermes webapp` mints a link valid for 60 seconds and a single use. The browser exchanges it for a tab-scoped sign-in that survives reloads and gateway restarts. Opening a bare URL or a fresh tab shows sign-in instructions until you run `hermes webapp` again. **New Window**, profile windows, and session pop-outs pass their own one-use links automatically.
-- **OS-level link protection:** On Linux, the gateway verifies that the browser connection belongs to your OS user. On Windows, the link travels only in the browser launcher's command line, which other standard users cannot read. On macOS, BSDs, and illumos, `hermes webapp` writes the link to an owner-only HTML file in the gateway home's `webapp` folder so the launcher only sees a file path.
-- **Headless / SSH / WSL:** When `hermes webapp` cannot open a browser (`--no-open`, SSH on BSDs/illumos, or WSL where the Windows browser connects through WSL's relay), it prints the one-use link instead. On macOS over SSH, a browser may open on the Mac's local display; run `hermes webapp --no-open` to print the link in your terminal. Keep printed links private until used.
-- **Signing out (`hermes webapp --sign-out`):** Closes all active Webapp sockets (including Agent Screen viewers), invalidates one-use links, and signs out every browser authenticated through the sign-in gate. Account tokens stored in browser cookies work on the Webapp only as that browser login (the gateway refuses them as standalone bearer tokens, query tokens, or refresh tokens), so signing out ends them completely. Native Hermes apps that signed in on their own stay signed in.
-- **Deployment session tokens:** When `HERMES_DASHBOARD_SESSION_TOKEN` is provisioned and the `session-token` provider is enabled, that token is also accepted on its own as a bearer token, in the `X-Hermes-Session-Token` header (used by Desktop on REST), or on a WebSocket URL. See [Deployment session token](./features/webapp-auth.md#deployment-session-token).
+- **一次性启动链接：** 在回环地址（`127.0.0.1`）上，`hermes webapp` 会生成一个有效期为 60 秒且仅限单次使用的链接。浏览器会用它换取一个标签页作用域的登录状态，该状态在页面重新加载和 Gateway 重启后依然有效。直接打开裸 URL 或新标签页将显示登录提示，直到您再次运行 `hermes webapp`。**新建窗口（New Window）**、配置文件窗口和会话弹出窗口会自动传递各自的一次性链接。
+- **操作系统级链接保护：** 在 Linux 上，Gateway 会验证浏览器连接是否属于您当前的操作系统用户。在 Windows 上，该链接仅通过浏览器启动器的命令行传递，其他标准用户无法读取。在 macOS、BSD 和 illumos 上，`hermes webapp` 会将链接写入 Gateway 主目录下 `webapp` 文件夹中仅所有者可读的 HTML 文件，因此启动器只能看到一个文件路径。
+- **无头环境 / SSH / WSL：** 当 `hermes webapp` 无法打开浏览器时（例如使用了 `--no-open`、在 BSD/illumos 上通过 SSH 连接，或在 WSL 中由 Windows 浏览器经 WSL 中继连接），它会改为打印该一次性链接。在 macOS 上通过 SSH 运行时，浏览器可能会在 Mac 的本地显示器上打开；可运行 `hermes webapp --no-open` 在终端中打印链接。在链接使用前，请妥善保管并勿泄露打印出的链接。
+- **退出登录（`hermes webapp --sign-out`）：** 关闭所有活动的 Webapp Socket 连接（包括 Agent Screen 查看器），使一次性链接失效，并退出所有通过登录门控认证的浏览器会话。存储在浏览器 Cookie 中的账户令牌在 Webapp 上仅作为该浏览器登录凭证使用（Gateway 会拒绝将其用作独立的 Bearer 令牌、查询参数令牌或刷新令牌），因此退出登录会彻底终止这些会话。独立完成登录的原生 Hermes 应用会保持登录状态。
+- **部署会话令牌：** 当配置了 `HERMES_DASHBOARD_SESSION_TOKEN` 且启用了 `session-token` 提供程序时，该令牌也可以单独作为 Bearer 令牌、通过 `X-Hermes-Session-Token` 请求头（Desktop 在 REST 请求中使用）或通过 WebSocket URL 被接受。请参阅[部署会话令牌](./features/webapp-auth.md#deployment-session-token)。
 
-### Opening the Webapp from another machine
+### 从另一台机器打开 Webapp
 
-Binding the Webapp beyond loopback (`0.0.0.0`, `::`, or a LAN/Tailscale IP) or setting `webapp.public_url` turns on the [Webapp sign-in gate](./features/webapp-auth.md). The gateway refuses to serve the Webapp remotely until at least one sign-in provider is configured.
+将 Webapp 绑定到回环地址之外的地址（`0.0.0.0`、`::` 或局域网/Tailscale IP）或设置 `webapp.public_url` 会启用 [Webapp 登录门控](./features/webapp-auth.md)。在至少配置一个登录提供程序之前，Gateway 将拒绝远程提供 Webapp 服务。
 
 ```bash
-# LAN / Tailscale with Nous Portal
+# 使用 Nous Portal 的局域网 / Tailscale 访问
 hermes webapp register --lan
 hermes webapp --host 0.0.0.0
 
-# Behind an HTTPS reverse proxy or tunnel (Cloudflare Tunnel, Caddy, nginx, Tailscale Serve)
+# 位于 HTTPS 反向代理或隧道之后（Cloudflare Tunnel、Caddy、nginx、Tailscale Serve）
 hermes webapp register --public-url https://hermes.example.com
-hermes webapp --host 0.0.0.0    # or omit --host (keeps 127.0.0.1) if the proxy runs on this machine
+hermes webapp --host 0.0.0.0    # 如果代理运行在同一台机器上，也可省略 --host（保持为 127.0.0.1）
 
-# Trusted LAN / VPN with username and password
+# 使用用户名和密码的受信任局域网 / VPN 访问
 hermes webapp password --username admin
 hermes webapp --host 0.0.0.0
 ```
 
-If your reverse proxy or tunnel runs on the same machine, keep `webapp.host` on `127.0.0.1` and set `webapp.public_url` (`hermes webapp register --public-url` does this for you). A proxy in another container or on another host cannot reach container/host loopback; see [Docker → Behind a tunnel or reverse proxy](./docker.md#webapp-behind-a-proxy) and [Public URL and trusted proxies](./features/webapp-auth.md#public-url-and-trusted-proxies).
+如果反向代理或隧道运行在同一台机器上，请将 `webapp.host` 保持为 `127.0.0.1` 并设置 `webapp.public_url`（`hermes webapp register --public-url` 会自动为您完成此配置）。位于其他容器或另一台主机上的代理无法访问当前容器/宿主机的回环地址；请参阅 [Docker → 在隧道或反向代理后运行](./docker.md#webapp-behind-a-proxy) 和[公开 URL 与受信任代理](./features/webapp-auth.md#public-url-and-trusted-proxies)。
 
-When the sign-in gate is active, `hermes webapp` opens the Webapp's address directly instead of minting a one-use link:
+当登录门控处于激活状态时，`hermes webapp` 会直接打开 Webapp 的地址，而不再生成一次性链接：
 
-1. `webapp.public_url`, if set.
-2. The specific `webapp.host` IP you configured (if Nous sign-in was registered for a different address, the command warns that sign-in cannot complete there).
-3. On a wildcard LAN bind (`0.0.0.0`), the LAN address registered for Nous sign-in by `hermes webapp register` or **Web Access → Start**, as long as it still matches this machine's IP and `webapp.port`.
-4. Otherwise `127.0.0.1:<port>` (for password sign-in or manually configured auth).
+1. 如果已设置 `webapp.public_url`，则优先使用该地址。
+2. 您配置的特定 `webapp.host` IP（如果 Nous 登录注册的是另一个地址，该命令会警告无法在此地址完成登录）。
+3. 在通配符局域网绑定（`0.0.0.0`）下，使用通过 `hermes webapp register` 或 **Web 访问 → 启动（Web Access → Start）** 为 Nous 登录注册的局域网地址，前提是该地址仍与本机 IP 和 `webapp.port` 匹配。
+4. 否则使用 `127.0.0.1:<port>`（适用于密码登录或手动配置的认证方式）。
 
-**What plain HTTP loses.** Browsers disable secure-context APIs on plain HTTP outside loopback (`http://localhost` and `http://127.0.0.1` count as secure): the Agent Screen viewer, microphone (dictation, live voice, remote wake word), clipboard reads (terminal paste, pasting images), and system notifications. `hermes webapp` and `hermes webapp --status` print a reminder whenever the address is plain HTTP on another host. To keep those features, serve the Webapp over HTTPS (`webapp.public_url`) or tunnel over SSH to `127.0.0.1`.
+**纯 HTTP 会失去哪些功能。** 浏览器会在回环地址之外的纯 HTTP 环境中禁用安全上下文（secure-context）API（`http://localhost` 和 `http://127.0.0.1` 视为安全上下文）：包括 Agent Screen 查看器、麦克风（听写、实时语音、远程唤醒词）、剪贴板读取（终端粘贴、粘贴图片）以及系统通知。每当地址为另一台主机上的纯 HTTP 时，`hermes webapp` 和 `hermes webapp --status` 都会打印提醒。要保留这些功能，请通过 HTTPS 提供 Webapp（`webapp.public_url`），或通过 SSH 隧道转发到 `127.0.0.1`。
 
-:::warning[Treat Webapp access like shell access on the host]
-A signed-in Webapp user can run arbitrary commands as the OS account running Hermes, invoke agent tools, read host files and Git repositories, and access that account's environment and credentials. Never expose it without a sign-in provider, and prefer HTTPS over an SSH tunnel, Tailscale, or another trusted VPN.
+:::warning[请将 Webapp 访问权限视为宿主机上的 Shell 权限]
+已登录的 Webapp 用户可以以运行 Hermes 的操作系统账户身份执行任意命令、调用 Agent 工具、读取宿主机文件和 Git 仓库，并访问该账户的环境变量与凭证。切勿在未配置登录提供程序的情况下将其暴露，并请优先通过 SSH 隧道、Tailscale 或其他受信任 VPN 使用 HTTPS 访问。
 :::
 
-**Checking status (`hermes webapp --status`).** Shows whether the gateway is serving the Webapp and at which address. If the Webapp cannot start (port in use, missing sign-in provider for a remote bind, or unreadable `webapp/session-token`), the gateway still serves native clients and `--status` explains why. Restart the gateway (`hermes gateway restart`) after fixing config or provider issues. If the port was taken, the gateway rotates the browser credential so existing tabs need `hermes webapp` again. If only the frontend bundle is missing, `hermes webapp` builds it and the running gateway starts serving it without a restart.
+**检查状态（`hermes webapp --status`）。** 显示 Gateway 是否正在提供 Webapp 服务以及所用的地址。如果 Webapp 无法启动（例如端口被占用、远程绑定缺少登录提供程序或 `webapp/session-token` 不可读），Gateway 仍会继续为原生客户端提供服务，且 `--status` 会说明原因。修复配置或提供程序问题后，请重启 Gateway（`hermes gateway restart`）。如果此前端口被占用，Gateway 会轮换浏览器凭证，因此现有标签页需要重新运行 `hermes webapp`。如果只是缺少前端构建产物，`hermes webapp` 会执行构建，运行中的 Gateway 无需重启即可开始提供服务。
 
-Browser-selected files and pasted or dropped images are staged under the active agent before they
-enter the normal attachment flow, with a **16 MiB** limit per file. Host files download through the
-browser's download manager, and supported audio and video play inline using the server's file-access
-rules. **Save Image** for
-cross-origin URLs needs CORS, with a **25 MiB** limit and a **30-second** deadline. Website links open
-in a separate tab; explicit URL previews use a sandboxed iframe that cannot open popups, so use **Open
-in browser** for sites that refuse embedding. Native-only features stay in Electron: global shortcuts,
-always-on-top overlays, OS-window inspection, external-terminal launch and the updater.
+在浏览器中选择的文件以及粘贴或拖放的图片，会先暂存到当前活跃 Agent 下再进入常规附件流程，单个文件上限为 **16 MiB**。宿主机文件会通过浏览器的下载管理器下载，受支持的音频和视频则依据服务端的文件访问规则内联播放。针对跨域 URL 的**保存图片（Save Image）**功能需要目标支持 CORS，大小上限为 **25 MiB**，超时时间为 **30 秒**。网站链接会在新标签页中打开；显式 URL 预览使用无法打开弹窗的沙箱 iframe，因此对于拒绝嵌入的站点，请使用**在浏览器中打开（Open in browser）**。仅限原生端的功能仍保留在 Electron 中：全局快捷键、置顶浮层、操作系统窗口检查、启动外部终端以及更新程序。
 
-Chats written before the gateway owned sessions show their history but cannot be continued from the
-browser until they are adopted: run `hermes sessions adopt` once on the host (`hermes -p <profile>
-sessions adopt` for another agent), or open them once in the native Desktop, TUI or CLI. That
-includes chats a phone app started through the dashboard login under its own label (`mobile`, `ios`):
-they continue like Desktop chats. Rows a separate WebUI process wrote with its own agent, and old cron
-or subagent runs, stay read-only.
+在 Gateway 接管会话之前写入的对话会显示其历史记录，但在被接管（adopt）之前无法从浏览器中继续对话：请在宿主机上运行一次 `hermes sessions adopt`（对于其他 Agent 请运行 `hermes -p <profile> sessions adopt`），或在原生 Desktop、TUI 或 CLI 中打开一次。这也包括手机应用通过 Dashboard 登录并以自身标签（`mobile`、`ios`）发起的对话：它们可以像 Desktop 对话一样继续。由独立 WebUI 进程使用其自身 Agent 写入的记录，以及旧的定时任务或子 Agent 运行记录，将保持只读状态。
 
-### Open it from your phone or another computer
+### 从手机或另一台电脑打开
 
-In the native app, **Settings → Web Access** turns the Webapp on for other devices, behind sign-in with
-your Nous account (Providers → Accounts). It appears only in the native app on its local connection,
-and only that app can change it: a browser signed in over the network cannot.
+在原生应用中，**设置 → Web 访问（Settings → Web Access）** 可为其他设备开启 Webapp，并通过您的 Nous 账户（提供商 → 账户 / Providers → Accounts）进行登录保护。该选项仅在本地连接的原生应用中显示，且只有该原生应用可以更改它：通过网络登录的浏览器无法修改此设置。
 
-- **This network:** devices on the same Wi-Fi open `http://<this computer's address>:<port>`, where the
-  port is `webapp.port` (9120 unless you set another, or Start chose one for a standalone agent).
-  This is plain HTTP: the connection is not encrypted, so others on the network could read it, and
-  browsers turn off the features listed under **What plain HTTP loses** above. Use it only on a
-  network you trust.
-- **My own URL:** an HTTPS address you already run (Tailscale Serve, a tunnel or a reverse proxy) that
-  forwards to `http://127.0.0.1:<port>`. It is saved as `webapp.public_url`. Never forward that port
-  from your router directly.
+- **当前网络（This network）：** 同一 Wi-Fi 下的设备打开 `http://<this computer's address>:<port>`，其中端口为 `webapp.port`（除非您另行设置，或由“启动”为独立 Agent 自动分配，否则默认为 9120）。这属于纯 HTTP 访问：连接未加密，同一网络中的其他人可能读取传输内容，且浏览器会禁用上文**纯 HTTP 会失去哪些功能**中列出的特性。请仅在受信任的网络中使用。
+- **自定义 URL（My own URL）：** 您已运行的 HTTPS 地址（Tailscale Serve、隧道或反向代理），用于转发至 `http://127.0.0.1:<port>`。该地址会保存为 `webapp.public_url`。切勿直接从路由器转发该端口。
 
-**Start** builds the Webapp if it is missing or out of date (the same build `hermes webapp` runs, which
-can take a few minutes the first time), registers its sign-in address with your Nous account when that
-address changed, saves the `webapp:` settings and restarts the gateway, which reads them when it
-starts. Until it is done the pane names the step it is on and how long Start has run, also in a
-pane opened during it. While a chat is running the gateway refuses to restart: the pane shows
-**Restart needed**, the settings apply on the next restart, and **Restart Hermes** restarts it once
-the chat ends. **Stop** turns the Webapp off the same way. A Webapp you turned on for this computer only
-(`webapp.enabled: true` without Web Access) shows as served on this computer.
+点击**启动（Start）**后，如果 Webapp 构建产物缺失或过期，系统会先进行构建（与 `hermes webapp` 运行的构建相同，首次构建可能需要几分钟），在登录地址发生变化时向您的 Nous 账户注册该登录地址，保存 `webapp:` 设置，并重启 Gateway 以使其在启动时读取新配置。在完成之前，面板会显示当前所处步骤以及“启动”已运行的时长（在此期间打开的面板也会显示）。当有对话正在运行时，Gateway 会拒绝重启：面板将显示**需要重启（Restart needed）**，设置将在下次重启时生效，您可以在对话结束后点击**重启 Hermes（Restart Hermes）**完成重启。**停止（Stop）**会以相同方式关闭 Webapp。如果您仅为本机开启了 Webapp（设置 `webapp.enabled: true` 但未启用 Web 访问），则会显示为仅在本机提供服务。
 
-Web Access changes only the `webapp:` settings and keeps your `webapp.port`. It leaves
-`dashboard.public_url` alone, so a standalone dashboard you publish separately keeps its own address.
-Its Nous sign-in uses a sign-in client of its own, which the first Start registers with your Nous
-account and keeps in the gateway's home (`webapp/sign-in-registration.json`). Start never reads or
-writes `HERMES_DASHBOARD_OAUTH_CLIENT_ID` in `.env`, so turning Web Access on never changes the
-standalone dashboard's Nous sign-in. A standalone agent with its own gateway serves its Webapp on a
-port of its own: when its `webapp.port` is unset, the first Start picks the first free port above 9120
-that no other agent uses and saves it as that agent's `webapp.port`, so its address stays the same
-after restarts. A `webapp.port` you set is always kept. `hermes update` rebuilds the Webapp
-whenever an agent has it turned on.
-If that build fails, the gateway reports the Webapp unavailable, and the page says so, until
-`hermes webapp` rebuilds it.
+Web 访问仅修改 `webapp:` 相关设置并保留您原有的 `webapp.port`。它不会改动 `dashboard.public_url`，因此您单独发布的独立 Dashboard 会保留各自的地址。其 Nous 登录使用专用的登录客户端，首次点击“启动”时会向您的 Nous 账户注册该客户端，并将其保存在 Gateway 主目录中（`webapp/sign-in-registration.json`）。“启动”绝不会读取或写入 `.env` 中的 `HERMES_DASHBOARD_OAUTH_CLIENT_ID`，因此开启 Web 访问不会影响独立 Dashboard 的 Nous 登录。拥有独立 Gateway 的独立 Agent 会在专属端口上提供其 Webapp：当它的 `webapp.port` 未设置时，首次“启动”会挑选 9120 以上未被其他 Agent 使用的第一个空闲端口，并将其保存为该 Agent 的 `webapp.port`，从而确保重启后地址保持不变。您手动设置的 `webapp.port` 始终会被保留。只要有 Agent 开启了 Webapp，`hermes update` 就会重新构建它。如果该构建失败，Gateway 会报告 Webapp 不可用，页面上也会显示相应提示，直到您运行 `hermes webapp` 重新构建成功为止。
 
-### Reach your other machines from one Webapp [#reach-your-other-gateways-from-one-webapp]
+### 从单个 Webapp 访问您的其他机器 [#reach-your-other-gateways-from-one-webapp]
 
-The Webapp's **Settings → Machines** has the same **Saved connections** list as the native app,
-and it is the same list: a machine keeps one, in `gateway-connections.json` in its Hermes home
-(user-only, beside `ui-preferences.json`). Adding, editing or removing a connection in the native app
-shows in the Webapp, and the other way round, without a restart. The first time the native app runs
-after this change it copies its existing connections in, with the same ids, so nothing needs to be
-set up again.
+Webapp 的**设置 → 机器（Settings → Machines）**中显示的**已保存的连接（Saved connections）**列表与原生应用完全一致，而且它们实际上共享同一份列表：每台机器仅在其 Hermes 主目录中保存一份 `gateway-connections.json`（仅限当前用户访问，位于 `ui-preferences.json` 同级目录）。在原生应用中添加、编辑或移除连接会立即同步显示在 Webapp 中，反之亦然，无需重启。原生应用在引入此变更后首次运行时，会将现有连接按原有 ID 复制到该文件中，因此无需重新配置任何内容。
 
-Each saved machine joins the Webapp's machine switcher and the sidebar's machine groups. The
-browser still talks only to the machine serving the page. That machine sends each request and socket
-on to the saved one, with the credential saved for it, exactly as the native app would: the session
-token in the `X-Hermes-Session-Token` header, or the bearer token of a sign-in, plus any extra
-headers saved with the connection. The other machine needs no setting of its own.
+每台已保存的机器都会出现在 Webapp 的机器切换器和侧边栏的机器分组中。浏览器仍然只与提供当前页面的那台机器通信；该机器会像原生应用一样，使用为目标机器保存的凭证（请求头 `X-Hermes-Session-Token` 中的会话令牌，或登录获得的 Bearer 令牌，以及随连接保存的所有额外请求头），将每个请求和 Socket 连接转发至目标机器。目标机器本身无需任何额外设置。
 
-Anyone who can sign in to this Webapp can use every machine saved on this one, as whoever the
-saved credential belongs to. Save only machines you would let them reach. What a saved machine sends
-back never runs as this Webapp's page: it is served under a sandboxing content policy, the browser
-keeps no copy of it, and it cannot redirect outside that machine. Removing a connection closes its
-open sockets at once.
+任何能够登录此 Webapp 的用户，都可以以所保存凭证对应用户的身份使用本机上保存的每一台机器。请仅保存您允许他们访问的机器。已保存机器返回的内容绝不会作为当前 Webapp 的页面执行：它会在沙箱内容策略下提供，浏览器不会保留其副本，且无法重定向到该机器之外。移除连接会立即关闭其所有已打开的 Socket 连接。
 
-A Webapp tab and the windows it opens run on the machine serving the page, so **Open in new window**
-and **Set as default** are offered for that machine's own agents. Open another machine's from the
-switcher. A chat on another machine stays in the tab: popping it out says so instead of opening a
-window.
+Webapp 标签页及其打开的窗口都运行在提供当前页面的那台机器上，因此只有该机器自身的 Agent 才提供**在新窗口中打开（Open in new window）**和**设为默认（Set as default）**选项。如需访问其他机器的 Agent，请通过机器切换器打开。另一台机器上的对话会保留在当前标签页中：尝试弹出窗口时会提示此限制，而不会打开新窗口。
+### Webapp 中的终端
 
-### Terminal in the Webapp
+终端边栏会打开宿主机的交互式 Shell，作为 Gateway 的子进程运行；除非 `terminal.cwd` 指定了其他目录，否则默认位于你的主文件夹中。将文件拖放到终端中会将其上传到宿主机（每个文件上限 **16 MiB**），并自动输入其路径。刷新页面或断开连接只会分离（detach）终端而不会终止其 Shell；已保存的终端标签页会重新附加到该 Shell 及其对应的 Agent。隐藏终端并不等于关闭它，只有关闭其标签页才会终止该 Shell。如果有第二个浏览器标签页附加到同一个终端，它会接管该连接。
 
-The terminal rail opens the host's interactive shell, running as a child of the gateway, in your home
-folder unless `terminal.cwd` names another. Dropping files onto it uploads them to the host (**16 MiB**
-each) and types their paths. Refreshing the page or losing the connection detaches the terminal
-without ending its shell; the saved terminal tab reattaches to that shell and its agent. Hiding a
-terminal is not closing it; closing its tab ends the shell. A second browser tab attaching to the same
-terminal takes over the connection.
+在 Gateway 运行期间，已分离的 Shell 最多保留 **15 分钟**，包括已分离终端在内最多支持 **16 个宿主机终端**。Gateway 重启或更新会终止这些终端。重新连接时最多会回放最近 **1 MiB** 的输出；全屏程序可能需要使用各自的刷新重绘命令。
 
-Detached shells are kept for **15 minutes** while the gateway runs, up to **16 host terminals**
-including detached ones. A gateway restart or update ends them. Reconnecting replays up to **1 MiB** of
-recent output; full-screen programs may need their own redraw command.
+在已保存的 SSH 机器上打开的终端会像原生应用一样，通过该连接的 SSH 传输通道运行登录 Shell。即使浏览器断开连接，提供服务的 Webapp 仍会保留该 SSH 终端；其所选的机器和 Agent 仍作为附加作用域。该 Shell 使用的是远程 SSH 登录环境，而不是 Webapp 宿主机上的同名 Agent。移除或重新指向已保存的连接会终止其关联的终端。远程端的 `serve --isolated` 无需启用 Webapp。
 
-A terminal opened on a saved SSH machine runs a login shell over that connection's SSH
-transport, like the native app. The serving Webapp retains the SSH terminal across browser
-disconnects; its selected machine and agent remain the attachment scope. The shell uses the
-remote SSH login environment, not a same-named agent on the Webapp host. Removing or
-re-pointing the saved connection ends its terminals. The remote `serve --isolated` does not
-need Webapp enabled.
+`hermes serve` 后端以及 Gateway 自身的监听器也会向监听器已授权的同一批调用方提供其宿主机终端服务：即通过登录校验的已登录调用方，或回环地址绑定上的本地调用方。未经身份验证的 `--insecure` 绑定不会开放任何终端。原生 Desktop 正是通过此机制在 URL 和 Cloud 机器上提供终端（参见 [跨机器 Agent](./multi-connection-desktop.md#agents-across-gateways)）。
 
-A `hermes serve` backend and the gateway's own listener also serve their host terminal, to the
-same callers the listener already authorizes: signed-in callers behind the sign-in gate, or local
-callers on a loopback bind. An unauthenticated `--insecure` bind opens none. Native Desktop uses this
-for terminals on URL and Cloud machines (see
-[Agents across machines](./multi-connection-desktop.md#agents-across-gateways)).
+构建包的 npm 依赖会与原生 Desktop 分开安装在代码检出目录的 `.build/webapp-workspace` 中，且仅在 lockfile 发生变化时才会重新安装。当禁用延迟安装时，直接运行 `hermes webapp` 不会安装这些依赖；使用 `--build-only` 或 `--force-build` 才会进行安装。
+## 应用功能概览
 
-The bundle's npm dependencies install into `.build/webapp-workspace` in the checkout, separately from
-the native Desktop, and reinstall only when the lockfile changes. With lazy installs disabled, a plain
-`hermes webapp` does not install them; `--build-only` or `--force-build` does.
+桌面端应用采用以对话为核心的窗口布局，并配有左侧边栏用于导航。它旨在支持同时管理多个智能体对话、配置消息服务提供商、创建产物（Artifact）、浏览项目的文件夹结构，以及同时在多个项目中开展工作。
 
-## What's in the app
+侧边栏的选中状态会跟随当前聚焦的对话窗格。打开或聚焦某个会话标签页时，会清除当前页面的高亮状态（包括 Kanban 等扩展页面），即使工作区仍保留着该页面的路由也是如此。
+### 对话
 
-The desktop app is organized as a chat-first window with a left sidebar for navigation. It's built to allow managing multiple simultaneous agent conversations, configuring messaging providers, creating artifacts, browsing projects' folder structures, and working on multiple projects at once.
+应用的核心区域。你可以获得以下能力：
 
-Sidebar selection follows the focused chat pane. Opening or focusing a session tab clears a page's highlight, including contributed pages such as Kanban, even when the workspace retains that page's route.
+- **流式响应**：在 Agent 工作时实时显示工具活动与结构化的工具调用摘要。当工具处理图片时（例如对后端文件系统中的文件执行 `vision_analyze`），展开其活动行即可查看图片，点击可按原尺寸打开；在远程连接下，图片会从远程机器获取，而非运行应用的本机。
+- **Markdown 换行**遵循 Markdown 语义：行尾两个空格表示硬换行；普通换行符保持为软换行。媒体和预览提取会保留被移除的附件片段之外的文本，包括首行代码缩进以及未闭合围栏代码块的空白。代码展示与复制功能会保留 Markdown 解析器输出的前导空行、行尾空格以及末尾空行。
+- **与所有其他 Hermes 界面共享对话历史**：在这里发起的会话可以在 CLI/TUI 中继续，反之亦然。
+- **拖放文件**：将文件拖放到对话区域的任意位置，即可将其作为附件添加到下一条消息中。
+- **独立的后台草稿**：隐藏的对话标签页可以更新各自草稿，而不会移动当前可见输入框中的光标或选区。
+- **会话丢失后保留未发送草稿**：如果某个对话的会话已不存在（例如在其他位置被删除，或在重命名 Agent、清空后端后遗留的旧标签页），你在其中输入的草稿会被带入应用回退新建的对话中，并在输入框上方显示一条内联的**已恢复未发送的消息**提示条。点击**撤销**可将文本放回原处；应用不会代你自动发送、跳转或聚焦，且每份丢失的草稿仅显示一次该提示条。
+- **指令标签（Directive chip）操作**：将鼠标悬停在可执行操作的引用（如 URL）上会显示其操作浮标。在浮标消失前有一段短暂的宽限时间，方便你将指针从标签移至浮标上。指针在浮标内移动时，浮标会保持可见；离开后，其他无关的指针移动不会延迟其消失。点击其中的操作会保留草稿当前的文本选区。
+- **右侧预览栏**：在继续对话的同时，并排渲染网页、文件和工具输出。
+- **浏览器权限**：应用内浏览器中的页面可以使用视频全屏并写入剪贴板（站点自身的**复制**按钮可正常使用），但对于通知、位置、摄像头、麦克风或读取剪贴板的权限请求一律予以拒绝。链接标题查询窗口和远程 Gateway 登录窗口不会获得任何浏览器权限。当站点需要这些权限时，请在系统浏览器中打开。
+- **有状态窗格的“隐藏”与“关闭”**：包含浏览器（或 HTML 预览）或终端窗格的区域提供的是**隐藏**而非最小化。隐藏会将该区域折叠到恢复栏中，但保持窗格主体处于挂载状态：实时页面会保留未保存的表单输入、定时器、滚动位置以及 Agent 的 `drive_preview` 自动化目标；终端会保留正在运行的 Shell 和回滚缓冲区；点击**恢复**即可无需重载直接显示原有内容。隐藏的主体处于惰性状态——它不会拦截键盘快捷键，也不会抢占输入框焦点。**关闭**（标签页上的 ×）才会真正释放页面或 Shell。
+- **本地 HTML 预览限制在所属目录内**：预览中的本地 `.html` 页面只能从其自身所在文件夹及其子文件夹中加载样式表、脚本、图片和 `fetch` 数据。其他位置的文件，以及即便位于该文件夹内的凭证文件（如 `.env` 或 SSH 密钥），均会被拒绝访问。直接从用户主目录、临时文件夹、文件系统或磁盘根目录打开的页面，或从 Hermes 主目录及任何配置档案（profile）主目录内（包括对话附件、上传文件、缓存以及存放在其中的任何项目或代码检出目录）打开的页面，都只能加载其自身。需要加载样式表、脚本或数据文件的多文件页面必须放在 Hermes 主目录及所有配置档案主目录之外（链接的配置档案同样算作内部目录）。本地页面无法启动 Web Worker。通过地址栏、链接或 Agent 打开另一个本地文件作为新页面仍然有效。
+- **应用内浏览器的批注模式**：点击预览浏览器栏中的**批注**，然后在实时页面上点击任意元素（或拖拽框选区域）并输入备注；每条已保存的批注都会以带编号的图钉形式留在页面上。保存图钉不会触发发送——全部完成后，点击**添加 N 条批注**会将每个图钉的裁剪截图以及一段列出各条批注的简短提示词附加到输入框中，仍由你自己决定何时发送。每条元素批注都会携带其 CSS 选择器、标记代码（markup）以及与布局相关的计算样式，以便 Agent 直接在源码中定位元素，而不必仅靠截图猜测。在标记代码离开页面之前，密码框和隐藏字段的值以及任何类似密钥或令牌的属性都会在页面端被脱敏处理。批量批注会按各自在页面中所处区域进行分组，因此二十多条批注会被归并成寥寥几项工作，而不是拆成二十多个独立任务——而且由于各分组对应相互独立的 DOM 子树，通常涉及不同的源码文件，因此可以安全地交给并行工作进程处理。删除某个图钉时，其余图钉的编号保持不变；切换对话则会清空批注栈。
+- **输入框历史记录与队列编辑**：在空输入框中按上/下方向键可调出并复用历史提示词，也可以在排队消息发送前对其编辑。当队列中有待发送轮次时，按“停止”（或 Esc）会暂停队列并将其展开显示在输入框上方；你可以从那里恢复队列，或发送、编辑及删除单条消息。发送新消息也会恢复队列（新消息排在原队列消息之后）；由于暂停状态不会被持久化，Gateway 重启后队列同样会自动恢复。点击“停止”仅结束当前轮次：由该轮次启动的后台进程与子 Agent 会继续运行（如需一并终止请使用 `/stop`）。队列本身保存在 Gateway 上，因此即使应用或 Gateway 重启也不会丢失，且连接到同一对话的每个窗口都会看到相同的列表。如果 Gateway 在某轮次执行中途重启，该轮次既无法完成也无法安全重试：队列会将其显示为**重启期间轮次丢失**并附带一个**丢弃**按钮，排在其后的轮次会一直等待你将其丢弃。你发送的文本仍会保留在对话记录中以便重新发送。（Gateway CLI 中提供了相同的控制命令 `/discard <admission_id>`。）
+- **输入框上方的任务进度**：展开“任务”标题栏可查看各个阶段。较长的任务列表会限制高度停留在输入框上方；在展开的列表内部滚动即可查看末尾任务，而不会滚动整个对话视图。
+- **对话时间轴导航条**：较长的对话会在记录边缘显示一条纤细的标记栏，每条提示词对应一个标记。悬停即可弹出提示词列表，点击其中一项可直接跳转到对话中的对应位置。跳转后，对话记录顶部的**显示更早内容**会从该提示词位置继续向前翻页，直至会话开头。（当对话积累了一定轮次后即会出现。）
+- **阅读位置记忆**：返回某个会话时，会恢复其已保存的距底部滚动距离，而不是每次都直接跳到最新消息。停留在底部的会话则会继续跟随新输出滚动。点击**滚动到底部**可回到实时最新位置。阅读位置保存在当前 Desktop 安装实例的本地存储中，不会通过后端同步。
+- **页内查找**：按 **Cmd/Ctrl+F** 打开查找栏，在已渲染的对话记录中搜索内容。按 Enter / Shift+Enter（或在查找栏打开时按 Cmd/Ctrl+G / Cmd/Ctrl+Shift+G）可在匹配项之间跳转；按 Esc 关闭。
+- **工作日志**：在 Agent 工作期间，每次思考和工具调用都会各自占一行显示（如 `Thinking …`、`Read config.yaml`、`Ran du -sh ~/.hermes`），并穿插展示 Agent 在步骤之间输出的文字。当轮次结束时，所有过程会折叠成回答上方的一行**已工作 1m 3s**。点击该行即可重新展开步骤，点击具体步骤可查看其运行的命令与输出。生成的图片与配置卡片不会折叠；若关闭了工具活动显示（`display.tool_progress: off`），则不会进行折叠。思考行在流式输出时默认只显示最新一行；关闭 **设置 → 外观 → 默认折叠思考过程** 即可实时观看完整的推理流。
 
-### Chat
+异步定时任务（cron）和委派任务的完成通知会以折叠的时间轴详情块呈现。展开完成标签即可按 Markdown 格式阅读结果正文（包括作业输出）；较长的报告会在详情块内部滚动显示。任务指令与投递信封信息不会作为报告内容展示。
 
-The center of the app. You get:
+#### 状态栏
 
-- **Streaming responses** with live tool activity and structured tool-call summaries as the agent works. When a tool works on an image (for example `vision_analyze` on a file under the backend's filesystem), expand its activity row to see the image and click it to open it full-size; on a remote connection the image is fetched from the remote machine, not from the computer running the app.
-- **Markdown line breaks** follow Markdown semantics: two trailing spaces create a hard line break; an ordinary newline stays a soft break. Media and preview extraction preserve text outside removed attachment spans, including first-line code indentation and unfinished fenced-code spacing. Code display and Copy preserve leading blank lines, trailing spaces, and terminal blank lines from the Markdown parser.
-- **The same conversation history** as every other Hermes surface — sessions started here resume in the CLI/TUI and vice versa.
-- **Drag-and-drop files** anywhere in the chat area to attach them to your next message.
-- **Independent background drafts** — hidden chat tabs can update their drafts without moving the caret or selection in the visible composer.
-- **Unsent drafts survive a lost session** — a draft you typed into a chat whose session no longer exists (deleted elsewhere, or a stale tab after an agent rename or wiped backend) is carried into the fresh chat the app falls back to, with an inline **Restored your unsent message** strip above the input. **Undo** puts the text back where it was; nothing is sent, navigated, or focused on your behalf, and the strip appears once per lost draft.
-- **Directive chip actions** — hover an actionable reference (such as a URL) to reveal its action pill. A short grace period lets you move from the chip to the pill before it dismisses. The pill stays available while you move within it; after leaving, unrelated pointer movement does not delay dismissal. Clicking its action preserves the draft selection.
-- **A right-hand preview rail** — render web pages, files, and tool outputs side by side while you keep chatting.
-- **Browser permissions** — pages in the in-app Browser get video fullscreen and can write to the clipboard (a site's own **Copy** buttons work), but their requests for notifications, location, camera, microphone or reading your clipboard are refused. Link-title lookups and remote-gateway sign-in windows get no browser permissions. Open a site in your system browser when it needs any of these.
-- **Hide vs. Close for stateful panes** — a zone holding a Browser (or HTML preview) or the Terminal pane offers **Hide** instead of Minimize. Hiding collapses the zone to its restore rail but keeps the pane's body mounted: a live page keeps its unsaved form input, timers, scroll position, and the agent's `drive_preview` automation target; a terminal keeps its running shell and scrollback; and **Restore** shows the same content without a reload. The hidden body is inert — it never takes keyboard shortcuts or steals composer focus. **Close** (the tab's ×) is what actually releases the page or shell.
-- **Local HTML previews stay in their folder** — a local `.html` page in the preview can load stylesheets, scripts, images and `fetch` data from its own folder and its subfolders only. Files elsewhere, and credential files such as `.env` or SSH keys even inside that folder, are refused. A page opened straight from your home folder, a temp folder or a filesystem or drive root, or from anywhere inside the Hermes home or a profile home (chat attachments, uploads, caches, and any project or checkout kept there), loads only itself. A multi-file page that needs its stylesheets, scripts or data files must live outside the Hermes home and every profile home (a linked profile counts as inside). Local pages cannot start web workers. Opening another local file as the page (address bar, link, agent) still works.
-- **Comment mode in the in-app browser** — click **Annotate** in the preview browser bar, then click any element (or drag a box) on the live page and type a note; each saved comment stays as a numbered pin on the page. Saving a pin never sends a turn — when you're done, **Add N comments** attaches a cropped screenshot per pin and a short prompt naming each comment to the composer, and you still hit send yourself. Each element comment carries its CSS selector, its markup, and the computed styles that matter for layout, so the agent can find the element in your source instead of guessing from the picture. Password and hidden field values, and any attribute that looks like a key or token, are redacted on the page before the markup leaves it. Larger batches arrive grouped by which part of the page each comment sits in, so twenty-odd comments become a handful of pieces of work rather than one task each — and because the groups are separate DOM subtrees they usually touch separate files, which is what makes handing them to parallel workers safe. Pin numbers hold steady if you delete one, and switching chats clears the stack.
-- **Composer history and queue editing** — press the up/down arrow keys in an empty composer to recall and reuse previous prompts, and edit messages you've queued up before they're sent. Pressing Stop (or Esc) while turns are queued pauses the queue and expands it above the composer; resume it from there, or send, edit, and delete individual entries. Sending a new message also resumes it, after the queued ones; so does a gateway restart, since the pause is not saved. Stop ends the turn only: background processes and subagents it started keep running (use `/stop` to end them too). The queue itself lives on the gateway, so it survives an app or gateway restart and every window attached to the same chat sees the same list. If the gateway restarts while a turn is mid-flight, that turn cannot be finished or safely repeated: the queue shows it as **Turn lost during restart** with a single **Discard** button, and the turns queued behind it wait until you discard it. Your text stays in the transcript to resend. (The gateway CLI has the same control as `/discard <admission_id>`.)
-- **Task progress above the composer** — expand the Tasks header to inspect each phase. Long lists stay bounded above the input; scroll inside the expanded list to reach the final tasks without moving the conversation.
-- **A conversation timeline rail** — long chats get a slim rail of markers along the edge of the transcript, one per prompt. Hover it to pop open the list of prompts, click one to jump straight to that point in the conversation. After a jump, **Show earlier** at the top of the transcript keeps paging backwards from that prompt all the way to the start of the session. (It appears once the chat has a handful of turns.)
-- **Reading-position memory** — returning to a session restores its saved distance from the bottom instead of always jumping to the latest message. Sessions left at the bottom continue following new output. Use **Scroll to bottom** to return to the live edge. Positions are kept in this Desktop installation's local storage; they are not synchronized through the backend.
-- **Find in page** — press **Cmd/Ctrl+F** to open a find bar that searches the rendered chat transcript. Enter / Shift+Enter (or Cmd/Ctrl+G / Cmd/Ctrl+Shift+G while the bar is open) step through matches; Esc closes it.
-- **Work log** — while the agent works, each thought and tool call is its own one-line row (`Thinking …`, `Read config.yaml`, `Ran du -sh ~/.hermes`), with whatever the agent says between steps. When the turn finishes, all of it folds into one **Worked for 1m 3s** line above the answer. Click that line to bring the steps back, and click a step to see the command it ran and its output. Generated images and setup cards stay outside the fold, and with tool activity turned off (`display.tool_progress: off`) nothing folds. A thought row shows its newest line while it streams; turn off **Settings → Appearance → Collapse thinking by default** to watch the full reasoning stream instead.
+对话窗口底部的状态栏会显示实时会话状态，无需打开设置即可使用快捷控制项：
 
-Async cron and delegation completions appear as collapsed timeline disclosures. Open the completion label to read the result body (including job output) as Markdown; long reports scroll within the disclosure. Task instructions and delivery envelopes are not shown as report content.
+- **单会话 YOLO 开关**：仅针对当前会话开启或关闭 YOLO 模式（与 TUI 一致）。YOLO 会绕过危险命令的审批提示，因此在关闭审批前请务必清楚风险——参见[安全 → YOLO 模式](./security.md#yolo-mode)。
+- **上下文用量指示器**：实时显示当前会话上下文窗口“已占百分比”的仪表盘。点击即可打开**上下文用量**弹出面板，按类别查看 Token 占比明细（系统提示词、工具定义、技能、记忆、规则、MCP、子 Agent 定义以及对话本身），从而在触发压缩前精准了解是什么占用了窗口空间。
+- **缓存命中率与每秒 Token 数**：默认关闭，可通过右键菜单开启。缓存命中率表示当前会话的提示词 Token 中由服务商提示词缓存命中的比例（命中缓存的 Token 费用更低，因此命中率越高越省钱——随着会话预热，你可以直观看到成本逐渐降低）。每秒 Token 数是指最近 10 次模型调用的平均输出吞吐率。两者均会在轮次执行期间实时更新。
+- **可自定义项目**：右键点击状态栏（**在状态栏中显示**）即可选择要展示的项目，包括上下文指示器、缓存命中率、每秒 Token 数、工作区、模型、审批、轮次/会话计时器、终端、Command Center、后端版本等，也可以彻底隐藏状态栏（按 **Cmd/Ctrl+Shift+S** 切换显示）。仅当当前聚焦的会话运行在本机时，工作区项的菜单才会提供**打开所在文件夹**；位于远程机器上的会话其目录保存在远端，此时请改用**在文件树中显示**。当操作系统文件管理器找不到目标路径时，应用会给出提示，而不会毫无反应。
 
-#### Status bar
+想要连接到另一台机器上的 Hermes 实例，而不是内置的本地后端？请参阅下方的[连接到远程后端](#connecting-to-a-remote-backend)；如需完整的登录方式参考（Nous Portal OAuth、用户名/密码、部署会话令牌、自托管 OIDC 以及 `webapp.public_url`），请参阅[Webapp 身份验证](./features/webapp-auth.md)。
 
-The bar along the bottom of the chat shows live session state and exposes quick controls without opening Settings:
+#### 字体
 
-- **Per-session YOLO toggle** — flip YOLO on or off for just this session (matching the TUI). YOLO bypasses the dangerous-command approval prompts, so know what you're turning off — see [Security → YOLO Mode](./security.md#yolo-mode).
-- **Context-usage meter** — a live "% full" meter of the session's context window. Click it to open the **Context Usage** popover with a token breakdown by category (system prompt, tool definitions, skills, memory, rules, MCP, subagent definitions, and the conversation itself) so you can see exactly what's eating the window before compression kicks in.
-- **Cache hit rate and tokens per second** — off by default; turn them on from the right-click menu. Cache hit rate is the share of this session's prompt tokens served from the provider's prompt cache (cached tokens cost less, so higher is cheaper — you can watch a session get cheaper as it warms up). Tokens per second is output throughput averaged over the last 10 model calls. Both update live during a turn.
-- **Customizable items** — right-click the status bar (**Show in status bar**) to choose what appears: the context meter, cache hit rate, tokens per second, workspace, model, approvals, turn/session timers, terminal, Command Center, backend version, and more — or hide the bar entirely (**Cmd/Ctrl+Shift+S** toggles it). The workspace item's menu offers **Open containing folder** only when the focused session runs on this computer; a session on a remote machine keeps its folder there, so use **Reveal in filetree** instead. When the OS file manager cannot find a path, the app says so instead of doing nothing.
+**设置 → 外观**中有两项相互独立的字体设置，均按 Agent 存储在 `config.yaml` 中：
 
-Chatting against a Hermes instance on another machine instead of the bundled local backend? See [Connecting to a remote backend](#connecting-to-a-remote-backend) below — and for the full sign-in provider reference (Nous Portal OAuth, username/password, deployment session tokens, self-hosted OIDC, and `webapp.public_url`), see [Webapp Authentication](./features/webapp-auth.md).
+- **对话字体**（`desktop.font_family`）：用于对话界面以及应用的其余 UI。只要系统中安装了 OpenDyslexic 或 Atkinson Hyperlegible 等高可读性字体即可立即生效；当前主题的字体栈会作为后备排列在你所选字体之后，以确保缺失字形仍能正常渲染。留空表示使用主题默认字体。
+- **终端字体**（`terminal.font_family`）：用于内置终端窗格；Nerd Fonts 可在此正常渲染 Shell 图标。留空表示使用内置的 JetBrains Mono。
 
-#### Fonts
+#### 仓库发现
 
-Two independent font settings live in **Settings → Appearance**, both stored per agent in `config.yaml`:
-
-- **Chat Font** (`desktop.font_family`) — chat and the rest of the app's UI. Readability faces such as OpenDyslexic or Atkinson Hyperlegible work as soon as they are installed on the system; the active theme's stack stays behind your pick so missing glyphs still render. Blank means the theme's font.
-- **Terminal Font** (`terminal.font_family`) — the embedded terminal pane; Nerd Fonts render shell icons here. Blank means the bundled JetBrains Mono.
-
-#### Repository discovery
-
-Hermes Desktop discovers local Git repositories for the Projects sidebar by scanning your home directory to a bounded depth. You can change this per agent in **Settings → Workspace**, or in `config.yaml`:
+Hermes Desktop 会按限定深度扫描你的主目录，为“项目”侧边栏发现本地 Git 仓库。你可以按 Agent 在**设置 → 工作区**或 `config.yaml` 中修改此行为：
 
 ```yaml
 desktop:
@@ -315,156 +202,145 @@ desktop:
   repo_scan_exclude_paths: []
 ```
 
-- Set `repo_scan_enabled: false` to stop the filesystem scan completely. Existing disk-discovery cache rows for that agent are cleared; explicit projects and repositories inferred from intentional Hermes sessions remain available.
-- Set `repo_scan_roots` to a list of folders to restrict scanning. An empty list preserves the default home-directory scan.
-- Set `repo_scan_exclude_paths` to folders whose complete subtrees should be skipped.
+- 将 `repo_scan_enabled: false` 可完全停止文件系统扫描。该 Agent 现有的磁盘发现缓存条目会被清除；显式添加的项目以及从有明确指向的 Hermes 会话中推断出的仓库仍会保留可用。
+- 将 `repo_scan_roots` 设置为文件夹列表可限定扫描范围。空列表则保持默认的主目录扫描。
+- 将 `repo_scan_exclude_paths` 设置为需要跳过其完整子目录树的文件夹列表。
 
-Changing any of these values invalidates only that agent's disk-discovery cache and starts a policy-compliant refresh. **Hide from sidebar** remains a separate per-item curation action.
+修改上述任意配置项都只会使该 Agent 的磁盘发现缓存失效，并触发一次符合策略的重新扫描刷新。**从侧边栏隐藏**仍作为独立的单条管理操作保留。
 
-With **Group by → Projects**, each project row previews its three most recent sessions. A project with more ends in a **Show all N sessions** row that expands the rest in place; the sidebar menu's **Show all sessions** toggle removes the preview cap for every project at once.
+启用**分组方式 → 项目**后，每个项目行会预览其最近的三条会话。包含更多会话的项目会在末尾显示一行**显示全部 N 条会话**，点击即可在原地展开其余会话；侧边栏菜单中的**显示所有会话**开关则会一次性取消所有项目的预览数量上限。
 
-#### Choosing a model
+#### 选择模型
 
-The model picker lives in the **composer**, just left of the microphone. Click it to switch the model; hover a model row for its options (thinking, effort, fast). Next to it, a **reasoning pill** shows the active model's effort level (`Med`, `High`, …) and opens the same options directly, so you can change effort without finding the model's row. The pill is hidden for models whose catalog reports no reasoning control. When the route clamps a Hermes-internal step (`ultra` is sent as the route's strongest level, e.g. `max`), the pill shows both ends (`Ultra→Max`) and its tooltip spells out the same wording as the CLI, `Ultra (sends Max on this route)`, so the level you see is the level that is sent. When the gateway flags a switch as risky (a large cached context, an expensive model, a data-training tier), the app asks first in a dialog: **Switch anyway** applies it, **Keep current model** (or Esc) leaves everything as it was.
+模型选择器位于**输入框**中，紧邻麦克风按钮左侧。点击它即可切换模型；将鼠标悬停在某一行模型上可查看其选项（思考、推理力度、快速模式）。选择器旁边的**推理标签（reasoning pill）**会显示当前所用模型的推理力度级别（如 `Med`、`High` 等），点击可直接打开同一组选项，让你无需再从列表中找到该模型即可调整力度。对于模型目录中声明不支持推理控制的模型，该标签会自动隐藏。当路由将 Hermes 内部档位向下钳位时（例如将 `ultra` 作为该路由支持的最高档位 `max` 发送），标签会同时显示两端档位（`Ultra→Max`），其悬停提示也会显示与 CLI 一致的说明 `Ultra (sends Max on this route)`，确保你所看到的级别与实际发送的级别一致。当 Gateway 将某次切换标记为存在风险时（例如存在大量已缓存上下文、切换至高价模型或涉及数据训练计费档位），应用会先弹窗询问：点击**仍然切换**会应用更改，点击**保留当前模型**（或按 Esc）则保持原状不变。
 
-The **microphone** is dictation; hover it and the other voice toggles fan out above it — **Read replies aloud** and the **wake word** ear. A toggle that is on shows as a solid disc. Starting a full voice conversation stays on the primary button to the right. In the HUD and in narrow tiles the same controls fold into one menu behind the mic instead. When dictation talks to the speech-to-text provider directly (client-direct voice), the request honours the same `stt.openai.timeout` budget (default 60 s) as the gateway's own transcription client, so a slow endpoint fails with "Transcription timed out" instead of leaving the mic stuck on transcribing.
+**麦克风**用于语音听写；将鼠标悬停在它上方，其余语音开关会在其上方扇形展开——包括**朗读回复**和**唤醒词**监听图标。已开启的开关会显示为实心圆点。发起完整语音对话的入口仍保留在右侧的主按钮上。在 HUD 模式以及较窄的平铺窗格中，这些控制项会折叠进麦克风按钮背后的同一个菜单中。当听写功能直接与语音转文字服务商通信时（客户端直连语音），请求会遵循与 Gateway 自带转录客户端相同的 `stt.openai.timeout` 超时预算（默认 60 秒），因此遇到响应缓慢的端点时会报错“Transcription timed out”，而不会让麦克风一直卡在转录状态。
+- **输入框选择器属于粘性 UI 状态，绝不会修改默认配置。** 它会在本地（按设备）记住你的选择，并在新建对话与重启应用时**持续沿用**，而不会弹回默认模型——只需选择一次模型，下次按下 `Cmd/Ctrl+N` 就会直接沿用该模型。在正在进行的对话中切换模型时，更改仅作用于**当前对话**；无论哪种情况，所选模型都会在创建或切换会话时随之携带，**绝不会**写入 Agent 的默认配置——但有一个例外：在尚未配置 `model.default`/`model.provider` 的全新 Agent 上，首次选择会被持久化保存，以便应用拥有一个真实的默认模型，而不会在重启时回落到某个游离的 API 密钥环境变量。持久化遵循与 `/model`（`model.persist_switch_by_default`）相同的规则；如需刻意更改默认模型，请使用 **Settings → Model**（设置 → 模型）。（切换 [Agent](#sessions--profiles) 时会重新初始化为该 Agent 自身的默认模型。）
+- **在 Settings → Model → Main model 中设置默认模型。** 在各自带标签的行中选择提供方和模型，然后点击模型选择器下方的 **Apply**（应用）。在较宽的窗口中控件会右对齐显示，在较窄的窗口中则会堆叠在标签下方。若模型支持，**Defaults**（默认设置）区域会提供独立的推理强度和速度控制选项。这个“主”模型就是你**按 Agent 划分的全局默认模型**，新建对话、定时任务（cron）、子 Agent 以及各类辅助任务都会从它启动。每个 [Agent](#sessions--profiles) 都保留各自的默认设置。
+- **按模型记住推理强度与极速模式预设。** 桌面端应用会为每个模型单独记住其推理强度和极速模式（fast-mode）的选择，并在你每次选用该模型时自动重新应用到当前会话。这些预设仅是桌面端提供的便捷功能，不会影响定时任务或子 Agent。
+- **收藏模型。** 点击模型行左侧的星标（或按住 Shift 点击该行，这与在侧边栏置顶对话的手势相同；在搜索框中也可按 Shift+Enter），即可将其置顶到选择器顶部的 **Favorites**（收藏）区域。标星操作绝不会选中该模型或关闭菜单，因此重复相同手势即可取消收藏。只有在至少收藏了一个模型后，该区域才会出现。收藏项共享同一份存储偏好，因此会同步显示在输入框、会话卡片以及其他所有需要选择模型的位置。它们按设备持久化保存、保留你收藏时的先后顺序，且不受 **Edit models**（编辑模型）精选列表的过滤（标星即明确表示“始终向我显示此模型”）；未连接提供方的收藏模型也会被保留，并在重新连接后再次出现。搜索功能不受影响——输入查询词仍会在各提供方原有位置列出所有匹配项。
+- **对话中途切换模型会重置提示词缓存。** 在正在进行的对话中切换模型，意味着下一条消息需要按完整输入价格重新读取整段对话（提供方的提示词缓存是与具体模型绑定的）。偶尔切换一次问题不大；但在较长的对话中，使用新模型另开一个新对话往往比来回切换更省费用。
 
-- **The composer picker is sticky UI state and never touches your default.** It's remembered locally (per device) and **follows** across new chats and restarts instead of snapping back to the default — pick a model once and the next `Cmd/Ctrl+N` opens on it. With a live chat, switching models scopes the change to that **current chat**; either way the selection rides along when the session is created/switched and is **never** written to the agent default — with one exception: on a fresh agent that has no `model.default`/`model.provider` configured yet, the first pick is persisted so the app has a real default instead of falling through to a stray API-key env var on restart. Persistence follows the same rule as `/model` (`model.persist_switch_by_default`); use **Settings → Model** to change the default deliberately. (Switching [agents](#sessions--profiles) reseeds to that agent's own default.)
-- **Set the default in Settings → Model → Main model.** Choose a provider and model in their labeled rows, then click **Apply** below the model selector. Controls align to the right on wide windows and stack below their labels on narrow windows. The **Defaults** section has separate reasoning and speed controls where the model supports them. That "main" model is your **per-agent global default**, which new chats, crons, subagents, and auxiliary tasks start from. Each [agent](#sessions--profiles) keeps its own default.
-- **Per-model effort/fast presets.** Each model remembers its own reasoning effort and fast-mode choice in the desktop app, re-applied to the session whenever you pick that model. These presets are a desktop convenience and don't change crons or subagents.
-- **Favorite models.** Click the star on the left of a model row (or shift-click the row, the same gesture that pins a chat in the sidebar; Shift+Enter from the search box) to lift it into a **Favorites** section at the top of the picker. Starring never selects the model or closes the menu, so the same gesture undoes it. The section only appears once something is starred. Favorites show in the composer, in session tiles, and anywhere else a model is picked, because they are one stored preference. They persist per device, keep the order you starred them, and ignore the **Edit models** shortlist (a star IS an explicit "always show me this one"); a favorite for a provider that is not connected is kept and reappears when it reconnects. Searching is unaffected — a query lists every match in its provider's place.
-- **Mid-chat switches reset the prompt cache.** Switching the model inside a live chat means the next message re-reads the whole conversation at full input price (provider prompt caches are keyed to the model). Fine occasionally; on a long chat, a fresh chat on the new model is often cheaper than bouncing back and forth.
+#### 子 Agent 模型与限制
 
-#### Subagent models and limits
+打开 **Settings → Model → Subagents**，即可为委派的子 Agent 选择提供方和模型，并调整其轮次限制、并发数、超时时间及推理强度。提供方和模型下拉框各有独立的带标签行，控件在宽窗口中右对齐，在窄窗口中则堆叠在标签下方。模型目录和保存的更改归属于 **Applies to**（应用于）下所选的 Agent。
 
-Open **Settings → Model → Subagents** to choose a delegated agent's provider and model and adjust its turn limit, concurrency, timeout, and reasoning effort. Provider and model dropdowns have separate labeled rows, with controls aligned to the right on wide windows and stacked below their labels on narrow windows. The catalog and saved changes belong to the agent selected under **Applies to**.
+在点击 **Apply**（应用）之前，提供方和模型的更改都仅作为本地草稿保存。点击 **Cancel**（取消）、离开该页面或切换设置中的 Agent，都会丢弃尚未应用的路由更改。切换提供方时必须同时指定模型；若只想覆盖提供方，请显式选择 **Use parent model**（使用父级模型），并确保该提供方支持父级所使用的模型。
 
-Provider and model changes remain a local draft until you click **Apply**. **Cancel**, leaving the page, or changing the settings agent discards an unapplied route. A provider switch requires a model; select **Use parent model** explicitly for a provider-only override, and make sure that provider supports the parent's model.
+**Inherit from main agent**（继承自主 Agent）会复用父级的模型与凭据。**Custom model (use parent credentials)**（自定义模型，使用父级凭据）仅覆盖模型。已有的直连端点会显示为 **Direct endpoint override**（直连端点覆盖）。应用新的路由时，系统会一并清除被替代的委派端点、其已存储的密钥及其通信协议，但不会移除其他请求设置。如果模型目录不可用，可使用 **Custom provider...** 和 **Custom model…** 手动输入路由，或点击 **Retry**（重试），且不会丢失当前的草稿内容。
 
-**Inherit from main agent** uses the parent's model and credentials. **Custom model (use parent credentials)** overrides only the model. Existing direct endpoints are shown as **Direct endpoint override**. Applying a different route clears the superseded delegation endpoint, its stored key and its wire protocol together, without removing other request settings. If the catalog is unavailable, use **Custom provider...** and **Custom model…** to enter a route manually, or click **Retry** without losing your draft.
+### 文件浏览器
 
-### File browser
+无需离开应用即可浏览和预览工作目录——在 Agent 读取、写入和编辑文件时非常适合用来同步跟进。可通过 `hermes desktop --cwd <path>`（或 `HERMES_DESKTOP_CWD` 环境变量）设置初始项目目录。
 
-Explore and preview the working directory without leaving the app — useful for following along as the agent reads, writes, and edits files. Set the initial project directory with `hermes desktop --cwd <path>` (or the `HERMES_DESKTOP_CWD` environment variable).
+### 产物（Artifacts）
 
-### Artifacts
+输入框上方的预览链接属于会话建议，而非任务完成清单。关闭其中某一条后，在页面跳转或重新加载后，历史工具调用记录也不会再将其重新显示出来。后续如果新的工具调用成功完成，仍可再次提供该文件。只读文件查看和失败的写入操作不会生成建议。同名文件会展示足够的目录上下文以资区分；关闭建议并不会删除对应的文件或对话记录。更改 `/goal` 也不会清除对话中的产物。
 
-Preview links above the composer are session suggestions, not a task-completion checklist. Dismissing one keeps historical tool rows from bringing it back after navigation or reload. A new successful tool completion can offer the file again. Read-only file inspection and failed writes do not create suggestions. Files with the same name show enough directory context to distinguish them; dismissing a suggestion does not delete its file or transcript. Changing a `/goal` does not erase a conversation's artifacts.
+连接到远程机器时，打开文件产物会通过该远程机器进行下载，并使用该产物最初所属的 Agent 与会话。相对路径会基于会话保存的工作目录进行解析；相对于主目录（home）的路径会使用远程机器的主目录，而绝不会使用桌面端所在电脑的主目录。系统同时支持识别 Windows 风格的相对路径和正斜杠路径，且文件 URI 会保留盘符和网络共享信息，交由远程机器自行解析。如果会话或工作目录缺失，系统会直接报错，而不会改选本地的其他文件。
 
-When connected to a remote machine, opening a file artifact downloads it through that machine, using the artifact’s originating agent and session. Relative paths resolve against the session’s saved working directory; home-relative paths use the remote machine’s home, never the Desktop computer’s home. Windows-style relative paths are recognized alongside forward-slash paths, and file URIs retain drive and network-share information for the remote machine to interpret. Missing sessions or working directories produce an error rather than selecting a different local file.
+如果在图片消息尚未得到确认前关闭了桌面端，请重新打开原来的对话。输入框上方的 **Restore image draft**（恢复图片草稿）按钮会将已保存的文字与图片附件一并恢复；点击发送即可重试原来的提交。它绝不会自动发送，也不会覆盖更新的草稿。
 
-If Desktop closes before an image message is acknowledged, reopen its original chat. The **Restore image draft** button above the composer restores the saved text and image attachment together; press Send to retry the original submission. It never sends automatically or replaces a newer draft.
+**Artifacts**（产物）视图会将各个会话生成的内容——**图片、文件和链接**——集中整理到一个可搜索、可浏览的画廊中。你可以从侧边栏、命令面板（**Artifacts — Browse generated outputs**）或自行绑定的 `nav.artifacts` 快捷键将其打开。它会自动为最近的会话输出建立索引；每个产物都会标注产出它的会话并支持直接跳转回该对话，图片和文件也可在预览中打开，并提供下载、在浏览器中打开以及复制等操作。
 
-The **Artifacts** view collects what your sessions generate — **images, files, and links** — into one searchable, browsable gallery. Open it from the sidebar, the command palette (**Artifacts — Browse generated outputs**), or a `nav.artifacts` shortcut you bind yourself. It indexes recent session outputs automatically; every artifact shows which session produced it with a jump back to that chat, and images and files open in a preview with download / open-in-browser / copy actions.
+### 窗口、标签页与窗格
 
-### Windows, tabs & panes
+本应用专为同时处理多项任务而设计：
 
-The app is built for working on several things at once:
+- **标签页** — **Cmd/Ctrl+T** 打开新的会话标签页；**Ctrl+Tab** / **Ctrl+Shift+Tab** 在各会话间循环切换，**Ctrl+1…9** 按位置跳转到最近的会话。**Cmd/Ctrl+W** 关闭当前聚焦的标签页——但焦点位于交互式终端内时例外，此时它保留原本的 shell 含义（向前删除一个词）——**Cmd/Ctrl+Shift+T** 则可重新打开最近关闭的标签页。
+- **多窗口** — **Cmd/Ctrl+Shift+N** 打开一个新窗口；任何会话都可以通过其右键菜单（**New window**）或命令面板弹出为独立窗口。弹出窗口仅渲染这单个对话而不显示全局侧边栏——非常适合把长时间运行的会话放到另一块显示器上。Agent 的实时输出会流式同步到显示该会话的所有窗口中。
+- **窗格** — **Cmd/Ctrl+B** 切换左侧边栏的显示与隐藏，**Cmd/Ctrl+J** 切换右侧边栏，**Cmd/Ctrl+\\** 互换左右两侧边栏的位置。
 
-- **Tabs** — **Cmd/Ctrl+T** opens a new session tab; **Ctrl+Tab** / **Ctrl+Shift+Tab** cycle sessions, and **Ctrl+1…9** jump to a recent session by position. **Cmd/Ctrl+W** closes the focused tab — except over an interactive terminal, where it keeps its shell meaning (word erase) — and **Cmd/Ctrl+Shift+T** reopens the last closed one.
-- **Multiple windows** — **Cmd/Ctrl+Shift+N** opens a new window, and any session can be popped out via its context menu (**New window**) or from the command palette. A popped-out window renders that single chat without the global sidebar — handy for parking a long-running session on another monitor. Live agent output streams into every window showing the session.
-- **Panes** — **Cmd/Ctrl+B** toggles the left sidebar, **Cmd/Ctrl+J** the right one, and **Cmd/Ctrl+\\** swaps which side the sidebars sit on.
+#### 界面模式
 
-#### Interface mode
+打开布局编辑器（可通过标题栏按钮或 **Cmd/Ctrl+Shift+\\**）后，可以看到 **Interface mode**（界面模式）选项——它也位于 **Settings → Appearance → Window & layout** 下，并在命令面板中以 _Simple mode_ 显示。它仅改变界面展示的内容，而不会限制 Hermes 的能力。
 
-The layout editor (titlebar button, or **Cmd/Ctrl+Shift+\\**) opens with an **Interface mode** choice — also under **Settings → Appearance → Window & layout** and as _Simple mode_ in the command palette. It changes what is shown, not what Hermes can do.
+- **Advanced**（高级模式，默认）即为你原本配置好的完整应用界面。尚未显式选择简洁模式的用户都会保留在高级模式。
+- **Simple**（简洁模式）以对话为核心：状态栏、Agent 导航栏、终端、文件浏览器和代码审查窗格、技术性的工具调用视图、行内代码 diff，以及 Artifacts / Scheduled jobs（产物 / 定时任务）行都会收起退居后台（Capabilities 和 Messaging 会保留，因为它们是配置 Hermes 的入口）；思考过程默认折叠；会话行仅显示标题、内容预览和最近活跃时间。标题栏保留设置按钮和布局编辑器。简洁模式的布局选择器仅提供 _Sidebar left_（侧边栏居左）或 _Sidebar right_（侧边栏居右）。各类预设模板和已保存的布局均属于高级模式。
 
-- **Advanced** (default) is the app as you have set it up. Users who have not explicitly selected Simple stay in Advanced.
-- **Simple** is chat-first: the statusbar, agent rail, terminal, file browser and review panes, the technical tool-call view, inline code diffs, and the Artifacts / Scheduled jobs rows rest out of the way (Capabilities and Messaging stay — they are how you set Hermes up); thinking starts collapsed; session rows show the title, a preview and when they were last active. The titlebar keeps Settings and the layout editor. Simple's layout picker offers _Sidebar left_ or _Sidebar right_. The templates and saved layouts are Advanced.
+布局不仅决定了各面板摆放的位置，还决定了屏幕上显示哪些内容：应用某个布局时，它会打开其中摆放的所有窗格，并关闭保持在 _resting_（收起）状态的窗格，从而确保 **Ctrl+`**、**Cmd/Ctrl+J** 和 **Cmd/Ctrl+G** 的状态始终与你屏幕上看到的保持一致。*Basic* 布局只展示会话与对话区，终端以折叠状态收在对话下方，文件浏览器和审查面板收在右侧栏——按 **Ctrl+`** 可在对话下方展开终端，按 **Cmd/Ctrl+J** 可在右侧打开文件树。_Focus_ 布局将文件和审查面板作为标签页收在对话后方，并配有相同的终端栏。_Default_、_Terminal deck_ 和 _Quad_ 则会直接打开它们所包含的所有窗格。你自行保存的布局也会记住其中哪些窗格处于关闭状态。
 
-A layout says what is on screen, not just where things sit: applying one opens every pane it places and closes the ones it leaves _resting_, so **Ctrl+`**, **Cmd/Ctrl+J** and **Cmd/Ctrl+G** always agree with what you see. *Basic* is sessions and chat with the terminal resting as a collapsed rail under the chat and the file browser and review resting in a right column — **Ctrl+`** opens the terminal under the chat, **Cmd/Ctrl+J** opens the tree on the right. _Focus_ keeps files and review as tabs behind the chat, with the same terminal rail. _Default_, _Terminal deck_ and _Quad_ open everything they place. A layout you save remembers which of its panes were closed.
+每种模式都会各自记住自己的布局排布：包括窗格位置、大小、当前激活的标签页、隐藏的标签页、已关闭的提示、折叠的侧边以及浮动卡片的位置。切换回某种模式时，会恢复它上次的排布，而不是重新套用预设模板。简洁模式初始将侧边栏放在左侧；将其移到右侧不会影响高级模式。而对话记录、草稿、预览以及正在运行的任务在两种模式间始终共享。
 
-Each mode remembers its own arrangement: pane positions, sizes, active tabs, hidden tabs, dismissals, collapsed sides and floating-card positions. Returning to a mode restores that arrangement rather than reapplying a preset. Simple starts with the sidebar on the left; moving it to the right does not change Advanced. Conversations, drafts, previews and running work stay shared.
+版本升级时会保留现有布局。高级模式会继续使用原有的存储键。如果你此前已经显式选择了简洁模式，当前布局会被复制到简洁模式的独立存储中，同时不会删除原有数据。但在此次存储分离之前已经被覆盖的旧布局排布则无法恢复。
 
-Existing layouts are retained on upgrade. Advanced continues using the original storage keys. If you already explicitly selected Simple, its current layout is copied into Simple's separate storage without deleting the originals. An older arrangement that was overwritten before this separation cannot be reconstructed.
+简洁模式只是暂行覆盖你的显示偏好，而非将其覆写。所有快捷键在简洁模式下依然有效——**Ctrl+`**、**Cmd/Ctrl+J** 和 **Cmd/Ctrl+G** 仍可为当前会话打开终端、文件浏览器和审查面板，而在下次启动时界面又会恢复简洁安静的状态。当存在多个 Agent 时，Agent 导航栏会保持显示，因为此时它是切换 Agent 的唯一途径。首次运行引导会根据你选择的布局来设定界面模式：选择 _Basic_ 会以简洁模式启动，选择 _Elite_ 会以高级模式启动；跳过引导则默认保持高级模式。
 
-Simple shadows your display preferences instead of overwriting them. Every keybind still works in Simple — **Ctrl+`**, **Cmd/Ctrl+J** and **Cmd/Ctrl+G** open the terminal, file browser and review for the current session, and the next launch is quiet again. With more than one agent the agent rail stays, since it is then the only way to switch. First-run onboarding sets the mode from the layout you pick: _Basic_ starts in Simple, _Elite_ in Advanced; skipping leaves it on Advanced.
+#### 最小化到托盘
 
-#### Minimize to tray
+启用 **Settings → Appearance → Window layout → Minimize to tray**，即可在窗口最小化时将其从任务栏或 Dock 栏隐藏，同时保持其中的会话继续运行。该设置默认关闭，且仅对当前设备生效。
 
-Enable **Settings → Appearance → Window layout → Minimize to tray** to hide minimized windows from the taskbar or Dock while their sessions keep running. The setting is off by default and applies only to this device.
+启用该设置且系统托盘可用时，使用 **X** 或 **Alt+F4** 关闭主窗口只会将其隐藏，而不会停止 Hermes 或销毁其会话。关闭次级窗口时仍会直接关闭对应窗口。可通过系统托盘（macOS 上为菜单栏）中的 **Show Hermes** 恢复已隐藏的窗口。通过托盘菜单中的 **Quit Hermes** 以及快捷键 **Cmd+Q** 仍然会正常退出应用，并照常弹出运行中任务的确认提示。如果系统托盘不可用，关闭主窗口将保持原有默认行为。
 
-With the setting enabled and a tray available, closing the main window with **X** or **Alt+F4** hides it without stopping Hermes or destroying its session. Closing secondary windows still closes those windows. Use **Show Hermes** in the system tray (the menu bar on macOS) to restore hidden windows. **Quit Hermes** from the tray menu and **Cmd+Q** still quit, including the normal active-work confirmation. If the tray is unavailable, closing the main window behaves normally.
+在 macOS 上，只有当没有任何普通 Hermes 窗口处于可见状态时，Dock 图标才会隐藏。在 Linux 上，需要有已注册的 StatusNotifier 托盘宿主；未配备该服务的桌面环境会保持正常的最小化行为。如果托盘宿主进程消失，已隐藏的窗口会自动恢复显示。
 
-On macOS, the Dock icon hides only when no ordinary Hermes window remains visible. On Linux, a registered StatusNotifier tray host is required; desktops without one keep normal minimize behavior. If the host disappears, hidden windows are restored.
+### 终端
 
-### Terminal
+右侧边栏中文件浏览器的旁边内置了一个真实的终端：
 
-A real terminal lives in the right sidebar, next to the file browser:
+- **Ctrl+`** 显示终端（若当前没有终端则新建一个）；**Ctrl+Shift+`** 新建一个额外的终端。多个终端会堆叠在一个标签栏中——**Ctrl+Shift+↓/↑** 可在它们之间切换，**Ctrl+Shift+W** 关闭当前激活的终端。
+- **隐藏时 Shell 持续保留。** 关闭或隐藏面板不会终止你的 Shell——所有已打开的终端都会保持挂载状态，其回滚历史和正在运行的进程均完好无损，直到你显式将其关闭为止。
+- **添加到对话** — 选中终端输出内容，即可将其发送至输入框，作为下一条消息的上下文。
 
-- **Ctrl+`** shows the terminal (opening one if none exist); **Ctrl+Shift+`** spawns an additional one. Multiple terminals stack in a tab rail — **Ctrl+Shift+↓/↑** walk between them, **Ctrl+Shift+W** closes the active one.
-- **Shells persist while hidden.** Closing or hiding the panel doesn't kill your shell — every open terminal stays mounted with its scrollback and running processes intact until you explicitly close it.
-- **Add to chat** — select terminal output and send it into the composer as context for your next message.
+**按机器隔离的终端。** 每个终端标签页都会在其最初打开时所在的机器上运行，即使你在 Sessions（会话）中切换选择了其他机器，它仍会继续留在原机器上运行。点击 **New terminal**（终端标签栏上的 **+**）会在当前 Sessions 中选中的机器上打开终端。注册了 SSH 机器后，点击 **+** 下方的下拉箭头（或右键点击 **+**）即可选择在 **This device**（本机）或任意 SSH 机器上打开终端，从而让多台主机并行打开。每个标签页都会在标签栏方块上以小图标的形式标记其所属机器，并在悬停提示中显示（如 `zsh · NAS`）；只有当标签页同时运行在多台主机上时，本机标签页才会加上名称标注。URL/token 机器和云端机器没有 Shell 访问权限，因此在选中这类机器时打开的终端会运行在本机，并给出相应提示。重新启动应用后，每个标签页都会重新在其各自的机器上打开。编辑 SSH 机器配置会断开其关联标签页的连接（按 Enter 即可重连）。如果某个标签页对应的机器已被移除，该标签页会给出提示，并且不会在其他任何机器上启动 Shell。
 
-**Per-machine terminals.** Each terminal tab runs on the machine it was opened on, and keeps running there
-when you pick another machine in Sessions. **New terminal** (**+** on the terminal rail) opens on the
-machine picked in Sessions. When an SSH machine is registered, the chevron under **+** (or a
-right-click on **+**) opens one on **This device** or any SSH machine, so several hosts can be open
-side by side. A tab shows its machine as a small glyph on its rail square and in its tooltip
-(`zsh · NAS`); This device tabs are labeled only once tabs run on more than one host. URL/token and
-cloud machines have no shell access, so a terminal opened while one is picked runs on This device
-and says so. After a relaunch, each tab reopens on its own machine. Editing an SSH machine
-disconnects its tabs (press Enter to reconnect). If a tab's machine was removed, the tab says so and
-does not start a shell anywhere else.
+### 运行中的子 Agent
 
-### Live subagents
+当委派的工作 Agent 正在运行时，输入框上方会出现一个 **Subagents** 面板，显示其数量、任务名称、已耗时以及最新动态。它最多预览三个工作 Agent；展开标题栏可查看完整列表，选中某个工作 Agent 即可查看详情并使用 **Steer**（引导）/ **Stop**（停止）控制按钮。每个面板都归属于各自的对话，在分屏窗格中也是如此。引导操作仅确认指令已排入检查点队列，并不代表子 Agent 已经读取该指令。请参阅 [监控子 Agent](./features/delegation.md#monitoring-running-subagents-agents)。
+### Git 审查与工作树
 
-While delegated workers are live, a **Subagents** frame appears above the composer with their count, task names, elapsed time, and latest activity. It previews up to three workers; expand the header for the roster, then select a worker for details and **Steer** / **Stop** controls. Each frame belongs to its chat, including in split panes. Steering acknowledges that guidance is queued for a checkpoint, not that the child has already read it. See [Monitoring subagents](./features/delegation.md#monitoring-running-subagents-agents).
+对于在 Git 仓库内运行的会话，应用内置了源代码管理面板：
 
-### Git review & worktrees
+- **审查窗格** — 按 **Cmd/Ctrl+G** 可切换工作树审查窗格：查看当前分支与领先/落后状态、已更改文件（列表或树状视图），以及按 **Uncommitted**（未提交）、**Branch**（分支）或 **Last turn**（上一轮，仅显示智能体在最近一轮中所做的更改）范围筛选的差异对比。你可以暂存/取消暂存文件、还原更改、编写提交信息（或点击 **Generate commit message** 自动生成），然后点击 **Commit**（提交）或 **Commit & Push**（提交并推送）——还可以通过 GitHub CLI（`gh`）点击 **Create PR** 创建拉取请求，或者通过 **Ask Hermes to open PR** 将整件事交给智能体处理。你也可以在此创建和切换分支。**Last turn** 范围会显示该仓库最近一轮对话开始以来的所有更改（包括智能体在轮次中途创建的提交）；在该仓库运行过至少一轮对话之前，该范围为空。**Branch** 和 **Last turn** 范围均为只读视图——暂存、还原和提交操作仅适用于未提交的更改。
+- **工作树（Worktree）** — 按 **Cmd/Ctrl+Shift+B**（或在侧边栏的项目上选择 **New worktree**）可在新分支上创建一个 Git worktree，让智能体在仓库的并行副本中工作，而不会影响你当前检出的工作区。工作树会作为独立的泳道显示在项目下方；移除工作树时，系统会询问你是删除 worktree 目录（分支会保留），还是仅隐藏该泳道并将目录保留在磁盘上；若存在未提交的更改，还会提供强制删除选项。对话还会**跟随智能体**：当你让智能体创建并进入一个 worktree 工作时，该对话会在本轮结束时自动移动到对应泳道，侧边栏也会随之重新切换范围。只有你主动为对话切换的工作区（通过文件夹选择器或切换项目）才会保持原位不动。
 
-For sessions running inside a Git repository, the app has a built-in source-control surface:
+### 记忆图谱（Memory Graph）
 
-- **Review pane** — **Cmd/Ctrl+G** toggles the working-tree review pane: branch and ahead/behind status, changed files (list or tree view), and diffs scoped to **Uncommitted**, **Branch**, or **Last turn** (just what the agent changed in its most recent turn). Stage/unstage files, revert changes, write a commit message (or **Generate commit message**), then **Commit** or **Commit & Push** — and **Create PR** via the GitHub CLI (`gh`), or hand the whole thing to the agent with **Ask Hermes to open PR**. You can also create and switch branches from here. The **Last turn** scope shows everything changed since the most recent turn in this repo began (including any commits the agent made mid-turn); it is empty until a turn has run here. The **Branch** and **Last turn** scopes are read-only — stage, revert, and commit only apply to uncommitted changes.
-- **Worktrees** — **Cmd/Ctrl+Shift+B** (or **New worktree** on a project in the sidebar) creates a Git worktree on a new branch so an agent can work on a parallel copy of the repo without touching your checkout. Worktrees show up as their own lanes under the project; removing one offers to delete the worktree directory (the branch stays) or just hide the lane and leave it on disk, with a force option when it has uncommitted changes. A chat also **follows the agent**: when you ask it to make a worktree and work in it, the chat moves to that lane at the end of the turn and the sidebar re-scopes with it. Only a workspace you deliberately switched the chat to (the folder picker, or a project switch) stays put.
+**记忆图谱**（可通过命令面板 → _Memory Graph_ 或状态栏图标打开）是一张交互式图谱，展示 Hermes 为你积累的认知——将技能与记忆呈现为带时间线的可缩放节点图，并支持按 **All / Used / Learned**（全部 / 已使用 / 已学习）筛选。通过分享控件，你可以将图谱布局导出为一串紧凑代码粘贴给他人（仅包含布局信息——不会包含你的任何记忆或技能文本），也可以用同样的方式导入代码。
 
-### Memory Graph
+### 快速输入（Quick Entry）
 
-The **Memory Graph** (command palette → _Memory Graph_, or the status-bar item) is an interactive map of what Hermes has learned for you — skills and memories laid out as a zoomable node graph with a timeline, filterable by **All / Used / Learned**. A share control exports the map layout as a compact code you can paste to someone else (layout only — none of your memory or skill text is included) and imports codes the same way.
+快速输入是一个随时可用的迷你输入框，可通过**系统级全局快捷键在任意位置呼出**——无需切换到（甚至无需打开）主窗口即可直接发送提示词。你可以在 **Settings → Advanced → Quick Entry**（设置 → 高级 → 快速输入）中启用它；默认快捷键为 **Ctrl/Cmd+Shift+Space**，也可以自定义（至少需要包含一个修饰键）。如果该组合键已被其他应用占用，设置项会给出提示，以便你更换其他快捷键。
 
-### Quick Entry
+### 语音
 
-Quick Entry is a small always-available composer summoned by a **global hotkey from anywhere on your system** — fire off a prompt without switching to (or even opening) the main window. Enable it in **Settings → Advanced → Quick Entry**; the default shortcut is **Ctrl/Cmd+Shift+Space** and you can set your own (it needs at least one modifier). If another app already owns the chord, the settings row tells you so you can pick a different one.
+与 Hermes 进行语音对话并收听它的语音回复，这与在其他端提供的[语音模式](./features/voice-mode.md)一致。在 macOS 上，系统会在首次使用时请求一次麦克风访问权限。
 
-### Voice
+### HUD 模式
 
-Talk to Hermes and hear it back, the same [voice mode](./features/voice-mode.md) available elsewhere. On macOS the OS will prompt once for microphone access.
+按 **⌘/Ctrl+Shift+H**（或点击标题栏按钮）可将对话分离为一个无边框、始终置顶的悬浮条，覆盖在你当前正在处理的任何工作界面之上。主应用窗口会自动退到一旁，而 HUD 会保留实时对话和输入框。你放置悬浮条的位置本身就是上下文——悬浮条所在的位置会告诉 Hermes 你在询问哪个应用和屏幕内容，因此“这个”、“这里”和“那个页面”等指代词都会自动对应到它下方的画面。
 
-### HUD mode
-
-**⌘/Ctrl+Shift+H** (or the titlebar button) detaches the chat into a chrome-free, always-on-top floating bar that sits over whatever you are working in. The app window steps aside; the HUD keeps your live conversation and a composer. Where you park it is context — the bar's position tells Hermes which app and screen you're asking about, so "this", "here", and "that page" resolve to what's underneath it.
-
-- **Moving the bar** — on macOS and Windows, **press and hold** anywhere on the composer for a beat, then drag. On Linux/X11, hold **Ctrl** and drag with the primary mouse button for an immediate grab (including over selected text); press-and-hold remains available too. Keep the grab held while invoking your desktop switch shortcut to carry the HUD onto another virtual desktop. On native Wayland the composer bar is a compositor drag handle (the only way to move it, because an app cannot place its own window).
-- **Resizing** — drag any edge or corner of the bar; the opposite edge stays anchored. Native Wayland exposes the right and bottom edges because the compositor does not allow apps to position top-level windows themselves.
-- **Reset layout** — the discard control on the bar restores the default size and (on X11 / macOS / Windows) position. Use this if a persisted size leaves the HUD unusable.
-- **Tap to summon** — enable **Tap to summon HUD** under **Settings → Keyboard Shortcuts → HUD gesture**, then tap and release **⌘+Option** on macOS or **Ctrl+Alt** on Windows/Linux X11. Release both keys within half a second without another key or mouse action. On Windows, use left Alt; right Alt is reserved for AltGr layouts. This opens or focuses the HUD from another app; it does not toggle it closed, record audio, or send a message. Off by default and saved only on this device. macOS requires Input Monitoring permission; the page offers recovery controls only when permission or another error needs attention. Linux Wayland does not expose this gesture, so keep using the in-app HUD shortcut there.
-- **Snap to pointer** — **⌘/Ctrl+Shift+G** (a global hotkey, works from any app) jumps the HUD to wherever your cursor is. On native Wayland this is a no-op — the compositor owns placement.
-- **Exiting** — click the exit button on the bar, press **⌘/Ctrl+Shift+H** again, or press **⌘/Ctrl+W** while the HUD has focus. The app window comes back in front with your session and the caret in its composer.
+- **移动悬浮条** — 在 macOS 和 Windows 上，在输入框任意位置**长按**片刻即可拖动。在 Linux/X11 上，按住 **Ctrl** 并用鼠标主键拖动即可立即抓取移动（即使光标位于已选中文本上也有效）；同时也支持长按拖动。保持抓取状态的同时按下桌面切换快捷键，即可将 HUD 带到另一个虚拟桌面。在原生 Wayland 下，输入框区域会作为合成器拖动手柄（这是移动它的唯一方式，因为应用无法自行定位窗口）。
+- **调整大小** — 拖动悬浮条的任意边缘或边角即可调整大小，对侧边缘会保持锚定不动。原生 Wayland 仅开放右侧和底部边缘用于调整大小，因为合成器不允许应用自行定位顶层窗口。
+- **重置布局** — 悬浮条上的重置控件会恢复默认大小，并在 X11 / macOS / Windows 上同时恢复默认位置。如果保存的尺寸导致 HUD 无法正常使用，可通过此功能恢复。
+- **轻敲呼出** — 在 **Settings → Keyboard Shortcuts → HUD gesture**（设置 → 键盘快捷键 → HUD 手势）中启用 **Tap to summon HUD** 后，在 macOS 上轻按并松开 **⌘+Option**，或在 Windows/Linux X11 上轻按并松开 **Ctrl+Alt** 即可呼出。请在半秒内松开这两个键，且期间不要触发其他按键或鼠标操作。在 Windows 上请使用左 Alt 键，右 Alt 键保留用于 AltGr 键盘布局。该手势用于从其他应用打开或聚焦 HUD，不会将其切换关闭、不会录制音频，也不会发送消息。此功能默认关闭，且仅保存在当前设备上。macOS 需要“输入监控（Input Monitoring）”权限；仅当权限或其他错误需要处理时，设置页面才会显示恢复控件。Linux Wayland 不支持此手势，请继续使用应用内的 HUD 快捷键。
+- **吸附到指针** — 按 **⌘/Ctrl+Shift+G**（全局快捷键，可在任意应用中使用）可将 HUD 立即跳转至鼠标指针当前所在位置。在原生 Wayland 下此操作无效——窗口位置由合成器管理。
+- **退出 HUD** — 点击悬浮条上的退出按钮、再次按下 **⌘/Ctrl+Shift+H**，或在 HUD 获得焦点时按下 **⌘/Ctrl+W**。主应用窗口会重新回到前台，保留你当前的会话，并将光标置于其输入框中。
 
 #### Linux / Wayland
 
-On a local Wayland session (`XDG_SESSION_TYPE=wayland`, or `WAYLAND_DISPLAY` set) Hermes launches with `--ozone-platform=wayland` so Electron does not fall back to XWayland. The platform has to be on the process command line before application JavaScript loads. An explicit `--ozone-platform`, `desktop.ozone_platform_hint: x11`, or an ozone platform in `desktop.electron_flags` still wins. Drag, click-through, and resize work on the native Wayland path.
+在本地 Wayland 会话（`XDG_SESSION_TYPE=wayland` 或已设置 `WAYLAND_DISPLAY`）中，Hermes 会使用 `--ozone-platform=wayland` 启动，以避免 Electron 回退到 XWayland。该平台参数必须在应用 JavaScript 加载之前就出现在进程命令行中。如果你显式指定了 `--ozone-platform`、设置了 `desktop.ozone_platform_hint: x11`，或在 `desktop.electron_flags` 中配置了 ozone 平台参数，则仍以你的配置为准。在原生 Wayland 路径下，拖动、鼠标穿透（click-through）和调整大小均可正常工作。
 
-On **Hyprland** (including Omarchy) the HUD is floated and pinned through the compositor's IPC after it maps — otherwise Hyprland tiles it like any other window, `always-on-top` is ignored, and compositor drag does nothing. No extra window rule is required.
+在 **Hyprland**（包括 Omarchy）上，HUD 在窗口映射后会通过合成器的 IPC 自动设为浮动并置顶——否则 Hyprland 会像对待普通窗口一样将其平铺、`always-on-top` 会被忽略，且合成器拖动也不会生效。无需额外编写窗口规则。
 
-A few compositors (notably COSMIC) ignore `always-on-top` for native Wayland windows. To restore pinning there, run the app under XWayland:
+少数合成器（尤其是 COSMIC）会忽略原生 Wayland 窗口的 `always-on-top` 属性。若要在这些环境中恢复置顶功能，请在 XWayland 下运行应用：
 
 ```yaml
 desktop:
   ozone_platform_hint: x11
 ```
 
-That bridges to `ELECTRON_OZONE_PLATFORM_HINT` at launch (an explicit env var still wins). The trade: X11 cannot restore a window that has ignored the mouse, so the HUD stays a solid window instead of click-through. Some KDE setups also report keyboard breakage with the X11 ozone backend — leave the hint on `auto` unless you need always-on-top.
+这会在启动时桥接为 `ELECTRON_OZONE_PLATFORM_HINT`（显式设置的环境变量仍具有更高优先级）。这样做的代价是：X11 无法恢复已忽略鼠标事件的窗口，因此 HUD 会保持为实体窗口而非鼠标穿透。此外，部分 KDE 环境在使用 X11 ozone 后端时也存在键盘输入异常的反馈——除非确实需要始终置顶功能，否则请将此提示保留为 `auto`。
 
-#### WSLg (Windows GPU from WSL2)
+#### WSLg（在 WSL2 中使用 Windows GPU）
 
-Under local WSLg, Hermes launches with `--ozone-platform=wayland` to avoid the XWayland maximized-window offset and shifted mouse hit-testing ([microsoft/wslg#1015](https://github.com/microsoft/wslg/issues/1015)). The platform must be selected at process launch, before Electron loads application JavaScript. Explicit `--ozone-platform=x11` and `desktop.ozone_platform_hint: x11` remain available. The app draws its own minimize, maximize and close controls on WSLg.
+在本地 WSLg 环境下，Hermes 会使用 `--ozone-platform=wayland` 启动，以避免 XWayland 下窗口最大化偏移以及鼠标命中测试错位的问题（[microsoft/wslg#1015](https://github.com/microsoft/wslg/issues/1015)）。平台参数必须在进程启动时、Electron 加载应用 JavaScript 之前确定。你依然可以通过显式指定 `--ozone-platform=x11` 或设置 `desktop.ozone_platform_hint: x11` 来切换后端。在 WSLg 上，应用会自行绘制最小化、最大化和关闭按钮。
 
-When `hermes gui` runs inside WSL2 with `/dev/dxg` present and Mesa's `d3d12_dri.so` installed, the launcher sets `GALLIUM_DRIVER=d3d12` for Electron so rendering uses the Windows GPU instead of the llvmpipe software rasterizer; an explicit `GALLIUM_DRIVER`, `MESA_LOADER_DRIVER_OVERRIDE`, `LIBGL_ALWAYS_SOFTWARE`, or `LIBGL_DRIVERS_PATH` in your environment is left untouched (for example `GALLIUM_DRIVER=llvmpipe hermes gui` keeps software rendering).
+当 `hermes gui` 运行在存在 `/dev/dxg` 且已安装 Mesa 的 `d3d12_dri.so` 的 WSL2 环境中时，启动器会为 Electron 设置 `GALLIUM_DRIVER=d3d12`，使渲染使用 Windows GPU 而非 llvmpipe 软件光栅化器；如果你在环境中显式设置了 `GALLIUM_DRIVER`、`MESA_LOADER_DRIVER_OVERRIDE`、`LIBGL_ALWAYS_SOFTWARE` 或 `LIBGL_DRIVERS_PATH`，启动器将保持其原样不变（例如执行 `GALLIUM_DRIVER=llvmpipe hermes gui` 可继续使用软件渲染）。
 
-#### Launch flags and the renderer heap ceiling
+#### 启动参数与渲染进程堆内存上限
 
-Two `desktop.*` keys reach Chromium at launch on every path — `hermes desktop`, the Start-menu shortcut and the Linux `.desktop` entry alike (the app reads them from `config.yaml` before its first window opens):
+无论通过哪种方式启动——`hermes desktop`、Windows“开始”菜单快捷方式还是 Linux 的 `.desktop` 入口，以下两个 `desktop.*` 配置键都会在启动时传递给 Chromium（应用会在打开首个窗口前从 `config.yaml` 中读取它们）：
 
 ```yaml
 desktop:
@@ -472,9 +348,9 @@ desktop:
   renderer_max_old_space_mb: 2048 # V8 heap ceiling for the chat renderer; 0 = Chromium default
 ```
 
-`renderer_max_old_space_mb` is applied as `--js-flags=--max-old-space-size=N` and merged with any `--js-flags` you already pass, so neither overwrites the other. Set it when a very long, tool-heavy session drives the renderer past what the machine can spare: the renderer then hits its own limit and reloads (bounded to three reloads per minute) instead of freezing the whole machine.
+`renderer_max_old_space_mb` 会以 `--js-flags=--max-old-space-size=N` 的形式生效，并与你已传入的任何 `--js-flags` 合并，彼此不会互相覆盖。当超长且工具调用密集的会话导致渲染进程内存占用超出机器承受范围时，可以设置此项：渲染进程会在触及自身上限后自动重载（每分钟最多重载三次），而不会拖垮整台机器导致卡死。
 
-Both keys must be written exactly as shown — two spaces of indentation under a top-level `desktop:` key, and four spaces before the `-` of a block list:
+这两个配置键的缩进必须严格按如下格式编写——顶层 `desktop:` 键下缩进两个空格，块级列表的 `-` 前缩进四个空格：
 
 ```yaml
 desktop:
@@ -483,556 +359,350 @@ desktop:
     - "--js-flags=--expose-gc"
 ```
 
-The pre-window reader is a small YAML subset, not the full parser the rest of Hermes uses, because it has to run before the app loads anything. Other indentations are valid YAML but are ignored here; when that happens the app logs `desktop.electron_flags / desktop.renderer_max_old_space_mb were ignored` at startup and launches with Chromium's defaults.
+这个窗口打开前的读取器仅支持 YAML 的一个轻量子集，而非 Hermes 其他部分所使用的完整解析器，因为它必须在应用加载任何内容之前运行。其他缩进写法虽然是合法的 YAML，但在这里会被忽略；发生这种情况时，应用会在启动日志中输出 `desktop.electron_flags / desktop.renderer_max_old_space_mb were ignored`，并使用 Chromium 的默认值启动。
+### 设置与新手引导
 
-### Settings & onboarding
+通过直观的图形界面管理提供商、模型、工具和凭据，无需手动编辑 YAML。首次运行引导让你在几秒内就能发出第一条消息。设置面板涵盖提供商/密钥、模型选择、工具集配置、MCP 服务器、机器以及会话管理。
 
-Manage providers, models, tools, and credentials from a real UI instead of editing YAML. First-run onboarding gets you to your first message in seconds. The settings panes cover providers/keys, model selection, toolset configuration, MCP servers, machines, and session management.
+- **提供商设置面板** —— 用于管理推理提供商的专属区域，提供“账户 / API 密钥”体验，可按提供商登录并存储凭据。账户、API 密钥和自定义端点共用设置中的**应用于**选择器：在此发起的凭据读取与编辑、OAuth 账户移除、自定义端点保存/测试以及登录操作，均作用于所选 Agent，而非当前正在聊天的 Agent。登录流程在保存凭据和选择模型的全过程中都会保持该目标 Agent。更改**应用于**会丢弃尚未保存的凭据草稿。关闭登录流程将取消轮询并忽略延迟返回的结果；但已发出的凭据写入操作仍可能在原 Agent 中完成。由外部管理的 CLI 凭据使用各自的 CLI 进行管理，不受此 Agent 选择器控制。该面板中的**本地模型**视图可用于安装并管理本地设备上的 llama.cpp 运行时 —— 参见[本地模型](./local-models.md)。
+- **菜单包含全部提供商与模型** —— 图形界面会展示完整的提供商列表以及 `hermes model` 所支持的每一个模型，因此你可以从与 CLI 完全相同的目录中选择，而非仅限精选子集。
+- **支持 API 模式的自定义端点** —— **设置 → 提供商 → 自定义端点**中提供了 **API 模式**选择器（**自动检测**、**Chat Completions**、**Responses API**、**Anthropic Messages**），与 `hermes model` 为自定义提供商提供的选项一致。该配置会以 `providers.<id>.api_mode` 保存在 `config.yaml` 中，从而避免向仅支持 Responses 或兼容 Anthropic 的主机错误调用 `/chat/completions`。**测试**按钮会检查你实际将使用的传输协议，而不仅仅是 `/v1/models`：它会向所选定模式的路由（或自动检测解析出的模式路由）发送一个单 token 请求；若主机未提供该路由，则会报错并指明对应的传输协议名称。**测试**还会保留网关在 `/v1/models` 中声明的别名元数据（`canonical_model`、`reasoning_effort`）：选择类似 `gpt-5.6-sol-high` 的别名时，系统会保存其规范模型名称，并将对应的推理强度固定写入 `agent.reasoning_overrides`。
+- **xAI Grok OAuth** —— Grok 在启动器中作为一级 OAuth 提供商受支持；与其他 OAuth 提供商一样，可通过浏览器流程直接登录。
+- **在图形界面中安装工具后端** —— 可直接在应用内执行工具后端的后续安装步骤，无需切换回终端。在终端后端选择器中，选择标有**需要配置**的后端时会先弹窗确认；如果取消，则会保持当前选中的后端不变。
+- **终端字体选择器** —— 可在**设置 → 外观**中选择已安装的字体。诸如 `MesloLGS NF` 等 Nerd Fonts 字体可在交互式终端和 Agent 终端中正确渲染 Powerlevel10k 分隔符与图标；该设置按 Agent 分别保存。
+- **推理块显示** —— **设置 → 聊天 → 推理块**（对应 `config.yaml` 中的 `display.show_reasoning`）用于控制是否在对话记录中显示或隐藏模型的思考过程（关闭时仅显示最终回答）。设置保存后，已打开的对话会立即更新。在输入框中输入 `/reasoning hide` 或 `/reasoning show` 也会切换同一设置，且当前对话记录会立即生效。
+- **启动时重新打开上次对话** —— 默认情况下，应用在冷启动时会恢复到你上次离开的位置。你可以在**设置 → 外观**中关闭该选项（或在 `config.yaml` 中设置 `display.resume_last_session: false`），以便每次都以新对话开始。无论该选项开启与否，深层链接和显式指定的目标页面都不会被覆盖。
+- **仅打开应用的链接** —— `hermes://launch` 仅用于打开 Hermes Desktop（或将运行中的窗口置于前台），不执行任何其他操作：`launch` 之后的任何内容都会被忽略，因此不会预填内容、跳转页面或打开弹窗。适合用于网页上的“打开 Hermes”按钮或快捷方式。
+- **辅助模型提示** —— 当你将主模型切换到新的提供商，而辅助任务（如标题生成、摘要总结及类似辅助功能）仍固定在另一个提供商时，应用会发出提醒，避免你在不知情的情况下将任务拆分到两个提供商执行。
+- **按任务配置推理强度** —— **设置 → 模型 → 辅助模型**中的每一行在提供商/模型选择器旁都提供一个推理强度选择器，可选具体等级、**关闭**或**继承 · 主模型推理强度**（默认选项，会移除该任务的单独覆盖设置）。该设置会作为 `auxiliary.<task>.reasoning_effort` 保存在 `config.yaml` 中（与 `hermes model` 写入的键名一致），配置后会在该行摘要中显示。你可以借此让上下文压缩、标题生成等高频辅助任务以低推理或无推理模式运行，同时让主 Agent 保持高推理强度。
+- **VS Code Marketplace 主题** —— 除内置主题预设外，外观设置中还集成了实时的 VS Code Marketplace 搜索功能：任选一款配色主题，应用便会自动下载、转换并安装为桌面端主题。同一导入功能也可通过命令面板（_安装主题_）调用，且已导入的主题可随时在外观设置中移除。
+- **保持计算机唤醒** —— **设置 → 高级 → 保持计算机唤醒**可防止计算机进入休眠状态，从而确保耗时较长或通宵运行的 Agent 任务持续执行（显示器仍可正常变暗）。**工作时保持唤醒**仅在有对话轮次正在执行时阻止休眠，运行结束或失败后即恢复正常休眠；**始终保持**则会在 Hermes 打开期间一直阻止休眠。在尚未手动选择过模式的计算机上，默认选项为**工作时保持唤醒**。如果你将其设为**关闭**且定时休眠中断了某个运行轮次，Hermes 会在唤醒时提供一次**工作时保持唤醒**的快捷提示。合上笔记本电脑盖或手动选择“睡眠”仍会使设备休眠；在仅使用电池供电时，Windows 仍可能在达到其系统超时后进入休眠。该项为按计算机保存的设置。
 
-- **Providers settings pane** — a dedicated place to manage inference providers, with an Accounts / API-keys UX for signing in and storing credentials per provider. Accounts, API keys, and Custom Endpoints share the Settings **Applies to** selection: credential reads and edits, OAuth account removal, custom-endpoint save/test, and sign-in launched here target the selected agent, not the active chat agent. The sign-in flow keeps that target through credential saving and model selection. Changing **Applies to** discards unsaved credential drafts. Closing sign-in cancels polling and ignores late results; a credential write already sent may still finish in its original agent. Externally managed CLI credentials use their own CLI and are not covered by this agent selector. Its **Local Models** view installs and manages an on-device llama.cpp runtime — see [Local Models](./local-models.md).
-- **Every provider and model in the menus** — the GUI surfaces the full provider list and every model that `hermes model` knows about, so you pick from the same catalog the CLI sees rather than a curated subset.
-- **Custom endpoints with an API mode** — **Settings → Providers → Custom Endpoints** has an **API Mode** selector (**Auto-detect**, **Chat Completions**, **Responses API**, **Anthropic Messages**) — the same choice `hermes model` offers for a custom provider. It is saved as `providers.<id>.api_mode` in `config.yaml`, so a Responses-only or Anthropic-compatible host is no longer called on `/chat/completions`. **Test** checks the transport you will actually use, not just `/v1/models`: it sends a one-token request to the pinned mode's route (or to the mode Auto-detect resolves to) and fails with the transport named when the host does not serve it. **Test** also keeps the alias metadata a gateway advertises in `/v1/models` (`canonical_model`, `reasoning_effort`): picking an alias such as `gpt-5.6-sol-high` saves the canonical model and pins its effort under `agent.reasoning_overrides`.
-- **xAI Grok OAuth** — Grok is a first-class OAuth provider in the launcher; sign in through the browser flow like the other OAuth providers.
-- **Tool-backend installs from the GUI** — run a tool backend's post-setup install steps directly from the app instead of dropping to a terminal. In the terminal backend picker, selecting a backend marked **Needs setup** asks for confirmation first; declining leaves the current backend selected.
-- **Terminal font picker** — choose an installed font in **Settings → Appearance**. Nerd Fonts such as `MesloLGS NF` render Powerlevel10k separators and icons in both interactive and agent terminals; the setting is saved per agent.
-- **Reasoning Blocks** — **Settings → Chat → Reasoning Blocks** (`display.show_reasoning` in `config.yaml`) shows or hides the model's thinking in the transcript (off shows answers only). Open chats update as soon as the setting saves. Typing `/reasoning hide` or `/reasoning show` in the composer flips the same setting and the open transcript follows immediately.
-- **Reopen Last Chat on Launch** — by default the app picks up where you left off on cold start. Turn it off in **Settings → Appearance** (or set `display.resume_last_session: false` in `config.yaml`) to always begin with a fresh chat. Deep links and explicit destinations are never overridden either way.
-- **Open-only link** — `hermes://launch` opens Hermes Desktop (or brings a running window to the front) and does nothing else: anything after `launch` is ignored, so it never pre-fills, navigates, or opens a dialog. Use it for an "Open Hermes" button on a page or a shortcut.
-- **Auxiliary-model warning** — if you switch the main model to a new provider while auxiliary tasks (titling, summarization, and similar helpers) are still pinned to another provider, the app warns you so you don't unknowingly split work across two providers.
-- **Per-task reasoning effort** — each row under **Settings → Model → Auxiliary models** has a reasoning selector next to its provider/model pick: a level, **Off**, or **inherit · main model effort** (the default, which removes the task's override). It is saved as `auxiliary.<task>.reasoning_effort` in `config.yaml`, the same key `hermes model` writes, and shows in the row's summary when set. Use it to run frequent helpers such as compression or titling at low or no reasoning while the main agent stays at high.
-- **VS Code Marketplace themes** — beyond the built-in theme presets, the appearance settings include a live VS Code Marketplace search: pick any color theme and the app downloads, converts, and installs it as a desktop theme. The same importer is available from the command palette (_Install theme_), and imported themes can be removed again from the appearance settings.
-- **Keep computer awake** — **Settings → Advanced → Keep computer awake** stops the machine from sleeping so long or overnight agent runs keep going (the display can still dim). **While working** holds the machine awake only while a turn is in flight and lets it sleep normally once the run finishes or fails; **Always** holds it whenever Hermes is open. **While working** is the default on a computer where nobody has picked a mode. If you turned it **Off** and a timed sleep interrupts a turn, Hermes offers **Keep awake while working** once on wake. Closing the lid or choosing Sleep still sleeps the machine, and on battery Windows may still sleep after its own timeout. This is a per-computer setting.
+[配置向导](#setup-guide)可以跳过并在之后随时恢复，且无需创建新对话。关闭**新版界面**后，仍可使用经典的对话式引导流程。
 
-The [setup guide](#setup-guide) can be skipped and resumed without creating a chat. With **Redesigned interface** off, the classic conversational setup remains available.
+#### 显示偏好设置的存储位置
 
-#### Where your display preferences live
+显示偏好设置（主题与浅色/深色模式、会话列表密度与侧边栏布局、状态栏显示项、对话记录与工具展示方式、提示音、快捷键绑定、已保存的布局、模型选择器收藏项，以及你已查看或跳过的提示、导览和首次运行引导）按计算机统一保存一份，位于 Hermes 主目录根路径下的 `ui-preferences.json` 中（默认为 `~/.hermes/ui-preferences.json`；若自定义了 `HERMES_HOME`，则位于该主目录根路径下，绝不会存放在单个 Agent 文件夹内）。该计算机上的桌面应用，以及每一个打开其所提供 [Webapp](#use-the-desktop-workspace-from-a-browser) 的浏览器，都会读写同一个文件。一处修改会同步到其他端：桌面应用窗口通常在几秒内收到更新，Webapp 标签页会在重新获得焦点时或约十秒内同步。主题、明暗模式、列表密度等已支持跨窗口同步的设置会立即重绘生效；其余设置则在下次加载窗口或标签页时应用。这同样适用于其他设备、无痕/隐私窗口，以及同一 Webapp 的不同访问地址（`127.0.0.1`、局域网地址、`webapp.public_url`）。
 
-Display preferences (theme and light/dark mode, session-list density and sidebar layout, status-bar readouts, transcript and tool display, sounds, keybinds, saved layouts, model-picker favourites, and which tips, tours and first-run onboarding you already saw or skipped) are stored once per computer, in `ui-preferences.json` in the root Hermes home (`~/.hermes/ui-preferences.json` by default; with a custom `HERMES_HOME`, the root of that home, never an agent folder). The desktop app on that computer and every browser that opens the [Webapp](#use-the-desktop-workspace-from-a-browser) it serves read and write the same file. A change in one reaches the others: the desktop app's windows get it within a couple of seconds and Webapp tabs when they regain focus or within about ten seconds. Theme, mode, density and the other settings an open window already follows across windows repaint at once; the rest apply the next time a window or tab loads. This includes another device, a private window, and another address for the same Webapp (`127.0.0.1`, the LAN address, `webapp.public_url`).
+该文件归属当前计算机，而非某个机器连接或某个 Agent。桌面应用即使连接到一台或多台远程机器，也依然保留本地计算机自己的偏好设置。原本就按 Agent 区分的设置（例如为某个 Agent 单独选择的主题）在该文件内部仍保持按 Agent 隔离。凭据、登录状态、权限授权、草稿以及单窗口状态（已打开的标签页、面板布局、滚动位置、缩放比例）绝不会写入该文件，而是保留在各自的窗口或浏览器中。当应用或浏览器首次读取该文件（或未找到该文件）时，它只会将自身拥有而文件中缺少的设置写入，并采纳文件中已有的值；它永远不会覆盖文件中的已有值，也不会因为文件中缺少某项设置而删除本地已有配置。应用或浏览器自行填充的默认值（例如从 `voice.auto_tts` 继承的朗读开关）不会被写入该文件，因此不会覆盖你在别处做出的选择。如果该文件发生损坏，原文件会保留在旁并重命名为 `ui-preferences.json.corrupt-<timestamp>`，随后所有打开的窗口和标签页会将其设置重新写回新建的文件。如果文件存在但暂时无法读取（例如权限发生变更），更改会暂存在各个窗口中，待文件恢复可读后再统一保存。
 
-The file belongs to the computer, not to a machine connection or an agent. A desktop app connected to a remote machine, or to several machines, keeps its own computer's preferences. Settings that are already per agent, such as the theme picked for one agent, stay per agent inside the file. Credentials, sign-ins, permission grants, drafts and per-window state (open tabs, pane layout, scroll position, zoom) are never written to it and stay in each window or browser. The first time an app or browser meets the file (or finds none), it copies in the settings it has that the file lacks, and adopts the values already there; it never overwrites them, and nothing it has is removed just because the file lacks it. A default an app or browser filled in for itself (for example read-aloud carried over from `voice.auto_tts`) is never copied in, so it cannot replace a setting you chose elsewhere. If the file is ever damaged, it is kept beside the new one as `ui-preferences.json.corrupt-<timestamp>`, and every open window and tab copies its settings back into the new file. If the file exists but cannot be read (for example, its permissions changed), changes wait in each window and are saved once it is readable again.
+首次运行的引导进度单独存储：`onboarding.run` 和 `onboarding.step` 位于根/默认 Agent 的 `config.yaml` 中，而非 `ui-preferences.json`。
 
-First-run setup progress is separate: `onboarding.run` and `onboarding.step` live
-in the root/default agent's `config.yaml`, not `ui-preferences.json`.
+#### 按 Agent 设置：“应用于”作用域 [#per-profile-settings-the-applies-to-scope]
 
-#### Per-agent settings: the "Applies to" scope [#per-profile-settings-the-applies-to-scope]
+当你拥有两个或更多 [Agent](./profiles.md) 时，所有基于配置文件的设置页面——**模型、工作区、安全、记忆与上下文、语音、聊天、高级以及工具与密钥**——外加**提供商 → 自定义端点**与**消息通道**浮层，都会在顶部显示一个共用的**应用于**标签栏，用于选择当前编辑所针对的目标 Agent：
 
-When you have two or more [agents](./profiles.md), the config-backed settings pages — **Model, Workspace, Safety, Memory & Context, Voice, Chat, Advanced, and Tools & Keys** — plus **Providers → Custom Endpoints** and the **Messaging** overlay show a shared **Applies to** chip row at the top. It selects which agent your edits target:
+- 默认选项为**跟随当前 Agent**，其行为与以往完全一致——即编辑你当前正在使用的 Agent。
+- 选择其他 Agent 即可查看并编辑_该 Agent_ 的设置，而无需切换整个应用的当前会话；你在各个设置页面之间切换时，该选择会保持不变。
+- 切换应用当前活跃的 Agent 会重置该选择器，避免后续编辑在不知不觉中继续落到之前选中的 Agent 上。
+- 当 Agent 数量少于两个时，该标签栏会完全隐藏。
 
-- The default selection **follows the active agent**, which behaves exactly as before — edit the agent you're using.
-- Pick another agent to view and edit _its_ settings without switching the whole app; the selection persists as you move between settings pages.
-- Switching the app's active agent resets the selector, so edits can't silently keep landing on a previously selected agent.
-- With fewer than two agents the chip row is hidden entirely.
+（“机器”页面处理 Agent 的方式不同——通过其**按 Agent 覆盖**子区块管理；而“能力”和“定时任务”视图各自拥有独立的作用域选择器。）
 
-(The Machines page handles agents differently — via its **Per-agent overrides** subsection — and the Capabilities and Scheduled Jobs views have their own scope selectors.)
+### 管理面板
 
-### Management panes
+应用还直接提供了更广泛的 Hermes 管理界面，让你无需切换到终端即可完成管理：
 
-The app also surfaces the broader Hermes management surface so you don't have to drop to a terminal:
+- **技能（Skills）** —— 浏览、安装和管理 [Skills](./features/skills.md)。“技能”标签页会列出已安装的技能并提供启用/禁用开关，其下方则是 Hermes 内置的完整可选技能目录——每个条目都带有一键**安装**按钮，安装完成后该行会自动移入已安装列表。点击 [Hermes Marketplace](https://hermesagent.com/marketplace) 上的**在 Hermes 中安装**按钮会打开带来源标识的 `hermes://skill/install?identifier=...` 链接，在你确认后通过同一套流程完成安装（参见[技能链接](./features/skills.md#install-from-the-website)）。
+- **记忆图谱（星图）** —— 在聊天中输入 `/journey`（别名 `/learning`、`/memory-graph`），即可打开展示随时间积累的已学技能与记忆的交互式星图，并配有时间轴回放滑块。你可以直接在面板中编辑或删除节点（技能会被归档，记忆会被移除）。参见[学习历程](./features/memory.md#learning-journey-journey)。
+- **Cron 定时任务** —— 查看并管理[定时任务](../reference/cli-commands.md#hermes-cron)。开启**所有 Agent** 后，列表会汇总所有 Agent 的任务；无论当前处于哪个活跃 Agent 下，每个任务的运行历史及相关操作（暂停、恢复、编辑、删除）始终作用于该任务所属的 Agent。
+- **Agents** —— 在不同的 [Hermes Agent](./profiles.md)（各自拥有隔离的配置/技能/会话）之间切换。
+- **消息通道** —— 配置 Gateway 通道。Telegram 提供了**快速配置**卡片：点击**使用二维码创建**，在 Telegram 中扫码（或打开链接），Hermes 便会自动创建机器人、检测你的用户 ID 并加入白名单、保存凭据，然后为你重启 Gateway。任何凭据保存、清除或启用状态切换操作都会在页面上保留一个**立即重启**横幅，直到 Gateway 实际重启完成为止；若重启失败，横幅会继续保留，以便你重试或手动重启。
+- **Agents** 与 **Command Center** —— 用于多 Agent 协同任务的编排界面。
+### Agents（内置）[#bot-mode-built-in]
 
-- **Skills** — browse, install, and manage [skills](./features/skills.md). The Skills tab lists your installed skills with enable/disable toggles, and below them the full built-in optional-skills catalog that ships with Hermes — each entry has a one-click **Install** button that flips the row into the installed list once it finishes. The [Hermes Marketplace](https://hermesagent.com/marketplace)'s **Install in Hermes** buttons open source-qualified `hermes://skill/install?identifier=...` links that install through the same pipeline after you confirm (see [skill links](./features/skills.md#install-from-the-website)).
-- **Memory graph (Star Map)** — type `/journey` (aliases `/learning`, `/memory-graph`) in chat to open an interactive constellation of learned skills and memories over time, with a playback scrubber. Nodes can be edited or deleted right from the panel (skills are archived, memories removed). See [Learning Journey](./features/memory.md#learning-journey-journey).
-- **Cron** — view and manage [scheduled jobs](../reference/cli-commands.md#hermes-cron). With **All agents** on, the list aggregates every agent's jobs; a job's run history and actions (pause, resume, edit, delete) always go to the agent that owns the job, whichever agent is active.
-- **Agents** — switch between [Hermes agents](./profiles.md) (isolated config/skills/sessions).
-- **Messaging** — set up gateway channels. Telegram has a **Quick setup** card: click **Create with QR**, scan the code (or open the link) in Telegram, and Hermes creates the bot, detects your user ID for the allowlist, saves the credentials, and restarts the gateway for you. Any credential save, clear, or enable toggle keeps a **Restart now** banner on the page until the gateway has actually restarted; if a restart fails, the banner stays so you can retry or restart manually.
-- **Agents** and **Command Center** — orchestration surfaces for multi-agent work.
+**Agents** 视图随 [Hermes 桌面端](#agent-workspace)与 [Webapp](#use-the-desktop-workspace-from-a-browser) 一同提供，且默认开启：这是一个“每个 Agent 对应一个对话”的列表，每个 [Hermes agent](./profiles.md) 都会以专属头像（流光团脸、几何人脸、上传图片、AI 生成头像或像素宠物）、各自的标准化 **Bot 对话（Bot Chat）**会话以及各自的**例行任务（Routines）**（由 Hermes cron 驱动的周期性任务）展示其中。
 
-### Agents (built in) [#bot-mode-built-in]
+- **新版界面（桌面应用与 Webapp 中的默认界面）：**Agent 会以按机器分组的卡片形式出现在左侧**对话（Chats）**侧边栏的 **Agents** 区域——点击 Agent 的名称或头像即可打开其标准化的 **Bot 对话**，而它的普通旁路对话则会嵌套在下方。群聊位于 **Agents** 上方独立的**群聊（Group chats）**区域（为空时，**新建群聊**按钮会显示在 **Agents** 区域标题栏中）。点击群聊行即可在主工作区中打开该群聊房间。周期性任务则位于左侧导航栏的**例行任务（Routines）**视图（以及每个对话右侧的**概览（Overview）**窗格）中。
+- **经典界面：**Agent 列表位于左侧边栏的 **Sessions | Bots** 选项卡栏中，而非堆叠在会话列表下方的第二个窗格。此前采用旧版堆叠布局的安装会在首次加载时自动迁移到该选项卡栏中；如果你曾手动调整过窗格位置，原有布局会保持不变。群聊会以独立的 Discord 风格条目与 Agent 条目按相同的“置顶 + 最近活跃”顺序混排展示；**例行任务（Cronjobs）**窗格仅在 **Bots** 选项卡处于激活状态时停靠在对话旁，切回 **Sessions** 时会自动隐藏（较旧的桌面端版本则会保持其始终可见）。
 
-The **Agents** view ships with both [Hermes Desktop](#agent-workspace) and the
-[Webapp](#use-the-desktop-workspace-from-a-browser) and is on by default: a
-"one chat per agent" roster where every [Hermes agent](./profiles.md) appears
-with its own avatar (blob face, geometric face, uploaded image,
-AI-generated portrait, or pixel pet), its own canonical **Bot Chat**
-conversation, and its own **Routines** (recurring tasks backed by Hermes cron).
+要创建新 Agent，可点击 **Agents** 侧边栏中**当前活跃机器**旁的 **+** 按钮，或在 **Agents** 页面点击 **New agent**（经典界面中为 **Bots → + → New bot**）打开完整创建对话框——包含名称 / 标题 / 描述，可展开的“高级（Advanced）”区域以配置完整能力集（模型、SOUL、技能、工具集、MCP 服务器），以及用于指定目标已连接机器的 **Create on** 选择器（点击非当前活跃机器旁的 **+** 则会打开快速创建对话框：仅包含名称、克隆来源以及 SOUL.md）——还可以将它们分组整理，并创建供多个 Agent 共同讨论的群聊。
 
-- **Redesigned interface (default in Desktop and Webapp):** agents appear as
-  machine-grouped cards in the **Agents** section of the left **Chats** sidebar
-  — click an agent's name or avatar to open its canonical **Bot Chat**, while
-  its ordinary side chats nest underneath. Group chats sit in a dedicated
-  **Group chats** section above **Agents** (when empty, the **New group chat**
-  button appears in the **Agents** section header). Clicking a group row opens
-  the room in the main workspace. Recurring tasks live in the **Routines** view
-  in the left navigation rail (and in each chat's right-side **Overview** pane).
-- **Classic interface:** the roster lives in the left sidebar as a **Sessions |
-  Bots** tab strip rather than a second pane stacked below the session list.
-  Installs that picked up the older stacked layout are re-homed into the tab
-  strip automatically, once; if you've hand-placed panes yourself, your layout
-  is left alone. Group chats appear as standalone Discord-style rows interleaved
-  with agent rows in the same pin+recency ordering, and the **Routines**
-  (Cronjobs) pane docks beside the chat only while the **Bots** tab is active
-  and disappears when you switch back to **Sessions** (older desktop builds keep
-  it always visible).
+Agent 之间可以互相发送消息：在任意对话中输入 `@researcher have a look at this`，当前活跃的 Agent 就会将消息转交过去并汇报结果，各 Agent 也可以直接访问彼此的 Bot 对话（`hermes -p <bot> chat`）。后端会自动让每个 Agent 的标准化 **Bot 对话**会话掌握这套消息协议（配置项为 `agent.bot_mode_protocol`，默认开启）——包括协作 Agent 从 CLI 以无头模式打开该会话的情况——因此无需修改你的 SOUL.md 即可实现 Agent 间的回复与任务交接，同时你的常规会话也不会受到任何影响。
 
-Create new agents with the full agent dialog from the **+** button beside the
-**active machine** in the **Agents** sidebar or **New agent** on the **Agents**
-page (in classic, **Bots → + → New bot**) — Name / Title / Description plus an
-Advanced disclosure with the full capabilities surface (model, SOUL, skills,
-toolsets, MCP servers) and a **Create on** picker to target another connected
-machine (clicking **+** beside a non-active machine opens the quick agent
-dialog instead: Name, Clone from, and SOUL.md) — group them into sections, and
-open group chats where several agents deliberate.
+Agent 会话——即每个 Agent 的标准化 Bot 对话以及所有群聊成员会话——与普通会话列表相互隔离（在经典界面中会从全局 Sessions 选项卡隐藏，只保留在 Bots 窗格中，避免与你自己的日常对话混杂在一起）。
 
-Agents message each other: type `@researcher have a look at this` in any chat
-and the active agent hands the message off and reports back, and agents reach
-each other's Bot Chats directly (`hermes -p <bot> chat`). The backend teaches
-each agent's canonical **Bot Chat** session the messaging protocol
-automatically (config `agent.bot_mode_protocol`, default on) — including
-when a teammate agent opens it headlessly from the CLI — so agent-to-agent
-replies and handoffs work without touching your SOUL.md, and your regular
-sessions stay untouched.
+暂时用不到的 Agent 可以收起隐藏：
 
-Agent sessions — each agent's canonical Bot Chat and every group-chat
-member session — stay separate from ordinary session lists (and in classic are
-hidden from the global Sessions tab so they live in the Bots pane instead of
-interleaving with your own conversations).
+- **新版侧边栏：**打开 Agent 菜单（**⋯** 或右键点击）→ **Hide from chat list**。隐藏的 Agent 会折叠收进 **Agents** 区域底部的 **Hidden agents** 抽屉中（如果有审批、提示或例行任务需要你处理，抽屉上会显示提醒圆点）；展开抽屉并点击 **Show** 即可恢复显示。
+- **经典 Bots 选项卡：**右键点击 Agent 条目 → **Hide**。隐藏的 Agent 会从列表中移出，但仍会继续工作——`@` 提及依然有效，群聊成员身份也不会受影响。只要至少有一个 Agent 被隐藏，Bots 标题栏就会出现一个眼睛切换图标；点击它即可在原位以半透明状态显示隐藏的 Agent（右键 → **Unhide** 可恢复显示），当隐藏的 Agent 有未读动态时，眼睛图标上还会显示圆点提示。经典界面中的隐藏状态保存在 Agent 自身的配置中，因此会随 Agent 跨机器同步。
 
-Agents you don't use can be tucked away:
+不需要该功能？打开 **Hermes Market → Plugins** 并关闭 **Agents** 开关即可（经典界面中前往 **Capabilities → Plugins → Bots** 关闭其 **Desktop** 开关）——Bot 对话路由、群聊、输入框中间件，以及（经典界面中的）Bots 选项卡和例行任务窗格都会实时注销，无需重启。
 
-- **Redesigned sidebar:** open the agent's menu (**⋯** or right-click) → **Hide
-  from chat list**. Hidden agents collapse into a **Hidden agents** drawer at
-  the bottom of the **Agents** section (with an attention dot if an approval,
-  prompt, or routine needs you); expand it and click **Show** to restore one.
-- **Classic Bots tab:** right-click an agent row → **Hide**. Hidden agents leave
-  the roster but keep working — @mentions still resolve and group-chat
-  membership is untouched. An eye toggle appears in the Bots header whenever at
-  least one agent is hidden; click it to reveal hidden agents dimmed in place
-  (right-click → **Unhide** brings one back), and the eye shows a dot when
-  a hidden agent has unread activity. Classic hidden state is stored in the agent's
-  own config, so it follows the agent across machines.
+完整指南——包括创建 Agent（含多机器 **Create on** 选择器）、跨连接列表、Agent 间提及以及群聊如何决定由谁回复：请参阅 [Agents](./bot-mode.md)。
 
-Don't want it? Open **Hermes Market → Plugins** and toggle **Agents** off (in
-classic: flip its **Desktop** switch off in **Capabilities → Plugins → Bots**) —
-Bot Chat routing, group chats, composer middleware, and (in classic) the Bots
-tab and Routines pane unregister live, no restart needed.
+### 键盘与导航
 
-Full guide — creating agents (including the multi-machine **Create on**
-picker), the roster across connections, agent-to-agent mentions, and how group
-chats decide who replies: [Agents](./bot-mode.md).
+- **命令面板** — 按 **Cmd+K** 或 **Cmd+P**（Windows/Linux 上为 Ctrl+K / Ctrl+P）即可通过键盘快速跳转操作与导航应用：打开任意页面或设置区域、按标题或 ID 跳转到指定会话、切换模型/主题/配色模式、新建终端、重启 Gateway、更新 Hermes 等。
+- **可重新绑定的快捷键** — **设置 → 键盘快捷键**（或 **Cmd/Ctrl+/**）可打开快捷键面板，让你重新映射几乎所有按键绑定——包括 Agent 切换、会话导航、视图切换以及桌面插件注册的任何快捷键。重复分配的按键会被标记为冲突。几个值得了解的默认快捷键：**Cmd/Ctrl+N** 新建会话、**Cmd/Ctrl+.** 命令中心（Command Center）、**Cmd/Ctrl+,** 设置、**Cmd/Ctrl+Shift+F** 搜索会话、**Cmd/Ctrl+1–9** 切换到指针下方窗格（或当前焦点窗格）的第 N 个选项卡（当没有窗格包含选项卡栏时则用于切换 Agent）、**Shift+X** 切换浅色/深色模式。
+- **自定义缩放快捷键** — 以半步为单位缩放界面，更精细地控制字体与元素大小。
+- **界面语言切换器** — 可在应用内直接切换界面语言：英语、简体中文（zh-Hans）、繁体中文（zh-Hant）、日语、阿拉伯语（RTL）和俄语。
 
-### Keyboard & navigation
+### 会话与 Agent [#sessions--profiles]
 
-- **Command palette** — press **Cmd+K** or **Cmd+P** (Ctrl+K / Ctrl+P on Windows/Linux) to jump to actions and navigate the app from the keyboard: open any page or settings section, jump to a session by title or id, switch model/theme/color mode, spawn a terminal, restart the gateway, update Hermes, and more.
-- **Rebindable shortcuts** — **Settings → Keyboard Shortcuts** (or **Cmd/Ctrl+/**) opens the shortcuts panel where you can remap almost every binding — agent switching, session navigation, view toggles, and any shortcuts contributed by desktop plugins. Duplicate assignments are flagged as conflicts. A few defaults worth knowing: **Cmd/Ctrl+N** new session, **Cmd/Ctrl+.** Command Center, **Cmd/Ctrl+,** Settings, **Cmd/Ctrl+Shift+F** search sessions, **Cmd/Ctrl+1–9** switch to the Nth tab of the pane under the pointer (or the focused pane) and switch agents when no pane has a tab strip, **Shift+X** toggle light/dark.
-- **Custom zoom shortcuts** — zoom the interface in half-step increments for finer control over text size.
-- **UI language switcher** — change the app's interface language in-app: English, Simplified Chinese (zh-Hans), Traditional Chinese (zh-Hant), Japanese, Arabic (RTL), and Russian.
+- **会话列表全面重构** — 经过重新设计的会话列表，支持归档与常规会话整理功能，让列表在不断增长时依然保持整洁可控。
+- **按 ID 搜索会话** — 直接通过会话 ID 查找特定会话。
+- **多 Agent 并发会话** — 同时在多个 [Agent](./profiles.md) 中运行会话，并通过跨 Agent 的 `@session` 链接引用另一个 Agent 中的会话。
+- **导出 / 导入 Agent** — 将整套配置打包为单个文件进行分享。**⌘K → Export agent…**（或右键点击导航栏中的 Agent 方块）会生成一个包含技能、记忆、角色设定（persona）、定时任务、插件和设置的 `.tar.gz` 压缩包；API 密钥会自动剥离。从桌面端导出时还会一并打包你的外观与界面设置——皮肤、浅色/深色模式、自定义主题、该 Agent 的导航栏配色以及窗口布局——因此导入的 Agent 打开时就会呈现出发送方原有的界面样式。可通过 **⌘K → Import agent…** 或导航栏 **+** 旁的按钮导入；导入后会应用该配置覆盖层并直接进入新 Agent。同一压缩包也兼容对话中的 `/export` / `/import` 命令以及终端中的 `hermes profile export` / `import` 命令。请参阅[导出和导入 Agent 文件](./profile-distributions.md#export-and-import-a-profile-file)。
 
-### Sessions & agents [#sessions--profiles]
+## 更新
 
-- **Session-list overhaul** — a reworked session list with archiving and general session hygiene to keep the list manageable as it grows.
-- **Search sessions by id** — find a specific session directly by its id.
-- **Concurrent multi-agent sessions** — run sessions across multiple [agents](./profiles.md) at the same time, and reference a session in another agent with cross-agent `@session` links.
-- **Export / import an agent** — share a whole setup as a single file. **⌘K → Export agent…** (or right-click an agent square in the rail) writes a `.tar.gz` with skills, memory, persona, crons, plugins, and settings; API keys are stripped. Exporting from the desktop also bundles your appearance and interface — skin, light/dark mode, custom themes, the agent's rail color, and your window layout — so an imported agent arrives looking the way the sender had it. Import via **⌘K → Import agent…** or the button beside the rail's **+**; it applies the overlay and drops you into the new agent. The same archive works with `/export` / `/import` in chat and `hermes profile export` / `import` from a shell. See [Export and import an agent file](./profile-distributions.md#export-and-import-a-profile-file).
+应用会在后台检查更新，并在新版本就绪时提供一键更新。
 
-## Updating
+对于**打包桌面安装包**（已签名的 macOS `Hermes Agent.app`、Linux AppImage、Windows `.appinstaller` MSIX 以及 Microsoft Store），更新会一并替换打包应用及其内置运行时。在受支持的直接下载安装方式（Linux AppImage、macOS Squirrel/Zip 以及 Windows `.appinstaller` MSIX——不包括 Microsoft Store 或源码检出版本）中，一旦检测到更新，Hermes 会在应用保持运行的同时于后台静默下载并暂存下一版本，随后将操作按钮切换为 **Restart to update（重启以更新）**，使应用更新在几秒内完成。你可以在 **设置 → 关于 → 在后台准备更新（Prepare updates in the background）** 中关闭此项（或在 Electron 的 `userData` 目录下的 `updates.json` 中设置 `"backgroundPrestage": false`；默认值为 `true`）。关于下载体积和本地安装耗时，请参阅[打包桌面端更新](../getting-started/updating.md#bundled-desktop-updates)。
 
-The app checks for updates in the background and offers a one-click update when one is ready.
+对于**源码构建的桌面安装**，后台检查会向 GitHub API 查询分支最新提交。GitHub 对匿名请求限制为**每个网络地址**每小时 60 次，因此在共享网络环境（公司 NAT、VPN、代理）下，即使本机几乎没有发起过请求，检查仍可能提示 `GitHub API rate limit reached`。为了改用每小时 5,000 次的配额，检查流程会按以下顺序使用找到的第一个凭据：
 
-For **bundled desktop installs** (signed macOS `Hermes Agent.app`, Linux AppImage, Windows `.appinstaller` MSIX, and Microsoft Store), updates replace the packaged app and its bundled runtime together. On supported direct-download installs (Linux AppImage, macOS Squirrel/Zip, and Windows `.appinstaller` MSIX — not Microsoft Store or source checkouts), Hermes downloads and stages the next release silently in the background once an update is detected while the app keeps running, then changes the action button to **Restart to update** so applying takes seconds. You can opt out in **Settings → About → Prepare updates in the background** (or set `"backgroundPrestage": false` in `updates.json` inside Electron's `userData` directory; defaults to `true`). [Bundled desktop updates](../getting-started/updating.md#bundled-desktop-updates) gives the download sizes and how long the local install takes.
+1. 启动应用时所在环境变量中的 `GITHUB_TOKEN`，其次是 `GH_TOKEN`——仅在每次请求时读取，从不持久化存储。
+2. [GitHub CLI](https://cli.github.com/) 自身的登录凭据（`gh auth token`）。这一层级专门针对从 Dock、Finder 或桌面启动器启动的应用，因为此类启动方式只会继承精简后的环境，不包含你终端 Shell 中的环境变量。系统会在 `PATH` 以及常见安装路径（Homebrew、`/usr/local/bin`、`~/.local/bin`、Windows GitHub CLI 安装目录）中查找 `gh`；查询结果会缓存至应用重启，因此每次会话最多只会执行一次 `gh`。
+3. 匿名请求。
 
-For **source-built desktop installs**, the background check asks the GitHub API for the branch tip. Anonymous GitHub requests are limited to 60 per hour **per network address**, so on a shared connection (office NAT, VPN, proxy) the check can report `GitHub API rate limit reached` even though this machine made almost none of them. To spend a 5,000/hour budget instead, the check uses the first credential it finds, in this order:
+如果 GitHub 拒绝了某项凭据（HTTP 401——已过期或已吊销），`desktop.log` 中会记录一次该来源的名称（绝不会记录令牌内容），随后改用匿名方式重试请求。实际执行更新使用的是 `git` 而非 API，因此不受此影响。
 
-1. `GITHUB_TOKEN`, then `GH_TOKEN`, from the environment the app was launched from — read on each request, never stored.
-2. The [GitHub CLI](https://cli.github.com/)'s own login (`gh auth token`). This is the rung that helps an app started from the Dock, Finder, or a desktop launcher, which inherits a minimal environment without your shell's variables. `gh` is looked up on `PATH` and in the usual install locations (Homebrew, `/usr/local/bin`, `~/.local/bin`, the Windows GitHub CLI installer); the answer is cached until the app restarts, so `gh` runs at most once per session.
-3. Anonymous.
+在本地更新期间，详细的构建输出会实时写入当前活跃 Agent 的 `logs/update.log` 中，包括分离模式下的 `--gateway` 更新。这些输出不会刷屏终端，但在构建完成前即可用于排查问题。Windows 下的更新交接机制会将该日志中的新输出视为进度依据；如果子进程没有任何输出，仍会触发空闲看门狗（idle watchdog）。仅凭进程存活并不能重置该看门狗，而取消更新时也不会等待其构建流程结束。
 
-A credential GitHub rejects (HTTP 401 — expired or revoked) is logged once in `desktop.log`, naming its source and never the token, and the request is retried anonymously. Applying an update uses `git`, not the API, and is unaffected.
+桌面应用与其通信的 Hermes 后端各自按独立节奏更新——应用安装包位于你的本地机器上，而后端位于其运行的环境中。当存在多个更新目标（如远程机器或多台已注册机器）时，各个更新入口（“关于”面板上的 **Update now**、⌘K 中的 **Update Hermes** 条目以及更新就绪提示条）会更新**全部目标**：首先更新当前连接的后端，接着更新其他所有符合条件的已注册机器（Hermes Cloud 条目由平台托管，会自动跳过），最后更新桌面应用自身（因为应用客户端更新会触发重启）。单机安装则保持原有的单按钮一键更新体验。
 
-During a local update, detailed build output streams into the active agent's
-`logs/update.log`, including detached `--gateway` updates. It stays out of the
-terminal but is available for troubleshooting before the build finishes. The
-Windows hand-off counts new output in this log as progress; a child that produces
-no output is still subject to the idle watchdog. Process liveness alone does not
-reset that watchdog, and cancelling an update does not wait for its build to finish.
+在任意后端更新完成后，应用还会重新检查自身版本；如果 GUI 版本仍落后于后端，就会弹出警告并提供一键 **Update desktop app** 操作——从而避免在更新远程后端后不知不觉继续使用过时的桌面端版本。
 
-The desktop app and the Hermes backend it talks to update on separate clocks — the app package on your machine, the backend wherever it runs. When more than one update target exists (a remote machine, or several registered machines), the update affordances (**Update now** on the About panel, the ⌘K **Update Hermes** row, and the update-ready toast) update **everything**: the connected backend first, then every other eligible registered machine (Hermes Cloud entries are platform-managed and skipped), and the desktop app itself last, since applying the client update relaunches the app. Single-machine installs keep the one-button experience.
+[手动更新流程](https://hermesagent.com/docs/getting-started/updating)同样适用于 GUI 版本。
 
-After any backend update, the app also re-checks its own version and warns with a one-click **Update desktop app** action if the GUI is still behind — so updating a remote backend can never silently leave you on a stale desktop build.
+## 卸载
 
-The [manual update process](https://hermesagent.com/docs/getting-started/updating) also works with the GUI.
+对于由应用自身管理的安装，请打开 **设置 → 关于 → 危险区域（Danger zone）**，并选择要移除的内容范围：
 
-## Uninstalling
+- **仅卸载聊天 GUI（Uninstall Chat GUI only）** — 仅移除桌面应用及其数据；Hermes Agent、你的配置和对话记录都会保留。（等价于 `hermes uninstall --gui`。）
+- **卸载 GUI 与 Agent，保留我的数据（Uninstall GUI + agent, keep my data）** — 移除应用和 Agent，但保留配置、对话记录和密钥以便日后重新安装。（等价于 `hermes uninstall`。）
+- **全部卸载（Uninstall everything）** — 移除应用、Agent 以及全部用户数据。（等价于 `hermes uninstall --full`。）
 
-For installations managed by the app, open **Settings → About → Danger zone** and pick how much to remove:
+应用会退出以完成清理工作（清理脚本在应用退出后执行，以便删除正在运行的应用包及其自身的 venv）。当本地未安装任何 Agent 时，移除 Agent 的相关选项会自动隐藏。
 
-- **Uninstall Chat GUI only** — removes the desktop app and its data; the Hermes agent, your config, and your chats stay. (Same as `hermes uninstall --gui`.)
-- **Uninstall GUI + agent, keep my data** — removes the app and the agent but keeps config, chats, and secrets for a future reinstall. (Same as `hermes uninstall`.)
-- **Uninstall everything** — removes the app, the agent, and all user data. (Same as `hermes uninstall --full`.)
+对于 Nix、打包安装包以及其他由外部管理的安装方式，这些卸载控件会被隐藏。请改用对应的包管理器或操作系统卸载方式进行移除。应用会独立于远程后端的更新状态检查其自身的本地包归属权；如果无法确认归属权，则不会提供任何卸载操作。
 
-The app closes to finish the job (the cleanup runs after it exits so it can remove the running app bundle and its own venv). The agent-removing options are hidden automatically when no local agent is installed.
+对于自行管理的安装，你也可以在终端中执行相同操作——使用 `hermes uninstall --gui` 仅卸载 GUI，或使用 `hermes uninstall` / `hermes uninstall --full` 一并卸载 Agent。
 
-These controls are hidden for Nix, bundled packages, and other externally owned installations. Remove those through their package manager or the operating system instead. The app checks its own local package ownership, independently of a remote backend's update status. If ownership cannot be confirmed, no uninstall actions are offered.
-
-For self-managed installations, you can do the same from the terminal — `hermes uninstall --gui` for the GUI alone, or `hermes uninstall` / `hermes uninstall --full` for the agent too.
-
-Preview GUI cleanup with `hermes uninstall --gui --dry-run`. It lists the removal targets and returns without prompting or removing anything, including when `--yes` is also supplied.
+你可以使用 `hermes uninstall --gui --dry-run` 预览 GUI 清理操作。它会列出待移除的目标并直接返回，不会弹出确认提示也不会删除任何内容（即使同时传入 `--yes` 也是如此）。
 
 :::note
-Running `hermes uninstall --gui` from a **source checkout** (a `hermes desktop` dev build) removes `apps/desktop/{dist,release,node_modules}` and the desktop build stamp. The workspace-root `node_modules` stays installed because it is shared with the TUI, dashboard and other workspaces. Rebuild the GUI with `hermes desktop` if you need it again.
+在**源码检出目录**（即 `hermes desktop` 开发构建）中运行 `hermes uninstall --gui` 会移除 `apps/desktop/{dist,release,node_modules}` 以及桌面端构建标记。工作区根目录下的 `node_modules` 会保留安装，因为它与 TUI、仪表盘及其他工作区共享。如果你日后再次需要 GUI，只需运行 `hermes desktop` 重新构建即可。
 :::
 
-`hermes update` keeps a desktop app current once it has been built in the checkout, even on a server that never opens it. On a headless Linux host, or when the desktop app's own Node dependencies fail to install (for example a compiler too old for `node-pty`), the update still builds the TUI and web UI, reports the desktop build as owed, and suggests `hermes uninstall --gui`. After that uninstall, later updates skip the desktop app.
+一旦桌面应用曾在源码检出目录中构建过，即使在从不打开它的服务器上，`hermes update` 也会持续保持该桌面应用为最新版本。在无头 Linux 主机上，或当桌面应用自身的 Node 依赖项安装失败时（例如编译器版本过旧导致无法编译 `node-pty`），更新流程仍会继续构建 TUI 和 Web UI，将桌面端构建标记为待完成状态，并提示运行 `hermes uninstall --gui`。执行该卸载命令后，后续更新便会跳过桌面应用。
+## CLI 参考：`hermes desktop`
 
-## CLI reference: `hermes desktop`
+要通过 CLI 启动，只需运行 `hermes desktop`。默认情况下，它会安装工作区的 Node 依赖项，为当前操作系统构建未打包的 Electron 应用，然后启动该打包产物。
 
-To launch via the CLI, simply run `hermes desktop`. By default it installs workspace Node dependencies, builds the current OS's unpacked Electron app, then launches that packaged artifact.
-
-On Linux, launches refresh `$XDG_DATA_HOME/applications/hermes.desktop` (by default `~/.local/share/applications/hermes.desktop`) so Hermes appears in the application menu. To preserve a hand-edited entry, disable refreshes:
+在 Linux 上，启动时会刷新 `$XDG_DATA_HOME/applications/hermes.desktop`（默认为 `~/.local/share/applications/hermes.desktop`），以便 Hermes 出现在应用程序菜单中。如需保留手动编辑的条目，请禁用刷新：
 
 ```bash
 hermes config set desktop.manage_launcher_entry false
 ```
 
-A missing entry is still created; the flag only stops `hermes desktop` from rewriting an entry that already exists.
+如果条目缺失，仍会自动创建；该标志仅用于阻止 `hermes desktop` 覆盖已存在的条目。
 
-When you start Hermes from the application grid or menu (the launcher sets `DESKTOP_STARTUP_ID`), the entry is written only after the window is on screen. If the app exits before a window appears, nothing is written that time; the next terminal launch, updater relaunch, or grid launch that shows a window installs it. Some GNOME Shell versions lose track of an app whose `.desktop` file changes while it is still starting (they keep it in that state until the startup notification completes or times out, not until the process exits), and that can crash the whole session later; waiting for the window avoids it. Terminal launches and the updater's relaunch still write the entry immediately.
+当您从应用网格或菜单启动 Hermes 时（启动器会设置 `DESKTOP_STARTUP_ID`），只有在窗口显示在屏幕上之后才会写入该条目。如果应用在窗口出现之前退出，则本次不会写入任何内容；下一次从终端启动、由更新器重启或成功显示窗口的网格启动时再行写入。某些版本的 GNOME Shell 在应用仍在启动期间，如果其 `.desktop` 文件发生更改，会丢失对该应用的追踪（它们会一直将该应用保持在该状态，直到启动通知完成或超时，而非直到进程退出），这随后可能导致整个会话崩溃；等待窗口显示后再写入即可避免此问题。终端启动以及更新器触发的重启仍会立即写入该条目。
 
-| Flag                 | Description                                                                                |
+| 标志                 | 说明                                                                                       |
 | -------------------- | ------------------------------------------------------------------------------------------ |
-| `--skip-build`       | Skip pnpm install/package and launch the existing unpacked app from `apps/desktop/release` |
-| `--force-build`      | Force a full rebuild even if the content stamp matches                                     |
-| `--build-only`       | Build the desktop app but do not launch it (used by `hermes update`)                       |
-| `--source`           | Launch via `electron .` against `apps/desktop/dist` instead of the packaged app            |
-| `--cwd PATH`         | Initial project directory for desktop chat sessions (sets `HERMES_DESKTOP_CWD`)            |
-| `--hermes-root PATH` | Override the Hermes source root the app uses (sets `HERMES_DESKTOP_HERMES_ROOT`)           |
-| `--ignore-existing`  | Skip the installed Hermes runtime so no local backend starts; offer connect or install     |
-| `--fake-boot`        | Enable deterministic boot delays for validating the startup UI                             |
+| `--skip-build`       | 跳过 pnpm 安装/打包步骤，直接从 `apps/desktop/release` 启动现有的未打包应用                |
+| `--force-build`      | 即使内容戳匹配，也强制执行完整重新构建                                                     |
+| `--build-only`       | 仅构建桌面应用而不启动（供 `hermes update` 使用）                                          |
+| `--source`           | 通过 `electron .` 直接基于 `apps/desktop/dist` 启动，而非运行打包后的应用                  |
+| `--cwd PATH`         | 桌面端聊天会话的初始项目目录（设置 `HERMES_DESKTOP_CWD`）                                  |
+| `--hermes-root PATH` | 覆盖应用使用的 Hermes 源码根目录（设置 `HERMES_DESKTOP_HERMES_ROOT`）                      |
+| `--ignore-existing`  | 跳过已安装的 Hermes 运行时，不启动本地后端；提供连接或安装选项                             |
+| `--fake-boot`        | 启用确定性的启动延迟，用于验证启动界面 UI                                                  |
 
-## How it works
+## 工作原理
 
-The packaged app ships the Electron shell and a native React chat surface. On first launch it can install the Hermes Agent runtime into `HERMES_HOME` (`~/.hermes`, or `%LOCALAPPDATA%\hermes` on Windows) — **the same layout a CLI install uses**, which is why the two are interchangeable. Bundled apps use their included backend. Without a bundled backend, resolution honours `HERMES_DESKTOP_HERMES_ROOT`, then the development checkout, then an explicit `HERMES_DESKTOP_HERMES` command override for packagers such as Nix, and finally a usable managed install. The command override takes precedence over the managed install so a Nix desktop cannot silently launch an older mutable runtime. The React renderer talks to the agent's **gateway**: on first use of a local agent the app runs `hermes gateway ensure`, which attaches to the gateway that serves that agent or, when there is none, starts it (an already-installed systemd/launchd service where one exists, otherwise a detached daemon; `ensure` never installs a service). One gateway per host serves every agent unless an agent is marked `gateway.standalone: true`, and Desktop dials it over `/api/ws` with one-use tickets — the same process `hermes chat`, the TUI and messaging channels use. That gateway is not tied to the app's lifetime: it keeps running after you quit and has no idle shutdown; stop it with `hermes gateway stop` (or the gateway controls in Settings). The desktop app is **self-contained**: it needs no separate `hermes serve` process and never opens or requires the [web dashboard](./features/web-dashboard.md). Install, backend-resolution, and self-update logic live in the Electron main process.
+打包后的应用包含 Electron 外壳和原生的 React 聊天界面。首次启动时，它可以将 Hermes Agent 运行时安装到 `HERMES_HOME`（`~/.hermes`，在 Windows 上为 `%LOCALAPPDATA%\hermes`）——**与 CLI 安装所使用的目录结构完全相同**，这也是两者可以互换的原因。内置后端的应用包会直接使用其随附的后端。如果没有内置后端，解析顺序依次为 `HERMES_DESKTOP_HERMES_ROOT`、开发源码检出目录、供 Nix 等打包工具使用的显式 `HERMES_DESKTOP_HERMES` 命令覆盖项，最后才是可用的托管安装。命令覆盖项的优先级高于托管安装，从而确保 Nix 桌面端不会静默启动较旧的可变运行时。React 渲染进程通过代理的 **Gateway** 进行通信：首次使用本地代理时，应用会运行 `hermes gateway ensure`，以连接到服务该代理的 Gateway；若不存在，则会启动一个（若已有已安装的 systemd/launchd 服务则启动该服务，否则以分离的守护进程运行；`ensure` 绝不会自行安装系统服务）。除非某个代理标记了 `gateway.standalone: true`，否则每台主机上的单个 Gateway 会为所有代理提供服务，桌面端会使用一次性票据通过 `/api/ws` 与其建立连接——这与 `hermes chat`、TUI 及消息渠道所使用的是同一个进程。该 Gateway 不受应用生命周期的限制：退出应用后它仍会继续运行，且没有空闲自动关闭机制；如需停止，请使用 `hermes gateway stop`（或“设置”中的 Gateway 控制项）。桌面应用是**自包含的**：它不需要单独运行 `hermes serve` 进程，也从不打开或依赖 [Web 仪表盘](./features/web-dashboard.md)。安装、后端解析和自更新逻辑均位于 Electron 主进程中。
+## 连接到远程后端
 
-## Connecting to a remote backend
+默认情况下，桌面应用会自行启动并管理其**本地**后端。你也可以改为将其指向运行在另一台机器上的 Hermes 后端——例如 VPS、家用服务器，或位于 Tailscale 网络后的 Mini 主机。
 
-By default the app starts and manages its own **local** backend. You can instead point it at a Hermes backend running on another machine — a VPS, a home server, or a Mini behind Tailscale.
+所有与连接相关的配置都集中在同一个设置页面：**设置 → 机器（Settings → Machines）**。（旧版本将其拆分为独立的 **Gateway** 和 **Connections** 页面——现在这两者已合并，旧的 `?tab=connections` 深层链接会自动重定向到合并后的页面。）
 
-Everything connection-related lives on one settings page: **Settings → Machines**. (Older builds split this across separate **Gateway** and **Connections** pages — those are now unified, and old `?tab=connections` deep links redirect to the unified page.)
+**设置 → 机器 → 主机器（Primary machine）→ 连接模式（Connection mode）** 提供了除本地机器之外的以下选项：
 
-**Settings → Machines → Primary machine → Connection mode** offers the alternatives to the local machine:
+- **远程机器（Remote machine）** —— 输入你自己运行的 `hermes serve` 后端的 URL 并登录。本节其余部分将详细介绍该模式。
+- **Hermes Cloud** —— 在默认浏览器中登录一次 Hermes Cloud，然后直接从你账号下的智能体中选择，无需粘贴 URL。如果你的账号关联了多个组织，登录时可在浏览器中选择其中一个（切换组织需要重新登录），应用会自动发现该组织的智能体，连接后会话也会自动切换过去——参见 [Desktop 原生登录](../guides/desktop-native-signin.md#hermes-cloud)。当云端连接处于激活状态时，状态栏会显示该连接。
 
-- **Remote machine** — enter the URL of a `hermes serve` backend you run yourself and sign in. This is the mode the rest of this section walks through.
-- **Hermes Cloud** — sign in once to Hermes Cloud in your default browser and pick from the agents on your account; no URL to paste. If your account spans several organizations you choose one in the browser during sign-in (switching organization means signing in again), the app discovers that organization's agents, and connecting to one switches the session over automatically — see [Desktop Native Sign-In](../guides/desktop-native-signin.md#hermes-cloud). The status bar shows the cloud connection while it's active.
+机器连接属于**应用级**配置：Machines 页面管理桌面端可以连接到哪些机器，而智能体则是_从_你连接的机器中发现的。Sessions 每次选择一台机器，旁边的智能体栏（agent rail）则用于选择在该机器上发现的智能体。
 
-Machine connections are **app-level**: the Machines page manages which machines this desktop can connect to, and agents are discovered _from_ the machines you connect. Sessions select one machine at a time, while the adjacent agent rail selects an agent discovered on that machine.
+### 多连接注册表
 
-### The multi-connection registry
+在 **设置 → 机器 → 已保存的连接（Saved connections）** 下，注册表管理着一个包含应用已知的所有 Hermes 机器的命名列表——包括本地运行时、任意数量的远程机器（局域网、Tailscale、互联网）、Hermes Cloud 实例以及 SSH 主机——所有内容都统一持久化保存在同一位置。你可以通过侧边栏智能体栏右端的插头按钮（**管理机器… / Manage machines…**）或使用 **⌘K → Machines** 快速跳转到该页面。完整指南（包括联合智能体花名册、`@name-device` 句柄、集群批量更新以及插件 SDK 接口）请参阅[将 Desktop 连接到多个 Hermes 实例](./multi-connection-desktop.md)。
 
-Under **Settings → Machines → Saved connections**, the registry manages a named list of every Hermes machine the app knows about — the local runtime, any number of remote machines (LAN, Tailscale, internet), Hermes Cloud instances, and SSH hosts — all persisted together in one place. You can jump there from the plug button at the right end of the sidebar agent rail (**Manage machines…**) or via **⌘K → Machines**. The full guide, including the union agent roster, `@name-device` handles, fleet-wide updates, and the plugin SDK surface, is at [Connecting Desktop to Many Hermes Instances](./multi-connection-desktop.md).
+- **每个连接都需要一个唯一名称**（即设备名称，例如“Homelab”或“Work laptop”）。当多台已注册机器上存在同名智能体时，界面会通过 `@profile-device` 的形式加以区分（例如 `@research-homelab`）。
+- **从 Sessions 侧边栏切换机器。** 当注册的机器超过一台时，界面会出现一个具名机器选择器，能够适应任意规模的注册表，且不会让机器看起来像智能体。旁边的智能体栏随后仅显示当前所选机器的智能体，并会记住该机器上最后一次使用的智能体；当智能体数量较多时，列表会独立折叠精简。
+- **隐藏智能体栏。** 如果你的智能体主要用于对话人格而非独立工作区，侧边栏底部的彩色智能体方块条会与会话列表重复。你可以从 Sessions 视图菜单（**Agent rail**）、外壳的右键菜单或 **⌘K → Toggle agent rail** 将其关闭。隐藏后，状态栏中机器选择器旁边会出现一个 **Agents** 下拉菜单，提供相同的选项——当前机器的智能体、其他机器的智能体、**新建智能体（New agent）**、**导入智能体…（Import agent…）**、**管理智能体…（Manage agents…）**——确保你始终有切换智能体的入口。
+- **选择重启后打开的连接。** **启动时打开（Open on launch）** 保留向后兼容的**主机器（Primary machine）**默认设置，也可以选择在成功连接后恢复**上次使用（Last used）**的机器。该偏好设置存储在应用包外部，Desktop 更新后依然保留。
+- **在面板中添加 / 编辑 / 移除 / 测试连接。** **添加（Add）**流程支持全部四种类型——**Local**、**Hermes Cloud**、**Remote machine** 和 **SSH**（当应用托管的本地条目已存在时，Local 按钮处于禁用状态；添加云端连接时会通过提示引导至上方的登录/发现流程）。本地条目由应用托管，无法移除。**测试（Test）**会直接探测该连接自身的 HTTP 和 WebSocket 链路。
+- **保存时会拒绝重复条目**：**local** 条目全局仅允许存在一个；remote 和 cloud 条目会基于规范化后的 URL 去重（去除首尾空白、移除末尾斜杠、转为小写——跨这两种类型统一校验）；SSH 条目则基于规范化后的 `user@host:port` 加上远程智能体名称去重。
+- 首次运行支持共享列表的版本时，系统会**自动导入一次**现有设置：你当前的全局连接、所有旧版单智能体覆盖配置以及已保存的连接都会转换为命名条目。应用用户数据目录中的旧文件会保持原样，以便旧版本继续正常工作，但完成本次导入后将不再读取这些旧文件：你在原生应用或 Webapp 中移除的连接，在重启后依然保持移除状态。
+- Cloud 条目来自上方的 Hermes Cloud 登录/发现流程，而非手动输入的 URL。
+- 该列表及其凭据存储在你的 Hermes 主目录中，由原生应用和 [Webapp](#reach-your-other-gateways-from-one-webapp) 共享：`gateway-connections.json`（连接信息，包含会话令牌和额外请求头）以及 `gateway-connection-tokens.json`（登录凭据）。两者均为仅所有者可读写（0600）的文件，以明文形式保存密钥以便 Webapp 服务端读取；操作系统钥匙串（keychain）选项不适用于这两个文件。参见[安全说明](./multi-connection-desktop.md#security-notes)。
 
-- **Every connection needs a unique name** (a device name such as "Homelab" or "Work laptop"). When the same agent name exists on several registered machines, surfaces disambiguate it as `@profile-device` (e.g. `@research-homelab`).
-- **Switch machines from the Sessions sidebar.** A named machine selector appears when more than one machine is registered and handles any registry size without making machines look like agents. The adjacent agent rail then shows only that machine's agents and remembers the last agent used there; large agent sets condense independently.
-- **Hide the agent rail.** If your agents are chat personas rather than workspaces, the colored strip of agent squares at the foot of the sidebar duplicates the sessions list. Turn it off from the Sessions view menu (**Agent rail**), the shell's right-click menu, or **⌘K → Toggle agent rail**. While it is hidden, an **Agents** dropdown appears in the status bar next to the machine selector with the same choices — this machine's agents, other machines' agents, **New agent**, **Import agent…**, **Manage agents…** — so switching agents always has a door.
-- **Choose what opens after a restart.** **Open on launch** keeps the backward-compatible **Primary machine** default, or can resume the **Last used** machine after it connects successfully. This preference is stored outside the application bundle and survives Desktop updates.
-- **Add / edit / remove / test** connections from the panel. The **Add** flow offers all four kinds — **Local**, **Hermes Cloud**, **Remote machine**, and **SSH** (the Local button is disabled while the app-managed local entry exists, and a hint points cloud adds at the sign-in/discovery flow above). The local entry is managed by the app and cannot be removed. **Test** probes the connection's own HTTP and WebSocket legs directly.
-- **Duplicates are rejected at save time**: only one **local** entry ever; remote and cloud entries are deduplicated on the normalized URL (trimmed, trailing slashes stripped, lowercased — across both kinds); SSH entries on the normalized `user@host:port` plus remote agent.
-- Existing settings are **imported automatically, once**, the first time you run a build with the shared list: your current global connection, any legacy per-agent overrides and your saved connections become named entries. The old files in the app's user-data directory are left untouched, so older builds keep working, and they are never read again after that import: a connection you remove stays removed after a restart, in the native app and in the Webapp.
-- Cloud entries come from the Hermes Cloud sign-in/discovery flow above, not from a hand-typed URL.
-- The list and its credentials live in your Hermes home, shared by the native app and the [Webapp](#reach-your-other-gateways-from-one-webapp): `gateway-connections.json` (connections, including session tokens and extra headers) and `gateway-connection-tokens.json` (sign-in credentials). Both are owner-only (0600) files holding the secrets as plain text, so the Webapp's server can read them; the OS keychain option does not apply to them. See [Security notes](./multi-connection-desktop.md#security-notes).
+并行路由现已启用：每台已注册的机器都会按需拨号连接各自的后端与套接字（按“连接 + 智能体”作为键区分），插件 SDK 会公开联合智能体花名册（`host.agents()` / `host.ensureAgent()`），而 Machines 页面上的**更新所有实例（Update all instances）**则会向所有符合条件且版本落后的机器下发 `hermes update`（Machines 列表中的每一行都会显示各自的版本和更新状态）——Hermes Cloud 条目会被跳过（由平台负责更新），且每个实例都会独立报告各自的结果。
 
-Side-by-side routing is live: each registered machine dials its own backends and sockets on demand (keyed per connection + agent), the plugin SDK exposes the union agent roster (`host.agents()` / `host.ensureAgent()`), and **Update all instances** on the Machines page dispatches `hermes update` to every eligible machine that is behind (each Machines row shows its own version and update) — Hermes Cloud entries are skipped (the platform updates them), and each instance reports its own result.
-
-:::info[The remote backend is the running Hermes gateway]
-"Remote backend" means the **Hermes gateway** running on the remote machine with the Webapp listener enabled (`hermes webapp --host 0.0.0.0 --no-open`, default port `9120`). The desktop app does not start a remote gateway for you; keep it running under `systemd`, `launchd`, or Docker (`hermes gateway install`), and the app attaches to it. Legacy standalone `hermes serve` processes (port `9119`, deprecated) use the same sign-in settings if you are still migrating off them.
+:::info[远程后端即正在运行的 Hermes Gateway]
+“远程后端”是指在远程机器上启用了 Webapp 监听器的 **Hermes Gateway**（`hermes webapp --host 0.0.0.0 --no-open`，默认端口 `9120`）。桌面应用不会替你启动远程 Gateway；请通过 `systemd`、`launchd` 或 Docker（`hermes gateway install`）保持其在后台运行，桌面应用随后会挂载到该实例上。如果你仍在从旧版独立 `hermes serve` 进程（端口 `9119`，已弃用）迁移，它使用的登录配置与此相同。
 :::
 
-The connection has two halves: on the backend you protect it with an **auth provider**, and in the app you enter the backend's URL and sign in. Binding the backend to a non-loopback address automatically engages its auth gate, and the provider you configure is what lets the desktop app through.
+连接包含两部分：在后端侧通过**身份验证提供商（auth provider）**进行保护，在应用侧输入后端的 URL 并登录。将后端绑定到非回环地址会自动启用其身份验证门控，而你配置的提供商正是允许桌面应用通过验证的凭证机制。
 
-**Pick a provider based on where the backend lives:**
+**根据后端所在的环境选择提供商：**
 
-- **OAuth — preferred for anything reachable beyond your own machine.** This is the browser sign-in path for a VPS, public host, or other remote backend, and it is not tied to one identity provider. Nous Research is the common hosted option: register the Webapp with `hermes webapp register` (or manage registrations on the Portal [`/local-dashboards`](https://portal.nousresearch.com/local-dashboards) page). A self-hosted OIDC provider works the same way.
-- **Username/password — local / trusted-network use only.** The simplest option when the backend is on the same trusted LAN or reachable only over a VPN (e.g. Tailscale). It protects a single shared credential with no external identity provider, so **do not use it for a backend exposed to the public internet** — reach for OAuth there instead.
+- **OAuth —— 适用于任何可从本机外部访问的部署（推荐）。** 这是面向 VPS、公网主机或其他远程后端的浏览器登录路径，且不绑定单一身份提供商。Nous Research 是常见的托管选项：使用 `hermes webapp register` 注册 Webapp（或在 Portal 的 [`/local-dashboards`](https://portal.nousresearch.com/local-dashboards) 页面管理注册信息）。自托管的 OIDC 提供商工作方式与此相同。
+- **用户名/密码 —— 仅限本地或受信任网络使用。** 当后端位于同一受信任局域网内，或仅可通过 VPN（例如 Tailscale）访问时，这是最简单的选项。它使用单一共享凭据进行保护，不依赖外部身份提供商，因此**切勿将其用于直接暴露在公网上的后端**——公网环境请改用 OAuth。
 
-The rest of this section shows the username/password path because it's the quickest to stand up on a trusted network; for the OAuth path see [Webapp Authentication → Nous Research](./features/webapp-auth.md#nous-research).
+本节其余部分将演示用户名/密码方式，因为它在受信任网络中最容易快速搭建；有关 OAuth 方式，请参阅 [Webapp 身份验证 → Nous Research](./features/webapp-auth.md#nous-research)。
 
-### On the backend (the remote machine)
+### 在后端（远程机器）上配置
 
-Set a username and password with `hermes webapp password`, then serve the Webapp on a reachable address:
+使用 `hermes webapp password` 设置用户名和密码，然后在可访问的地址上启动 Webapp 服务：
 
 ```bash
-# 1. Set the username and password (stores an scrypt hash + persistent signing secret in config.yaml)
+# 1. 设置用户名和密码（在 config.yaml 中存储 scrypt 哈希与持久化签名密钥）
 hermes webapp password --username admin
 
-# 2. Serve the gateway Webapp on a reachable address (engages the sign-in gate)
+# 2. 在可访问的地址上启动 Gateway Webapp 服务（启用登录验证门控）
 hermes webapp --host 0.0.0.0 --no-open
 ```
 
-For headless scripts, containers, or systemd services, pass the password via stdin (`hermes webapp password --username admin --password-stdin < /run/secrets/webapp_password`) or configure `HERMES_DASHBOARD_BASIC_AUTH_USERNAME`, `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH` (or `_PASSWORD`), and `HERMES_DASHBOARD_BASIC_AUTH_SECRET` in `~/.hermes/.env` (mode 0600). Full configuration surface (config.yaml keys, every env var, the rate limiter): [Webapp Authentication → Username and password](./features/webapp-auth.md#username-password).
+对于无头脚本、容器或 systemd 服务，可通过标准输入传入密码（`hermes webapp password --username admin --password-stdin < /run/secrets/webapp_password`），或在 `~/.hermes/.env`（权限 0600）中配置 `HERMES_DASHBOARD_BASIC_AUTH_USERNAME`、`HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH`（或 `_PASSWORD`）和 `HERMES_DASHBOARD_BASIC_AUTH_SECRET`。完整配置项（config.yaml 键名、所有环境变量及速率限制器）请参阅[Webapp 身份验证 → 用户名和密码](./features/webapp-auth.md#username-password)。
 
-The gateway serves both the Webapp and your messaging channels (Telegram, Discord, Slack, etc.) in one process — keep it running under `systemd`, `launchd`, or Docker (`hermes gateway install`) so it survives logout and reboots. (If you still run a legacy standalone `hermes serve` process instead of the gateway Webapp, it reads the same sign-in provider settings.)
+Gateway 在同一个进程中同时提供 Webapp 和你的消息渠道（Telegram、Discord、Slack 等）服务——请通过 `systemd`、`launchd` 或 Docker（`hermes gateway install`）保持其运行，以确保注销或重启后依然可用。（如果你仍在运行旧版独立的 `hermes serve` 进程而非 Gateway Webapp，它也会读取相同的登录提供商设置。）
 
 :::warning
-A signed-in remote backend can read and write your `.env` (API keys, secrets) and run agent commands. The **username/password** setup shown above is for a trusted network — never expose a password-protected backend directly to the open internet; put it behind a VPN. [Tailscale](https://tailscale.com/) is the clean option: bind to the machine's tailscale IP (`--host <tailscale-ip>`) and use `http://<tailscale-ip>:9120` as the Remote URL so only your tailnet can reach it. To reach a backend over the public internet, use an OAuth identity provider instead.
+已登录的远程后端可以读写你的 `.env` 文件（包含 API 密钥、机密信息）并执行智能体命令。上文展示的**用户名/密码**配置仅适用于受信任网络——切勿将仅受密码保护的后端直接暴露在开放互联网上，请将其置于 VPN 之后。[Tailscale](https://tailscale.com/) 是一个干净利落的方案：绑定到机器的 Tailscale IP（`--host <tailscale-ip>`），并将 `http://<tailscale-ip>:9120` 用作 Remote URL，这样只有你的 tailnet 内的设备才能访问。如需通过公网访问后端，请改用 OAuth 身份提供商。
 :::
 
-### In the app
+### 在桌面应用中配置
 
-There are two ways in, both under **Settings → Machines**.
+有两种接入方式，均位于 **设置 → 机器（Settings → Machines）** 下。
 
-**Add a saved connection** — **Saved connections → Add connection**, then choose **Remote machine**:
+**添加已保存的连接** —— **已保存的连接（Saved connections）→ 添加连接（Add connection）**，然后选择 **Remote machine**：
 
-1. Enter a unique **Name** and the **Gateway URL**, such as
-   `http://<backend-host>:9120` (reverse-proxy path prefixes such as `/hermes`
-   work).
-2. Under **Authentication**, choose **Session token** (the default) or **Sign in**.
-   These are the only two controls; the form has no username or password fields.
-   - **Session token** — paste the dashboard session token used for REST and
-     WebSocket access. When editing a saved connection, leave the field blank
-     to keep its existing token.
-   - **Sign in** — the app probes the entered machine URL for its advertised
-     providers and labels the action to match. A username/password backend
-     gets a plain **Sign in** button ("This machine uses a username and
-     password"); clicking it opens the backend's `/login` page in an app
-     window, where you enter the credentials from step 1. An OAuth backend gets
-     **Sign in with `<provider>`** (e.g. _Sign in with Nous Research_), which
-     runs that provider's browser sign-in. If the probe fails or returns no
-     providers, the label stays **Sign in with your identity provider**.
-3. Complete sign-in when using the **Sign in** option, then click
-   **Save connection**. Use **Test** on the saved row to verify both its HTTP
-   and WebSocket legs.
+1. 输入唯一的**名称（Name）**和 **Gateway URL**，例如 `http://<backend-host>:9120`（支持 `/hermes` 等反向代理路径前缀）。
+2. 在**身份验证（Authentication）**下，选择 **Session token**（默认）或 **Sign in**。
+   界面上只有这两个选项；表单本身不包含用户名或密码输入框。
+   - **Session token** —— 粘贴用于 REST 和 WebSocket 访问的仪表板会话令牌。编辑已保存的连接时，将该字段留空即可保留其现有令牌。
+   - **Sign in** —— 应用会探测所输入的机器 URL 公开声明的提供商，并据此显示对应的操作按钮标签。使用用户名/密码的后端会显示一个普通的 **Sign in** 按钮（界面提示“This machine uses a username and password”，意为该机器使用用户名和密码）；点击它会在应用窗口中打开后端的 `/login` 页面，你在其中输入第 1 步设置的凭据即可。使用 OAuth 的后端则会显示 **Sign in with `<provider>`**（例如 _Sign in with Nous Research_），点击后会启动该提供商的浏览器登录流程。如果探测失败或未返回任何提供商，标签将保持为 **Sign in with your identity provider**。
+3. 使用 **Sign in** 选项时请先完成登录，然后点击**保存连接（Save connection）**。在已保存的条目行上点击 **Test**，可同时验证其 HTTP 和 WebSocket 链路。
 
-**Switch the primary backend** — **Primary machine → Connection mode → Remote machine**
-replaces the app's own backend instead of adding a saved connection. Enter the
-**Remote URL**; the app probes it and shows the matching control by itself (a
-**Sign in** / **Sign in with `<provider>`** button for a gated backend, or a
-**Session token** field), then **Test remote** and **Save and reconnect**.
+**切换主后端** —— **主机器（Primary machine）→ 连接模式（Connection mode）→ 远程机器（Remote machine）**会直接替换应用自身的主后端，而不是新增一条已保存的连接。输入 **Remote URL** 后，应用会自动探测该地址并显示相应的控件（受登录门控保护的后端会显示 **Sign in** / **Sign in with `<provider>`** 按钮，否则显示 **Session token** 输入框），随后点击 **Test remote** 和 **Save and reconnect** 即可。
 
-For a non-interactive setup, set **both** `HERMES_DESKTOP_REMOTE_URL` and `HERMES_DESKTOP_REMOTE_TOKEN` before launching the app. That pair connects with session-token auth and overrides the saved connection; the Machines panel shows an **env override** badge and its connection controls are read-only, so there is no in-app sign-in in this mode. Setting only the URL is an error.
+如需非交互式配置，请在启动应用前**同时**设置 `HERMES_DESKTOP_REMOTE_URL` 和 `HERMES_DESKTOP_REMOTE_TOKEN`。这组环境变量会使用会话令牌进行认证并覆盖已保存的连接；Machines 面板会显示一个 **env override** 徽章，且其连接控件将变为只读，因此该模式下不提供应用内登录。仅设置 URL 将会报错。
 
-:::warning[Transport security]
-Sign-in proves who you are; it does not encrypt the connection. For any backend reachable beyond a trusted private network, put the dashboard behind HTTPS (WSS for the chat socket) with a valid TLS certificate, for example a reverse proxy. Keep plain `http://` URLs for loopback, LAN or VPN-only (e.g. Tailscale) backends.
+:::warning[传输安全]
+登录验证只能证明你的身份，并不会对连接本身加密。对于任何可从受信任私有网络之外访问的后端，请通过反向代理等方式将仪表板置于带有有效 TLS 证书的 HTTPS（聊天套接字使用 WSS）之后。仅在回环地址、局域网或纯 VPN（例如 Tailscale）后端中使用明文 `http://` URL。
 :::
 
-:::note[Saved connections and agent scope]
-Saved connections belong to the whole app, and switching agents does not change their saved machine URL or authentication method. A single [agent](./profiles.md) can still be pointed at its own remote backend separately, from the agent rail's **Connect to a remote machine…** menu item; that per-agent override takes precedence for that agent. The menu item is offered only while a single machine is registered — once you add a saved connection it is hidden, and you manage remotes as saved connections instead.
+:::note[已保存的连接与智能体作用域]
+已保存的连接归属于整个应用，切换智能体不会改变已保存的机器 URL 或身份验证方式。不过，单个[智能体](./profiles.md)仍可以通过智能体栏中的 **Connect to a remote machine…** 菜单项单独指向其自身的远程后端；该单智能体覆盖配置对该智能体具有更高优先级。只有当注册表中仅有一台机器时才会提供该菜单项——一旦你添加了已保存的连接，该菜单项就会隐藏，之后统一通过已保存的连接来管理远程机器。
 :::
+### 故障排查
 
-### Troubleshooting
+- **登录失败并返回 401 / "Invalid credentials"** — 用户名或密码与后端配置的凭据（`hermes webapp password` 或 `HERMES_DASHBOARD_BASIC_AUTH_*`）不匹配。无论用户不存在还是密码错误，后端都会返回相同的通用错误（防止账号枚举），因此请同时核对两者。可运行 `curl -s http://<host>:9120/api/status | jq '.auth_required, .auth_providers'` 确认认证门控已开启——返回值应为 `true` 并包含 `"basic"`。
+- **登录按钮显示为“Sign in with your identity provider”** — 登录方式探测失败，或目标机器未通告任何登录方式。这只是界面显示上的回退，并非跳过认证：后端仍然要求登录，应用会保留通用的身份提供商登录路径，而不会擅自猜测该机器使用密码认证。请检查 URL 及网络连通性后重试。
+- **预期出现用户名/密码输入框却未显示** — 请选择 **Sign in**（而非 **Session token**），并检查所输入的机器是否仅通告了基于密码的认证方式（对于内置认证，`/api/status` 中的 `auth_providers` 会包含 `"basic"`）。此时操作按钮会保持通用的 **Sign in**，点击后会在应用窗口中打开后端的 `/login` 页面。如果通告的认证方式中包含任何非密码方式，则会改用带有具体提供商名称的登录路径。
+- **每次重启后都被退出登录** — 请将 `HERMES_DASHBOARD_BASIC_AUTH_SECRET` 设置为固定值（或运行 `hermes webapp password`，该命令会将持久化的签名密钥写入 `config.yaml`）。未配置时，每次启动都会重新生成令牌签名密钥，从而使所有现有会话失效。
+- **连接被拒绝或超时** — 后端绑定在了 `127.0.0.1`（默认行为），或防火墙/VPN 拦截了该端口。请将其绑定到 `0.0.0.0` 或 Tailscale IP，并在受信任的网络中开放该端口。
 
-- **Sign-in fails with 401 / "Invalid credentials"** — the username or password doesn't match the backend's configured credentials (`hermes webapp password` or `HERMES_DASHBOARD_BASIC_AUTH_*`). The backend returns the same generic error for an unknown user and a wrong password (no enumeration oracle), so double-check both. Confirm the gate is on with `curl -s http://<host>:9120/api/status | jq '.auth_required, .auth_providers'` — it should report `true` and include `"basic"`.
-- **The sign-in label says “Sign in with your identity provider”** — provider probing failed or the machine advertised no providers. This is a display fallback, not an authentication bypass: the backend still requires sign-in, and the app keeps the generic identity-provider sign-in path instead of guessing that the machine uses password auth. Check the URL and reachability, then retry.
-- **Expected a username/password prompt** — pick **Sign in** (not **Session token**), and check that the entered machine advertises only password-based providers (for the built-in provider, `/api/status` includes `"basic"` in `auth_providers`). The action then stays the generic **Sign in**, which opens the backend's `/login` page in an app window. If any advertised provider is not password-based, the provider-labelled sign-in path is used.
-- **Signed out on every restart** — set `HERMES_DASHBOARD_BASIC_AUTH_SECRET` to a stable value (or run `hermes webapp password`, which writes a persistent signing secret to `config.yaml`). Without it the token-signing key is regenerated per boot, invalidating all sessions.
-- **Connection refused / times out** — the backend bound to `127.0.0.1` (the default) or a firewall/VPN is blocking the port. Bind to `0.0.0.0` or the tailscale IP and open the port to your trusted network.
+有关所有远程登录方式（Nous Portal OAuth、用户名/密码、部署会话令牌、自托管 OIDC 以及 `webapp.public_url`），请参阅 [Webapp 认证](./features/webapp-auth.md)；相关环境变量均收录于 [环境变量 → Webapp 与 Hermes Desktop](../reference/environment-variables.md#web-dashboard--hermes-desktop)。
 
-For all remote sign-in providers (Nous Portal OAuth, username/password, deployment session tokens, self-hosted OIDC, and `webapp.public_url`), see [Webapp Authentication](./features/webapp-auth.md); the env vars are catalogued under [Environment Variables → Webapp & Hermes Desktop](../reference/environment-variables.md#web-dashboard--hermes-desktop).
+### Windows ARM64 上的窗口上下文不可用
 
-### Window context unavailable on Windows ARM64
+请检查已安装的 `get-windows` 包中是否包含可用的 `win32-arm64` 原生绑定。如果缺少该绑定，`read_window_below` 和 HUD 窗口上下文将无法枚举其他应用程序的窗口。报错信息与 HUD 日志中会保留底层失败原因以及本排查指引。
 
-Check that the installed `get-windows` package includes a working
-`win32-arm64` native binding. Without one, `read_window_below` and HUD window
-context cannot enumerate other apps' windows. The error and HUD log preserve
-the underlying failure reason alongside this troubleshooting guidance.
+若该绑定不可用，请在 Windows 仿真环境下使用 x64 桌面端构建版本，或使用包含对应原生绑定的自定义构建版本。更换智能体后端或授予 macOS 屏幕权限均无法解决 Windows 绑定缺失的问题，因为窗口枚举运行在托管桌面应用的本机上。该诊断信息本身并不代表已新增原生 ARM64 窗口枚举支持。
 
-If the binding is unavailable, use the x64 desktop build under Windows
-emulation, or a custom build with a matching native binding. Changing the agent
-backend or granting macOS screen permissions cannot fix a missing Windows
-binding; enumeration runs on the computer hosting the desktop app. This
-diagnostic does not add native ARM64 window enumeration support.
+## 扩展桌面应用
 
-## Extending the desktop app
+桌面应用采用贡献点驱动架构——窗格、页面、侧边栏导航、状态栏项目、命令面板指令、快捷键绑定和主题均通过同一套 SDK 注册，你也可以添加自己的扩展。插件是一个放置在 `$HERMES_HOME/desktop-plugins/<id>/plugin.js` 中的单个 ESM 文件；应用会在几秒内加载它，并在每次保存时自动热重载。你可以在 **Capabilities → Plugins** 中实时管理已安装的插件。
 
-The desktop app is contribution-driven — panes, pages, sidebar nav, status-bar
-items, palette commands, keybinds, and themes all register through one SDK, and
-you can add your own. A plugin is a single ESM file dropped in
-`$HERMES_HOME/desktop-plugins/<id>/plugin.js`; the app loads it within seconds and
-hot-reloads every save. Manage installed plugins live in **Capabilities → Plugins**.
+完整参考请参阅 [桌面插件 SDK](../developer-guide/desktop-plugin-sdk.md)。（该机制独立于[Web 控制台插件系统](./features/extending-the-dashboard.md)。）
 
-See [Desktop Plugin SDK](../developer-guide/desktop-plugin-sdk.md) for the full
-reference. (This is separate from the [web dashboard plugin system](./features/extending-the-dashboard.md).)
+桌面插件**不在沙箱中运行**：它在应用内部运行，并拥有与应用自身相同的权限（Gateway RPC、原生桥接以及其他插件的存储）。请仅加载由你编写或审查过的文件；对于目录安装（catalog install），其安全保障来自[目录信任模型](./features/plugin-catalog.md#trust-model)（人工审核、SHA 固定）以及导入白名单，而非运行隔离。如果插件的 `register()` 抛出异常，系统会将其回滚，并在对应行显示 **Failed** 状态及错误信息；执行 **⌘K → Reload desktop plugins** 会重新读取所有已安装的 `plugin.js`，包括安装器就地替换的文件。
 
-A desktop plugin is **not sandboxed**: it runs inside the app with the app's own
-authority (gateway RPC, the native bridge, other plugins' storage). Only load
-files you wrote or reviewed; for catalog installs the protection is the
-[catalog trust model](./features/plugin-catalog.md#trust-model) (human-reviewed,
-SHA-pinned) plus an import allowlist — not isolation. A plugin whose
-`register()` throws is rolled back and shown as **Failed** with the error on its
-row; **⌘K → Reload desktop plugins** re-reads every installed `plugin.js`,
-including one an installer replaced in place.
+无论当前标签页连接的是哪个智能体，[Webapp](#use-the-desktop-workspace-from-a-browser) 都会从提供服务的主机的 Hermes 根目录下的 `desktop-plugins` 文件夹加载该主机上安装的桌面插件。新增或删除的插件目录会在几秒内生效；而修改后的 `plugin.js` 则需要通过 **⌘K → Reload desktop plugins** 重新加载，因为浏览器无法监听主机上的文件。对于“智能体+桌面”一体化扩展包，主机本身会将其桌面部分复制到该文件夹中，因此即使是在从未运行过原生桌面应用的无头（headless）主机上，它也能正常显示。
 
-The [Webapp](#use-the-desktop-workspace-from-a-browser) loads the desktop plugins installed on the
-host that serves it, from the `desktop-plugins` folder of that host's Hermes root, whichever agent
-the tab is on. A new or removed plugin folder shows up within seconds; an edited `plugin.js` loads on
-**⌘K → Reload desktop plugins**, since a browser cannot watch the host's files. The desktop half of
-an agent+desktop package is copied into the folder by the host itself, so it also appears on a
-headless host that native Desktop never runs on.
+在 Webapp 中同样可以使用 **Install** 功能：**Capabilities → Plugins → Install** 会先检查仓库，然后让提供该标签页服务的主机将纯桌面插件仓库克隆到该目录中，并使用与原生桌面端相同的目录名。主机会严格安装弹窗中显示的提交（或你固定的提交），如果无法拉取该提交则拒绝安装。同时包含智能体插件的扩展包会在该主机上作为智能体插件一次性完成安装，随后主机再从该检出目录中复制出桌面部分，与原生桌面端配合本地后端时的行为一致。此类安装同样受限于弹窗中显示的提交：如果在你审查之后分支发生了推进，系统不会安装任何内容，弹窗会重新读取源仓库并展示新的提交，待你审查后再点击 Install（原生桌面端的工作方式相同）。从插件目录选择安装时也会锁定至弹窗展示的目录固定版本：若目录条目在你点击 Install 前更新了固定版本，弹窗会先展示新的固定版本供你审查。若后端版本早于应用版本，则无法将安装锁定至已审查的提交；弹窗会给出提示，仅当你选择 **Install anyway** 时才会继续安装。如果扩展包的智能体部分安装成功，但桌面部分因源仓库发生变动而未能同步安装，弹窗会提示仅安装了智能体部分，只有通过 **Force reinstall** 再次安装时才会用当前展示的版本同时替换两部分。纯桌面插件克隆支持 `hermes plugins install` 所接受的任何来源，且同样锁定至已审查的提交。由于该操作由浏览器标签页发起，克隆过程会拒绝包含符号链接或体积超过 64 MB 的插件目录，且除非勾选 **Force reinstall**，否则绝不会覆盖已安装的插件。通过这种方式安装的插件会在下一次扫描时加载；默认禁用的插件可在其卡片上启用。在 **Capabilities → Plugins** 中移除插件会删除该主机上的对应目录；一体化扩展包的桌面部分也会随扩展包一并移除。此外，插件的目录访问能力（`ctx.files`）在浏览器中不可用。
 
-**Install** works from the Webapp too: **Capabilities → Plugins → Install** inspects the repository
-first, then has the host that serves the tab clone a desktop-only repository into that folder, under
-the same folder name native Desktop uses. The host installs exactly the commit the dialog showed (or
-the one you pinned) and refuses if that commit cannot be fetched. A package that also ships an agent
-plugin is installed once, as an agent plugin on that host, and the host copies its desktop half out of
-that checkout, as native Desktop does with a local backend. That install is held to the commit the
-dialog showed too: if the branch moved after you reviewed it, nothing is installed and the dialog
-reads the source again and shows the new commit for you to review before you click Install again
-(native Desktop works the same way). A catalog pick is held to the catalog pin the dialog showed: if the
-catalog re-pins the entry before you click Install, the dialog shows the new pin for review first. A
-backend older than the app cannot hold an install to the reviewed commit; the dialog says so and installs
-only if you choose **Install anyway**. If a package's agent half installs but its desktop half cannot
-follow because the source moved, the dialog says only the agent half is in, and installs again only with
-**Force reinstall**, which replaces both halves with the version shown. The desktop-only clone takes
-any source `hermes plugins install` takes, held to the reviewed commit. Because a browser tab asks for
-it, the clone refuses a plugin folder that contains symbolic links or is larger than 64 MB, and never
-replaces an installed plugin unless **Force reinstall** is checked. A plugin installed this way loads on the next scan; a plugin that
-starts disabled is turned on from its card. Removing one from **Capabilities → Plugins** deletes the
-folder on that host; the desktop half of a package is removed with the package. A plugin's folder
-access (`ctx.files`) is not available in a browser.
+**Capabilities → Plugins** 是统一管理所有 Hermes 扩展的入口：**每个插件占一行**，并配有两列开关。
 
-**Capabilities → Plugins** is the one place for everything that extends
-Hermes: **one row per plugin**, with two switch columns.
+- 插件可以扩展**当前应用**、**智能体**或**两者兼有**——每行上的徽章会标明其作用域，这是根据扩展包内包含的文件自动推断的（`plugin.yaml` 代表智能体部分，`plugin.js` 代表桌面部分）。同时包含两部分的插件只会显示为一行，绝不会拆成两行。
+- **Desktop 列** — 加载到当前应用中的桌面部分。它是应用级别的：无论窗口当前查看哪个智能体或哪台机器，开关和状态都保持一致。桌面代码仅从唯一位置 `~/.hermes/desktop-plugins/` 加载；“智能体+桌面”一体化扩展包在安装时，应用会将其桌面部分复制到该目录（并随其一起更新或卸载），因此切换智能体时绝不会触发窗格的加载、卸载或作用域变更。开关切换会实时生效。
+- **Agent 列** — 安装在所选智能体后端中的智能体部分（[智能体插件](./features/plugins.md)：包括用户级、git、项目级、pip 和便携式安装），当目录固定版本有更新时会显示 **Update** 提示标签。智能体选择器位于这一列的表头中，因为它仅控制这一列；如果只有一个智能体，则不会显示选择器。随仓库内置的插件（平台适配器、提供商插件）不会在此列出：它们默认启用并在各自专属界面中配置。唯一例外是没有独立配置界面的内置生命周期插件（`disk-cleanup`、`security-guidance`），它们会出现在这里，以便像其他智能体插件一样进行开关控制。
+- 插件未提供的部分会显示为短横线。如果某个桌面插件对应的智能体部分**尚未**安装在当前所选智能体中，则会显示 **Install here**，点击后会基于该扩展包的来源（目录条目或 git 远程仓库）预填安装弹窗，并仅针对该智能体进行安装。诸如 [Accent Picker](https://github.com/NousResearch/hermes-official-plugins/tree/main/accent-picker) 之类的可选附加组件可通过插件目录安装。
+- **卸载（Uninstall）** — 安装在所选智能体 `plugins/` 目录下（用户级或 git 安装）的每个插件名称旁都有一个垃圾桶图标按钮。点击后经确认，即可从该智能体中删除插件文件及安装元数据（等效于 `hermes plugins remove <name>`），同时清理一体化扩展包在应用级留存的桌面部分副本。卸载后需重启 Gateway 以彻底卸载插件代码。随仓库内置的插件以及通过 pip（entrypoint）安装的插件没有垃圾桶按钮：前者不可移除，后者随其 Python 包一同管理。独立的桌面插件（即未附带智能体扩展包、由你直接放入 `~/.hermes/desktop-plugins/` 的目录）同样带有垃圾桶按钮；确认删除后会移除本机上的该目录并立即卸载插件，无需经过 Gateway。
 
-- A plugin can extend **this app**, **the agent**, or **both** — the badge on
-  each row says which, inferred from what the package contains (`plugin.yaml`
-  → agent half, `plugin.js` → desktop half). A plugin with both halves is one
-  row, never two.
-- **Desktop column** — the half loaded into this app. It is app-level: the
-  same switch, the same value, whichever agent or machine
-  the window is looking at. Desktop code loads from exactly one place,
-  `~/.hermes/desktop-plugins/`; the desktop half of a unified agent+desktop
-  package is copied there by the app when the package is installed (and
-  follows its updates and uninstall), so switching agents never loads,
-  unloads, or re-scopes a pane. Toggles apply live.
-- **Agent column** — the half installed in the selected agent's backend
-  ([agent plugins](./features/plugins.md): user, git, project, pip and
-  portable installs), with an **Update** chip when a catalog pin moved. The
-  agent selector lives in this column's header because it governs only
-  this column; with a single agent there is no selector at all.
-  Repo-bundled built-ins (platform adapters, provider plugins) are not
-  listed: they ship enabled and are configured from their own surfaces. The
-  exceptions are the bundled lifecycle plugins with no surface of their own
-  (`disk-cleanup`, `security-guidance`), which appear here so they can be
-  toggled like any other agent plugin.
-- A half the plugin does not ship shows a dash. A desktop half whose agent
-  half is **not** installed in the selected agent shows **Install here**,
-  which pre-fills the install dialog from the package's origin (catalog entry
-  or git remote) for that agent only. Optional extras such as the
-  [Accent Picker](https://github.com/NousResearch/hermes-official-plugins/tree/main/accent-picker)
-  install from the plugin catalog.
-- **Uninstall** — every plugin installed under the selected agent's
-  `plugins/` folder (user or git install) has a trash button beside its name.
-  It asks for confirmation, then deletes the plugin's files and install
-  metadata from that agent — the same operation as
-  `hermes plugins remove <name>` — and prunes the app-level copy of a unified
-  package's desktop half. Restart the gateway to unload the plugin's code.
-  Repo-bundled and pip-installed (entrypoint) plugins have no trash button:
-  the first cannot be removed, the second goes with its Python package.
-  A standalone desktop plugin (a folder you dropped into
-  `~/.hermes/desktop-plugins/` with no agent package) gets the same trash
-  button; confirming deletes that folder on this computer and unloads the
-  plugin immediately, no gateway involved.
+页面下方提供插件发现入口：实时更新的[插件目录](./features/plugin-catalog.md)选择器可将经过审核的条目按其固定提交安装到所选智能体中，而 **Install from Git** 则允许通过相同的“先审查后安装”弹窗安装任意其他仓库；其中可选的 **Pin to commit** 字段支持指定精确的 40 位提交 SHA 进行安装（包括私有仓库），已固定的插件在列表中会带有 `pinned @ <sha8>` 徽章。**Install from Git** 支持 `hermes plugins install` 所接受的所有 git 来源，包括通过 `git@`/`ssh://` 访问的私有仓库以及本地目录（`file://`）。包含符号链接的桌面插件目录会被拒绝加载。旧版 `Settings → Plugins` 链接会自动重定向至此处。
+## 故障排查
 
-Discovery sits underneath: the live [Plugin Catalog](./features/plugin-catalog.md)
-picker installs reviewed entries at their pinned commit into the selected
-agent, and **Install from Git** takes any other repository through the same
-review-then-install dialog; its optional **Pin to commit** field installs one
-exact 40-character commit SHA (private repos included), and pinned plugins
-carry a `pinned @ <sha8>` badge in the list. **Install from Git** takes any
-git source `hermes plugins install` accepts, including private repos over
-`git@`/`ssh://` and local folders (`file://`). A desktop plugin folder that
-contains a symbolic link is refused. Old `Settings → Plugins` links redirect
-here.
+### 无需重启应用即可重新连接
 
-## Troubleshooting
+如果桌面应用中的对话或智能体停止响应，而连接状态仍显示为 **Connected**，请选中该智能体或机器，打开状态栏的机器菜单，然后点击 **Reconnect machine**。无论传输通道当前处于已连接（open）、连接中（connecting）还是已断开（disconnected）状态，重新连接操作均可用。它会重拨当前活跃路由，而不会重启桌面应用，也不会主动关闭其他路由的套接字（socket）。所选套接字上正在进行的请求可能会被中断；这是一项显式的恢复操作，并非重启后端或模型。
 
-### Reconnect without restarting the app
+### 执行 `hermes update` 后应用消失
 
-If a Desktop chat or agent stops responding while the connection still shows **Connected**, select that agent or machine, open the status bar's machine menu, and click **Reconnect machine**. Reconnect stays available for open, connecting, and disconnected transports. It redials the active route without restarting Desktop or deliberately closing other routes' sockets. In-flight requests on the selected socket can be interrupted; this is an explicit recovery action, not a backend or model restart.
+若早期的更新替换了代码检出目录而未保留 `apps/desktop/release/`，就会导致没有打包好的应用可供启动。只要 `HERMES_HOME/desktop-build-stamp.json`（仅在桌面应用成功构建时写入）依然存在，下一次执行 `hermes update` 时便会检测到应用缺失并自动重新构建。如需手动重新构建，请运行：`hermes desktop --build-only --force-build`。在 Windows 上，ZIP 回退机制也会在替换过程中保留已构建的应用、其渲染进程包（renderer bundle）以及 Electron 的 `node_modules`。
 
-### The app vanished after `hermes update`
+### 本地后端在后台停止运行
 
-An earlier update that replaced the checkout without keeping `apps/desktop/release/` leaves no packaged app to launch. As long as `HERMES_HOME/desktop-build-stamp.json` (written only by a successful Desktop build) still exists, the next `hermes update` notices the missing app and rebuilds it. To rebuild by hand: `hermes desktop --build-only --force-build`. On Windows the ZIP fallback also keeps the built app, its renderer bundle and its Electron `node_modules` across the swap.
+如果本地 Hermes 后端进程在就绪后意外退出，桌面应用会自动重启它并显示 **Hermes stopped working in the background** 提示；新进程就绪后，对话会自动重新连接。`HERMES_HOME/logs/desktop.log` 会记录退出码以及后端最后输出的几行内容（`Hermes backend exited (1)` 后紧跟 `Recent backend output:`），因此即便应用已自行恢复，你仍可在日志中找到其退出的原因。如果后端在每次重启后几秒内就不断崩溃，问题通常出在后端自身——请查看日志末尾的堆栈回溯（traceback）。如果在两分钟内发生三次此类重启，桌面应用将停止自动拉起并显示 **keeps crashing** 提示，而不会无限循环；请修复原因后重新启动应用。
 
-### The local backend stopped in the background
+本机成功连接过一次之后，重新连接期间的运行时检查失败不会重新打开首次运行引导。如果问题持续存在，请使用 **Reconnect machine** 并检查 `desktop.log`。
 
-If the local Hermes backend process exits after it was ready, Desktop restarts it on its own and shows a **Hermes stopped working in the background** notice; the chat reconnects once the replacement is up. `HERMES_HOME/logs/desktop.log` records the exit code together with the backend's last output lines (`Hermes backend exited (1)` followed by `Recent backend output:`), so the reason it died is in the log even when the app recovered by itself. A backend that keeps dying within seconds of every restart points at the backend itself — look at the traceback in that tail. After three such restarts within two minutes Desktop stops respawning and shows a **keeps crashing** notice instead of cycling; relaunch the app once the cause is fixed.
+### 失败的对话轮次会指明出错层级
 
-After the local machine has connected once, a failed runtime check during reconnect does not reopen first-run setup. Use **Reconnect machine** and check `desktop.log` if the failure persists.
+当某轮对话失败时，对话界面会渲染一张错误卡片，明确指出**哪一层发生了故障**——提供商/模型、自定义端点、流式连接、身份认证、账单计费、Gateway、本地运行时或磁盘——而不是仅弹出通用的错误提示。该卡片还会提供与故障类型相匹配的恢复操作：
 
-### Failed turns name the failing layer
+- **View plans** — 如果你登录的 Nous 账号达到了免费模型用量上限，点击此按钮会在浏览器中打开 **Manage Subscription**，无需离开当前对话。升级方案后，返回对话并选择 **Send previous prompt** 即可继续；仅切回窗口不会自动重发消息。如果你想选择等待，且卡片中显示了重置时间，可选择 **Send when it resets**，你也可以在同一张卡片上取消该等待任务。
+- **Retry** — 在原地重新运行失败的对话轮次（如果重试必然会重现同样的失败，例如内容策略拒绝，则会隐藏此按钮）。当速率限制或用量限制响应中指明了限制解除时间（通过 `Retry-After` 响应头或 `resets_at` 字段）时，卡片会在 Retry 旁显示 **Limit resets at HH:mm (in 1h 05m)**，方便你了解何时重试可以生效；CLI/TUI 也会在错误信息下方打印同样的一行提示。该提示本身仅作信息参考，但卡片同时提供 **Retry when the limit resets (HH:mm)** 按钮：点击后，应用会在限制重置时自动重试该轮对话一次，并显示实时倒计时及 **Cancel** 控制按钮。该定时重试仅在当前打开的窗口中有效——切换会话、发送其他消息或关闭应用都会取消该计划，系统不会在无人值守的情况下擅自重试。
+- **Switch provider** — 针对提供商、端点、认证和计费类故障，会直接打开输入框的实时模型菜单，让你立即将**当前对话**切换至其他提供商/模型（Settings → Models 仅会更改新对话的默认设置）。当屏幕上没有对话界面时，该操作会回退打开 Settings → Models。
+- **Open logs** — 在文件管理器中打开 `HERMES_HOME/logs`。在远程或 Cloud 连接下，该按钮会显示为 **Open Desktop logs**：它会打开本地桌面端日志（传输层记录），因为失败轮次的 Gateway/智能体日志位于远程机器上。
+- **Send diagnostics** — 在你明确确认授权弹窗后，将脱敏后的调试诊断包上传至 Nous 内部存储（与 `hermes debug share --nous` 使用相同管道；密钥等敏感信息始终会被脱敏，诊断包仅 Nous 工作人员可见，并在 14 天后自动删除）。上传成功后，你会获得一个私密查看链接，可将其粘贴到你的支持工单或讨论帖中，同时页面还提供 GitHub Issues、Nous Portal Support 和 Discord 的快捷链接。在远程或 Cloud 连接下，后端会打包其自身的智能体/Gateway 日志，并一并附上本地桌面端日志，以便支持团队完整查看两端的上下文。
+- **Copy error details** — 复制一段紧凑的纯文本摘要（包含出错层级、错误码、提供商/模型、错误信息），方便你粘贴到缺陷报告或 Discord 中。
 
-When a turn fails, the chat renders an error card that names **which layer
-failed** — provider/model, custom endpoint, streaming connection,
-authentication, billing, gateway, local runtime, or disk — instead of a
-generic error toast. The card offers recovery actions matched to the failure:
+出错层级信息来自智能体重试循环所用的同一套错误分类器，因此反映的是真实的故障语义，而非基于报错文本的猜测。早于该描述符版本的旧版后端仍会渲染错误卡片，但显示通用标题，并提供 Retry / Open logs / Copy error details 操作。
 
-- **View plans** — if your signed-in Nous account reaches its free-model limit,
-  this opens **Manage Subscription** in your browser without leaving the chat.
-  After an upgrade, return to the chat and choose **Send previous prompt** to
-  continue. Returning alone never resends it. To wait instead, choose **Send
-  when it resets** if a reset time is shown. You can cancel from the same card.
-- **Retry** — re-runs the failed turn in place (hidden when retrying would
-  deterministically reproduce the failure, e.g. a content-policy rejection).
-  When a rate-limit or usage-limit response names when the limit lifts
-  (`Retry-After` header or a `resets_at` field), the card shows **Limit resets
-  at HH:mm (in 1h 05m)** next to Retry so you know when a retry will work; the
-  CLI/TUI print the same line under the error. The hint itself is
-  informational, but the card also offers **Retry when the limit resets
-  (HH:mm)**: click it and the app retries that turn once at the reset time
-  with a live countdown and a **Cancel** control. The schedule lives only in
-  the open window — switching sessions, sending another message, or closing
-  the app drops it, and nothing retries unattended.
-- **Switch provider** — for provider, endpoint, auth, and billing failures,
-  opens the composer's live model menu so you can move **this chat** to another
-  provider/model right away (Settings → Models only changes the default for new
-  chats). When no chat surface is on screen it falls back to Settings → Models.
-- **Open logs** — opens `HERMES_HOME/logs` in your file manager. On a remote
-  or Cloud connection the button reads **Open Desktop logs**: it opens the
-  local Desktop-side logs (transport evidence), since the failed turn's
-  gateway/agent logs live on the remote machine.
-- **Send diagnostics** — uploads a redacted debug bundle to Nous-internal
-  storage after an explicit consent prompt (same pipeline as
-  `hermes debug share --nous`; secrets are always redacted, the bundle is
-  viewable by Nous staff only and auto-deletes after 14 days). On success you
-  get a private view link to paste into your support thread, plus quick links
-  to GitHub Issues, Nous Portal Support, and Discord. On a remote or Cloud
-  connection the backend bundles its own agent/gateway logs and the local
-  Desktop log is attached alongside, so support sees both halves.
-- **Copy error details** — copies a compact plain-text summary (layer, code,
-  provider/model, error message) you can paste into a bug report or Discord.
-
-The layer comes from the same error classifier the agent's retry loop uses,
-so it reflects the real failure semantics, not a guess from the message text.
-Older backends that predate the descriptor still render the card with a
-generic title and the Retry / Open logs / Copy error details actions.
-
-Boot logs land in `HERMES_HOME/logs/desktop.log` (it includes backend output and recent Python tracebacks) — check it first if the app reports a boot failure. You can also tail it from the CLI:
+启动日志保存在 `HERMES_HOME/logs/desktop.log` 中（包含后端输出和最近的 Python 堆栈回溯）——如果应用报告启动失败，请首先检查该文件。你也可以通过 CLI 实时跟踪日志输出：
 
 ```bash
 hermes logs gui -f
 ```
 
-For a canonical source installation, Desktop checks and runs the installation
-launcher. PM selects its interpreter and dependency generation. A missing
-bootstrap marker does not force installation when that launcher works.
+对于标准的源码安装，桌面应用会检查并运行该安装对应的启动器。PM 会自动选择其 Python 解释器与依赖代次（dependency generation）。只要该启动器能够正常工作，缺少引导标记（bootstrap marker）并不会强制触发重新安装。
 
-On Linux, Chromium's own errors go to `HERMES_HOME/logs/desktop-chromium.log`, and a crash of the shell itself leaves a minidump under the app's `Crashpad/` directory (inside Electron's user-data directory, next to `connection.json`). If the window vanishes with `SIGTRAP` in the journal, the `FATAL:` line in that log names the check that fired; attach it to the bug report. Nothing is uploaded.
+在 Linux 上，Chromium 自身的错误会写入 `HERMES_HOME/logs/desktop-chromium.log`，而应用外壳本身的崩溃则会在应用的 `Crashpad/` 目录（位于 Electron 的用户数据目录内，与 `connection.json` 同级）下留下 minidump 转储文件。如果窗口突然消失且系统日志（journal）中出现 `SIGTRAP`，上述日志中的 `FATAL:` 行会指出触发了哪项检查；提交缺陷报告时请附上该信息。这些数据不会自动上传。
 
-On Ubuntu 23.10 and later, `kernel.apparmor_restrict_unprivileged_userns=1` blocks Chromium's user-namespace sandbox for any program without an AppArmor profile. `hermes desktop` checks this through the Hermes binary itself and then uses Chromium's setuid `chrome-sandbox` helper (root-owned, mode 4755), which asks for `sudo` again after each rebuild. That helper is the recommended route. If the helper cannot be set up either, Desktop starts with `--no-sandbox` and the launcher prints both commands, the helper first.
+在 Ubuntu 23.10 及更高版本中，`kernel.apparmor_restrict_unprivileged_userns=1` 会拦截任何未配置 AppArmor 配置文件的程序的 Chromium 用户命名空间沙箱。`hermes desktop` 会通过 Hermes 二进制文件自身检测这一限制，随后使用 Chromium 的 setuid `chrome-sandbox` 辅助程序（归 root 所有，权限为 4755），但每次重新构建后都会再次请求 `sudo` 权限。使用该辅助程序是推荐方案。如果该辅助程序也无法配置，桌面应用将以 `--no-sandbox` 参数启动，且启动器会打印出这两种命令方案（辅助程序方案排在最前）。
 
-`hermes desktop --install-apparmor-profile` is the opt-in alternative that survives rebuilds: it installs a profile under `/etc/apparmor.d/` (sudo required) that grants user namespaces to this app's path. Chrome and VS Code get the same grant, but for root-owned binaries. This app's path is usually in a checkout your account can write, so any program running as you could put its own binary there and get the user namespaces the restriction withholds. For your account, that is about the same as turning the restriction off. The command refuses install paths containing AppArmor pattern characters (`? * [ ] { } ^ " \` and non-printable characters; see apparmor.d(5) "Globbing"). It checks the profile with `apparmor_parser --skip-kernel-load` before writing anything, and removes the file again if loading it fails.
+`hermes desktop --install-apparmor-profile` 是一项可选的替代方案，且在重新构建后依然有效：它会在 `/etc/apparmor.d/` 下安装一个配置文件（需要 sudo 权限），为当前应用的路径授予用户命名空间权限。Chrome 和 VS Code 也获得了同样的授权，但它们针对的是归 root 所有的二进制文件。而本应用的路径通常位于你当前账号可写入的代码检出目录中，因此以你身份运行的任何程序都可以将自身的二进制文件放到该路径下，从而获得原本受限的用户命名空间权限。对你当前账号而言，这几乎等同于关闭该限制。该命令会拒绝包含 AppArmor 模式字符（`? * [ ] { } ^ " \` 以及不可打印字符；参见 apparmor.d(5) "Globbing"）的安装路径。在写入任何内容之前，它会先用 `apparmor_parser --skip-kernel-load` 检查配置文件，如果加载失败则会自动删除该文件。
 
-If Python dependencies are damaged, run the installation's `hermes pm repair`.
-Then restart Desktop. Do not delete guessed `venv` paths or PM facts. For
-damaged application files, repair through the
-[installation owner](../reference/package-management.md#source-installs-and-packaged-builds).
+如果 Python 依赖损坏，请运行对应安装路径下的 `hermes pm repair`，然后重启桌面应用。切勿自行猜测并删除 `venv` 路径或 PM 状态记录。如果应用文件本身损坏，请通过[安装所属方](../reference/package-management.md#source-installs-and-packaged-builds)进行修复。
 
 ```bash
-# Reset a stuck macOS microphone prompt
+# 重置卡住的 macOS 麦克风权限提示
 tccutil reset Microphone com.nousresearch.hermes
 ```
 
-### Windows: the SSH client is missing or broken
+### Windows：SSH 客户端缺失或损坏
 
-On Windows the app runs SSH through the built-in OpenSSH client (`%SystemRoot%\System32\OpenSSH\ssh.exe`). If that client is not installed, it falls back to Git for Windows' bundled `usr\bin\ssh.exe` and then to whatever `ssh` is on `PATH`. If the built-in client is installed but broken (for example, every `ssh.exe` exits with code 255 after a Windows update), boot stops on an error naming the client instead of retrying. To use a different client, set it in `config.yaml` and restart the app:
+在 Windows 上，应用默认通过系统内置的 OpenSSH 客户端（`%SystemRoot%\System32\OpenSSH\ssh.exe`）运行 SSH。如果未安装该客户端，应用会回退到 Git for Windows 自带的 `usr\bin\ssh.exe`，然后再查找 `PATH` 中的任意 `ssh` 可执行文件。如果内置客户端已安装但已损坏（例如某次 Windows 更新后，所有 `ssh.exe` 都会以退出码 255 退出），启动过程会停在指明该客户端的错误上，而不会继续重试。如需改用其他客户端，请在 `config.yaml` 中进行设置并重启应用：
 
 ```yaml
 desktop:
   ssh_path: 'C:\Program Files\Git\usr\bin\ssh.exe'
 ```
 
-Use single quotes or no quotes so the backslashes stay literal. The key goes two spaces under `desktop:`, like the launch keys above. It has no effect on macOS or Linux.
+请使用单引号或不加引号，以确保反斜杠保持字面值。该配置项与上文的启动配置项一样，在 `desktop:` 下缩进两个空格。此配置在 macOS 和 Linux 上不生效。
 
-### SSH remote: the connection times out on a slow link
+### SSH 远程连接：在慢速链路上连接超时
 
-The app gives SSH 15 seconds to connect and 15 seconds to set up its port forward. It passes the connect limit to `ssh` on the command line, so a `ConnectTimeout` in `~/.ssh/config` does not raise it. If your network needs longer (a VPN that takes a while to come up, a jump host, a lossy link) and boot keeps failing with `ssh timed out after 15000ms`, raise the limits in `config.yaml` and restart the app:
+应用默认给予 SSH 15 秒建立连接以及 15 秒建立端口转发。它通过命令行将连接超时限制传递给 `ssh`，因此 `~/.ssh/config` 中的 `ConnectTimeout` 不会提高该上限。如果你的网络需要更长时间（例如建立较慢的 VPN、跳板机或高丢包链路），且启动时持续因 `ssh timed out after 15000ms` 而失败，请在 `config.yaml` 中调高超时限制并重启应用：
 
 ```yaml
 desktop:
@@ -1040,49 +710,44 @@ desktop:
   ssh_forward_timeout: 60
 ```
 
-Both take a whole number of seconds, up to 120. Anything else (`60s`, `1.5`, `0`) is ignored and the app logs `desktop.ssh_connect_timeout was ignored` at startup. The keys go two spaces under `desktop:`, like the launch keys above.
+这两个配置项均接受整数秒，最大为 120。任何其他格式（如 `60s`、`1.5`、`0`）都会被忽略，且应用会在启动时记录 `desktop.ssh_connect_timeout was ignored`。这两个配置项与上文的启动配置项一样，在 `desktop:` 下缩进两个空格。
 
-### "The host key has CHANGED since you last connected" (SSH remote)
+### “The host key has CHANGED since you last connected”（SSH 远程连接）
 
-If your SSH remote was reinstalled or its host key rotated, SSH fails closed
-and Desktop latches an error overlay instead of retrying (retrying can never
-succeed until the stale key is cleared). Verify the change is expected, then
-remove the old entry and retry from the overlay:
+如果你的 SSH 远程主机重装过系统或轮换了主机密钥（host key），SSH 会采用故障关闭（fail-closed）策略，桌面应用也会锁定显示错误遮罩层，而不会继续重试（在清除过期密钥之前，重试永远不可能成功）。请先确认该变更符合预期，然后删除旧的密钥条目并从遮罩层点击重试：
 
 ```bash
 ssh-keygen -R <host>
 ```
 
-Click **Retry** (or re-apply the connection in Settings → Machines) after
-clearing the entry — the latch resets and the next boot dials fresh.
+清除条目后，点击 **Retry**（或在 Settings → Machines 中重新应用连接）——错误锁定状态会随之重置，下一次启动将重新发起全新连接。
+### 构建停在“Build desktop app”的 Electron 下载步骤
 
-### "Build desktop app" stuck on Electron download
+构建过程会从 `github.com/electron/electron/releases` 下载 Electron 运行时（约 114&nbsp;MB）。如果安装程序卡在 **Build desktop app** 步骤，且实时输出不断重复 `retrying attempt=…`，则说明你当前网络的 GitHub 访问被拦截或限速（防火墙、代理或地区限制）。
 
-The build downloads the Electron runtime (~114&nbsp;MB) from `github.com/electron/electron/releases`. If the installer hangs on the **Build desktop app** step with the live output repeating `retrying attempt=…`, GitHub is being blocked or throttled on your network (firewall, proxy, or region).
+构建过程不会自行回退到镜像源，也不会在下载失败后重新尝试：无论因何原因构建失败，都会保持原有应用原封不动（采用“先暂存后替换”机制，参见[更新](../getting-started/updating.md#what-happens-during-an-update)），本次更新本身会失败，之后可通过 `hermes desktop --build-only --force-build`（或下一次运行 `hermes update`）重新执行构建。如果失败原因是缓存的 Electron zip 压缩包已损坏，请先将其从 `@electron/get` 的缓存目录（Linux 为 `~/.cache/electron/`，macOS 为 `~/Library/Caches/electron/`，Windows 为 `%LOCALAPPDATA%\electron\Cache`）中删除，然后再重新构建。`@electron/get` 会对每次下载执行 SHASUM 校验，但校验和来自同一主机，因此你所指定的镜像源同时承担安装包与校验和的信任源角色。
 
-The build does not fall back to a mirror on its own and does not retry a failed download: a build that fails for any reason leaves the previous app untouched (stage-and-swap, see [Updating](../getting-started/updating.md#what-happens-during-an-update)), the update itself fails, and `hermes desktop --build-only --force-build` (or the next `hermes update`) runs the build again. If the failure was a corrupt cached Electron zip, delete it from `@electron/get`'s cache (`~/.cache/electron/` on Linux, `~/Library/Caches/electron/` on macOS, `%LOCALAPPDATA%\electron\Cache` on Windows) before rebuilding. `@electron/get` SHASUM-checks every download, but the checksums come from the same host, so a mirror you point it at is trusted for both.
-
-To **use a mirror** (e.g. a corporate one, or `npmmirror.com`, the de-facto Electron community mirror), set `ELECTRON_MIRROR` before installing or rebuild manually — the build honors it and never overrides one you've set:
+如需**使用镜像源**（例如企业内部镜像，或 Electron 社区常用的 `npmmirror.com`），请在安装或手动重新构建前设置 `ELECTRON_MIRROR`——构建流程会尊重该环境变量，且绝不会覆盖你已设置的值：
 
 ```bash
 ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ \
   bash -c 'cd "$HOME/.hermes/hermes-agent/apps/desktop" && CSC_IDENTITY_AUTO_DISCOVERY=false pnpm run pack'
 ```
 
-**Other native downloads (e.g. the `get-windows` prebuilt on Windows) that need a mirror:** put the npm keys in `$HERMES_HOME/npmrc` (`%LOCALAPPDATA%\hermes\npmrc` on Windows, `~/.hermes/npmrc` elsewhere) — for example `node_get_windows_binary_host_mirror=https://<mirror>/sindresorhus/get-windows/releases/download/`. Every dependency install and build the updater spawns (desktop, web and TUI builds) points `NPM_CONFIG_USERCONFIG` at that file when it exists (pnpm reads its registry and auth from it) and hands its other keys to the build's child processes as `npm_config_<key>` environment variables (the `get-windows` prebuilt is fetched by node-pre-gyp, which `stage-native-deps.mjs` runs during the build), so the config survives `hermes update`. Credentials (`_authToken`, `_auth`, `_password` and any other `_`-key or `//host/:` key), scoped keys (`@scope:registry`), `otp`, `key`, `cert` and `key[]=` array lines are never handed to install scripts. Hermes's own npm downloads (pinned tool archives, `hermes pm update` lookups) use the `registry=` from the same file. When this file exists it replaces `~/.npmrc` for those builds and downloads (npm's userconfig rule; the two are not merged), so copy any `registry=` or auth line you need from `~/.npmrc` into it; `~/.npmrc` may be missed because the desktop hand-off inherits the GUI's environment. An `NPM_CONFIG_USERCONFIG` you set yourself is never overridden. The pnpm and npm executables that Hermes installs for those builds come from the same `registry=` (or `npm_config_registry`), which may be a plain-`http://` LAN mirror; see [Release age and package mirrors](../reference/package-management.md#release-age-and-package-mirrors).
+**其他需要镜像源的原生组件下载（例如 Windows 上的 `get-windows` 预编译包）：**请将相应的 npm 配置项写入 `$HERMES_HOME/npmrc`（Windows 为 `%LOCALAPPDATA%\hermes\npmrc`，其他平台为 `~/.hermes/npmrc`），例如 `node_get_windows_binary_host_mirror=https://<mirror>/sindresorhus/get-windows/releases/download/`。当该文件存在时，更新器拉起的每一次依赖安装与构建（桌面端、Web 端和 TUI 构建）都会将 `NPM_CONFIG_USERCONFIG` 指向该文件（pnpm 会从中读取 registry 和认证信息），并将文件中的其他键作为 `npm_config_<key>` 环境变量传递给构建子进程（`get-windows` 预编译包由 node-pre-gyp 拉取，而 `stage-native-deps.mjs` 会在构建期间运行它），因此该配置在 `hermes update` 后依然保留。凭据字段（`_authToken`、`_auth`、`_password` 以及任何其他以 `_` 开头或 `//host/:` 形式的键）、作用域键（`@scope:registry`）、`otp`、`key`、`cert` 以及 `key[]=` 数组行绝不会传递给安装脚本。Hermes 自身的 npm 下载（锁定的工具归档包、`hermes pm update` 查询）也会使用同一文件中的 `registry=`。当该文件存在时，它会在这类构建和下载中替代 `~/.npmrc`（遵循 npm 的 userconfig 规则，两者不会合并），因此请将 `~/.npmrc` 中所需的 `registry=` 或认证配置行复制到该文件中；桌面端接管流程继承的是图形界面环境，因此可能读取不到 `~/.npmrc`。如果你自行设置了 `NPM_CONFIG_USERCONFIG`，系统绝不会覆盖它。Hermes 为这些构建安装的 pnpm 与 npm 可执行文件也来自同一个 `registry=`（或 `npm_config_registry`），该地址可以是纯 `http://` 的局域网镜像；参见[发布时间限制与包镜像](../reference/package-management.md#release-age-and-package-mirrors)。
 
-**If `get-windows` is missing or half-installed:** on Windows the build still finishes. It prints `[stage-native-deps] get-windows not installed ... read_window_below will be unavailable in this build` and ships without the `read_window_below` tool. When the package directory exists but is not loadable (a Windows in-place update interrupted by a running Hermes window, `TAR_ENTRY_ERROR` in the install log), the same warning names the directory, and the next `hermes desktop --force-build` or update removes it before its pnpm install so the package is re-extracted. Close every Hermes window and gateway first so the extract is not interrupted again. A Windows package whose native binding is missing is likewise shipped without window enumeration. On macOS and Linux nothing holds the package open during an update, so a missing `get-windows` (or its macOS `main` helper) means the dependency install is broken: the build fails with the same repair hint, `hermes update` records the Desktop build as owed, and the previous build stays in place. Fix the install with `hermes desktop --force-build`.
+**如果 `get-windows` 缺失或未安装完整：**在 Windows 上构建仍会完成。它会输出 `[stage-native-deps] get-windows not installed ... read_window_below will be unavailable in this build`，并在不包含 `read_window_below` 工具的情况下打包发布。当包目录存在但无法加载时（例如 Windows 就地更新被正在运行的 Hermes 窗口中断，安装日志中出现 `TAR_ENTRY_ERROR`），同一条警告会指出该目录名，而下一次执行 `hermes desktop --force-build` 或更新时，会在运行 pnpm install 之前先删除该目录以便重新解压该包。请先关闭所有 Hermes 窗口和 Gateway，以免解压再次被中断。缺少原生绑定模块的 Windows 构建包同样会不带窗口枚举功能发布。在 macOS 和 Linux 上，更新期间不会有进程占用该包，因此缺少 `get-windows`（或其 macOS `main` 辅助程序）即意味着依赖安装已损坏：构建会失败并输出同样的修复提示，`hermes update` 会将该桌面端构建标记为待补齐（owed），并保留先前的构建版本。请运行 `hermes desktop --force-build` 修复安装。
 
-To clear a corrupt cached zip by hand:
+如需手动清除已损坏的缓存 zip 文件：
 
 ```bash
 rm -f "$HOME/Library/Caches/electron"/electron-*.zip   # macOS
 rm -f "$HOME/.cache/electron"/electron-*.zip            # Linux
 ```
 
-## Building from source
+## 从源码构建
 
-If you want to hack on the app itself, install workspace deps from the repo root once, then run the dev server from `apps/desktop`:
+如果你想修改或调试应用本身，请在仓库根目录安装一次工作区依赖，然后从 `apps/desktop` 启动开发服务器：
 
 ```bash
 pnpm install         # from repo root — links apps/desktop, web, apps/shared
@@ -1090,9 +755,9 @@ cd apps/desktop
 pnpm run dev         # Vite renderer + Electron, which boots the Python backend
 ```
 
-On Windows x64, the first `pnpm run dev` (and `profile:main`) fetches `get-windows`' native binding into `node_modules`, because the dependency install skips its script; if that fails or takes over two minutes, dev starts without `read_window_below` and retries next time. That fetch reads a mirror or proxy only from the environment (`npm_config_node_get_windows_binary_host_mirror`, `HTTP_PROXY` or `npm_config_proxy`), not from `.npmrc`.
+在 Windows x64 上，首次运行 `pnpm run dev`（以及 `profile:main`）会将 `get-windows` 的原生绑定拉取到 `node_modules` 中，因为依赖安装阶段跳过了其安装脚本；如果拉取失败或耗时超过两分钟，开发模式会在没有 `read_window_below` 的情况下启动，并在下次重试。该拉取操作仅从环境变量（`npm_config_node_get_windows_binary_host_mirror`、`HTTP_PROXY` 或 `npm_config_proxy`）读取镜像源或代理设置，而不读取 `.npmrc`。
 
-Point the app at a specific checkout, or sandbox it from your real config:
+将应用指向指定的源码检出目录，或将其与你的真实配置隔离运行：
 
 ```bash
 HERMES_DESKTOP_HERMES_ROOT=/path/to/clone pnpm run dev
@@ -1100,7 +765,7 @@ HERMES_HOME=$HOME/.hermes/cache/scratch/throwaway pnpm run dev
 pnpm run dev:fake-boot   # exercise the startup overlay with deterministic delays
 ```
 
-Build installers:
+构建安装程序：
 
 ```bash
 pnpm run dist:mac     # DMG + zip
@@ -1109,82 +774,54 @@ pnpm run dist:linux   # AppImage + deb + rpm
 pnpm run pack         # unpacked app under release/ (no installer)
 ```
 
-macOS/Windows signing and notarization run automatically when the relevant credentials are present in the environment (`CSC_LINK` / `CSC_KEY_PASSWORD` / `APPLE_*` for macOS, `WIN_CSC_*` for Windows).
+当环境中存在相关凭据时（macOS 为 `CSC_LINK` / `CSC_KEY_PASSWORD` / `APPLE_*`，Windows 为 `WIN_CSC_*`），macOS/Windows 的代码签名和公证（notarization）会自动执行。
 
-The opt-in HUD modifier-tap helper is built with the Electron bundle and packaged outside ASAR. macOS uses the existing Xcode command-line tools prerequisite. Windows builds use the C# compiler included with the operating system's .NET Framework; no Clang or developer SDK is required. Windows packaging fails rather than silently omitting the helper. Linux builds need a C compiler and X11/XInput development headers (`libx11-dev` and `libxi-dev` on Debian/Ubuntu); without those optional Linux prerequisites, packaging continues without modifier-tap support. Build on the target OS; Linux also requires the target architecture. Installed users do not need a developer toolchain. Settings distinguishes a missing helper from startup failure and an unsupported desktop session; the X11/Wayland warning is not shown for a missing or failed Windows helper.
+可选启用的 HUD 修饰键轻按辅助程序（modifier-tap helper）会随 Electron 包一起构建，并打包在 ASAR 之外。macOS 复用现有的 Xcode 命令行工具前置条件。Windows 构建使用操作系统 .NET Framework 自带的 C# 编译器，无需 Clang 或开发者 SDK；Windows 打包若缺少该辅助程序会直接报错失败，而不是静默略过。Linux 构建需要 C 编译器以及 X11/XInput 开发头文件（在 Debian/Ubuntu 上为 `libx11-dev` 和 `libxi-dev`）；如果缺少这些可选的 Linux 前置依赖，打包仍会继续，但不会包含修饰键轻按支持。请在目标操作系统上进行构建；Linux 还要求在目标架构上构建。已安装应用的终端用户不需要开发者工具链。设置界面会区分“辅助程序缺失”、“启动失败”与“不支持的桌面会话”这几种情况；当 Windows 辅助程序缺失或启动失败时，不会显示 X11/Wayland 警告。
 
-### macOS permissions and local rebuilds (TCC)
+### macOS 权限与本地重构建（TCC）
 
-**Silence every folder prompt with one switch.** macOS prompts per-category
-(Desktop, then Downloads, then Documents, ...) as Hermes touches each folder.
-A single **Full Disk Access** grant covers all of them, permanently — and
-with Hermes' stable signing identities it survives every update:
+**用一个开关消除所有文件夹权限弹窗。**每当 Hermes 访问不同文件夹时，macOS 都会按类别逐一弹窗提示（桌面、下载、文稿……）。只需授予一次**完全磁盘访问权限**，即可永久覆盖所有目录——而且借助 Hermes 稳定的签名身份，该授权在每次更新后都会保留：
 
-1. System Settings → **Privacy & Security → Full Disk Access** (or run
-   `open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"`)
-2. Enable your terminal app — and, if you use Desktop, the app for your channel: **Hermes Agent.app** (stable), **Hermes Agent Canary.app** (canary), or **Hermes.app** (source-built). Each app needs its own grant.
-3. Fully quit and relaunch them once.
+1. 打开“系统设置” → **隐私与安全性 → 完全磁盘访问权限**（或运行
+   `open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"`）
+2. 启用你的终端应用——如果你使用桌面端，还需启用对应发布通道的应用：**Hermes Agent.app**（稳定版）、**Hermes Agent Canary.app**（Canary 版）或 **Hermes.app**（源码构建版）。每个应用都需要单独授权。
+3. 将它们彻底退出并重新启动一次。
 
-`hermes doctor` reports whether the current terminal context already has the
-grant, and `hermes setup` shows this tip on macOS when it doesn't.
+`hermes doctor` 会报告当前终端上下文是否已获得该权限；而在 macOS 上尚未授权时，`hermes setup` 会显示这条提示。
 
-macOS remembers permission grants (Full Disk Access, Desktop/Downloads/Documents,
-Accessibility, Automation, microphone) against the app's _code-signing identity_,
-not its path. Locally built and self-updated apps are signed with a stable
-identifier-pinned ad-hoc signature, so grants persist across updates.
+macOS 是依据应用的_代码签名身份_（code-signing identity）而非路径来记住权限授予状态的（包括完全磁盘访问权限、桌面/下载/文稿、辅助功能、自动化、麦克风）。本地构建和自更新的应用均使用稳定且绑定标识符的临时签名（identifier-pinned ad-hoc signature），因此权限在更新后依然有效。
 
-One-time note: grants made to builds _before_ the identifier-pinned signing
-fix (PR #73681) carry the old cdhash-pinned requirement. macOS keeps showing the
-toggle as ON for those stale grants but still re-prompts, because the stored
-grant no longer matches the rebuilt binary — and the modern prompt has no Allow
-button, so it looks like there is nothing to re-check. If that happens, reset
-the stale grant once and re-grant:
+一次性注意事项：在引入绑定标识符的签名修复（PR #73681）_之前_授予旧构建版本的权限，携带的是旧的 cdhash 绑定要求。对于这些过期授权，macOS 仍会在界面上将开关显示为开启状态，但实际仍会反复弹窗提示，因为存储的授权已不再匹配重构建后的二进制文件——而且新版弹窗中没有“允许”按钮，导致看起来无从重新勾选。如果遇到这种情况，请重置一次过期授权并重新授予：
 
 ```bash
 tccutil reset ScreenCapture com.nousresearch.hermes   # repeat per service
 ```
 
-then toggle the fresh entry ON in System Settings and fully quit & relaunch
-Hermes. Grants are stable from then on.
+然后在“系统设置”中将新出现的条目开关打开，并彻底退出再重新启动 Hermes。此后授权就会保持稳定。
 
-For the strongest guarantee — a certificate-anchored identity, the same
-mechanism yabai/skhd users rely on — create a self-signed code-signing
-certificate once and tell Hermes to use it. The one-shot command does
-everything (creates the certificate in your login keychain, grants `codesign`
-access, writes the config, and re-signs the packaged app):
+如需最可靠的保障——即基于证书锚定的签名身份（yabai/skhd 用户所依赖的同一机制）——只需创建一次自签名代码签名证书并告知 Hermes 使用即可。以下单条命令可完成全部操作（在你的登录钥匙串中创建证书、授予 `codesign` 访问权限、写入配置，并重新为已打包的应用签名）：
 
 ```bash
 hermes desktop --setup-tcc-identity
 ```
 
-Or do it manually:
+或者手动操作：
 
-1. Keychain Access → Certificate Assistant → **Create a Certificate…**
-2. Name: `Hermes Local Signing`, Identity Type: _Self-Signed Root_,
-   Certificate Type: **Code Signing**.
-3. In Keychain Access, double-click the new certificate → **Trust** → set
-   **Code Signing** to _Always Trust_ (an imported self-signed certificate is
-   not a valid signing identity until it is trusted for code signing —
-   `security find-identity -v -p codesigning` should list it afterwards).
+1. “钥匙串访问” → “证书助理” → **创建证书…**
+2. 名称：`Hermes Local Signing`，身份类型：_自签名根证书_，证书类型：**代码签名**。
+3. 在“钥匙串访问”中双击新证书 → **信任** → 将**代码签名**设为_始终信任_（导入的自签名证书只有在被信任用于代码签名后才构成有效的签名身份——完成设置后 `security find-identity -v -p codesigning` 应当能列出该证书）。
 4. `hermes config set desktop.macos_signing_identity "Hermes Local Signing"`
 
-Use `--identity <name>` with the command to create/use a differently named
-certificate (default: `Hermes Local Signing`). The command is idempotent —
-re-run it after updates to re-point the config and re-sign the rebuilt app.
+在该命令中使用 `--identity <name>` 参数可创建或使用其他名称的证书（默认为 `Hermes Local Signing`）。该命令是幂等的——更新后再次运行即可重新指向配置并为重构建的应用重新签名。
 
-The next update re-signs the rebuilt app with that certificate; every TCC grant
-survives. No Apple Developer account is required. Notarized release builds are
-detected and never re-signed.
+下次更新时会使用该证书为重构建的应用重新签名，所有 TCC 授权都会保留。无需 Apple Developer 账号。已公证的正式发行版构建会被自动识别，绝不会被重新签名。
 
-One-time note: changing the signing identity (including the first update after
-this fix) changes the app's identity once, so macOS will re-prompt one final
-time. Grants are stable from then on. If a permission gets stuck, reset it with
-`tccutil reset All com.nousresearch.hermes` and re-grant.
+一次性注意事项：更改签名身份（包括应用此修复后的首次更新）会使应用的身份变更一次，因此 macOS 会最后一次重新弹窗请求授权。此后授权便会保持稳定。如果某项权限卡住异常，可使用 `tccutil reset All com.nousresearch.hermes` 重置并重新授权。
 
-## See also
+## 另请参阅
 
-- [CLI Guide](./cli.mdx) — the terminal interface
-- [TUI](./tui.mdx) — the modern terminal UI used by `hermes --tui` and the dashboard chat tab
-- [Web Dashboard](./features/web-dashboard.md) — browser admin panel with an embedded chat tab
-- [Configuration](./configuration.mdx) — config that the desktop app reads and writes
-- [Windows (Native)](./windows-native.md) — native Windows install path
+- [CLI 指南](./cli.mdx) — 终端命令行界面
+- [TUI](./tui.mdx) — `hermes --tui` 与仪表盘聊天标签页所使用的现代终端界面
+- [Web 仪表盘](./features/web-dashboard.md) — 内置聊天标签页的浏览器管理面板
+- [配置](./configuration.mdx) — 桌面应用读写的配置文件说明
+- [Windows（原生）](./windows-native.md) — Windows 原生安装方式

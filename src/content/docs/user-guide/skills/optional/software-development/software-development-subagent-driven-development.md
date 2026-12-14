@@ -1,14 +1,14 @@
 ---
-title: "Subagent Driven Development — 通过 delegate_task subagents 执行 plans（2-stage review）"
-sidebar_label: "Subagent Driven Development"
-description: "Execute plans via delegate_task subagents (2-stage review)"
+title: "子智能体驱动开发 — 通过 delegate_task 子智能体执行计划（两阶段审查）"
+sidebar_label: "子智能体驱动开发"
+description: "通过 delegate_task 子智能体执行计划（两阶段审查）"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
-# Subagent Driven Development
+# 子智能体驱动开发
 
-通过 delegate_task subagents 执行 plans（2-stage review）。
+通过 delegate_task 子智能体执行计划（两阶段审查）。
 
 ## 技能元数据
 
@@ -17,7 +17,7 @@ description: "Execute plans via delegate_task subagents (2-stage review)"
 | 来源     | 可选 —— 通过 `hermes skills install official/software-development/subagent-driven-development` 安装                                                                                                                            |
 | 路径     | `optional-skills/software-development/subagent-driven-development`                                                                                                                                                             |
 | 版本     | `1.1.0`                                                                                                                                                                                                                        |
-| 作者     | Hermes Agent (adapted from obra/superpowers)                                                                                                                                                                                   |
+| 作者     | Hermes Agent（改编自 obra/superpowers）                                                                                                                                                                                        |
 | 许可证   | MIT                                                                                                                                                                                                                            |
 | 平台     | linux, macos, windows                                                                                                                                                                                                          |
 | 标签     | `delegation`、`subagent`、`implementation`、`workflow`、`parallel`                                                                                                                                                             |
@@ -29,35 +29,35 @@ description: "Execute plans via delegate_task subagents (2-stage review)"
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
 :::
 
-# Subagent-Driven Development
+# 子智能体驱动开发
 
-## Overview
+## 概述
 
-通过 dispatching fresh subagents per task with systematic two-stage review 来 execute implementation plans。
+通过为每个任务分派全新的子智能体并配合系统化的两阶段审查来执行实现计划。
 
-**Core principle：** Fresh subagent per task + two-stage review（spec then quality）= high quality, fast iteration。
+**核心原则：** 每个任务使用全新子智能体 + 两阶段审查（先规格、后质量）= 高质量、快速迭代。
 
-## When to Use
+## 何时使用
 
-Use this skill when：
+在以下情况下使用此技能：
 
-- 你有 implementation plan（from `plan` skill 或 user requirements）
-- Tasks are mostly independent
-- Quality and spec compliance are important
-- 你 want automated review between tasks
+- 你有一份实现计划（来自 `plan` 技能或用户需求）
+- 各任务之间基本相互独立
+- 注重代码质量与规格一致性
+- 你希望在任务之间进行自动化审查
 
-**vs. manual execution：**
+**对比手动执行：**
 
-- Fresh context per task（no confusion from accumulated state）
-- Automated review process catches issues early
-- Consistent quality checks across all tasks
-- Subagents can ask questions before starting work
+- 每个任务拥有全新上下文（不会因累积状态而产生混淆）
+- 自动化审查流程能尽早发现问题
+- 所有任务保持一致的质量检查标准
+- 子智能体可在开始工作前主动提问确认
 
-## The Process
+## 执行流程
 
-### 1. Read and Parse Plan
+### 1. 读取并解析计划
 
-Read plan file。Extract ALL tasks with their full text and context upfront。Create todo list：
+读取计划文件。提前提取所有任务的完整文本和上下文，并创建待办列表：
 
 ```python
 # Read the plan
@@ -71,15 +71,15 @@ todo([
 ])
 ```
 
-**Key：** Read plan ONCE。Extract everything。Don't make subagents read plan file——provide full task text directly in context。
+**关键：** 计划文件只读一次，一次性提取全部内容。不要让子智能体自己去读计划文件——而是直接在上下文中提供完整的任务文本。
 
-### 2. Per-Task Workflow
+### 2. 单任务工作流
 
-For EACH task in plan：
+针对计划中的每一个任务：
 
-#### Step 1: Dispatch Implementer Subagent
+#### 第 1 步：分派实现子智能体
 
-Use `delegate_task` with complete context：
+使用 `delegate_task` 并传入完整上下文：
 
 ```python
 delegate_task(
@@ -109,9 +109,9 @@ delegate_task(
 )
 ```
 
-#### Step 2: Dispatch Spec Compliance Reviewer
+#### 第 2 步：分派规格一致性审查员
 
-After implementer completes，verify against original spec：
+实现子智能体完成后，对照原始规格进行验证：
 
 ```python
 delegate_task(
@@ -136,11 +136,11 @@ delegate_task(
 )
 ```
 
-**If spec issues found：** Fix gaps，then re-run spec review。Continue only when spec-compliant。
+**如果发现规格问题：** 修复遗漏或偏差，然后重新运行规格审查。只有确认符合规格后才可继续。
 
-#### Step 3: Dispatch Code Quality Reviewer
+#### 第 3 步：分派代码质量审查员
 
-After spec compliance passes：
+在规格一致性审查通过后：
 
 ```python
 delegate_task(
@@ -168,17 +168,17 @@ delegate_task(
 )
 ```
 
-**If quality issues found：** Fix issues，re-review。Continue only when approved。
+**如果发现质量问题：** 修复问题并重新审查。只有获得批准后才可继续。
 
-#### Step 4: Mark Complete
+#### 第 4 步：标记任务完成
 
 ```python
 todo([{"id": "task-1", "content": "Create User model with email field", "status": "completed"}], merge=True)
 ```
 
-### 3. Final Review
+### 3. 最终审查
 
-After ALL tasks complete，dispatch final integration reviewer：
+所有任务完成后，分派最终集成审查员：
 
 ```python
 delegate_task(
@@ -194,7 +194,7 @@ delegate_task(
 )
 ```
 
-### 4. Verify and Commit
+### 4. 验证与提交
 
 ```bash
 # Run full test suite
@@ -207,110 +207,110 @@ git diff --stat
 git add -A && git commit -m "feat: complete [feature name] implementation"
 ```
 
-## Task Granularity
+## 任务粒度
 
-**Each task = 2-5 minutes of focused work。**
+**每个任务 = 2–5 分钟的专注工作量。**
 
-**Too big：**
+**粒度过大：**
 
-- "Implement user authentication system"
+- “实现用户认证系统”
 
-**Right size：**
+**粒度适中：**
 
-- "Create User model with email and password fields"
-- "Add password hashing function"
-- "Create login endpoint"
-- "Add JWT token generation"
-- "Create registration endpoint"
+- “创建包含 email 和 password 字段的 User 模型”
+- “添加密码哈希函数”
+- “创建登录接口”
+- “添加 JWT 令牌生成功能”
+- “创建注册接口”
 
-## Red Flags — Never Do These
+## 红线 —— 绝对禁止的行为
 
-- Start implementation without a plan
-- Skip reviews（spec compliance OR code quality）
-- Proceed with unfixed critical/important issues
-- Dispatch multiple implementation subagents for tasks that touch same files
-- Make subagent read plan file（provide full text in context instead）
-- Skip scene-setting context（subagent needs to understand where task fits）
-- Ignore subagent questions（answer before letting them proceed）
-- Accept "close enough" on spec compliance
-- Skip review loops（reviewer found issues → implementer fixes → review again）
-- Let implementer self-review replace actual review（both are needed）
-- **Start code quality review before spec compliance is PASS**（wrong order）
-- Move to next task while either review has open issues
+- 没有计划就开始实现
+- 跳过审查（无论是规格一致性审查还是代码质量审查）
+- 存在未修复的严重或重要问题时继续推进
+- 为触及同一批文件的多个任务同时分派多个实现子智能体
+- 让子智能体自行读取计划文件（应当在上下文中直接提供完整文本）
+- 跳过背景交代上下文（子智能体需要理解当前任务在整个方案中的位置）
+- 忽视子智能体的提问（必须先解答再让其继续）
+- 在规格一致性上接受“差不多就行”
+- 跳过审查循环（审查员发现问题 → 实现者修复 → 再次审查）
+- 用实现者的自我审查替代正式审查（两者都需要）
+- **在规格一致性审查尚未通过（PASS）之前就开始代码质量审查**（顺序错误）
+- 当任一审查仍有未关闭的问题时就进入下一个任务
 
-## Handling Issues
+## 异常处理
 
-### If Subagent Asks Questions
+### 如果子智能体提出问题
 
-- Answer clearly and completely
-- Provide additional context if needed
-- Don't rush them into implementation
+- 清晰、完整地作出解答
+- 如有需要，补充额外上下文
+- 不要催促其匆忙开始实现
 
-### If Reviewer Finds Issues
+### 如果审查员发现问题
 
-- Implementer subagent（or a new one）fixes them
-- Reviewer reviews again
-- Repeat until approved
-- Don't skip the re-review
+- 由原实现子智能体（或分派一个新的子智能体）负责修复
+- 审查员重新进行审查
+- 不断重复直至获得批准
+- 切勿跳过重新审查
 
-### If Subagent Fails a Task
+### 如果子智能体任务失败
 
-- Dispatch a new fix subagent with specific instructions about what went wrong
-- Don't try to fix manually in controller session（context pollution）
+- 分派一个新的修复子智能体，并附上关于出错原因的具体说明
+- 不要在主控会话中尝试手动修复（会造成上下文污染）
 
-## Efficiency Notes
+## 效率说明
 
-**Why fresh subagent per task：**
+**为什么每个任务使用全新子智能体：**
 
-- Prevents context pollution from accumulated state
-- Each subagent gets clean, focused context
-- No confusion from prior tasks' code or reasoning
+- 防止因累积状态导致的上下文污染
+- 每个子智能体都能获得干净、聚焦的上下文
+- 不会受先前任务的代码或推理过程干扰而产生混淆
 
-**Why two-stage review：**
+**为什么采用两阶段审查：**
 
-- Spec review catches under/over-building early
-- Quality review ensures implementation is well-built
-- Catches issues before they compound across tasks
+- 规格审查能够尽早发现实现不足或过度开发的问题
+- 质量审查确保实现本身的工程质量过关
+- 在问题跨任务累积放大前及时拦截
 
-**Cost trade-off：**
+**成本权衡：**
 
-- More subagent invocations（implementer + 2 reviewers per task）
-- But catches issues early（cheaper than debugging compounded problems later）
+- 子智能体调用次数会增加（每个任务需要 1 个实现者 + 2 个审查员）
+- 但能尽早发现问题（比后期调试叠加复杂问题的成本低得多）
 
-## Integration with Other Skills
+## 与其他技能的集成
 
-### With plan
+### 与 plan 技能配合
 
-This skill EXECUTES plans created by `plan` skill：
+此技能负责执行由 `plan` 技能生成的计划：
 
-1. User requirements → plan → implementation plan
-2. Implementation plan → subagent-driven-development → working code
+1. 用户需求 → plan → 实现计划
+2. 实现计划 → subagent-driven-development → 可运行代码
 
-### With test-driven-development
+### 与 test-driven-development 技能配合
 
-Implementer subagents should follow TDD：
+实现子智能体应当遵循 TDD：
 
-1. Write failing test first
-2. Implement minimal code
-3. Verify test passes
-4. Commit
+1. 先编写会失败的测试
+2. 编写最少量的实现代码
+3. 验证测试通过
+4. 提交更改
 
-Include TDD instructions in every implementer context。
+请在每个实现子智能体的上下文中都包含 TDD 指令。
 
-### With requesting-code-review
+### 与 requesting-code-review 技能配合
 
-The two-stage review process IS code review。For final integration review，use requesting-code-review skill's review dimensions。
+两阶段审查流程本身就是代码审查。在最终集成审查时，请使用 `requesting-code-review` 技能中的审查维度。
 
-### With systematic-debugging
+### 与 systematic-debugging 技能配合
 
-If subagent encounters bugs during implementation：
+如果子智能体在实现过程中遇到 Bug：
 
-1. Follow systematic-debugging process
-2. Find root cause before fixing
-3. Write regression test
-4. Resume implementation
+1. 遵循 `systematic-debugging` 流程
+2. 先定位根本原因，再进行修复
+3. 编写回归测试
+4. 恢复实现流程
 
-## Example Workflow
+## 工作流示例
 
 ```
 [Read plan: docs/plans/auth-feature.md]
@@ -357,7 +357,7 @@ If subagent encounters bugs during implementation：
 [Done!]
 ```
 
-## Remember
+## 谨记
 
 ```
 Fresh subagent per task
@@ -368,13 +368,13 @@ Never skip reviews
 Catch issues early
 ```
 
-**Quality is not an accident. It's the result of systematic process。**
+**质量不是偶然，而是系统化流程的必然结果。**
 
-## Further reading (load when relevant)
+## 延伸阅读（按需加载）
 
-When orchestration involves significant context usage、long review loops 或 complex validation checkpoints，load these references for specific discipline：
+当编排过程涉及大量上下文消耗、漫长的审查循环或复杂的验证检查点时，请加载以下参考文档以获取专项规范：
 
-- **`references/context-budget-discipline.md`** — Four-tier context degradation model（PEAK / GOOD / DEGRADING / POOR）、read-depth rules that scale with context window size、early warning signs of silent degradation。Load when run will clearly consume significant context（multi-phase plans、many subagents、large artifacts）。
-- **`references/gates-taxonomy.md`** — The four canonical gate types（Pre-flight、Revision、Escalation、Abort）with behavior、recovery 与 examples。Load when designing 或 reviewing any workflow that has validation checkpoints——use vocabulary explicitly so each gate has defined entry、failure behavior 与 resumption rules。
+- **`references/context-budget-discipline.md`** — 四级上下文退化模型（PEAK / GOOD / DEGRADING / POOR）、随上下文窗口大小动态调整的读取深度规则，以及静默退化的早期预警信号。当某次运行明显会消耗大量上下文（多阶段计划、大量子智能体、大型产物）时加载。
+- **`references/gates-taxonomy.md`** — 四种标准关卡类型（Pre-flight、Revision、Escalation、Abort）及其行为、恢复方式与示例。在设计或审查任何带有验证检查点的工作流时加载——请显式使用其中的术语，确保每个关卡都有明确的准入条件、失败处理方式和恢复规则。
 
-Both references adapted from gsd-build/get-shit-done（MIT © 2025 Lex Christopherson）。
+两份参考文档均改编自 gsd-build/get-shit-done（MIT © 2025 Lex Christopherson）。

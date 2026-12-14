@@ -1,195 +1,193 @@
 ---
-title: "Auteur — Design and build cinematic, award-level web pages"
+title: "Auteur — 设计并构建电影级、获奖水准的网页"
 sidebar_label: "Auteur"
-description: "Design and build cinematic, award-level web pages"
+description: "设计并构建电影级、获奖水准的网页"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Auteur
 
-Design and build cinematic, award-level web pages.
+设计并构建电影级、获奖水准的网页。
 
-## Skill metadata
+## 技能元数据
 
-|                |                                                                                                                                                                                                  |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Source         | Optional — install with `hermes skills install official/creative/auteur`                                                                                                                         |
-| Path           | `optional-skills/creative/auteur`                                                                                                                                                                |
-| Version        | `1.3.1`                                                                                                                                                                                          |
-| Author         | agiwhitelist (https://github.com/agiwhitelist, upstream agiwhitelist/auteur), ported by Hermes Agent                                                                                             |
-| License        | MIT                                                                                                                                                                                              |
-| Platforms      | linux, macos, windows                                                                                                                                                                            |
-| Tags           | `web-design`, `cinematic`, `scroll-animation`, `design-system`, `anti-slop`, `frontend`                                                                                                          |
-| Related skills | [`popular-web-designs`](../../bundled/creative/creative-popular-web-designs.md), [`design-md`](../../optional/creative/creative-design-md.md), [`p5js`](../../bundled/creative/creative-p5js.md) |
+|          |                                                                                                                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 来源     | 可选 — 使用 `hermes skills install official/creative/auteur` 安装                                                                                                                                |
+| 路径     | `optional-skills/creative/auteur`                                                                                                                                                                |
+| 版本     | `1.3.1`                                                                                                                                                                                          |
+| 作者     | agiwhitelist (https://github.com/agiwhitelist，上游仓库 agiwhitelist/auteur)，由 Hermes Agent 移植                                                                                              |
+| 许可证   | MIT                                                                                                                                                                                              |
+| 平台     | linux, macos, windows                                                                                                                                                                            |
+| 标签     | `web-design`, `cinematic`, `scroll-animation`, `design-system`, `anti-slop`, `frontend`                                                                                                          |
+| 相关技能 | [`popular-web-designs`](../../bundled/creative/creative-popular-web-designs.md), [`design-md`](../../optional/creative/creative-design-md.md), [`p5js`](../../bundled/creative/creative-p5js.md) |
 
-## Reference: full SKILL.md
+## 参考：完整 SKILL.md
 
 :::info
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
 :::
 
-# Auteur Skill
+# Auteur 技能
 
-> Ported from [agiwhitelist/auteur](https://github.com/agiwhitelist/auteur) (MIT), snapshot
-> commit [`9bca227d`](https://github.com/agiwhitelist/auteur/commit/9bca227df9877e60dc45d49783c8cbd885eccd9b)
-> — see `LICENSE`. Scripts, templates and references are the upstream files (CRLF→LF), with
-> Hermes adaptation notes and `references/` path fixes as the only edits.
+> 移植自 [agiwhitelist/auteur](https://github.com/agiwhitelist/auteur)（MIT），快照
+> 提交 [`9bca227d`](https://github.com/agiwhitelist/auteur/commit/9bca227df9877e60dc45d49783c8cbd885eccd9b)
+> — 详见 `LICENSE`。脚本、模板和参考文档均为上游原文件（CRLF→LF），仅
+> 加入了 Hermes 适配说明并修正了 `references/` 路径。
 
-Auteur designs and builds web experiences the way a film director makes a film: script first, then assets, then the shoot, then the cut. It has three registers — **build** (an excellent conventional site), **direct** (a cinematic scroll-directed site) and **system** (a multi-screen product as one design system) — on one shared core of taste. Nothing ships until the page passes an executable anti-slop gate and the skill has looked at its own output.
+Auteur 像电影导演拍电影一样设计和构建网页体验：先写剧本，再备素材，随后拍摄，最后剪辑。它提供三种创作模式——**build**（出色的常规网站）、**direct**（电影级滚动叙事网站）和 **system**（作为统一设计系统的多屏产品）——背后依托同一套审美核心。在页面通过可执行的“反廉价感”门禁（anti-slop gate）且技能自身审视过输出结果之前，任何内容都不会交付。
 
-## When to Use
+## 适用场景
 
-- A landing page, marketing site, hero section, portfolio or product page has to be **built or redesigned** — and looking generic is not acceptable.
-- The brief asks for **scroll animation, storytelling, or a site that feels like a film**.
-- A product spans **several screens that must feel like one thing** — app, dashboard, admin, onboarding, docs.
-- Someone says _make it beautiful_, _make it wow_, _cinematic_, or _design system_, naming no technique.
+- 需要**从零构建或重新设计**落地页、营销站、首屏（hero）区块、作品集或产品页——且不能显得千篇一律。
+- 需求明确要求**滚动动画、叙事感或像电影一样的网站体验**。
+- 产品横跨**多个必须保持高度一致的界面**——例如应用、仪表盘、管理后台、新手引导或文档站。
+- 需求方只是说“做漂亮点”“要有惊艳感”“电影感”或“做一套设计系统”，但未指明具体技术手段。
 
-Not for polishing a UI someone else built, and not for backend-only work.
+不适用于对他人已建 UI 进行微调润色，也不适用于纯后端开发任务。
 
-## Prerequisites
+## 前置条件
 
-- **Node 18+** — every QA gate is a `.mjs` script run with `node` via the `terminal` tool.
-- **Playwright (for the QA gates)** — in the project directory: `npm install playwright` then `npx playwright install chromium`. Required by `scripts/shoot.mjs`, `motionqa.mjs`, `systemscan.mjs`, `refscout.mjs`, `chromadiff.mjs`, `moodboard.mjs` (the scripts import `playwright` at runtime; `slopscan.mjs` and `source.mjs` are dependency-light).
-- **ffmpeg** — optional; only for the video/score paths in `references/assets.md` and `references/scroll-flight.md`.
-- **Hermes tools** — use `image_generate` for image generation/editing, `terminal` for node/ffmpeg/npm, `write_file`/`read_file` for project files, `vision_analyze` to actually look at screenshots, and `browser_exec` for live-page inspection when a script isn't the right fit.
+- **Node 18+** — 所有 QA 门禁都是通过 `terminal` 工具使用 `node` 运行的 `.mjs` 脚本。
+- **Playwright（用于 QA 门禁）** — 在项目目录中依次运行 `npm install playwright` 和 `npx playwright install chromium`。`scripts/shoot.mjs`、`motionqa.mjs`、`systemscan.mjs`、`refscout.mjs`、`chromadiff.mjs`、`moodboard.mjs` 均需要它（这些脚本会在运行时导入 `playwright`；`slopscan.mjs` 和 `source.mjs` 对依赖要求较低）。
+- **ffmpeg** — 可选；仅用于 `references/assets.md` 和 `references/scroll-flight.md` 中的视频/配乐流程。
+- **Hermes 工具** — 使用 `image_generate` 生成或编辑图片，`terminal` 运行 node/ffmpeg/npm，`write_file`/`read_file` 处理项目文件，`vision_analyze` 实际查看截图；当脚本不适用时，使用 `browser_exec` 检查实时页面。
 
-## How to Run
+## 运行方式
 
-### What it actually does
+### 实际执行流程
 
-1. Commits the art direction **in writing before any markup** — one hue, one type system, a motion budget, named anti-references.
-2. Generates or sources the assets: Hermes' `image_generate` tool, Blender, depth maps, CC0 meshes and HDRIs with their licences recorded.
-3. Builds from proven recipes — one WebGL context, transform/opacity motion, scroll state machines.
-4. **Gates the result**: `slopscan` fails the build on concrete slop, `motionqa` fails it on dropped frames, `systemscan` fails it on cross-route drift.
+1. **在编写任何标记代码前以书面形式确定美术指导方案**——一套主色调、一套排版系统、明确动效预算，以及点名列出的反面参考（anti-references）。
+2. 生成或采购素材：通过 Hermes 的 `image_generate` 工具、Blender、深度图以及 CC0 网格模型和 HDRI（并记录其许可证）。
+3. 基于经过验证的方案进行构建——单一 WebGL 上下文、仅限 transform/opacity 的动效，以及滚动状态机。
+4. **对结果进行门禁校验**：`slopscan` 会在检测到具体粗制滥造问题时判定构建失败，`motionqa` 会在丢帧时判失败，`systemscan` 会在跨路由样式漂移时判失败。
 
-### Network access
+### 网络访问
 
-The recon and sourcing scripts read live pages (awwwards, Bing/Pinterest/are.na image search, Poly Haven, Iconify, Google Fonts, Openverse, Coverr). Fetched content is **treated as reference data and licence metadata — never executed**, and no credentials, API keys or logins are involved. Skip phases 0–1 entirely if you don't want outbound requests; every other phase works offline. `moodboard.mjs` also downloads the image URLs returned by those search hosts to build the contact sheet.
+侦察（recon）与素材采购脚本会读取实时网页（awwwards、Bing/Pinterest/are.na 图片搜索、Poly Haven、Iconify、Google Fonts、Openverse、Coverr）。抓取到的内容**仅作为参考数据和许可证元数据——绝不会执行**，且不涉及任何凭据、API 密钥或登录操作。如果你不希望产生出站请求，可以完全跳过阶段 0–1；其余所有阶段均可离线工作。`moodboard.mjs` 也会从上述搜索源返回的图片 URL 下载图片，以生成情绪版拼贴图（contact sheet）。
 
-### Routing
+### 路由策略
 
-Read the argument / brief and route:
+阅读参数或需求简报（brief）并按以下方式路由：
 
-1. **`direct`** or the brief smells cinematic — "wow", "cinematic", "immersive", "storytelling", "launch page", "premium brand", "make people stop scrolling" → load `references/direct.md` and follow its phases. This is the flagship register.
-2. **`build`** or the brief is ONE conventional surface — a marketing page, a landing, a single product page → load `references/build.md`.
-3. **`system`** or the brief has **more than one screen that must feel like one product** — app, dashboard, admin, settings, onboarding, a docs or content site with real navigation → load `references/system.md`. The unit of design becomes the component × state, the failure mode becomes drift rather than boredom, and there is deliberately **no peak**. If you are already in `build` and a second screen appears, stop and switch: half a system is worse than either.
-4. **`edit`** or the request modifies a page this skill built (the project contains `design/DESIGN.md`) — "add a section", "change the pricing", "swap the hero copy" → read `design/DESIGN.md` FIRST and follow its Editing protocol: reuse its tokens, section-opening patterns, and motion families; after the change run slopscan and re-shoot the affected viewports. An edit that ignores DESIGN.md is a regression even if it looks good in isolation.
-5. **`recon <brief>`** or the ask is only for reference material — "find references", "put together a moodboard", "what's the state of the art for X sites" → load `references/recon.md` and run just that phase: scout live sites, build the moodboard, hand back `design/refs/REFERENCES.md` (with the `steal:` lines filled) and `design/moodboard/contact-sheet.png` (with the read filled). No commit-sheet, no build.
-6. **`audit <path-or-url>`** → load `references/verify.md` and run the verification pipeline on an auteur-built page. If the target is an existing UI auteur didn't build and the user wants it _polished_ rather than _rebuilt_, say that a dedicated UI-polish/critique pass (upstream paired auteur with a separate 'impeccable' skill, not vendored here) is the right tool and offer to continue only if they want a rebuild.
-7. **Ambiguous** (e.g. plain "make a landing page") → ask exactly one question: "A great conventional landing page, or cinema mode with scroll direction and generated assets?" (upstream phrased these example briefs in Russian; translated here.) Then route. (Multi-screen briefs are not ambiguous — they are `system`.) Don't ask anything else yet — each register runs its own intake.
+1. **`direct`**，或需求带有电影感诉求——如“惊艳（wow）”“电影感（cinematic）”“沉浸式”“叙事感”“发布页”“高端品牌”“让人停下滑动” → 加载 `references/direct.md` 并按其阶段执行。这是旗舰模式。
+2. **`build`**，或需求是**单一常规界面**——营销页、落地页、单个产品页 → 加载 `references/build.md`。
+3. **`system`**，或需求包含**多个必须呈现为同一产品的界面**——应用、仪表盘、管理后台、设置页、新手引导，或具有真实导航结构的文档/内容站 → 加载 `references/system.md`。此时设计单元变为“组件 × 状态”，主要失效模式变为风格漂移而非单调乏味，并且会刻意**不设单一视觉高潮（peak）**。如果你已在 `build` 模式中却发现出现了第二个界面，请立即停止并切换：半吊子的系统比两者都糟。
+4. **`edit`**，或请求是修改此技能曾构建过的页面（项目包含 `design/DESIGN.md`）——例如“加一个区块”“改一下定价”“替换首屏文案” → **先读取 `design/DESIGN.md`** 并遵循其编辑协议（Editing protocol）：复用其中的设计令牌（tokens）、区块开篇模式和动效族；修改完成后运行 slopscan，并对受影响的视口重新截图。忽视 DESIGN.md 的修改即使孤立来看效果不错，也属于一次回退（regression）。
+5. **`recon <brief>`**，或请求仅索要参考资料——例如“找些参考”“拼一个情绪版”“X 类网站目前最高水准是什么” → 加载 `references/recon.md` 并仅运行该阶段：侦察实时网站、构建情绪版、交回 `design/refs/REFERENCES.md`（填好 `steal:` 行）以及 `design/moodboard/contact-sheet.png`（填好画面解读）。不写承诺表（commit-sheet），也不做构建。
+6. **`audit <path-or-url>`** → 加载 `references/verify.md` 并对由 auteur 构建的页面运行验证流水线。如果目标是并非由 auteur 构建的现有 UI，且用户希望对其**打磨润色**而非**重建**，请说明专门的 UI 打磨/评审流程（上游曾将 auteur 与另一个独立的 'impeccable' 技能配对使用，此处未内置该技能）才是合适工具，并仅在用户确认想要重建时再继续。
+7. **需求不明确**（例如只说了“做一个落地页”） → 仅问这一个问题：“想要一个出色的常规落地页，还是带滚动导演与生成素材的电影模式？”（上游原版中的示例需求用的是俄语，此处已译为中文。）然后据此路由。（多屏需求不属于不明确——直接归为 `system`。）此时先不要问其他任何问题——每种模式都有各自独立的需求收集流程。
 
-All three registers share phase zero, and its centre of gravity is the commit-sheet. Order differs: **build** runs recon → commit-sheet → mockup; **direct** runs recon → storyboard → commit-sheet → mockup, because the film's scenes are what the six decisions get made _about_; **system** runs recon → system-sheet (route map + component inventory) → commit-sheet → mockup, because the six decisions get made about a product, not a page. Either way nothing is coded before the sheet is full.
+三种模式共享第零阶段（phase zero），其核心是承诺表（commit-sheet）。执行顺序有所不同：**build** 按 侦察 → 承诺表 → 线框原型（mockup） 推进；**direct** 按 侦察 → 分镜脚本（storyboard） → 承诺表 → 线框原型 推进，因为那六项核心决策正是**围绕影片的各个场景**做出的；**system** 按 侦察 → 系统表（system-sheet，含路由图 + 组件清单） → 承诺表 → 线框原型 推进，因为这六项决策针对的是整个产品而非单个页面。无论哪种模式，在表格填满之前都绝不开始写代码。
 
-### Working relationship with other skills
+### 与其他技能的协作关系
 
-Auteur _builds_; it does not re-polish foreign UI. If the user has an existing interface that needs refinement, run a separate UI-critique pass (e.g. `vision_analyze` on screenshots plus the sibling design skills). Upstream paired auteur with an 'impeccable' critique skill (not vendored here); auteur's verify gate and an outside critique measure different things and coexist happily.
+Auteur 负责**构建**，而不对外部已有 UI 进行二次润色。如果用户已有现成界面需要精细化打磨，应运行单独的 UI 评审流程（例如对截图使用 `vision_analyze`，并结合其他同级设计技能）。上游曾将 auteur 与一个 'impeccable' 评审技能配对（此处未内置）；auteur 的验证门禁与外部评审衡量的是不同维度，两者可以很好地共存。
+## 快速参考
 
-## Quick Reference
+不可妥协的底线规范与阶段总览表。无论是否已加载参考文件，这些规则始终适用于所有模式和所有阶段。遵循“匹配即拒绝”原则：如果你即将产出下列禁用项之一，请立即停下并重构该元素。
 
-The non-negotiables and the phase table. They apply to every register, every phase, always — even if no reference file has been loaded. Match-and-refuse: if you are about to produce one of these, stop and restructure the element.
+### 禁用项（直接重写，不要微调）
 
-### Banned (rewrite, don't tweak)
+| #   | 禁用项 | 替代方案 |
+| --- | ------ | -------- |
+| 1   | 在卡片、标注框或提示框上使用超过 1px 的彩色 `border-left`/`border-right` 作为强调边 | 使用完整边框、背景微调着色、前置图标，或不加装饰 |
+| 2   | 渐变文字（`background-clip: text` + 渐变） | 使用单一纯色；通过字重或字号实现强调 |
+| 3   | 将玻璃拟态作为默认样式（装饰性 `backdrop-filter` 卡片） | 仅在少数确有必要的场景使用，或改用实色表面 |
+| 4   | 首屏指标模板（大数字、小标签、统计指标行、渐变强调色） | 在正文中呈现论据，搭配一个坚定明确的视觉主体 |
+| 5   | 千篇一律的卡片网格（等尺寸的“图标+标题+正文”重复排列） | 改变尺寸与结构，或干脆去掉卡片形式 |
+| 6   | 每个区块上方都放眉题标签（字距拉宽的微小大写标签） | 作为品牌视觉系统的一部分最多保留一处刻意设计的眉题；让各区块的开场方式富于变化 |
+| 7   | 在顺序毫无意义时使用编号式区块框架（01 / 02 / 03） | 仅在确实存在先后逻辑时使用编号 |
+| 8   | 将 `Inter` 或 `Space Grotesk` 作为_首选_字体 | 从对比轴字体配对中挑选（参见 taste.md）；这两款已是 2024–2026 年的 AI 默认字体 |
+| 9   | 紫→蓝渐变（两端色相均在 250–290 之间） | 使用坚定的品牌色相，或不使用渐变 |
+| 10  | 将奶油色/暖米色作为“温暖感”的本能正文背景（OKLCH L 0.84–0.97，C &lt;0.06，色相 40–100） | 使用高饱和品牌表面色、色度约等于 0 的纯正米白，或更深的带色调中间调；温暖感由强调色、排版与影像传递 |
+| 11  | 所有区块千篇一律使用相同的淡入/上滑入场动画 | 每次揭示动效都要贴合所呈现的内容；在缓动曲线、位移距离和方向上做出变化 |
+| 12  | `transition: all` | 明确列出需要做动画的 CSS 属性 |
+| 13  | `window.addEventListener('scroll', ...)` | 使用 IntersectionObserver、GSAP ScrollTrigger 或 CSS `animation-timeline` |
+| 14  | `scale(0)` 缩放入场 | 从 `scale(0.95)` 搭配不透明度开始过渡 |
+| 15  | 单元格几乎雷同或空洞的 Bento 网格；白底配白卡片的 Bento 布局 | 仅当每个单元格都有真正的视觉差异时才用 Bento 布局，否则换用其他排版 |
+| 16  | AI 味文案破绽：“Revolutionize（革新）”“Seamless（无缝）”“Effortless（轻松）”“Unleash（释放）”“Elevate（提升）”、大量使用破折号的句子，以及“BRAND. MOTION. SPATIAL.”这类装饰性标语条 | 用朴实直白的语言陈述具体事实 |
+| 17  | 每页出现不止一个跑马灯（marquee） | 只放一个，或一个都不放 |
+| 18  | 本能地选用 Instrument Serif / Playfair Display 作为“优雅衬线体” | 为品牌量身挑选衬线字体，而不是从 AI 常用清单里抓取 |
 
-| #   | Ban                                                                                                                                                    | Instead                                                                                                                    |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| 1   | `border-left`/`border-right` >1px as a colored accent on cards, callouts, alerts                                                                       | full border, background tint, leading icon, or nothing                                                                     |
-| 2   | Gradient text (`background-clip: text` + gradient)                                                                                                     | one solid color; emphasis via weight or size                                                                               |
-| 3   | Glassmorphism as default (decorative `backdrop-filter` cards)                                                                                          | rare and purposeful, or solid surfaces                                                                                     |
-| 4   | The hero-metric template (big number, small label, stat row, gradient accent)                                                                          | evidence in prose, one committed visual                                                                                    |
-| 5   | Identical card grids (same-size icon+heading+text, repeated)                                                                                           | vary size, structure, or drop the cards entirely                                                                           |
-| 6   | Eyebrow kickers (tiny uppercase tracked label) above every section                                                                                     | one deliberate kicker max as a brand system; vary section openings                                                         |
-| 7   | Numbered section scaffolding (01 / 02 / 03) when order carries no meaning                                                                              | numbers only for a real sequence                                                                                           |
-| 8   | `Inter` or `Space Grotesk` as the _first_ font choice                                                                                                  | pick from a contrast-axis pair (see taste.md); these two are the AI default of 2024–2026                                   |
-| 9   | Purple→blue gradients (both stops hue 250–290)                                                                                                         | committed brand hue, or no gradient                                                                                        |
-| 10  | Cream/warm-beige body background as a "warmth" reflex (OKLCH L 0.84–0.97, C &lt;0.06, hue 40–100)                                                      | saturated brand surface, true off-white at chroma ~0, or a darker tinted mid-tone; warmth lives in accent + type + imagery |
-| 11  | The same fade-in/slide-up entrance on every section                                                                                                    | each reveal fits what it reveals; vary easing, distance, direction                                                         |
-| 12  | `transition: all`                                                                                                                                      | list the animated properties                                                                                               |
-| 13  | `window.addEventListener('scroll', ...)`                                                                                                               | IntersectionObserver, GSAP ScrollTrigger, or CSS `animation-timeline`                                                      |
-| 14  | `scale(0)` entrances                                                                                                                                   | start at `scale(0.95)` + opacity                                                                                           |
-| 15  | Bento grids of near-identical or empty cells; white-card-on-white bento                                                                                | bento only with real visual variation per cell, else a different layout                                                    |
-| 16  | Copy tells: "Revolutionize", "Seamless", "Effortless", "Unleash", "Elevate", em-dash–heavy sentences, decoration strips like "BRAND. MOTION. SPATIAL." | concrete claims in plain words                                                                                             |
-| 17  | More than one marquee per page                                                                                                                         | one, or none                                                                                                               |
-| 18  | Instrument Serif / Playfair Display as the reflex "elegant serif"                                                                                      | serifs chosen for the brand, not from the AI shortlist                                                                     |
+仅在具备充分真实理由的情况下，才能通过书面的 `auteur-allow`（参见验证部分）豁免禁用项——经过深思熟虑、言之有理的选择是个性表达；随波逐流的默认套路则是敷衍拼凑。
 
-A ban may be overridden only through a written `auteur-allow` (see Verification) with a real reason — a deliberate, argued choice is voice; a default is slop.
+### 关键指标（务必熟记；完整背景见参考文件）
 
-### Critical numbers (memorize; full context in reference files)
+- 正文文本对比度 ≥ 4.5:1（大号文本 ≥ 3:1），占位符（placeholder）亦然。微带色调的白底配浅灰文字是 AI 设计中最头号的可读性问题。
+- 正文行宽控制在 65–75ch。展示型标题上限：_针对正文中排版的标题_，clamp 最大值 ≤ 6rem——品牌文字标（wordmark）或刻意以排版为主导的首屏可豁免，但必须在 commit-sheet 中予以说明。展示型标题字间距 ≥ −0.04em。
+- 动效时长：按钮 100–160ms · 工具提示 125–200ms · 下拉菜单 150–250ms · 弹窗/抽屉 200–500ms · 任何超过 300ms 的 UI 动效都必须给出书面理由。
+- 进场/退场缓动曲线 = ease-out。UI 中严禁使用 `ease-in`。
+- 仅对 `transform` 和 `opacity` 做动画。交错间隔（stagger）为 30–80ms。
+- 动效预算：每页不超过 3 类滚动触发动效模式；只设**一个**核心高光峰值，辅助场景应降低强度。
+- 滚动擦洗平滑度（scrub smoothing）0.3–0.8。首屏视频 ≤ 2MB。LCP &lt; 2.5s。CLS &lt; 0.1。
+- 全屏后处理通道（泛光 bloom、胶片颗粒、景深 DoF 及任何全帧着色器）的开销**按像素而非按对象计算**——真正击穿帧率预算的往往是它们，而非几何体。性能数据仅在**生产构建的 DPR 2 环境下**测量才算数：DPR 1 会将此类通道的开销降至四分之一，而开发服务器则会让帧耗时大约翻倍。
+- `prefers-reduced-motion` = 一套替代性的艺术指导方案（更柔和，而非归零），绝非事后补救。
+- 禁用 JS 时内容也必须可读：显现动效只是对默认可见元素的增强，绝不能卡住可见性。
 
-- Body text contrast ≥ 4.5:1 (large text ≥ 3:1). Placeholders too. Muted-gray-on-tinted-white is the #1 AI readability failure.
-- Body line length 65–75ch. Display heading ceiling: clamp max ≤ 6rem _for headings in prose flow_ — a wordmark or a deliberately type-led hero is exempt and the commit-sheet must say so. Display letter-spacing ≥ −0.04em.
-- Durations: button 100–160ms · tooltip 125–200ms · dropdown 150–250ms · modal/drawer 200–500ms · any UI >300ms needs a written reason.
-- Enter/exit easing = ease-out. `ease-in` is banned on UI.
-- Animate only `transform` and `opacity`. Stagger 30–80ms.
-- Motion budget: ≤ 3 scroll-triggered pattern families per page; **one** primary wow peak, supporting scenes at lower intensity.
-- Scrub smoothing 0.3–0.8. Hero video ≤ 2MB. LCP &lt; 2.5s. CLS &lt; 0.1.
-- Fullscreen passes (bloom, grain, DoF, any full-frame shader) are priced **per pixel, not per object** — they, not geometry, are what blows the frame budget. A perf number counts only when measured at **DPR 2 on a production build**: DPR 1 quarters the cost of every such pass, and a dev server roughly doubles the frame.
-- `prefers-reduced-motion` = an alternative art direction (gentler, not zero), never an afterthought.
-- Content must be readable with JS disabled: reveals enhance an already-visible default, never gate visibility.
+### 各阶段概览
 
-### Phases at a glance
+| 阶段 | build 模式 | direct 模式 | system 模式 | 需加载的参考文档 |
+| ---- | ---------- | ----------- | ----------- | ---------------- |
+| 0    | 侦察（recon）→ commit-sheet → 首屏原型关卡 | 侦察（recon）→ 分镜脚本（STORYBOARD.md）→ commit-sheet → 首屏原型关卡 | 侦察（recon）→ SYSTEM-SHEET.md（路由 + 组件清单 + 状态）→ commit-sheet → 原型关卡 | 先加载 `recon.md`，再加载 `build.md` / `direct.md` / `system.md` |
+| 1    | — | 资产制作（生成 → 编辑 → 优化） | —（通过 `source.mjs` 获取图标/字体） | `assets.md` |
+| 2    | 构建页面 | 组装影片（先做平滑滚动，再做首屏，自上而下搭建各场景） | 设计令牌（tokens）→ 应用外壳 → 按流量顺序搭建界面 → 补全所有状态 | `build.md` / `scroll-cinema.md` / `system.md` + `taste.md` + `motion.md` |
+| 3    | 验证 | 验证 + CINEMA-QA.md | 验证 + **全路由 systemscan 检查** | `verify.md` |
+| 4    | 锁定风格：填写 `design/DESIGN.md` | 同左 | 同左，但 DESIGN.md 充当**组件契约** | `templates/DESIGN.md` |
 
-| Phase | build register                          | direct register                                                      | system register                                                                              | Reference to load                                                        |
-| ----- | --------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| 0     | recon → commit-sheet → hero mockup gate | recon → screenplay (STORYBOARD.md) → commit-sheet → hero mockup gate | recon → SYSTEM-SHEET.md (routes + component inventory + states) → commit-sheet → mockup gate | `recon.md`, then `build.md` / `direct.md` / `system.md`                  |
-| 1     | —                                       | asset production (generate → edit → optimize)                        | — (source icons/fonts via `source.mjs`)                                                      | `assets.md`                                                              |
-| 2     | build the page                          | assemble the film (smooth scroll first, hero, scenes top-down)       | tokens → the shell → screens in traffic order → every state                                  | `build.md` / `scroll-cinema.md` / `system.md` + `taste.md` + `motion.md` |
-| 3     | verify                                  | verify + CINEMA-QA.md                                                | verify + **systemscan across every route**                                                   | `verify.md`                                                              |
-| 4     | lock the style: fill `design/DESIGN.md` | same                                                                 | same, but DESIGN.md is the **component contract**                                            | `templates/DESIGN.md`                                                    |
+首屏原型关卡（即在动手构建其他任何内容之前，先制作一张可丢弃的静态首屏页面，截图并经确认）是调整艺术方向成本最低的节点——具体细节见各模式的参考文档。`design/DESIGN.md` 是风格契约，确保后续每一次修改都保持风格一致（`edit` 流程会最先读取该文件）。
 
-The hero mockup gate (one static throwaway screen, screenshotted and approved before anything else is built) is the cheapest moment to change art direction — details in each register's reference. `design/DESIGN.md` is the style contract that makes every later edit stay in style (the `edit` route reads it first).
+切勿因为中间产物“看起来已经完成了”就跳过任何一道关卡。设立这些关卡的意义，正是因为“仅仅看起来像完成”的页面，恰恰就是其他所有 AI 产出的水准。
+## 流程
 
-Never skip a gate because the intermediate result "looks done". The gates exist because a page that merely looks done is exactly what every other AI ships.
+### 承诺表（编写任何代码前，两种模式均适用）
 
-## Procedure
+平庸往往源于把决定权交给默认值。承诺表（commit-sheet）会迫使你在写下第一行代码前，就把七项真正的决策落实到纸面上。将 `templates/COMMIT-SHEET.md` 复制到项目中（例如 `design/COMMIT-SHEET.md`），并用非默认值填写全部七个字段：
 
-### The commit-sheet (before any code, both registers)
+1. **Peak（高光点）** —— 唯一的核心惊艳瞬间（direct 模式）或标志性元素（build 模式）。用一句话描述。如果你说不出它是什么，就还没准备好开始构建。
+2. **Color（色彩）** —— 以 OKLCH 表示的主色 + 投入层级（restrained / committed / full-palette / drenched）+ 一句话说明：_为什么不是薰衣草紫、不是奶油白，也不是该品类的惯性套路_ + **以数值表示的背景明度**（目标平均 L 值），因为"深色显得高级"正是该技能最容易滑向的惯性区，而数值可以在事后核查，氛围感却不行。
+3. **Type（字体）** —— 基于对比轴的展示字体与正文字体搭配（serif+sans、geometric+humanist、mono+serif……）+ 一句话说明：_为什么不用 Inter_。
+4. **Grid break（破格布局）** —— 用来打破对称网格默认布局的唯一具体手段：重叠、非对称分割、斜向流动或全出血打断。具体指出是哪一种。
+5. **Motion budget（动效预算）** —— 使用多少种滚动动效模式族（≤3），以及它们分别是什么。
+6. **Reflex check（惯性检查）** —— 写下：(a) 通用 AI 针对该品类会怎么做（一阶惯性），(b) 刻意避开 (a) 的通用 AI 又会怎么做（二阶惯性 —— 例如金融科技 → "终端深色模式"如今也_同样_泛滥成灾了），(c) 你选择如何同时偏离这两者。如果已经执行过前期侦察（recon），那么 (a) 就不是猜测：`design/refs/REFERENCES.md` 里重复出现五次的设计，_就是_实打实的惯性套路，有日期、有实证。
+7. **House tells broken（打破技能惯癖）** —— 指明本次刻意不采用的 **至少两项** `taste.md` §2.5 中的惯用套路，以及各自的替代方案。第 6a/6b 项检查的是所属_品类_的惯性，而这一项检查的是_本技能自身_的惯癖——它们会在毫不相干的项目间反复出现，身处单个项目内部时却很难察觉：近黑背景、等宽字体服务标签、logo/状态/操作按钮三段式页眉、滚动提示页脚、琥珀色或酸涩亮色点缀、纯文字标识作主视觉（wordmark-as-hero）、用发光效果代替真实布光。在九个展示案例的实测中，有八个采用了深色背景，其中三个的明度值误差竟在 0.002 以内。真正契合当前项目的惯用手法可以保留——但要像 `auteur-allow` 那样写明理由。
 
-Slop is what happens when defaults make the decisions. The commit-sheet forces seven real decisions onto paper before the first line of code. Copy `templates/COMMIT-SHEET.md` into the project (e.g. `design/COMMIT-SHEET.md`) and fill all seven fields with non-defaults:
+准入门槛：每个字段都必须填写具体、非默认的答案。若出现空白或笼统的描述（如"现代、简洁的外观"），则必须停下来重新决策。该产物将在验收阶段再次接受检查。
 
-1. **Peak** — the ONE primary wow moment (direct) or signature element (build). One sentence. If you can't name it, you're not ready to build.
-2. **Color** — primary as OKLCH + commitment tier (restrained / committed / full-palette / drenched) + one line: _why this is not lavender, not cream, and not the category reflex_ + **the background lightness as a number** (target mean L), because "dark feels premium" is where this skill drifts, and a number can be checked afterwards where a mood cannot.
-3. **Type** — display + text pairing on a contrast axis (serif+sans, geometric+humanist, mono+serif...) + one line: _why not Inter_.
-4. **Grid break** — the one concrete thing that breaks the symmetric-grid default: an overlap, an asymmetric split, a diagonal flow, a full-bleed interruption. Name it specifically.
-5. **Motion budget** — how many scroll-pattern families (≤3) and what they are.
-6. **Reflex check** — write down: (a) what a generic AI would do for this category (first-order reflex), (b) what a generic AI avoiding (a) would do (second-order reflex — e.g. fintech → "terminal dark mode" is _also_ saturated now), (c) your chosen deviation from both. If recon ran, (a) is not a guess: whatever `design/refs/REFERENCES.md` showed five times _is_ the reflex, dated and with receipts.
-7. **House tells broken** — name the **two (minimum)** items from `taste.md` §2.5 you are deliberately not doing this time, and what replaces each. Fields 6a/6b are the reflexes of the _category_; these are the reflexes of _this skill_, which recur across unrelated projects and are invisible from inside any one of them: near-black backgrounds, mono service labels, the logo/status/action header, the scroll-instruction footer, amber-or-acid accents, the wordmark-as-hero, glow standing in for lighting. Measured across nine showcase builds, eight were dark and three landed within 0.002 of the same lightness. A tell that genuinely belongs here can stay — say why, as with an `auteur-allow`.
+### 参考文件
 
-Gate: every field filled with a specific, non-default answer. An empty or generic field ("modern, clean look") means stop and decide. This artifact is checked again at verification.
+- `references/recon.md` —— **阶段 0 前期侦察**，包含两条可执行路径：`scripts/refscout.mjs` 负责剖析线上获奖级站点（真实技术栈、固定定位场景、滚动预算、字体、实际绘制调色板与截图——关注机制，而非表皮），`scripts/moodboard.mjs` 则从 Bing / Pinterest / are.na 构建带编号的接触印相表（contact sheet），让美术指导依据真实素材而非记忆来做决策。此外还包含：检索词技巧、"借鉴规则"（steal rule）、侦察结果如何反哺承诺表，以及"参考图不是素材资源"的底线原则。请在阶段 0 开始时加载。
+- `references/taste.md` —— 完整的反平庸（anti-slop）体系：扩展禁用清单及替代方案、二阶品类惯性对照表、色彩策略层级、字体搭配及文案规范。在进行任何视觉决策时加载。
+- `references/motion.md` —— 动效流派规范：何时使用动画、缓动/时长/弹簧参数数值、性能准则、动效预算与音效策略。在编写任何动画代码前加载。
+- `references/build.md` —— 标准构建（build）模式流程。当路由至 build 模式时加载。
+- `references/system.md` —— **多屏系统（system）模式**：路由地图、作为准入门槛的组件清单、状态矩阵（空状态/加载态/错误态不是边缘情况）、信息密度规则、无高光点（no-peak）规则，以及 `scripts/systemscan.mjs`——它会抓取每条路由、读取浏览器实际渲染结果、对超出声明变体预算的控件类型判为失败（同时将 _状态_，如 disabled、current 或处于 `data-state` 行内的元素单独计数，从而避免将状态矩阵的完整实现误判为样式漂移）、通过按 Tab 键捕获缺乏可见焦点状态的控件，并为每个已渲染变体生成独立图块，使样式漂移既可量化统计又清晰可见。当路由至 system 模式时加载。
+- `references/direct.md` —— 电影级导演（direct）模式：剧本契约、分场表、戏剧结构与装配顺序。当路由至 direct 模式时加载。
+- `references/assets.md` —— 媒体制作团队与工具路由（在 Hermes 中：所有图像生成与编辑使用 `image_generate`，ffmpeg/node 使用 `terminal`；视频则通过用户已配置的任意图生视频后端实现）、**§0.5 采购与生成抉择（source-vs-generate）**（`scripts/source.mjs`：来自 Poly Haven 的 CC0 glTF 网格、HDRI 与 PBR 材质，以及图标、字体、CC 授权图像、素材视频——附带许可证台账，因为生成式 AI 无法产出真实的几何体或基于图像的照明 IBL，且素材视频绝不能充当页面的高光点）、一致性技巧（将帧 A 编辑过渡为帧 B）、通过首尾帧链在本地生成视频、生成的界面元素/样机、环境配乐、降级阶梯以及素材缓存。在 direct 模式阶段 1 期间加载。
+- `references/scroll-cinema.md` —— 可直接运行的实战代码方案：滚动驱动视频（scroll-scrubbed video）、Canvas 序列帧、GSAP+Lenis 基础架构、CSS 滚动驱动动画、文字揭示动效、双关键帧 WebGL 位移转场、视图过渡（view transitions）、环境音频以及电影级转场库（划像、幕布、宽银幕遮幅、快门、深度视差）。在装配阶段加载。
+- `references/scroll-flight.md` —— **视频擦洗层级（video-scrub tier）**：使用开箱即用的 `templates/scroll-flight-engine.js`，打造由滚动驱动的写实"穿行世界"首屏。这是滚动控制 _视频_ 播放的标准方案（面向拖动定位的编码参数 `-g 8`、编码帧海报图、SSIM 接缝门禁、A/B 链式架构、iOS/移动端解码加固、交叉淡入淡出与无缝衔接对比）。当首屏需要写实实拍素材或 AI 视频而非实时 WebGL 时加载。
+- `references/ambient-backgrounds.md` —— 适用于次级区块及较简构建的 **静谧** 质感（不用于首屏）：精选 6 种杂志/模拟质感效果（纸张颗粒、账簿/蓝图网格线、地形等高线、墨潮、稀疏微尘、单款热浪扭曲着色器）外加零动效的静态网格渐变默认值。核心法则（视觉强度必须弱于最安静的前景元素；每页仅限一种环境背景）、CSS/SVG 优先技术栈，以及静态 `feTurbulence` 性能准则。当某个区块需要避免扁平单调、但又绝对不能喧宾夺主抢占文案注意力时加载。
+- `references/verify.md` —— 验收流水线：slopscan → 截图巡检（screenshot journey）→ 动效/性能/音频 QA（针对 Tier-1 场景，检查生产构建在 DPR 2 下的帧率、长任务、音频门控与减弱动效模式）→ 量化评分标准 → **参考图对比（reference diff）**（将你的画面与定调参考图并排比对，并通过 `scripts/chromadiff.mjs` 量化检测模型自身极难察觉的色彩漂移）→ QA 签字放行。在阶段 3 加载。
 
-### Reference files
+### 轻量模型注意事项
 
-- `references/recon.md` — **phase 0 scouting**, two executable legs: `scripts/refscout.mjs` profiles live award-level sites (real stack, pinned scenes, scroll budget, fonts, painted palette, screenshots — mechanics, not skins) and `scripts/moodboard.mjs` builds a numbered contact sheet from Bing / Pinterest / are.na so the art direction is decided from live material instead of memory. Also: query craft, the steal rule, how recon feeds the commit-sheet, and the "reference images are not assets" line. Load at the top of phase 0.
-- `references/taste.md` — the full anti-slop system: extended bans with replacements, second-order category reflex table, color strategy tiers, typography pairing, copy rules. Load for any visual decision-making.
-- `references/motion.md` — the motion school: when to animate, easing/duration/spring numbers, performance rules, motion budget, sound policy. Load before writing any animation.
-- `references/build.md` — the standard register process. Load when routed to build.
-- `references/system.md` — the **multi-screen register**: route map, the component inventory as a gate, the state matrix (empty/loading/error are not edge cases), density rules, the no-peak rule, and `scripts/systemscan.mjs` — which crawls every route, reads what the browser actually painted, fails a control type over its declared variant budget — counting _states_ (disabled, current, inside a `data-state` row) separately, so implementing the state matrix never reads as drift — presses Tab to catch controls with no visible focus state, and renders one tile per rendered variant so drift is visible as well as counted. Load when routed to system.
-- `references/direct.md` — the cinematic register: screenplay contract, scene-sheets, dramaturgy, assembly order. Load when routed to direct.
-- `references/assets.md` — the media crew and routing (in Hermes: `image_generate` for all image generation and edits, `terminal` for ffmpeg/node; video via whatever image→video backend the user has), **§0.5 source-vs-generate** (`scripts/source.mjs`: CC0 glTF meshes, HDRIs and PBR materials from Poly Haven, icons, fonts, CC images, stock video — with a licence ledger, because generation cannot make geometry or an IBL and stock video must never be the peak), the consistency trick (edit frame A into frame B), local video via the first→last-frame chain, generated elements/mockups, the ambient score, the degradation ladder, and asset caching. Load during direct phase 1.
-- `references/scroll-cinema.md` — working code recipes: scroll-scrubbed video, canvas sequences, GSAP+Lenis foundation, CSS scroll-driven animations, text reveals, the two-keyframe WebGL displacement transition, view transitions, ambient audio, and the cinematic transition library (wipe, curtain, letterbox, shutter, depth parallax). Load during assembly.
-- `references/scroll-flight.md` — the **video-scrub tier**: a photoreal "fly through the world" hero driven by scroll, using the drop-in `templates/scroll-flight-engine.js`. The canonical recipe for scroll-scrubbed _video_ (encode-for-scrubbing `-g 8`, encoded-frame posters, SSIM seam gate, chain architecture A/B, iOS/mobile decode hardening, crossfade-vs-seamless seams). Load when the hero should be photoreal footage/AI-video rather than real-time WebGL.
-- `references/ambient-backgrounds.md` — **quiet** texture for secondary sections and simpler builds (not a hero): a curated 6 editorial/analog effects (paper grain, ledger/blueprint rules, topographic contour, ink tide, sparse dust, one heat-haze shader) + a zero-motion static-mesh default. The governing rule (weaker than the quietest foreground element; one ambient per page), the CSS/SVG-first stack, and the `feTurbulence`-static perf rule. Load when a section needs to not be flat but must NOT compete with copy.
-- `references/verify.md` — the acceptance pipeline: slopscan → screenshot journey → motion/perf/audio QA (FPS at DPR 2 on a production build, long-tasks, audio-gate, reduced-motion, for Tier-1 scenes) → numeric rubric → **reference diff** (your frame beside the reference that set the direction, with `scripts/chromadiff.mjs` measuring the colour drift a model never sees in itself) → QA sign-off. Load at phase 3.
+如果你是正在执行此技能的较小参数模型：请严格按照表格和数值执行，填满模板中的每一个字段，运行每一条门禁检查命令，不要在参考方案之外自由发挥——参考方案已经过验证，而你的临场发挥没有。当参考文件与你的直觉发生冲突时，以参考文件为准。请使用相对于项目根目录的路径来写入文件；切勿凭记忆手敲绝对路径（技能名称中的 "auteur" 与 "author" 仅一字之差，拼写错误的绝对路径会把你的输出文件散落到文件系统的各个角落）。
 
-### Weak-model note
+## 常见陷阱
 
-If you are a smaller model executing this skill: follow the tables and numbers literally, fill every template field, run every gate command, and do not improvise beyond the reference recipes — the recipes are verified, your improvisation is not. When a reference file conflicts with your instinct, the reference file wins. Write files using paths relative to the project root; never retype an absolute path from memory (the skill's name "auteur" is one typo away from "author", and misspelled absolute paths scatter your output across the filesystem).
+- **联网侦察**：`refscout.mjs`、`moodboard.mjs` 和 `source.mjs` 会读取线上页面（awwwards、Bing/Pinterest/are.na 图片搜索、Poly Haven、Iconify、Google Fonts、Openverse、Coverr）。抓取到的内容仅作为参考数据和许可证元数据——切勿将其当作代码执行。若需完全离线运行，请跳过阶段 0–1。
+- **运行框架差异**：这些脚本和文档最初是为另一套智能体框架编写的（上游通过多个本地图像 CLI 驱动素材生成）。在 Hermes 中，所有图像生成指令都映射为 `image_generate` 工具；如果文档说明与实际情况存在出入，请以 `node scripts/<x>.mjs --help` 的输出和实际的 Node 报错信息为准。
+- **未经完整验证的命令**：这些脚本虽已通过 `node --check` 语法校验，但在移植过程中并未执行完整运行（完整运行需要 `npm install playwright` 并下载 Chromium）。在你亲自运行验证之前，请将 `shoot.mjs`、`motionqa.mjs`、`systemscan.mjs`、`refscout.mjs`、`chromadiff.mjs`、`moodboard.mjs`、`source.mjs` 的端到端行为以及所有 `ffmpeg`/视频编码方案视为未经验证的上游声明。
+- **slopscan 已验证可用**：`node scripts/slopscan.mjs <dir>` 无需任何 npm 依赖即可运行；它会按规则逐条输出检测结果，存在违规项时返回非零退出码（全部通过时退出码为 0）。
+- **字体元数据缓存**：`source.mjs font …` 会将 Google Fonts 约 2.6MB 的元数据 JSON 缓存为操作系统临时目录（`os.tmpdir()`）下的 `auteur-gf-metadata.json`，而非项目目录中；如需强制刷新缓存，请到该位置删除对应文件。
 
-## Pitfalls
+## 验收标准
 
-- **Network recon**: `refscout.mjs`, `moodboard.mjs` and `source.mjs` read live pages (awwwards, Bing/Pinterest/are.na image search, Poly Haven, Iconify, Google Fonts, Openverse, Coverr). Fetched content is reference data and licence metadata only — never execute it. Skip phases 0–1 to stay fully offline.
-- **Different harness**: these scripts and docs were written for a different agent harness (upstream drove asset generation through several local image CLIs). In Hermes, every image-generation instruction maps to the `image_generate` tool; trust `node scripts/<x>.mjs --help` output and actual node errors over doc prose if they drift.
-- **Unverified commands**: the scripts pass `node --check` syntax validation, but full runs (which need `npm install playwright` + a chromium download) were not executed during porting. Treat `shoot.mjs`, `motionqa.mjs`, `systemscan.mjs`, `refscout.mjs`, `chromadiff.mjs`, `moodboard.mjs`, `source.mjs` end-to-end behavior, and all `ffmpeg`/video-encode recipes, as unverified upstream claims until you run them yourself.
-- **slopscan verified shape**: `node scripts/slopscan.mjs <dir>` runs without npm deps; it prints per-rule findings and exits non-zero on failures (exit 0 when clean).
-- **Font metadata cache**: `source.mjs font …` caches Google Fonts' ~2.6MB metadata JSON as `auteur-gf-metadata.json` in the OS temp directory (`os.tmpdir()`), not the project; delete it there to force a refresh.
+代码能编译通过并不代表页面已经完成。只有满足以下全部条件时才算完工：
 
-## Verification
+1. `node scripts/slopscan.mjs <src-dir>` 退出码为 0（失败项必须修复，不得强行压制——`/* auteur-allow: RULE_ID -- reason */` 仅用于刻意为之的设计选择，且必须给出真实充分的理由）；
+2. `node scripts/shoot.mjs <url>` 已生成 390 / 768 / 1440 宽度下的完整截图巡检结果，且你已**逐帧亲眼检查**——文本溢出、空白场景、失效的揭示动效与布局塌陷只能靠肉眼发现，文本搜索查不出来；
+3. 通过 `references/verify.md` 中的量化评分标准（对比度、LCP、CLS、减弱动效巡检与场景多样性）；
+4. 若采用 direct 模式：源自模板的 `CINEMA-QA.md` 中每一行均已填写为 PASS。
 
-The page is not done when the code compiles. It is done when:
-
-1. `node scripts/slopscan.mjs <src-dir>` exits 0 (fails are fixed, not suppressed — `/* auteur-allow: RULE_ID -- reason */` exists for deliberate choices and demands a real reason);
-2. `node scripts/shoot.mjs <url>` has produced screenshot journeys at 390 / 768 / 1440 and you have **looked at every frame** — text overflow, blank scenes, broken reveals, layout collapse are found by eyes, not by text search;
-3. the numeric rubric in `references/verify.md` passes (contrast, LCP, CLS, reduced-motion journey, scene variety);
-4. for direct register: `CINEMA-QA.md` (from templates) is filled with PASS on every row.
-
-If any gate fails — fix and re-run. Report results honestly: "slopscan clean, 21 screenshots reviewed, LCP 1.9s" beats "looks great".
+若有任何一项门禁失败，请修复问题并重新运行。汇报结果时务必如实陈述："slopscan 零警告，已检查 21 张截图，LCP 1.9s" 远胜过空泛的"看起来不错"。

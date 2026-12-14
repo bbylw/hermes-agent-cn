@@ -1,29 +1,29 @@
 ---
-title: "Sketch — Throwaway HTML mockups: 2-3 design variants to compare"
+title: "Sketch — 一次性 HTML 原型草图：提供 2-3 种设计变体以供对比"
 sidebar_label: "Sketch"
-description: "Throwaway HTML mockups: 2-3 design variants to compare"
+description: "一次性 HTML 原型草图：提供 2-3 种设计变体以供对比"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Sketch
 
-Throwaway HTML mockups: 2-3 design variants to compare.
+一次性 HTML 原型草图：提供 2-3 种设计变体以供对比。
 
-## Skill metadata
+## 技能元数据
 
-|                |                                                                                                                                                                                                                                                                                                   |
+| | |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Source         | Optional — install with `hermes skills install official/creative/sketch`                                                                                                                                                                                                                          |
-| Path           | `optional-skills/creative/sketch`                                                                                                                                                                                                                                                                 |
-| Version        | `1.0.1`                                                                                                                                                                                                                                                                                           |
-| Author         | Hermes Agent (adapted from gsd-build/get-shit-done)                                                                                                                                                                                                                                               |
-| License        | MIT                                                                                                                                                                                                                                                                                               |
-| Platforms      | linux, macos, windows                                                                                                                                                                                                                                                                             |
-| Tags           | `sketch`, `mockup`, `design`, `ui`, `prototype`, `html`, `variants`, `exploration`, `wireframe`, `comparison`                                                                                                                                                                                     |
-| Related skills | [`spike`](../../bundled/software-development/software-development-spike.md), [`claude-design`](../../bundled/creative/creative-claude-design.md), [`popular-web-designs`](../../bundled/creative/creative-popular-web-designs.md), [`excalidraw`](../../optional/creative/creative-excalidraw.md) |
+| 来源 | 可选 — 使用 `hermes skills install official/creative/sketch` 安装 |
+| 路径 | `optional-skills/creative/sketch` |
+| 版本 | `1.0.1` |
+| 作者 | Hermes Agent（改编自 gsd-build/get-shit-done） |
+| 许可证 | MIT |
+| 支持平台 | linux, macos, windows |
+| 标签 | `sketch`, `mockup`, `design`, `ui`, `prototype`, `html`, `variants`, `exploration`, `wireframe`, `comparison` |
+| 相关技能 | [`spike`](../../bundled/software-development/software-development-spike.md)、[`claude-design`](../../bundled/creative/creative-claude-design.md)、[`popular-web-designs`](../../bundled/creative/creative-popular-web-designs.md)、[`excalidraw`](../../optional/creative/creative-excalidraw.md) |
 
-## Reference: full SKILL.md
+## 参考：完整 SKILL.md
 
 :::info
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
@@ -31,54 +31,54 @@ Throwaway HTML mockups: 2-3 design variants to compare.
 
 # Sketch
 
-Use this skill when the user wants to **see a design direction before committing** to one — exploring a UI/UX idea as disposable HTML mockups. The point is to generate 2-3 interactive variants so the user can compare visual directions side-by-side, not to produce shippable code.
+当用户希望**在敲定某个设计方向之前先看到直观效果**——即将 UI/UX 想法探索为一次性 HTML 原型草图时，使用此技能。重点在于生成 2-3 个可交互的变体，方便用户并排对比视觉方向，而不是产出可直接上线交付的生产代码。
 
-Load this when the user says things like "sketch this screen", "show me what X could look like", "compare layout A vs B", "give me 2-3 takes on this UI", "let me see some variants", "mockup this before I build".
+当用户说出类似“画一下这个页面的草图”、“给我看看 X 可能长什么样”、“对比一下布局 A 和 B”、“针对这个 UI 给 2-3 种思路”、“让我看几个变体”、“在我动手开发前先出个原型”等指令时，加载此技能。
 
-## When NOT to use this
+## 何时不应使用此技能
 
-- User wants a production component — use `claude-design` or build it properly
-- User wants a polished one-off HTML artifact (landing page, deck) — `claude-design`
-- User wants a diagram — `excalidraw`, `architecture-diagram`
-- The design is already locked — just build it
+- 用户想要生产级组件——请使用 `claude-design` 或按规范正式编写
+- 用户想要打磨精致的单次 HTML 成品（落地页、演示文稿）——请使用 `claude-design`
+- 用户想要图表——请使用 `excalidraw`、`architecture-diagram`
+- 设计方案已经敲定——直接开始构建即可
 
-## If the user has the full GSD system installed
+## 如果用户已安装完整的 GSD 系统
 
-If `gsd-sketch` shows up as a sibling skill (installed via `npx get-shit-done-cc --hermes`), you can use **`gsd-sketch`** for the fuller workflow: persistent `.planning/sketches/` with MANIFEST, frontier mode analysis, consistency audits across past sketches, and integration with the rest of GSD. This skill is the lightweight standalone version — one-off sketching without the state machinery.
+如果 `gsd-sketch` 作为同级技能存在（通过 `npx get-shit-done-cc --hermes` 安装），你可以使用 **`gsd-sketch`** 来执行更完整的工作流：带 MANIFEST 的持久化 `.planning/sketches/`、前沿模式（frontier mode）分析、跨历史草图的一致性审计，以及与 GSD 其余部分的集成。当前技能是轻量级的独立版本——只做单次草图绘制，不带状态管理机制。
 
-> **Note:** The upstream GSD project ([gsd-build/get-shit-done](https://github.com/gsd-build/get-shit-done)) is **archived / no longer maintained** on GitHub. The npm package (`get-shit-done-cc`) still installs, but treat it as an archived community project — this standalone `sketch` skill is the maintained path and needs nothing extra.
+> **注意：** 上游 GSD 项目（[gsd-build/get-shit-done](https://github.com/gsd-build/get-shit-done)）在 GitHub 上已**归档 / 不再维护**。npm 包（`get-shit-done-cc`）仍可安装，但应将其视为已归档的社区项目——这个独立的 `sketch` 技能才是当前持续维护的方案，且无需任何额外依赖。
 
-## Core method
+## 核心方法
 
 ```
 intake  →  variants  →  head-to-head  →  pick winner (or iterate)
 ```
 
-### 1. Intake (skip if the user already gave you enough)
+### 1. 需求采集（如果用户已经提供足够信息则跳过）
 
-Before generating variants, get three things — one question at a time, not all at once:
+在生成变体之前，先收集以下三点信息——每次只问一个问题，不要一股脑全抛出：
 
-1. **Feel.** "What should this feel like? Adjectives, emotions, a vibe." — _"calm, editorial, like Linear"_ tells you more than _"minimal"_.
-2. **References.** "What apps, sites, or products capture the feel you're imagining?" — actual references beat abstract descriptions.
-3. **Core action.** "What's the single most important thing a user does on this screen?" — the variants should all serve this well; if they don't, they're just decoration.
+1. **感受（Feel）。** “这应该给人什么感觉？用几个形容词、情绪词或整体氛围来描述。”——_“沉稳、杂志感，像 Linear 那样”_ 比 _“极简”_ 能传达多得多的信息。
+2. **参考（References）。** “有哪些应用、网站或产品符合你想象中的那种感觉？”——真实参考胜过抽象描述。
+3. **核心操作（Core action）。** “用户在这个界面上做的最重要的一件事是什么？”——所有变体都必须很好地服务于这个核心操作；否则就只是花架子装饰。
 
-Reflect each answer briefly before the next question. If the user already gave you all three upfront, skip straight to variants.
+在问下一个问题前，先简短复述并确认用户的上一个回答。如果用户在最开始就已经把这三点全给出了，直接跳到生成变体。
 
-### 2. Variants (2-3, never 1, rarely 4+)
+### 2. 变体（2-3 个，绝不只有 1 个，极少超过 4 个）
 
-Produce **2-3 variants** in one go. Each variant is a complete, standalone HTML file. Don't describe variants — build them. The point is comparison.
+一次性产出 **2-3 个变体**。每个变体都是一个完整、独立的 HTML 文件。不要只用文字描述变体——直接把它们做出来。关键在于对比。
 
-Each variant should take a **different design stance**, not different pixel values. Three good variant axes:
+每个变体都应当采取**不同的设计立场（design stance）**，而不仅仅是微调像素数值。以下提供几个不错的变体区分维度：
 
-- **Density:** compact / airy / ultra-dense (pick two contrasting poles)
-- **Emphasis:** content-first / action-first / tool-first
-- **Aesthetic:** editorial / utilitarian / playful
-- **Layout:** single-column / sidebar / split-pane
-- **Grounding:** card-based / bare-content / document-style
+- **信息密度（Density）：** 紧凑 / 通透 / 超高密度（挑选两个对比鲜明的两端）
+- **视觉重心（Emphasis）：** 内容优先 / 操作优先 / 工具优先
+- **美学风格（Aesthetic）：** 杂志编辑风 / 实用主义风 / 活泼趣味风
+- **页面布局（Layout）：** 单栏 / 侧边栏 / 分栏面板
+- **内容承载（Grounding）：** 卡片式 / 裸内容（无边框承载）/ 文档流式
 
-Pick one axis and pull apart from it. Two variants that differ only in accent color are wasted effort — the user can't distinguish them.
+选定一个维度并向两端拉开差距。如果两个变体仅仅是强调色不同，那就是白费功夫——用户根本区分不出实质差异。
 
-**Variant naming:** describe the stance, not the number.
+**变体命名：** 描述设计立场，而不是只写编号。
 
 <!-- ascii-guard-ignore -->
 
@@ -97,19 +97,19 @@ sketches/
 
 <!-- ascii-guard-ignore-end -->
 
-### 3. Make them real HTML
+### 3. 将其做成真正的 HTML
 
-Each variant is a **single self-contained HTML file**:
+每个变体都是一个**单文件自包含 HTML**：
 
-- Inline `<style>` — no build step, no external CSS
-- System fonts or one Google Font via `<link>`
-- Tailwind via CDN (`<script src="https://cdn.tailwindcss.com"></script>`) is fine
-- Realistic fake content — actual sentences, actual names, not "Lorem ipsum"
-- **Interactive**: links clickable, hovers real, at least one state transition (open/close, filter, toggle). A frozen static image is a worse spike than a sloppy animated one.
+- 内联 `<style>`——无需构建步骤，无需外部 CSS
+- 使用系统字体，或通过 `<link>` 引入单一 Google Font
+- 可以使用通过 CDN 引入的 Tailwind（`<script src="https://cdn.tailwindcss.com"></script>`）
+- 逼真的模拟内容——真实句子、真实人名，不要用 “Lorem ipsum”
+- **可交互性**：链接可点击、悬停效果真实可用，且至少包含一种状态切换（展开/收起、筛选、开关切换）。一张僵死的静态图比一个略显粗糙但能动起来的原型还要糟糕。
 
-Open it in a browser. If it looks broken, fix it before showing the user.
+在浏览器中打开它。如果看起来有错位或异常，先修好再展示给用户。
 
-**Verify variants visually — use Hermes' `browser_exec`.** Don't just write HTML and hope it renders; load each variant and look at it:
+**视觉验证变体——使用 Hermes 的 `browser_exec`。** 不要只是写完 HTML 就指望它能正常渲染；逐个加载每个变体并实际查看效果：
 
 ```
 browser_exec(code='''
@@ -120,9 +120,9 @@ capture_screenshot()
 ''')
 ```
 
-Look at the attached screenshot and ask: does this layout look clean and readable, any visible bugs (overlapping text, unstyled elements, broken images)? (non-vision models: `vision_analyze` the printed path with that question). It catches layout bugs that pure source inspection misses (e.g. a font import that silently failed, a flex container that collapsed). Fix and reload (`goto_url(...)` with the same URL) until each variant looks right.
+查看附带的截图并自问：这个布局看起来是否整洁易读，有没有可见的缺陷（文字重叠、样式丢失的元素、破损的图片）？（非视觉模型：用这个问题对输出的路径调用 `vision_analyze`）。这能捕获纯看源码容易漏掉的布局问题（例如字体静默加载失败、flex 容器塌陷）。修复问题并重新加载（使用相同 URL 调用 `goto_url(...)`），直到每个变体都看起来正常。
 
-**Default CSS reset + system font stack** for fast starts:
+**默认 CSS 重置 + 系统字体栈**，方便快速起步：
 
 ```html
 <style>
@@ -142,9 +142,9 @@ Look at the attached screenshot and ask: does this layout look clean and readabl
 </style>
 ```
 
-### 4. Variant README
+### 4. 变体 README
 
-Each variant's `README.md` answers:
+每个变体的 `README.md` 需回答以下内容：
 
 ```markdown
 ## Variant: {stance name}
@@ -170,9 +170,9 @@ One sentence on the principle driving this variant.
 - The kind of user or use case this variant actually serves
 ```
 
-### 5. Head-to-head
+### 5. 正面对比（Head-to-head）
 
-After all variants are built, present them as a comparison. Don't just list — **opinionate**:
+所有变体构建完成后，将它们以对比形式呈现出来。不要只是干巴巴地罗列——**给出你的明确观点**：
 
 ```markdown
 ## Three takes on the home screen
@@ -187,11 +187,11 @@ After all variants are built, present them as a comparison. Don't just list — 
 **My take:** Utilitarian dense for power users, calm editorial for content-forward audiences. Playful split is weakest — tries to do both and commits to neither.
 ```
 
-Let the user pick a winner, or combine two into a hybrid, or ask for another round.
+让用户挑选胜出方案、将其中两个融合成混合方案，或者要求再迭代一轮。
 
-## Theming (when the project has a visual identity)
+## 主题化（当项目已有视觉规范时）
 
-If the user has an existing theme (colors, fonts, tokens), put shared tokens in `sketches/themes/tokens.css` and `@import` them in each variant. Keep tokens minimal:
+如果用户已经有一套主题（配色、字体、设计 tokens），请将共享 tokens 放入 `sketches/themes/tokens.css`，并在每个变体中通过 `@import` 引入。保持 tokens 精简：
 
 ```css
 /* sketches/themes/tokens.css */
@@ -206,38 +206,38 @@ If the user has an existing theme (colors, fonts, tokens), put shared tokens in 
 }
 ```
 
-Don't over-tokenize a throwaway sketch — three colors and one font is usually enough.
+不要为一个一次性草图过度拆解设计 token——三种颜色加一种字体通常就足够了。
 
-## Interactivity bar
+## 交互性标准线
 
-A sketch is interactive enough when the user can:
+当用户可以完成以下操作时，草图的交互性就够用了：
 
-1. **Click a primary action** and something visible happens (state change, modal, toast, navigation feint)
-2. **See one meaningful state transition** (filter a list, toggle a mode, open/close a panel)
-3. **Hover recognizable affordances** (buttons, rows, tabs)
+1. **点击主要操作按钮**并看到可见反馈（状态变更、弹窗、Toast 提示、模拟跳转）
+2. **看到一次有意义的状态转换**（筛选列表、切换模式、打开/关闭面板）
+3. **悬停在可识别的交互控件上时有反馈**（按钮、列表行、标签页）
 
-More than that is over-engineering a throwaway. Less than that is a screenshot.
+超出这些范围就是对一次性草图过度设计；达不到这些标准则只是一张静态截图。
 
-## Frontier mode (picking what to sketch next)
+## 前沿探索模式（选择接下来画什么草图）
 
-If sketches already exist and the user says "what should I sketch next?":
+如果已有草图，且用户问“接下来应该画什么草图？”：
 
-- **Consistency gaps** — two winning variants from different sketches made independent choices that haven't been composed together yet
-- **Unsketched screens** — referenced but never explored
-- **State coverage** — happy path sketched, but not empty / loading / error / 1000-items
-- **Responsive gaps** — validated at one viewport; does it hold at mobile / ultrawide?
-- **Interaction patterns** — static layouts exist; transitions, drag, scroll behavior don't
+- **一致性缺口（Consistency gaps）**——来自不同草图的两个胜出变体各自做了独立决策，尚未组合到一起验证
+- **未绘制的页面（Unsketched screens）**——在流程中被提及但从未探索过的界面
+- **状态覆盖度（State coverage）**——正常成功路径已画，但缺少空状态 / 加载中 / 错误态 / 1000 条数据时的表现
+- **响应式缺口（Responsive gaps）**——仅在单个视口尺寸下验证过；在移动端 / 超宽屏下是否依然成立？
+- **交互模式（Interaction patterns）**——已有静态布局，但缺乏过渡动画、拖拽或滚动行为
 
-Propose 2-4 named candidates. Let the user pick.
+提出 2-4 个带命名的候选方向，让用户挑选。
 
-## Output
+## 输出规范
 
-- Create `sketches/` (or `.planning/sketches/` if the user is using GSD conventions) in the repo root
-- One subdir per variant: `NNN-stance-name/index.html` + `README.md`
-- Tell the user how to open them: `open sketches/001-calm-editorial/index.html` on macOS, `xdg-open` on Linux, `start` on Windows
-- Keep variants disposable — a sketch that you felt the need to preserve should be promoted into real project code, not curated as an asset
+- 在仓库根目录创建 `sketches/`（如果用户正在使用 GSD 约定，则使用 `.planning/sketches/`）
+- 每个变体独占一个子目录：`NNN-stance-name/index.html` + `README.md`
+- 告诉用户如何打开它们：macOS 上用 `open sketches/001-calm-editorial/index.html`，Linux 上用 `xdg-open`，Windows 上用 `start`
+- 保持变体的一次性定位——如果你觉得某个草图值得保留，应该把它提升并重构为真正的项目代码，而不是当成长期资产去维护
 
-**Typical tool sequence for one variant:**
+**单个变体的典型工具调用序列：**
 
 ```
 terminal("mkdir -p sketches/001-calm-editorial")
@@ -247,8 +247,8 @@ browser_exec(code='new_tab("file:///abs/path/sketches/001-calm-editorial/index.h
 # then check the screenshot: any obvious layout issues?
 ```
 
-Repeat for each variant, then present the comparison table.
+为每个变体重复以上流程，然后呈现对比表格。
 
-## Attribution
+## 来源归属
 
-Adapted from the GSD (Get Shit Done) project's `/gsd-sketch` workflow — MIT © 2025 Lex Christopherson ([gsd-build/get-shit-done](https://github.com/gsd-build/get-shit-done)). The upstream GSD repo is now **archived/unmaintained** on GitHub; the `get-shit-done-cc` npm package still installs (`npx get-shit-done-cc --hermes --global`) and ships persistent sketch state, theme/variant pattern references, and consistency-audit workflows, but treat it as an archived community project.
+改编自 GSD（Get Shit Done）项目的 `/gsd-sketch` 工作流——MIT © 2025 Lex Christopherson（[gsd-build/get-shit-done](https://github.com/gsd-build/get-shit-done)）。上游 GSD 仓库在 GitHub 上现已**归档/停止维护**；`get-shit-done-cc` npm 包仍可安装（`npx get-shit-done-cc --hermes --global`），并自带持久化的草图状态、主题/变体模式参考以及一致性审计工作流，但请将其视为已归档的社区项目。

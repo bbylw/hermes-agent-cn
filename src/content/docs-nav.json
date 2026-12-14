@@ -55,7 +55,7 @@
         "type": "doc",
         "id": "getting-started/official-domains",
         "zh": true,
-        "title": "Official Domains & Phishing Safety"
+        "title": "官方域名与钓鱼安全"
       }
     ]
   },
@@ -85,7 +85,7 @@
         "type": "doc",
         "id": "user-guide/features/webapp-auth",
         "zh": true,
-        "title": "Webapp Authentication"
+        "title": "Webapp 身份验证"
       },
       {
         "type": "doc",
@@ -109,7 +109,7 @@
         "type": "doc",
         "id": "user-guide/switching-to-source",
         "zh": true,
-        "title": "Switching to a Source Install"
+        "title": "切换到源码安装"
       },
       {
         "type": "doc",
@@ -121,7 +121,7 @@
         "type": "doc",
         "id": "user-guide/which-file-does-what",
         "zh": true,
-        "title": "Which File Does What?"
+        "title": "哪个文件负责什么？"
       },
       {
         "type": "doc",
@@ -133,7 +133,7 @@
         "type": "doc",
         "id": "user-guide/remote-config",
         "zh": true,
-        "title": "Remote Config"
+        "title": "远程配置"
       },
       {
         "type": "doc",
@@ -143,13 +143,13 @@
       },
       {
         "type": "category",
-        "label": "Secrets",
+        "label": "密钥管理",
         "items": [
           {
             "type": "doc",
             "id": "user-guide/secrets/index",
             "zh": true,
-            "title": "Secrets"
+            "title": "密钥管理（Secrets）"
           },
           {
             "type": "doc",
@@ -167,7 +167,7 @@
       },
       {
         "type": "category",
-        "label": "Egress proxy",
+        "label": "出口代理",
         "items": [
           {
             "type": "doc",
@@ -185,7 +185,7 @@
             "type": "doc",
             "id": "user-guide/egress/network-isolation",
             "zh": true,
-            "title": "Network Egress Isolation (Docker)"
+            "title": "Docker 网络出站隔离"
           }
         ]
       },
@@ -199,7 +199,7 @@
         "type": "doc",
         "id": "user-guide/session-storage-recovery",
         "zh": true,
-        "title": "Session Storage Recovery"
+        "title": "会话存储恢复"
       },
       {
         "type": "doc",
@@ -317,7 +317,7 @@
             "type": "doc",
             "id": "user-guide/features/memory-providers",
             "zh": true,
-            "title": "Memory Providers"
+            "title": "记忆提供方（Memory Providers）"
           },
           {
             "type": "doc",
@@ -335,7 +335,7 @@
             "type": "doc",
             "id": "user-guide/features/context-references",
             "zh": true,
-            "title": "Context References"
+            "title": "上下文引用（Context References）"
           },
           {
             "type": "doc",
@@ -359,13 +359,13 @@
             "type": "doc",
             "id": "user-guide/features/language-packs",
             "zh": true,
-            "title": "Language Packs"
+            "title": "语言包（Language Packs）"
           },
           {
             "type": "doc",
             "id": "user-guide/features/plugins",
             "zh": true,
-            "title": "Plugins"
+            "title": "插件系统（Plugins）"
           },
           {
             "type": "doc",
@@ -377,7 +377,7 @@
             "type": "doc",
             "id": "user-guide/features/plugin-catalog",
             "zh": true,
-            "title": "Plugin Catalog"
+            "title": "插件目录"
           }
         ]
       },
@@ -431,7 +431,7 @@
             "type": "doc",
             "id": "user-guide/features/kanban-multi-gateway",
             "zh": true,
-            "title": "Kanban Multi-Gateway Deployment"
+            "title": "Kanban 多网关部署"
           },
           {
             "type": "doc",
@@ -461,7 +461,7 @@
             "type": "doc",
             "id": "user-guide/features/hooks",
             "zh": true,
-            "title": "Event Hooks"
+            "title": "事件钩子（Event Hooks）"
           },
           {
             "type": "doc",
@@ -509,7 +509,7 @@
             "type": "doc",
             "id": "user-guide/features/credential-vault",
             "zh": true,
-            "title": "Passwords & Logins"
+            "title": "凭据保险库"
           },
           {
             "type": "doc",
@@ -521,13 +521,13 @@
             "type": "doc",
             "id": "user-guide/features/execution-on-this-computer",
             "zh": true,
-            "title": "Execution on This Computer"
+            "title": "本机执行"
           },
           {
             "type": "doc",
             "id": "user-guide/features/bot-screen",
             "zh": true,
-            "title": "Agent Screen"
+            "title": "智能体屏幕"
           },
           {
             "type": "doc",
@@ -745,7 +745,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/bundled/devops/devops-sdlc-review",
                     "zh": true,
-                    "title": "Sdlc Review — Review Kanban handoffs and route verified outcomes"
+                    "title": "Sdlc Review — 审查 Kanban 交接并路由已验证的结果"
                   }
                 ]
               },
@@ -763,7 +763,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/bundled/email/email-himalaya",
                     "zh": true,
-                    "title": "Himalaya — Himalaya CLI: IMAP/SMTP email from terminal"
+                    "title": "Himalaya — 终端 IMAP/SMTP 邮件 CLI"
                   }
                 ]
               },
@@ -817,7 +817,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/bundled/productivity/productivity-microsoft-office",
                     "zh": true,
-                    "title": "Microsoft Office — Create, read, and edit Word, PowerPoint, and Excel files"
+                    "title": "Microsoft Office — 创建、读取和编辑 Word、PowerPoint 与 Excel 文件"
                   },
                   {
                     "type": "doc",
@@ -835,7 +835,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline",
                     "zh": true,
-                    "title": "Teams Meeting Pipeline"
+                    "title": "Teams 会议处理流水线"
                   },
                   {
                     "type": "doc",
@@ -889,7 +889,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/bundled/software-development/software-development-codebase-inspection",
                     "zh": true,
-                    "title": "Codebase Inspection — Inspect codebases w/ pygount: LOC, languages, ratios"
+                    "title": "Codebase Inspection — 用 pygount 检查代码库：LOC、语言、比例"
                   },
                   {
                     "type": "doc",
@@ -901,7 +901,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/bundled/software-development/software-development-github",
                     "zh": true,
-                    "title": "Github — GitHub via gh CLI: PRs, issues, reviews, repos, auth"
+                    "title": "Github — 通过 gh CLI 使用 GitHub：PR、issue、审查、仓库、认证"
                   },
                   {
                     "type": "doc",
@@ -943,7 +943,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/bundled/web/web-blocked-page-recovery",
                     "zh": true,
-                    "title": "Blocked Page Recovery — Use when a fetch fails: 403/429, paywall, WAF, bot wall"
+                    "title": "Blocked Page Recovery — 当 fetch 失败时使用：403/429、付费墙、WAF、机器人墙"
                   }
                 ]
               }
@@ -961,13 +961,13 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-agent-merge-conflict-arbiter",
                     "zh": true,
-                    "title": "Agent Merge Conflict Arbiter — Neutral arbiter for merge conflicts between two agents"
+                    "title": "智能体合并冲突仲裁者 — 两个智能体之间合并冲突的中立仲裁者"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-antigravity-cli",
                     "zh": true,
-                    "title": "Antigravity CLI"
+                    "title": "Antigravity Cli — 操作 Antigravity CLI (agy)：插件、认证与沙箱"
                   },
                   {
                     "type": "doc",
@@ -979,25 +979,25 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-dynamic-workflow",
                     "zh": true,
-                    "title": "Dynamic Workflow — Plan-in-code fan-outs, adversarial verification, waves"
+                    "title": "动态工作流 — 代码内规划扇出、对抗式验证与波次编排"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-grok",
                     "zh": true,
-                    "title": "Grok"
+                    "title": "Grok — 将编码委托给 xAI Grok Build CLI（功能、PR）"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-opencode",
                     "zh": true,
-                    "title": "Opencode — Delegate coding to OpenCode CLI (features, PR review)"
+                    "title": "Opencode — 将编码委派给 OpenCode CLI（功能、PR review）"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-openhands",
                     "zh": true,
-                    "title": "OpenHands"
+                    "title": "Openhands — 将编码任务委派给 OpenHands CLI（模型无关、LiteLLM）"
                   }
                 ]
               },
@@ -1045,31 +1045,31 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-ai-presenter-video",
                     "zh": true,
-                    "title": "Ai Presenter Video — Make a verified AI presenter video from script + image"
+                    "title": "AI 主播视频 — 根据脚本与图片生成经过验证的 AI 主播视频"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-anatomy",
                     "zh": true,
-                    "title": "Anatomy — Explain an idea as an interactive isometric machine figure"
+                    "title": "Anatomy — 以交互式等轴测机械图阐释概念"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-archify",
                     "zh": true,
-                    "title": "Archify — Validated interactive HTML diagrams, upstream-maintained"
+                    "title": "Archify — 验证过的交互式 HTML 图表，上游维护"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-ascii-art",
                     "zh": true,
-                    "title": "Ascii Art — ASCII art: pyfiglet, cowsay, boxes, image-to-ascii"
+                    "title": "Ascii Art — ASCII 艺术：pyfiglet、cowsay、boxes、image-to-ascii"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-auteur",
                     "zh": true,
-                    "title": "Auteur — Design and build cinematic, award-level web pages"
+                    "title": "Auteur — 设计并构建电影级、获奖水准的网页"
                   },
                   {
                     "type": "doc",
@@ -1087,19 +1087,19 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-brag",
                     "zh": true,
-                    "title": "Brag — Project launch video via Hyperframes, upstream-maintained"
+                    "title": "Brag — 通过 Hyperframes 生成项目启动视频，上游维护"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-brag-slim",
                     "zh": true,
-                    "title": "Brag Slim — Launch video from a project or URL, upstream-maintained"
+                    "title": "Brag Slim — 从项目或 URL 生成启动视频，上游维护"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-comfyui",
                     "zh": true,
-                    "title": "Comfyui — Generate images, video, and audio via diffusion workflows"
+                    "title": "Comfyui — 通过扩散工作流生成图像、视频和音频"
                   },
                   {
                     "type": "doc",
@@ -1117,7 +1117,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-design-md",
                     "zh": true,
-                    "title": "Design Md — Author/validate/export Google's DESIGN.md token spec files"
+                    "title": "Design Md — 编写、校验与导出 Google 的 DESIGN.md Token 规范文件"
                   },
                   {
                     "type": "doc",
@@ -1129,13 +1129,13 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-dream-loop",
                     "zh": true,
-                    "title": "Dream Loop — Build stunning 3D scenes via a concept-art fidelity loop"
+                    "title": "Dream Loop — 通过概念艺术保真度循环构建惊艳的 3D 场景"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-excalidraw",
                     "zh": true,
-                    "title": "Excalidraw — Hand-drawn Excalidraw JSON diagrams (arch, flow, seq)"
+                    "title": "Excalidraw — 手绘 Excalidraw JSON 图表（arch、flow、seq）"
                   },
                   {
                     "type": "doc",
@@ -1153,13 +1153,13 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-impeccable",
                     "zh": true,
-                    "title": "Impeccable — Frontend design guidance, upstream-maintained (impeccable)"
+                    "title": "Impeccable — 前端设计指南，上游维护（impeccable）"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-ip-as-logo",
                     "zh": true,
-                    "title": "Ip As Logo — Design minimal cute IP mascot marks readable at 32px"
+                    "title": "IP 作为 Logo — 设计在 32px 下依然清晰可辨的极简可爱 IP 吉祥物标志"
                   },
                   {
                     "type": "doc",
@@ -1177,7 +1177,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-mono-color",
                     "zh": true,
-                    "title": "Mono Color — Generate one- or two-ink editorial print poster images"
+                    "title": "Mono Color — 生成单色或双色编辑印刷海报图像"
                   },
                   {
                     "type": "doc",
@@ -1189,7 +1189,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-pretext",
                     "zh": true,
-                    "title": "Pretext — Build creative browser demos with DOM-free text layout"
+                    "title": "Pretext — 使用无 DOM 文本布局构建创意浏览器演示"
                   },
                   {
                     "type": "doc",
@@ -1201,7 +1201,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-sketch",
                     "zh": true,
-                    "title": "Sketch — Throwaway HTML mockups: 2-3 design variants to compare"
+                    "title": "Sketch — 一次性 HTML 原型草图：提供 2-3 种设计变体以供对比"
                   },
                   {
                     "type": "doc",
@@ -1213,7 +1213,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/creative/creative-system-atlas",
                     "zh": true,
-                    "title": "System Atlas — Build explorable isometric architecture atlases as HTML"
+                    "title": "System Atlas — 构建可探索的等距架构图集 HTML"
                   },
                   {
                     "type": "doc",
@@ -1279,7 +1279,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/devops/devops-setup-wizard-generator",
                     "zh": true,
-                    "title": "Setup Wizard Generator — Generate a bash wizard guiding a human through manual setup"
+                    "title": "Setup Wizard Generator — 生成一个 bash wizard 引导 human 通过 manual setup"
                   },
                   {
                     "type": "doc",
@@ -1291,7 +1291,7 @@
               },
               {
                 "type": "category",
-                "label": "dogfood",
+                "label": "内部测试",
                 "items": [
                   {
                     "type": "doc",
@@ -1375,7 +1375,7 @@
               },
               {
                 "type": "category",
-                "label": "gaming",
+                "label": "游戏",
                 "items": [
                   {
                     "type": "doc",
@@ -1441,13 +1441,13 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/media/media-gif-search",
                     "zh": true,
-                    "title": "Gif Search — Search/download GIFs from Tenor via curl + jq"
+                    "title": "Gif Search — 通过 curl + jq 搜索/下载 Tenor 的 GIF"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/media/media-songsee",
                     "zh": true,
-                    "title": "Songsee — Audio spectrograms/features (mel, chroma, MFCC) via CLI"
+                    "title": "Songsee — 通过 CLI 生成音频频谱图/特征（mel、chroma、MFCC）"
                   }
                 ]
               },
@@ -1483,7 +1483,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/mlops/mlops-evaluation-evaluating-llms-harness",
                     "zh": true,
-                    "title": "Evaluating Llms Harness — lm-eval-harness: benchmark LLMs (MMLU, GSM8K, etc.)"
+                    "title": "Evaluating Llms Harness — lm-eval-harness：benchmark LLM（MMLU、GSM8K 等）"
                   },
                   {
                     "type": "doc",
@@ -1507,7 +1507,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/mlops/mlops-inference-llama-cpp",
                     "zh": true,
-                    "title": "Llama Cpp — llama.cpp local GGUF inference + HF Hub model discovery"
+                    "title": "Llama Cpp — llama.cpp 本地 GGUF 推理 + HF Hub 模型发现"
                   },
                   {
                     "type": "doc",
@@ -1525,7 +1525,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/mlops/mlops-obliteratus",
                     "zh": true,
-                    "title": "Obliteratus"
+                    "title": "Obliteratus — OBLITERATUS：移除 LLM 拒绝行为（均值差分）"
                   },
                   {
                     "type": "doc",
@@ -1561,7 +1561,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/mlops/mlops-inference-serving-llms-vllm",
                     "zh": true,
-                    "title": "Serving Llms Vllm — vLLM: high-throughput LLM serving, OpenAI API, quantization"
+                    "title": "Serving Llms Vllm — vLLM：高吞吐 LLM 推理、OpenAI API、量化"
                   },
                   {
                     "type": "doc",
@@ -1603,7 +1603,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/payments/payments-stripe-link-cli",
                     "zh": true,
-                    "title": "Stripe Link CLI"
+                    "title": "Stripe Link Cli — 通过 Stripe Link 实现的智能体支付：虚拟卡、SPT 与审批"
                   },
                   {
                     "type": "doc",
@@ -1621,7 +1621,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/productivity/productivity-box",
                     "zh": true,
-                    "title": "Box — Box manages cloud files, sharing, search, and metadata"
+                    "title": "Box — Box 云存储技能"
                   },
                   {
                     "type": "doc",
@@ -1633,13 +1633,13 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/productivity/productivity-decision-questionnaire",
                     "zh": true,
-                    "title": "Decision Questionnaire — Turn an unanswerable decision into a questionnaire doc"
+                    "title": "Decision Questionnaire — 把无法回答的决策转为问卷文档"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/productivity/productivity-google-workspace",
                     "zh": true,
-                    "title": "Google Workspace — Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python"
+                    "title": "Google Workspace — 通过 gws CLI 或 Python 使用 Gmail、Calendar、Drive、Docs、Sheets"
                   },
                   {
                     "type": "doc",
@@ -1651,7 +1651,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/productivity/productivity-live-dashboard",
                     "zh": true,
-                    "title": "Live Dashboard — Build self-updating dashboards from live sources"
+                    "title": "实时仪表板 — 从实时数据源构建自动更新的仪表板"
                   },
                   {
                     "type": "doc",
@@ -1663,7 +1663,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/productivity/productivity-property-listings",
                     "zh": true,
-                    "title": "Property Listings — Present property and rental listings as desktop cards"
+                    "title": "Property Listings — 将房产与租赁房源呈现为桌面卡片"
                   },
                   {
                     "type": "doc",
@@ -1699,7 +1699,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/research/research-blogwatcher",
                     "zh": true,
-                    "title": "Blogwatcher — Monitor blogs and RSS/Atom feeds via blogwatcher-cli tool"
+                    "title": "Blogwatcher — 通过 blogwatcher-cli 工具监控博客与 RSS/Atom feeds"
                   },
                   {
                     "type": "doc",
@@ -1729,7 +1729,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/research/research-llm-wiki",
                     "zh": true,
-                    "title": "Llm Wiki — Karpathy's LLM Wiki: build/query interlinked markdown KB"
+                    "title": "LLM Wiki — Karpathy 的 LLM Wiki：构建与查询互联 Markdown 知识库"
                   },
                   {
                     "type": "doc",
@@ -1753,13 +1753,13 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/research/research-research-paper-writing",
                     "zh": true,
-                    "title": "Research Paper Writing — Write ML papers for NeurIPS/ICML/ICLR: design→submit"
+                    "title": "科研论文写作 — 为 NeurIPS/ICML/ICLR 撰写机器学习论文：从设计到投稿"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/research/research-rss-feeds",
                     "zh": true,
-                    "title": "Rss Feeds — Read RSS, Atom, JSON feeds; discover feeds behind a page"
+                    "title": "Rss Feeds — 读取 RSS、Atom、JSON feeds；发现页面背后的 feed"
                   },
                   {
                     "type": "doc",
@@ -1783,7 +1783,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/security/security-godmode",
                     "zh": true,
-                    "title": "GodMode"
+                    "title": "Godmode — 越狱 LLM：Parseltongue、GODMODE、ULTRAPLINIAN"
                   },
                   {
                     "type": "doc",
@@ -1801,7 +1801,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/security/security-unbroker",
                     "zh": true,
-                    "title": "Unbroker"
+                    "title": "Unbroker — 按姓名或电话从数据经纪商网站移除您的信息"
                   },
                   {
                     "type": "doc",
@@ -1819,7 +1819,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/smart-home/smart-home-openhue",
                     "zh": true,
-                    "title": "Openhue — Control Philips Hue lights, scenes, rooms via OpenHue CLI"
+                    "title": "Openhue — 通过 OpenHue CLI 控制 Philips Hue 灯光、场景、房间"
                   }
                 ]
               },
@@ -1831,7 +1831,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/social-media/social-media-reddit-reading",
                     "zh": true,
-                    "title": "Reddit Reading — Read Reddit: subreddits, search, threads, users"
+                    "title": "Reddit 阅读 — 读取 Reddit：子版块、搜索、帖子与用户动态"
                   }
                 ]
               },
@@ -1843,7 +1843,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/software-development/software-development-ast-grep",
                     "zh": true,
-                    "title": "Ast Grep — AST-aware structural code search and rewrite via ast-grep"
+                    "title": "Ast Grep — 通过 ast-grep 进行 AST 感知的结构化代码搜索与重写"
                   },
                   {
                     "type": "doc",
@@ -1855,37 +1855,37 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/software-development/software-development-grill-me",
                     "zh": true,
-                    "title": "Grill Me — Adversarial plan interview before implementation"
+                    "title": "Grill Me — 实现前的对抗性 plan interview"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/software-development/software-development-hermes-agent-skill-authoring",
                     "zh": true,
-                    "title": "Hermes Agent Skill Authoring — Author in-repo SKILL.md files: frontmatter and structure"
+                    "title": "Hermes Agent 技能编写 — 编写仓库内 SKILL.md 文件：Frontmatter 与结构"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/software-development/software-development-inspecting-hermes-desktop-dom",
                     "zh": true,
-                    "title": "Inspecting Hermes Desktop Dom — Read the live Hermes desktop DOM/CSS over CDP"
+                    "title": "Inspecting Hermes Desktop Dom — 通过 CDP 读取 live Hermes desktop DOM/CSS"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/software-development/software-development-node-inspect-debugger",
                     "zh": true,
-                    "title": "Node Inspect Debugger — Debug Node.js via --inspect + Chrome DevTools Protocol CLI"
+                    "title": "Node Inspect 调试器 — 通过 --inspect + Chrome DevTools Protocol CLI 调试 Node.js"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/software-development/software-development-pr-lens",
                     "zh": true,
-                    "title": "Pr Lens — Draw code changes as animated architecture/data-flow SVGs"
+                    "title": "Pr Lens — 将代码变更绘制成动画架构/数据流 SVG"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/software-development/software-development-python-debugpy",
                     "zh": true,
-                    "title": "Python Debugpy — Debug Python: pdb REPL + debugpy remote (DAP)"
+                    "title": "Python Debugpy — 调试 Python：pdb REPL + debugpy 远程 (DAP)"
                   },
                   {
                     "type": "doc",
@@ -1903,7 +1903,7 @@
               },
               {
                 "type": "category",
-                "label": "web-development",
+                "label": "Web 开发",
                 "items": [
                   {
                     "type": "doc",
@@ -1915,7 +1915,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/web-development/web-development-har-derived-api-client",
                     "zh": true,
-                    "title": "Har Derived Api Client — Record a site's XHR into a HAR, derive an HTTP client"
+                    "title": "基于 HAR 推导 API 客户端 — 将网站 XHR 录制为 HAR 并推导 HTTP 客户端"
                   },
                   {
                     "type": "doc",
@@ -1927,13 +1927,13 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/web-development/web-development-publish-site",
                     "zh": true,
-                    "title": "Publish Site — Versioned site deploys to GitHub/Cloudflare/Netlify Pages"
+                    "title": "发布站点 — 面向 GitHub/Cloudflare/Netlify Pages 的版本化站点部署"
                   },
                   {
                     "type": "doc",
                     "id": "user-guide/skills/optional/web-development/web-development-scrollcraft",
                     "zh": true,
-                    "title": "Scrollcraft — Premium scroll-driven landing pages; scroll = timeline"
+                    "title": "Scrollcraft — 高级滚动驱动着陆页；滚动即时间轴"
                   }
                 ]
               }
@@ -2227,7 +2227,7 @@
         "type": "doc",
         "id": "user-guide/features/provider-routing",
         "zh": true,
-        "title": "Provider Routing"
+        "title": "服务商路由（Provider Routing）"
       },
       {
         "type": "doc",
@@ -2269,7 +2269,7 @@
         "type": "doc",
         "id": "guides/secure-hermes-on-a-work-machine",
         "zh": true,
-        "title": "Running Hermes on a Personal or Work Machine"
+        "title": "在个人或工作机器上运行 Hermes"
       },
       {
         "type": "doc",
@@ -2353,7 +2353,7 @@
         "type": "doc",
         "id": "guides/troubleshooting-agent-quality",
         "zh": true,
-        "title": "Troubleshooting: \\\"My Agent Feels Dumber\\"
+        "title": "故障排查：「我的智能体变笨了」"
       },
       {
         "type": "doc",
@@ -2455,7 +2455,7 @@
         "type": "doc",
         "id": "user-guide/skills/google-workspace",
         "zh": true,
-        "title": "Google Workspace"
+        "title": "Google Workspace — Gmail、Calendar、Drive、Sheets 与 Docs"
       }
     ]
   },
@@ -2479,7 +2479,7 @@
         "type": "doc",
         "id": "developer-guide/desktop-rig",
         "zh": true,
-        "title": "Desktop Rig: Before/After Screenshots and Live Tests"
+        "title": "Desktop Rig：前后对比截图与实机测试"
       },
       {
         "type": "category",
@@ -2519,7 +2519,7 @@
             "type": "doc",
             "id": "developer-guide/micro-compaction",
             "zh": true,
-            "title": "Micro-compaction"
+            "title": "微压缩"
           },
           {
             "type": "doc",
@@ -2531,37 +2531,37 @@
             "type": "doc",
             "id": "developer-guide/gateway-session-lifecycle",
             "zh": true,
-            "title": "Gateway Session Lifecycle"
+            "title": "Gateway 会话生命周期"
           },
           {
             "type": "doc",
             "id": "developer-guide/gateway-local-sessions",
             "zh": true,
-            "title": "Gateway local sessions"
+            "title": "Gateway 本地会话"
           },
           {
             "type": "doc",
             "id": "developer-guide/gateway-classic-cli",
             "zh": true,
-            "title": "Classic gateway client"
+            "title": "经典 Gateway 客户端"
           },
           {
             "type": "doc",
             "id": "developer-guide/gateway-command-parity",
             "zh": true,
-            "title": "Gateway command parity"
+            "title": "网关命令对齐"
           },
           {
             "type": "doc",
             "id": "developer-guide/multiplexing-gateway",
             "zh": true,
-            "title": "Multiplexing Gateway Internals"
+            "title": "多路复用 Gateway 内部原理"
           },
           {
             "type": "doc",
             "id": "developer-guide/completion-backlog-delivery",
             "zh": true,
-            "title": "Background completion backlogs"
+            "title": "后台完成积压"
           },
           {
             "type": "doc",
@@ -2573,7 +2573,7 @@
             "type": "doc",
             "id": "developer-guide/state-db-recovery",
             "zh": true,
-            "title": "State DB Recovery"
+            "title": "状态数据库恢复"
           },
           {
             "type": "doc",
@@ -2585,7 +2585,7 @@
             "type": "doc",
             "id": "developer-guide/config-backend",
             "zh": true,
-            "title": "Config Backend Seam"
+            "title": "配置后端抽象层"
           },
           {
             "type": "doc",
@@ -2597,7 +2597,7 @@
             "type": "doc",
             "id": "developer-guide/gateway-ssh-clients",
             "zh": true,
-            "title": "Gateway over SSH: client contract"
+            "title": "SSH 网关客户端契约"
           }
         ]
       },
@@ -2643,13 +2643,13 @@
                 "type": "doc",
                 "id": "developer-guide/observer-hooks",
                 "zh": true,
-                "title": "Observer Hooks"
+                "title": "观察器钩子"
               },
               {
                 "type": "doc",
                 "id": "developer-guide/middleware",
                 "zh": true,
-                "title": "Middleware"
+                "title": "中间件"
               },
               {
                 "type": "doc",
@@ -2685,7 +2685,7 @@
                 "type": "doc",
                 "id": "developer-guide/browser-vault-plugin",
                 "zh": true,
-                "title": "Browser Vault Plugins"
+                "title": "浏览器凭据库插件"
               },
               {
                 "type": "doc",
@@ -2721,31 +2721,31 @@
                 "type": "doc",
                 "id": "developer-guide/terminal-environment-plugin",
                 "zh": true,
-                "title": "developer-guide/terminal-environment-plugin"
+                "title": "终端环境插件"
               },
               {
                 "type": "doc",
                 "id": "developer-guide/delegation-provider-plugin",
                 "zh": true,
-                "title": "Delegation Provider Plugins"
+                "title": "委托提供方插件"
               },
               {
                 "type": "doc",
                 "id": "developer-guide/plugins/application-declarations",
                 "zh": true,
-                "title": "developer-guide/plugins/application-declarations"
+                "title": "应用声明"
               },
               {
                 "type": "doc",
                 "id": "developer-guide/plugins/catalog-submission",
                 "zh": true,
-                "title": "Submitting to the Plugin Catalog"
+                "title": "向插件目录提交插件"
               },
               {
                 "type": "doc",
                 "id": "developer-guide/plugins/public-api",
                 "zh": true,
-                "title": "Public plugin API"
+                "title": "公共插件 API"
               }
             ]
           },
@@ -2795,7 +2795,7 @@
             "type": "doc",
             "id": "developer-guide/chronos-managed-cron-contract",
             "zh": true,
-            "title": "Chronos Managed-Cron Contract"
+            "title": "Chronos 托管定时任务契约"
           },
           {
             "type": "doc",
@@ -2807,31 +2807,31 @@
             "type": "doc",
             "id": "developer-guide/gateway-monitoring",
             "zh": true,
-            "title": "Gateway Monitoring"
+            "title": "Gateway 监控"
           },
           {
             "type": "doc",
             "id": "developer-guide/relay-connector-contract",
             "zh": true,
-            "title": "Relay ↔ Connector Contract"
+            "title": "Relay ↔ Connector 契约"
           },
           {
             "type": "doc",
             "id": "developer-guide/relay-shared-metrics",
             "zh": true,
-            "title": "Relay Shared Metrics"
+            "title": "Relay 共享指标"
           },
           {
             "type": "doc",
             "id": "developer-guide/streaming-tts",
             "zh": true,
-            "title": "Streaming TTS Internals"
+            "title": "流式 TTS 内部机制"
           },
           {
             "type": "doc",
             "id": "developer-guide/billing-lifecycle",
             "zh": true,
-            "title": "Billing Lifecycle (TUI)"
+            "title": "计费生命周期（TUI）"
           },
           {
             "type": "doc",
@@ -2849,31 +2849,31 @@
             "type": "doc",
             "id": "developer-guide/source-update-completion",
             "zh": true,
-            "title": "developer-guide/source-update-completion"
+            "title": "源码更新完成阶段的职责归属"
           },
           {
             "type": "doc",
             "id": "developer-guide/shared-bundle-builds",
             "zh": true,
-            "title": "developer-guide/shared-bundle-builds"
+            "title": "共享捆绑包构建"
           },
           {
             "type": "doc",
             "id": "developer-guide/stable-releases",
             "zh": true,
-            "title": "developer-guide/stable-releases"
+            "title": "稳定版本准入与晋升"
           },
           {
             "type": "doc",
             "id": "developer-guide/macos-bundle-updates",
             "zh": true,
-            "title": "developer-guide/macos-bundle-updates"
+            "title": "macOS bundle 更新"
           },
           {
             "type": "doc",
             "id": "developer-guide/pm-audit-status",
             "zh": true,
-            "title": "developer-guide/pm-audit-status"
+            "title": "项目管理审计状态"
           }
         ]
       }
@@ -2897,7 +2897,7 @@
             "type": "doc",
             "id": "reference/package-management",
             "zh": true,
-            "title": "Package Management"
+            "title": "包管理"
           },
           {
             "type": "doc",

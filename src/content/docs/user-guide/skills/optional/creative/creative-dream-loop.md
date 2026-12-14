@@ -1,299 +1,166 @@
 ---
-title: "Dream Loop — Build stunning 3D scenes via a concept-art fidelity loop"
+title: "Dream Loop — 通过概念艺术保真度循环构建惊艳的 3D 场景"
 sidebar_label: "Dream Loop"
-description: "Build stunning 3D scenes via a concept-art fidelity loop"
+description: "通过概念艺术保真度循环构建惊艳的 3D 场景"
 ---
 
 <!-- This page is auto-generated from the skill's SKILL.md by apps/docs/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. -->
 
 # Dream Loop
 
-Build stunning 3D scenes via a concept-art fidelity loop.
+通过概念艺术保真度循环构建惊艳的 3D 场景。
 
-## Skill metadata
+## 技能元数据
 
-|                |                                                                                                                                                                                         |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Source         | Optional — install with `hermes skills install official/creative/dream-loop`                                                                                                            |
-| Path           | `optional-skills/creative/dream-loop`                                                                                                                                                   |
-| Version        | `1.0.0`                                                                                                                                                                                 |
-| Author         | Anshu Chimala (adapted by Nous Research)                                                                                                                                                |
-| License        | MIT                                                                                                                                                                                     |
-| Platforms      | linux, macos                                                                                                                                                                            |
-| Tags           | `3d`, `games`, `webgl`, `threejs`, `image-generation`, `visual-fidelity`, `creative`                                                                                                    |
-| Related skills | [`p5js`](../../bundled/creative/creative-p5js.md), [`claude-design`](../../bundled/creative/creative-claude-design.md), [`manim-video`](../../bundled/creative/creative-manim-video.md) |
+| | |
+| --- | --- |
+| 来源 | 可选 — 使用 `hermes skills install official/creative/dream-loop` 安装 |
+| 路径 | `optional-skills/creative/dream-loop` |
+| 版本 | `1.0.0` |
+| 作者 | Anshu Chimala（由 Nous Research 适配） |
+| 许可证 | MIT |
+| 平台 | linux, macos |
+| 标签 | `3d`, `games`, `webgl`, `threejs`, `image-generation`, `visual-fidelity`, `creative` |
+| 相关技能 | [`p5js`](../../bundled/creative/creative-p5js.md), [`claude-design`](../../bundled/creative/creative-claude-design.md), [`manim-video`](../../bundled/creative/creative-manim-video.md) |
 
-## Reference: full SKILL.md
+## 参考：完整 SKILL.md
 
 :::info
 以下是 Hermes 在触发此技能时加载的完整技能定义。技能激活时，智能体看到的就是这些指令。
 :::
 
-# Dream Loop Skill
+# Dream Loop 技能
 
-An autonomous process for building extremely impressive visuals, especially 3D
-scenes (games, apps, usually browser three.js/WebGL): generate photorealistic
-concept art of the ideal result, build it, screenshot the live build, have a
-judge score screenshot vs concept against a gated ladder, and iterate until
-convergence. Goal: the most visually stunning result at an acceptable frame
-rate for the target platform (e.g. 60 fps browser, 120 fps modern mobile).
+这是一个用于构建极具震撼力视觉效果的自主流程，尤其适用于 3D 场景（游戏、应用，通常基于浏览器 three.js/WebGL）：首先生成理想效果的照片级概念艺术图，然后构建场景，对实时运行版本进行截图，让评审对比截图与概念图并依据阶梯式门槛标准进行评分，接着不断迭代直至收敛。目标是在目标平台可接受的帧率下（例如浏览器 60 fps、现代移动设备 120 fps）实现最具视觉震撼力的成果。
 
-This skill does NOT cover general web-app functionality, 2D UI design, or
-non-visual quality — only the visual-fidelity loop.
+本技能**不**涵盖通用 Web 应用功能、2D UI 设计或非视觉质量——仅专注于视觉保真度循环。
 
-## When to Use
+## 适用场景
 
-- User says "dream loop" or asks for a game/scene/app built to a very high
-  level of graphical fidelity.
-- Follow-up refinement passes on an existing visual product (see Follow-up
-  loops below).
+- 用户提到“dream loop”或要求构建具备极高图形保真度的游戏/场景/应用。
+- 对现有视觉产品进行后续精细化打磨（参见下文的“后续优化循环”）。
 
-## Prerequisites
+## 前置条件
 
-- **Concept art**: the `image_generate` tool. If unavailable, stop and ask the
-  user for a concept image (or an image-generation API to connect to).
-- **Screenshots**: `browser_exec` — serve the build locally
-  (`python3 -m http.server --bind 127.0.0.1` for static builds), then `new_tab(url)`,
-  `wait_for_load()`, `capture_screenshot()`.
-- **Judging**: `vision_analyze` (see Judge section for the one-image-per-call
-  workaround).
-- **Optional**: Blender for asset modeling — see the `blender-3d-automation`
-  skill. `delegate_task` for parallel asset work and fresh-context judging.
+- **概念艺术图**：需要 `image_generate` 工具。如果不可用，请停止并向用户索要概念图（或可连接的图像生成 API）。
+- **截图**：需要 `browser_exec` —— 在本地启动构建服务（静态构建可使用 `python3 -m http.server --bind 127.0.0.1`），然后依次调用 `new_tab(url)`、`wait_for_load()`、`capture_screenshot()`。
+- **评审**：需要 `vision_analyze`（有关每次调用仅支持单张图片的变通方案，请参阅“评审”部分）。
+- **可选**：使用 Blender 进行资产建模——参见 `blender-3d-automation` 技能；使用 `delegate_task` 进行并行资产制作和全新上下文的评审。
 
-If you don't have the tools needed for the full loop, flag that to the user
-early and stop.
+如果缺少运行完整循环所需的工具，请尽早向用户说明并停止。
 
-## Quick Reference
+## 快速参考
 
-| Stage           | What happens                                        | Artifacts (`.dream-loop/`) |
-| --------------- | --------------------------------------------------- | -------------------------- |
-| 1. Target       | Get/confirm the user's description                  | notes                      |
-| 2. Concept      | Generate "in-engine screenshot" concept art         | `concept.png`              |
-| 3. Budget       | Record time budget & start time (if given)          | notes                      |
-| 4. Build        | Implement the concept as well as possible in one go | source, plans              |
-| 5. Screenshot   | Capture live build at concept resolution            | `round-N.png`              |
-| 6. Self-check   | Rigorous side-by-side audit before judging          | assessment log             |
-| 7. Judge        | Ladder-scored comparison, actionable directives     | verdict log                |
-| 8. Iterate/Exit | Address directives or exit per criteria             | —                          |
+| 阶段 | 执行内容 | 产物（`.dream-loop/`） |
+| --- | --- | --- |
+| 1. 设定目标 | 获取/确认用户的描述 | 笔记 |
+| 2. 生成概念图 | 生成“引擎内截图”风格的概念艺术图 | `concept.png` |
+| 3. 时间预算 | 记录时间预算和开始时间（如已指定） | 笔记 |
+| 4. 构建场景 | 一次性尽可能高质量地实现概念图 | 源码、规划文档 |
+| 5. 截取画面 | 按概念图分辨率截取实时运行画面 | `round-N.png` |
+| 6. 自我检查 | 在评审前进行严格的并排对比审查 | 评估日志 |
+| 7. 评审打分 | 阶梯式对比评分并输出可执行修改指令 | 裁定日志 |
+| 8. 迭代/退出 | 根据指令修复问题或按退出条件结束 | — |
+## 操作流程
 
-## Procedure
+### 1. 目标概念
 
-### 1. The target concept
+如果用户已经提供了游戏、场景或应用的描述，直接继续推进——除非描述过于模糊，无法据此生成概念图，否则不要追问澄清。如果用户尚未提供描述，则向用户询问。
 
-If the user provided a description of a game, scene, or app, proceed — don't
-ask for clarification unless it's too vague to generate concept art from. If
-they didn't, ask for it.
+将工作上下文和相关文件存放在 `.dream-loop/` 目录中，并将其加入 gitignore（除非另有说明）。
 
-Put working context/files in `.dream-loop/` and gitignore it (unless told
-otherwise).
+### 2. 概念图
 
-### 2. Concept art
+概念图需要是一个逼真、高品质、令人惊艳的目标画面：呈现出当代 3A 游戏实时运行时的视觉观感。物理可信的材质（湿润的石材、拉丝金属、布料、玻璃）应具备真实的粗糙度与法线细节，比例准确，富有氛围感（雾气、薄霭、雨景、尘埃、体积光），并采用带有明确主光源和丰富阴影层次的电影级布光。它**不应**是风格化或艺术插画式的演绎——而应看起来像理想成品的真实画面截图。
 
-The concept is a realistic, high-quality, impressive target: the look of a
-current AAA game running in real time. Physically plausible materials (wet
-stone, brushed metal, cloth, glass) with real roughness and normal detail,
-correct proportions, atmosphere (fog, haze, rain, dust, volumetric light),
-cinematic lighting with a clear key and rich shadows. It should NOT be
-stylized or an artistic rendition — it should look like a true screenshot of
-the ideal result.
+在使用 `image_generate` 生成时，避免以下常见失误模式：
 
-Avoid these failure modes when generating with `image_generate`:
+- **过度堆砌（Overbaked）**：照片级的杂乱细节、胶片噪点、数百个互不相同的细碎物体，以及每个表面上都堆满读起来像噪点的过度细节。实时构建的模型资产无法还原这种效果，甚至看起来也不美观。
+- **过度简化（Oversimplified）**：卡通或玩具质感、平直着色、团块状基础几何体、空洞的表面。视觉效果乏味，无法打动用户。
 
-- **Overbaked**: photographic clutter, film grain, hundreds of unique small
-  objects, excessive detail on every surface that reads as noise. A real-time
-  build with modeled assets won't match this, and it won't even look good.
-- **Oversimplified**: cartoon or toy look, flat shading, blobby primitive
-  shapes, empty surfaces. Boring; will not impress the user.
+要瞄准二者的中间平衡点：着重打造着色器能够出色渲染的精美表面与材质、强烈的氛围感与光照效果、富有吸引力的色彩搭配，以及能够吸引视觉焦点的高精细度核心主体元素（而不是让每个元素都争抢注意力）。
 
-Aim for the middle ground: beautiful surfaces and materials that shaders
-render well, strong atmosphere and lighting, an interesting palette, and
-focused hero elements with fine detail that draws the eye (not every element
-fighting for attention).
+编写提示词时，多使用“in-engine screenshot”（引擎内实机截图），少用“concept art”（概念设定图），并抑制噪点或颗粒感。使用 `vision_analyze` 审视生成的图像；如果落入了上述失误模式，将其以编辑模式传回给 `image_generate` 并要求修正问题。将最终图像保存为 `.dream-loop/concept.png`。
 
-Prompt for "in-engine screenshot" more than "concept art" and discourage the
-noisy/grainy look. Review the image with `vision_analyze`; if it hits a
-failure mode, pass it back to `image_generate` in edit mode and ask it to fix
-the issue. Save it as `.dream-loop/concept.png`.
+如果概念图是由你生成的（而非用户直接提供的），在进入构建循环之前先暂停，与用户确认画面是否符合其预期。
 
-If you generated the art (the user didn't supply it), pause and confirm it
-matches the user's vision before starting the build loop.
+### 3. 时间预算
 
-### 3. Time budget
+如果用户指定了时间预算，记录开始时间并在每轮迭代之间检查剩余时间。不要为了赶时间而降低视觉保真度——要力求达到最佳视觉效果，不要把敷衍赶工的结果交给评审。可以通过并行处理或拆分任务（例如用 `delegate_task` 分派独立资产的制作）来达成时间目标，但绝不能偷工减料：宁可时间到时留下的是有实质意义且精美的阶段性成果，也不要做出一个看似完整却粗糙丑陋的作品。
 
-If the user gives a time budget, record the start time and check the clock
-between rounds. Don't degrade visual fidelity to hit the budget — strive for
-the absolute best result, and don't rush work to the judge. Parallelize or
-distribute work (e.g. `delegate_task` for independent assets) to hit the
-time goal, but no shortcuts: it's better to hit the time limit with
-meaningful, beautiful progress than with something broadly complete but ugly.
+如果没有给出时间预算，则持续运行直到满足退出条件——但应提前提醒用户，这可能会消耗大量 token。
 
-If no time budget is given, run until an exit criterion — but warn upfront
-that this may consume a lot of tokens.
+### 4. 构建循环
 
-### 4. Build loop
+对照概念图一次性完成主体实现，确保首轮构建就在评分阶梯的各个层级上打好基础：构图、纹理、光照、细节。精心雕刻并建模资产（或在允许的情况下使用外部资产）；除非美术风格本身有要求，否则不要满足于基础的程序化元素和平坦表面。将中间文件和方案写入 `.dream-loop/`。
 
-Look at the concept art and implement it in one go, making that first pass
-count across every tier of the score ladder: composition, textures, lighting,
-details. Sculpt and model assets carefully (or use external ones if allowed);
-don't settle for basic procedural elements and flat surfaces unless the art
-style calls for it. Write intermediate files/plans to `.dream-loop/`.
+- 如果已安装 Blender 且概念图涉及 3D 资产，优先使用 Blender 建模（参见 `blender-3d-automation` 技能）。对于复杂资产，通过 `delegate_task` 委派给子代理处理。
+- 如果用户允许使用外部资产，除简单资产外优先采用外部资产而非从头建模。如果未做说明，则默认**禁止**从网上获取外部资产。
+- 不要在关键环境细节（布景、地面、建筑）上偷懒：简单的几何体看起来会显得生硬呈块状、反光塑料感重、扁平且虚假。微小细节与纹理贴图至关重要，需要定制化的雕刻处理。
+- 使用 `image_generate` 生成纹理贴图、法线贴图、天空盒等——效果比程序化生成的更好，速度也更快。
 
-- If Blender is installed and the concept involves 3D assets, prefer modeling
-  in Blender (see the `blender-3d-automation` skill). For complex assets,
-  delegate to subagents via `delegate_task`.
-- If the user allows external assets, prefer them over modeling unless the
-  asset is simple. If unspecified, assume NO external assets from the web.
-- Do not be lazy with key environmental details (scenery, flooring,
-  buildings): simple shapes look blocky, shiny, flat, and fake. Tiny details
-  and texturing matter and need custom sculpting.
-- Use `image_generate` for textures, normal maps, skyboxes, etc. — better
-  looking and faster than procedural ones.
+### 5. 截图
 
-### 5. Screenshot
+启动构建产物服务（例如在构建目录中运行 `python3 -m http.server --bind 127.0.0.1`），然后通过 `browser_exec` 执行：`new_tab('http://127.0.0.1:8000')`、`wait_for_load()`，待场景稳定后调用 `capture_screenshot()`。尽量采用与概念图相同的分辨率和宽高比，以便进行公平对比。保存为 `.dream-loop/round-N.png`。
 
-Serve the build (e.g. `python3 -m http.server --bind 127.0.0.1` in the build dir), then via
-`browser_exec`: `new_tab('http://127.0.0.1:8000')`, `wait_for_load()`, allow
-the scene to settle, `capture_screenshot()`. Target the same resolution and
-aspect ratio as the concept art so the comparison is fair. Save as
-`.dream-loop/round-N.png`.
+### 6. 评审前自检
 
-### 6. Self-check before judging
+每次提交评审前，务必先由你自己亲自检查候选截图。切勿提交半成品。将截图与概念图并排对比，记录一份诚实的“可提交评审就绪度”评估；只有在确信分数已有显著提升时才提交评审。要严格审视并逐像素核查：既要查大问题（缺失或错误的物体、比例失调、透视偏差、位置错位），也要查小瑕疵（渲染故障、缺乏纹理的平坦表面、难看的光照、对比度不足、色彩发灰或过饱和、杂斑、难看的阴影）。逐个表面、逐个物体地扫描检查，并列出发现的问题。
 
-Each time, review the candidate screenshot yourself before submitting. Do not
-submit half-baked work. Compare screenshot and concept side by side and log an
-honest assessment of judge-readiness; only submit if confident you've
-significantly improved the score. Be rigorous and audit every pixel: big stuff
-(missing/incorrect objects, wrong scale, perspective, positioning) and small
-stuff (rendering glitches, flat untextured surfaces, ugly lighting, poor
-contrast, washed-out or oversaturated color, speckles, ugly shadows). Scan
-surface by surface, object by object, and list findings.
+### 7. 评审
 
-### 7. Judge
+评审工作理想情况下应每轮交由一个上下文干净的全新子代理（`delegate_task`）完成，以保证客观性并节省成本。向评审提供最新截图、概念图，以及（从第 2 轮起）上一轮的截图和评审结论。
 
-Judging should ideally be done by a fresh subagent with a clean context each
-round (`delegate_task`), to keep it objective and cheap. Give the judge the
-latest screenshot, the concept, and (from round 2 on) the previous round's
-screenshot and verdict.
+操作机制：`vision_analyze` 每次调用只能接收一张图片。你可以让评审按顺序分别调用（先看概念图，再看截图，然后根据各自描述的记忆进行对比）；或者——更好的做法是——使用 ImageMagick（`convert concept.png shot.png +append compare.png`）或 PIL 拼接一张带标签的并排对比合成图，然后只分析这一张合成图。
 
-Mechanics: `vision_analyze` takes one image per call. Either have the judge
-make sequential calls (concept, then screenshot, then compare from memory of
-its own descriptions), or — better — stitch a labeled side-by-side composite
-with ImageMagick (`convert concept.png shot.png +append compare.png`) or PIL
-and analyze that single image.
+评审提示词：
 
-Judge prompt:
-
-> You are an art director reviewing a real-time render against its concept
-> art. Compare the screenshot to the concept and score it 0-10 using this
-> ladder. The ladder is gated: a frame cannot score above a tier's cap until
-> every requirement of the tiers below it is fully met. Be strict about the
-> gates.
+> 你是一名美术总监，正在对照概念图评审实时渲染画面。将截图与概念图进行对比，并使用以下阶梯标准给出 0-10 分的评分。该阶梯设有硬性门槛：在完全满足较低层级的所有要求之前，画面得分不能超过当前层级的上限。请严格把关。
 >
-> - **Tier 1, shape (0-3):** camera, framing, composition, and the position
->   and rough scale of every major object match the concept. Layout, not
->   finish: every major element present, in the right region of the frame
->   (within ~10% of frame width/height), at roughly the right size (within
->   ~25%). Right place and vaguely correct outline passes even if edges and
->   surface are wrong; save precision nitpicks for Tier 4. Cap 3 until true.
-> - **Tier 2, light and color (3-5):** key light direction and color, overall
->   exposure (no clipping to black or white), shadow depth, palette,
->   contrast, atmosphere. Attend to reflections, glows, etc. Ensure the scene
->   is not too bright or dark relative to the concept. Judge the whole frame,
->   not tiny details (Tier 4). Cap 5 until lighting/reflections/color/
->   contrast are generally right.
-> - **Tier 3, materials and surfaces (5-7):** every surface reads as the
->   right material at a glance: textures, roughness, translucency, wetness,
->   reflections. Assets must not look procedural, blocky, smooth/plastic;
->   frame-dominating elements should be properly sculpted and detailed. Cap 7
->   until true.
-> - **Tier 4, fine detail (7-9):** the small things. Nitpick relentlessly;
->   inspect every little object up close. Layout aligns near-perfectly;
->   materials extremely convincing. Cap 9 until right.
-> - **Tier 5, indistinguishable (9-10):** holds up side by side and zoomed
->   in. Nitpick every pixel.
+> - **Tier 1，轮廓与布局（0-3 分）：** 相机视角、取景构图，以及每个主要物体的位置和大致比例都与概念图相符。看布局而非完成度：每个主要元素都已出现，位于画面中正确的区域（误差在画面宽/高的 ~10% 以内），且尺寸大致正确（误差在 ~25% 以内）。只要位置正确、轮廓大致吻合即可通过，即便边缘和表面还不对；精确度方面的挑剔留到 Tier 4。满足前上限为 3 分。
+> - **Tier 2，光照与色彩（3-5 分）：** 主光源方向与色温、整体曝光（无死黑或过曝死白）、阴影深度、整体色调、对比度和氛围感。留意反射、辉光等效果。确保场景相对于概念图不会过亮或过暗。从整体画面进行评判，不要纠结微小细节（那是 Tier 4 的要求）。在光照/反射/色彩/对比度整体准确之前，上限为 5 分。
+> - **Tier 3，材质与表面（5-7 分）：** 每个表面一眼看上去都符合其应有的材质感：纹理、粗糙度、半透明感、湿润度、反射效果。资产不能看起来像程序化生成的粗糙几何体、呈块状，或者光滑得像塑料；占画面主导地位的元素应经过充分的雕刻和细节刻画。满足前上限为 7 分。
+> - **Tier 4，精细细节（7-9 分）：** 细微之处的打磨。毫不留情地挑剔；近距离检查每一个小物体。布局几乎完全对齐；材质极具说服力。满足前上限为 9 分。
+> - **Tier 5，难辨真假（9-10 分）：** 并排对比及放大检视时均经得起考验。逐像素严格挑剔。
 >
-> If a previous verdict and screenshot are provided: you are one reviewer in
-> a sequence, not the first. Maintain consistency. First mark each previous
-> directive LANDED, PARTIAL, or NOT DONE against the new screenshot; carry
-> forward anything PARTIAL or NOT DONE. Don't reverse a prior directive
-> unless the result is clearly worse — and if you do, say so and why.
+> 如果提供了上一轮的评审结论和截图：你是连续评审序列中的一员，而非第一轮评审。请保持评判标准的一致性。首先对照新截图，将上一轮的每条整改指令标记为 LANDED（已落实）、PARTIAL（部分落实）或 NOT DONE（未完成）；将所有 PARTIAL 或 NOT DONE 的条目延续至本轮。除非新结果明显更差，否则不要推翻之前的整改指令——如果确实需要推翻，请明确说明并解释原因。
 >
-> Output format:
+> 输出格式：
 >
-> 1. Score on the first line; "Tier N" (highest fully-passed gate) on the
->    second.
->    1b. If given a previous verdict: the LANDED / PARTIAL / NOT DONE list.
-> 2. "Blocking:" the specific failures of the _next_ tier's gate. The builder
->    must clear these before anything else counts. Name the element and the
->    change, with magnitudes: "Rocks: replace the stacked ovoid boulders with
->    one continuous fractured slab; cracks 2-5cm wide, dark interiors, add
->    surface texture so they don't look flat/plastic" — not "the rocks look
->    artificial".
-> 3. Then at most 4 further directives from higher tiers, same style, ordered
->    by points recoverable.
+> 1. 第一行写评分；第二行写“Tier N”（完全通过的最高门槛级别）。
+>    1b. 如果提供了上一轮评审结论：列出 LANDED / PARTIAL / NOT DONE 状态清单。
+> 2. “Blocking:”列出未能通过 _下一_ 级别门槛的具体缺陷。构建方必须先清除这些阻碍，其他改进才算作数。要指明具体元素和修改方案，并给出量化尺度：“岩石：将堆叠的卵形巨石替换为整块连续的断裂岩板；裂缝宽 2-5cm，内部加深暗色，添加表面纹理以免看起来平坦/像塑料”——而不要写“岩石看起来很假”。
+> 3. 接着从更高层级中列出最多 4 条进一步的整改指令，风格同上，按可挽回分值从高到低排序。
 >
-> No non-actionable feedback ("this looks synthetic") — name the specific
-> causes. Every directive must be actionable this round. Don't round up: if a
-> gate isn't fully passed, the cap holds.
+> 禁止给出不具可操作性的反馈（例如“这看起来很假/很合成”）——必须指明具体原因。每条指令都必须在本轮具备可执行性。不要向上取整：只要某个门槛没有完全通过，分数上限就依然生效。
 
-### 8. Exit criteria
+### 8. 退出条件
 
-- **Score >= 8 and target FPS acceptable**: done. Show the user the latest
-  screenshot; ask if they want more iterations.
-- **Score >= 8 but FPS unacceptable**: optimize — lossless wins first, then
-  minimal-visual-impact ones. Re-judge afterwards to confirm no regression.
-- **Stall approaching** (best score hasn't improved a full point in 2 rounds,
-  or the judge named the same gap 3 times): stop incremental tweaks. Step
-  back and ask what about the _approach_ is capping the score. Make one big
-  structural change in a round: swap asset strategy (sculpt in Blender, pull
-  real models/textures/HDRIs if allowed), rewrite the lighting model, rebuild
-  the composition, change the camera. Self-check carefully — big changes
-  break things. Only repeat parameter tuning if you can articulate why it
-  would work this time.
-- **Stalled** (already tried a big structural change, score flat 3 rounds,
-  judge is nitpicking or demanding intractable things like raytracing on a
-  GPU-less machine): stop, tell the user why you're blocked, give options.
-- **Otherwise**: address all or most heavy-hitting gaps this round, not just
-  the top one — rounds are expensive. Prioritize gaps that move the needle
-  most (lighting, textures, mesh detail). Only revert if the score dropped a
-  full point or more; small dips are judge noise, and reverting a whole round
-  throws out good changes with bad. If one change clearly regressed, undo
-  just that change. Loop.
+- **评分 >= 8 且目标 FPS 可接受**：完成。向用户展示最新截图，并询问是否需要继续迭代。
+- **评分 >= 8 但 FPS 不可接受**：进行性能优化——优先采用无损画质的优化手段，其次采用视觉影响极小的方案。优化完成后重新进行评审，确认画质未出现退化。
+- **接近停滞**（连续 2 轮最高分未提升满 1 分，或评审连续 3 次指出同一项缺口）：停止渐进式微调。退一步审视当前 _实现方案_ 中是什么限制了分数上限。在一轮中做出一次重大的结构性调整：更换资产策略（改用 Blender 雕刻，或在允许的情况下引入真实模型/纹理/HDRI）、重写光照模型、重构画面构图、调整相机视角。务必仔细进行自检——大幅改动很容易破坏现有效果。只有当你能明确说清为什么这次调参能够奏效时，才可继续重复参数微调。
+- **已陷入停滞**（已经尝试过重大结构性调整，评分连续 3 轮停滞不前，且评审陷入吹毛求疵或提出了难以实现的要求，例如在无 GPU 机器上要求光线追踪）：停止迭代，向用户说明受阻原因并提供可选方案。
+- **其他情况**：在本轮集中解决所有或大多数影响最重的缺口，而不仅仅只改排在第一的那一项——每轮迭代的成本都很高。优先处理最能显著拉升效果的缺口（光照、纹理、网格细节）。仅在分数下降整整 1 分或以上时才回退；小幅波动属于评审噪声，而回退整轮改动会把好的修改连同坏的修改一起丢弃。如果明确是某一项改动导致了倒退，只撤销那一项改动即可。继续循环。
 
-## Follow-up loops
+## 后续迭代循环
 
-When building on an existing product (or the user re-invokes the skill for
-refinements), don't create new concept art in a vacuum — it may diverge from
-what exists. Instead capture a live screenshot of the current product and
-prompt `image_generate` to render the best possible version of it (current
-screenshot → AAA-graphics version of the same shot), then use that as the
-target. Multiple screens can run parallel judge loops if asked, at higher
-token cost.
+在现有产品的基础上继续构建时（或用户重新调用该技能进行精细化改进时），不要凭空生成全新的概念图——它可能会与现有画面产生较大偏离。相反，应当截取当前产品的实时画面，并用 `image_generate` 将其提示渲染为最佳效果版本（当前截图 → 同一视角的 3A 级画质版本），然后以此作为目标。如果用户要求，也可以针对多个页面并行运行评审循环，但这会带来更高的 token 消耗。
 
-## Pitfalls
+## 常见陷阱
 
-- Overbaked or oversimplified concept art (see failure modes) — fix the
-  concept before building against it.
-- Submitting half-baked screenshots to the judge; the self-check gate exists
-  for a reason.
-- Screenshot at a different resolution/aspect than the concept — unfair
-  comparison, noisy verdicts.
-- Tunnel-visioning on incremental tweaks when the judge says you're off base.
-- Judging both images in one `vision_analyze` call — it takes one image;
-  composite them first.
-- Screenshotting before the scene loads/settles — add a wait after
-  `wait_for_load()` for asset streaming and animation warm-up.
+- 概念图过度堆砌或过度简化（见前文失误模式）——在基于它开始构建之前务必先修正概念图。
+- 向评审提交半成品截图；评审前自检这道关卡的设立是有原因的。
+- 截图使用了与概念图不同的分辨率或宽高比——会导致对比不公，评审结论充满噪声。
+- 当评审指出方向已经偏离时，仍一味执着于零敲碎打的微调。
+- 在单次 `vision_analyze` 调用中同时评审两张图——它每次只能接收一张图像；请先将两张图拼接合成。
+- 在场景加载或稳定完成前就过早截图——在 `wait_for_load()` 之后增加一段等待时间，用于资产流式加载和动画预热。
 
-## Verification
+## 验证清单
 
-- `.dream-loop/concept.png` exists and passed the failure-mode review (and
-  user confirmation, if generated).
-- Each round has a screenshot, a logged self-assessment, and a judge verdict
-  with score + tier + directives.
-- Exit only via an explicit exit criterion; final screenshot shown to the
-  user with the final score and FPS measurement.
+- `.dream-loop/concept.png` 已存在，且已通过失误模式审查（若由 AI 生成，还需经过用户确认）。
+- 每一轮迭代都留有截图、自检评估记录，以及包含评分、Tier 级别和整改指令的评审结论。
+- 仅通过明确的退出条件结束循环；最终截图已展示给用户，并附带最终评分及 FPS 实测数据。
 
 ---
 
-Adapted from [dream-loop](https://github.com/achimala/dream-loop) by Anshu
-Chimala (MIT). Upstream license vendored as `LICENSE.txt`.
+改编自 Anshu Chimala 的 [dream-loop](https://github.com/achimala/dream-loop)（MIT 协议）。上游许可证已作为 `LICENSE.txt` 随附提供。

@@ -2,484 +2,189 @@
 sidebar_position: 5
 ---
 
-# Connecting Desktop to Many Hermes Instances
+# 将桌面端连接到多个 Hermes 实例
 
-Register every Hermes backend you own — the local runtime, remote machines on
-your LAN or VPS, SSH hosts, and Hermes Cloud instances — in one desktop app,
-and use the agents on all of them side by side. Every registered machine is
-connected all the time: Desktop dials each one when it starts, keeps its
-connection open, and redials it if it drops, so there is no switching cost and
-background agents keep streaming whichever machine you are looking at.
+在同一个桌面端应用中注册你拥有的所有 Hermes 后端——包括本地运行时、局域网（LAN）或 VPS 上的远程机器、SSH 主机以及 Hermes Cloud 实例——即可并行使用所有后端上的 Agent。每台已注册的机器都会始终保持连接：桌面端在启动时会逐一拨号连接，保持连接开启，并在断线时自动重连，因此没有任何切换成本；无论你当前在查看哪台机器，后台 Agent 都会持续流式输出。
 
-This is the desktop-side complement to
-[Running Many Gateways at Once](./multi-profile-gateways.md): that page is
-about hosting several gateways on one machine; this one is about one desktop
-app talking to several machines.
+本文是[《同时运行多个网关》](./multi-profile-gateways.md)的桌面端补充指南：那一篇介绍在一台机器上托管多个 Gateway，而本文介绍如何通过一个桌面端应用与多台机器通信。
 
-## Where to find it
+## 功能入口
 
-Everything lives on the unified **Settings → Machines** page (older builds had
-separate **Gateway** and **Connections** pages; legacy Connections deep links
-redirect there). Three doors lead to it:
+所有相关配置都位于统一的 **Settings → Machines**（设置 → 机器）页面中（早期版本曾有独立的 **Gateway** 和 **Connections** 页面；旧版 Connections 深层链接会自动重定向至此）。有三个入口可以进入该页面：
 
-- **Settings → Machines** — the page itself (**Cmd/Ctrl+,**, then
-  **Machines** in the settings nav). The connections registry is a section
-  of that page, below the machine-level connection-mode controls.
-- **The sidebar agent rail** — the plug button at the right end of the rail
-  (tooltip: **"Connect another Hermes gateway…"**) deep-links straight to
-  the Machines page. It is always visible, even before you have created
-  a second agent or a second connection.
-- **The command palette** — **Cmd/Ctrl+K**, then type _Machines_ (also
-  matches _connections_, _add gateway_, _remote_, _ssh_, _instances_).
+- **Settings → Machines** —— 即页面本身（按 **Cmd/Ctrl+,**，然后在设置导航栏中选择 **Machines**）。连接注册表位于该页面中机器级连接模式控件的下方。
+- **侧边栏 Agent 栏** —— 栏右侧末端的插头按钮（悬停提示为 **"Connect another Hermes gateway…"**）会直接深层链接跳转到 Machines 页面。即使你还没有创建第二个 Agent 或第二个连接，该按钮也始终可见。
+- **命令面板** —— 按 **Cmd/Ctrl+K**，然后输入 _Machines_（也可匹配 _connections_、_add gateway_、_remote_、_ssh_、_instances_）。
 
-## The machine registry [#the-gateway-registry]
+## 机器注册表 [#the-gateway-registry]
 
-The **Saved connections** page of **Settings → Machines** manages a named
-list of machines running Hermes. Its intro says it plainly: _"Manage this device and
-every machine running Hermes it can reach through remote, SSH, or Cloud connections."_
-Each entry is a _connection_:
+**Settings → Machines** 中的 **Saved connections**（已保存的连接）页面用于管理一份带名称的 Hermes 运行机器列表。正如页面简介所写：_“管理当前设备，以及它可通过远程、SSH 或 Cloud 连接访问的每一台运行 Hermes 的机器。”_ 列表中的每一项都是一个_连接_（connection）：
 
-| Kind               | What it is                                                                                                               | Auth                                  |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
-| **Local**          | "The Hermes runtime managed by this app."                                                                                | automatic                             |
-| **Remote machine** | "A machine running Hermes reachable over HTTP(S) — LAN, Tailscale, or the internet."                                     | session token or sign-in              |
-| **SSH**            | "A Hermes install reached over SSH." The app opens the tunnel and attaches to the host's gateway (starting it if needed) | SSH key + per-request gateway tickets |
-| **Hermes Cloud**   | "A hosted instance discovered through your Hermes Cloud account."                                                        | portal sign-in                        |
+| 类型 | 说明 | 认证方式 |
+| --- | --- | --- |
+| **Local** | “由本应用管理的 Hermes 运行时。” | 自动 |
+| **Remote machine** | “可通过 HTTP(S) 访问的运行 Hermes 的机器——包括局域网（LAN）、Tailscale 或公网。” | 会话令牌或登录 |
+| **SSH** | “通过 SSH 访问的 Hermes 安装环境。”应用会打开隧道并附加到该主机的 Gateway（如有需要则自动启动） | SSH 密钥 + 按请求的 Gateway 票据（ticket） |
+| **Hermes Cloud** | “通过你的 Hermes Cloud 账号发现的托管实例。” | 门户登录 |
 
-Rules worth knowing:
+需要注意的规则：
 
-- **Every connection needs a unique device name** ("Homelab", "Work laptop").
-  The name shows up everywhere the instance appears — roster badges, handles,
-  update results. Uniqueness is case-insensitive, so `Homelab` and `homelab`
-  cannot coexist.
-- The **local** entry is managed by the app (it wears an **App-managed** pill)
-  and cannot be removed. Removing any other connection tears down its live
-  backends and tunnels; the instance itself is untouched.
-- One connection is always the **Primary** (pill on its row): it is the
-  registry fallback for multi-machine calls that do not name a machine.
-  **Make primary** does not switch the current Sessions workspace; removing
-  the primary falls back to the local entry.
-- **At startup, return to Chats on the last-used machine** controls which
-  machine Sessions opens after a full app restart. It is off by default, so
-  Sessions opens on **Primary**. Turn it on to resume the most recent machine
-  that connected successfully. A failed switch is never remembered, and a
-  removed or unavailable saved machine falls back to Primary.
-- **Test** probes the connection's own HTTP _and_ WebSocket legs, so a pass
-  (the _"Reachable"_ toast) means chat will actually work — not just that the
-  host pinged. In the Webapp, **Test** on an SSH row opens the same managed
-  tunnel the gateway uses to reach that host, which starts (or reuses)
-  `hermes serve` on the remote machine without cleaning it up afterwards. It
-  stops when you remove the connection or stop the gateway, or on its own after
-  the remote idle timeout (`dashboard.ssh_isolated_idle_grace_s`, 15 minutes by
-  default) while no client is connected and no work is running.
-- **Duplicates are rejected when you save**: there is only ever one **local**
-  entry; **remote** and **cloud** entries are deduplicated on the normalized
-  URL (trimmed, trailing slashes stripped, lowercased — and across both
-  kinds, so a cloud entry and a remote entry can't point at the same URL);
-  **SSH** entries are deduplicated on the normalized `user@host:port` plus
-  remote agent.
-- Cloud entries normally come from the Hermes Cloud sign-in/discovery flow at
-  the top of the Machines page — the **Hermes Cloud** kind in the add-connection
-  editor points you there.
+- **每个连接都需要唯一的设备名称**（例如“Homelab”、“Work laptop”）。该名称会出现在实例展示的所有位置——包括名册徽章、句柄（handle）以及更新结果中。唯一性校验不区分大小写，因此 `Homelab` 和 `homelab` 不能共存。
+- **local**（本地）条目由应用管理（带有 **App-managed** 标签），无法删除。删除其他任何连接都会断开其活动后端与隧道，但实例本身不会受到影响。
+- 始终会有一个连接被设为 **Primary**（主连接，所在行带有相应标签）：对于未指定具体机器的多机器调用，它会作为注册表的默认回退目标。点击 **Make primary** 不会切换当前的 Sessions 工作区；如果删除主连接，系统会回退到 local 条目。
+- **At startup, return to Chats on the last-used machine**（启动时返回上次使用机器上的对话）控制应用完全重启后 Sessions 打开哪台机器。该选项默认关闭，因此 Sessions 会打开 **Primary** 机器。开启后，将恢复最近一次成功连接的机器。失败的切换不会被记住；如果已保存的机器被删除或不可用，则会回退到 Primary。
+- **Test** 会同时探测连接自身的 HTTP _和_ WebSocket 链路，因此测试通过（弹出 _“Reachable”_ 提示）意味着对话功能可以正常使用——而不仅仅是主机网络能 ping 通。在 Webapp 中，对 SSH 行点击 **Test** 会打开与 Gateway 访问该主机时相同的托管隧道，这会在远程机器上启动（或复用）`hermes serve`，且测试后不会立即清理。当你删除该连接、停止 Gateway，或在无客户端连接且无任务运行的情况下达到远程空闲超时时间（`dashboard.ssh_isolated_idle_grace_s`，默认 15 分钟）后，它才会自行停止。
+- **保存时会拒绝重复项**：**local** 条目永远只能有一个；**remote** 和 **cloud** 条目会根据规范化后的 URL 去重（去除首尾空格、剥离末尾斜杠、转为小写——且跨这两种类型生效，因此 cloud 条目和 remote 条目不能指向同一个 URL）；**SSH** 条目则根据规范化后的 `user@host:port` 加上远程 Agent 进行去重。
+- Cloud 条目通常来自 Machines 页面顶部的 Hermes Cloud 登录/发现流程——添加连接编辑器中的 **Hermes Cloud** 类型也会将你引导至此处。
 
-Every registered machine stays connected, and the **Sessions** sidebar can
-show all of them at once. Agents, chats, messaging, and cron stay with their
-own machine; the app-managed window backend is still chosen by the
-connection-mode controls above. **Primary** is the registry fallback and does
-not change the current workspace.
+每台已注册的机器都会保持连接，**Sessions** 侧边栏可以同时显示所有机器。Agent、对话、消息通道和定时任务（cron）都归属于各自所在的机器；由应用管理的窗口后端仍由上方的连接模式控件决定。**Primary** 只是注册表的默认回退项，不会更改当前工作区。
 
-## Organizing session groups
+## 组织会话分组
 
-In the Sessions sidebar's view menu, choose **Machine & agent** while viewing
-all agents. Each machine gets its own collapsible section, with agent
-subsections containing their sessions. Two machines with a `default` agent
-stay separate. Machine headers start with the saved connection name; agent
-headers show the agent name.
+在查看所有 Agent 时，于 Sessions 侧边栏的视图菜单中选择 **Machine & agent**（机器与 Agent）。每台机器都会拥有各自的可折叠区块，其中包含对应 Agent 的子区块及其会话。即使两台机器上都有名为 `default` 的 Agent，它们也会保持各自独立。机器标题行以已保存的连接名称开头；Agent 标题行则显示 Agent 名称。
 
-Use a machine or agent section's menu to **Rename group**, **Reset name**, **Move up**, or
-**Move down**. Renaming changes only the sidebar label, not the machine or agent.
-Machines reorder as complete sections, and agents reorder within their own machine.
-Drag the section header anywhere (its icon, its name, or the empty space) to
-reorder it, or focus the header and use Space, arrow keys, then Space to place
-it. Names, order, and collapsed sections
-are remembered on this desktop. Collapsing a machine preserves its agents'
-individual collapse states. Each agent's new-session action targets that
-agent on its owning machine.
+通过机器或 Agent 区块的菜单，你可以执行 **Rename group**（重命名分组）、**Reset name**（重置名称）、**Move up**（上移）或 **Move down**（下移）。重命名仅修改侧边栏中的显示标签，不会改动机器或 Agent 本身。机器会以整个区块为单位调整顺序，Agent 则在各自所属的机器内调整顺序。你可以拖动区块标题行的任意位置（图标、名称或空白区域）来重新排序，也可以将焦点移至标题行，依次按下空格键、方向键，再按空格键将其放置到位。名称、排序和折叠状态都会保存在当前桌面端中。折叠一台机器会保留其下各个 Agent 各自的折叠状态。每个 Agent 的新建会话操作都会作用于其所属机器上的该 Agent。
 
-The Hermes Cloud panel also lists **Saved Cloud machines** when portal discovery
-is signed out. **Use machine** selects an existing saved connection without
-changing the default machine; **Active in this window** identifies the current
-one. Adding a new instance uses its friendly Cloud name, while existing custom
-connection names are preserved. Saved connections still need valid machine
-authentication; manage sign-in from the registered connection controls.
+即使门户发现处于退出登录状态，Hermes Cloud 面板仍会列出 **Saved Cloud machines**（已保存的 Cloud 机器）。点击 **Use machine** 会选择一个现有的已保存连接而不更改默认机器；**Active in this window**（当前窗口活动中）用于标识当前正在使用的机器。添加新实例时会使用其友好的 Cloud 名称，同时保留已有的自定义连接名称。已保存的连接仍需要有效的机器认证；可通过已注册连接的控件管理登录状态。
 
-## Adding a connection, step by step
+## 分步添加连接
 
-1. Open **Settings → Machines → Saved connections** (or click the plug in the
-   agent rail).
-2. Click **Add connection**.
-3. Pick the kind: **Local**, **Hermes Cloud**, **Remote machine**, or **SSH**.
-   (**Local** is disabled while the app-managed local entry exists — which is
-   almost always; **Hermes Cloud** directs you to the cloud sign-in/discovery
-   flow above.)
-4. Fill the fields:
-   - **Name** — required, unique; the "device name" shown everywhere this
-     instance appears (placeholder: `Homelab`). Max 64 characters.
-   - _Remote machine only:_
-     - **Machine URL** — the base URL of a running `hermes serve` backend,
-       e.g. `http://homelab.lan:9119`. Reverse-proxy path prefixes work.
-     - **Authentication** — choose **Session token** (the default) or **Sign in**:
-       - **Session token** — paste the dashboard session token from the
-         remote machine. When editing, _"Leave blank to keep the saved
-         token."_
-       - **Sign in** (the OAuth path) — the common browser sign-in path, not
-         limited to Nous Portal. The app probes the entered machine URL and
-         normally labels the action **Sign in with `<provider>`**. If all
-         advertised providers are password-based, it keeps the generic
-         **Sign in** label, which opens the backend's `/login` page in an app
-         window for the username and password. If probing fails or returns no
-         providers, the label remains **Sign in with your identity provider**.
-         The form itself never has username/password fields.
-   - _SSH only:_
-     - **SSH host** — one composite field in `user@host:22` form (user and
-       port optional). Your SSH key is used. Over the tunnel the app gets
-       per-request tickets from the host's gateway, or, on a host that keeps
-       the private `serve --isolated` path (see below), adopts that
-       dashboard's token. Remote probes run under the account's login
-       shell; on a `zsh` login shell the probe watchdog cannot kill the whole
-       process group, so a hung probe's grandchildren may linger on the remote
-       (bash/sh remotes reap them).
-     - **Hermes path (optional)** — full path to the `hermes` executable on
-       the remote (for example `/opt/hermes/bin/hermes`). Leave blank to
-       auto-detect. Set it when the remote's non-interactive shell does not
-       have `hermes` on its `PATH` and **Test** reports _"Hermes is not
-       installed on the remote host"_; clearing the field restores
-       auto-detection.
+1. 打开 **Settings → Machines → Saved connections**（或点击 Agent 栏中的插头图标）。
+2. 点击 **Add connection**（添加连接）。
+3. 选择类型：**Local**、**Hermes Cloud**、**Remote machine** 或 **SSH**。（当应用管理的本地条目存在时——几乎总是如此——**Local** 处于禁用状态；**Hermes Cloud** 会将你引导至上方的云端登录/发现流程。）
+4. 填写以下字段：
+   - **Name** —— 必填且唯一；用作该实例在各处显示的“设备名称”（占位示例：`Homelab`）。最多 64 个字符。
+   - _仅限 Remote machine：_
+     - **Machine URL** —— 正在运行的 `hermes serve` 后端的基础 URL，例如 `http://homelab.lan:9119`。支持反向代理路径前缀。
+     - **Authentication** —— 选择 **Session token**（默认）或 **Sign in**：
+       - **Session token** —— 粘贴来自远程机器的控制台会话令牌。编辑时，提示为 _“Leave blank to keep the saved token.”_（留空以保留已保存的令牌）。
+       - **Sign in**（OAuth 路径）—— 通用的浏览器登录路径，不限于 Nous Portal。应用会探测所输入的机器 URL，通常会将操作按钮标注为 **Sign in with `<provider>`**。如果所有通告的提供方都是基于密码的，则会保留通用的 **Sign in** 标签，点击后会在应用窗口中打开后端的 `/login` 页面以输入用户名和密码。如果探测失败或未返回任何提供方，标签则会保持为 **Sign in with your identity provider**。表单本身从不直接包含用户名/密码输入框。
+   - _仅限 SSH：_
+     - **SSH host** —— 单个复合字段，格式为 `user@host:22`（用户名和端口均为可选）。连接时将使用你的 SSH 密钥。应用会通过隧道从主机的 Gateway 获取按请求的票据；而在保留私有 `serve --isolated` 路径的主机上（见下文），则会采用该控制台的令牌。远程探测会在该账号的登录 shell 下运行；在 `zsh` 登录 shell 中，探测看门狗无法终止整个进程组，因此挂起的探测所产生的子孙进程可能会残留在远程主机上（bash/sh 远程主机则会回收它们）。
+     - **Hermes path (optional)** —— 远程主机上 `hermes` 可执行文件的完整路径（例如 `/opt/hermes/bin/hermes`）。留空则自动检测。当远程主机的非交互式 shell 的 `PATH` 中不包含 `hermes`，导致 **Test** 报告 _“Hermes is not installed on the remote host”_ 时，请设置此项；清空该字段即可恢复自动检测。
 
-     On a Linux or macOS host whose Hermes has `hermes gateway tickets`, the
-     app attaches to that host's own gateway (`hermes gateway attach --start`)
-     instead of starting a private `hermes serve --isolated` there. Chats then
-     run in the host's gateway: they keep running when you quit Desktop or the
-     SSH link drops, and Desktop picks them up again when it reconnects. An
-     older Hermes without that command, and every Windows host, keeps the
-     private `serve --isolated` path. On an attached host, each named agent
-     you open gets its own SSH connection attached as that agent, so its
-     chats and settings are that agent's. If the host does not answer
-     whether it supports attaching (for example a probe that hangs), or its
-     gateway refuses the attach or does not come up in time, the connection
-     fails instead of falling back: the startup screen and **Settings →
-     Machines** show the gateway's own reason, followed by the way out. To keep
-     every SSH connection on the private `serve --isolated` path, launch
-     Desktop with `--no-ssh-gateway-attach`.
-5. Click **Save connection** (or **Cancel**).
-6. Click **Test** on the new row and wait for _"Reachable"_.
+     对于拥有 `hermes gateway tickets` 的 Linux 或 macOS 主机，应用会附加到该主机自身的 Gateway（`hermes gateway attach --start`），而不是在那里启动一个私有的 `hermes serve --isolated`。此时对话将在主机的 Gateway 中运行：即使你退出桌面端或 SSH 链路断开，它们仍会继续运行，并在桌面端重连时自动恢复接管。没有该命令的旧版 Hermes 以及所有 Windows 主机，仍会沿用私有的 `serve --isolated` 路径。在已附加的主机上，你打开的每个具名 Agent 都会获得自己独立的 SSH 连接并以该 Agent 身份附加，因此其对话和设置都属于该 Agent。如果主机未能响应是否支持附加（例如探测挂起），或者其 Gateway 拒绝附加或未能在规定时间内启动，连接将会直接失败而不会回退：启动屏幕和 **Settings → Machines** 会显示 Gateway 自身返回的原因，随后给出解决方式。若希望所有 SSH 连接始终保持在私有 `serve --isolated` 路径上，请使用 `--no-ssh-gateway-attach` 启动桌面端。
+5. 点击 **Save connection**（或 **Cancel**）。
+6. 在新建行上点击 **Test**，并等待出现 _“Reachable”_ 提示。
 
-Edit any non-local entry later with the pencil button, or remove it with the
-trash button — removal asks for confirmation and reminds you that _"The
-instance itself is not touched — you can add it again any time."_
+后续可通过铅笔按钮编辑任何非本地条目，或通过垃圾桶按钮将其删除——删除时会弹出确认提示，并提醒你：_“实例本身不会受到影响——你可以随时再次添加。”_
 
-:::info[The remote backend is a running `hermes serve` process]
-Nothing here works unless the backend is actually up and reachable on the
-other machine. The desktop app attaches to it; it does not start it for you
-(except for SSH connections, where the app opens the tunnel and attaches to
-the host's gateway, or starts a private dashboard on hosts that cannot attach,
-when Desktop launches, since every machine stays connected). See
-[Connecting to a remote backend](./desktop.md#connecting-to-a-remote-backend)
-for backend-side setup — auth providers, binding to a non-loopback address,
-and Tailscale guidance.
+:::info[远程后端是正在运行的 `hermes serve` 进程]
+除非后端已在另一台机器上实际启动并可访问，否则此处的配置均无法生效。桌面端应用只是附加到该后端，并不会代你启动它（SSH 连接除外：由于每台机器都需要保持连接，在桌面端启动时，应用会打开隧道并附加到主机的 Gateway，或在不支持附加的主机上启动一个私有控制台）。关于后端侧的配置——认证提供方、绑定到非回环地址以及 Tailscale 指南——请参阅[连接到远程后端](./desktop.md#connecting-to-a-remote-backend)。
 :::
 
-### Migrating from the single-connection settings
+### 从单连接设置迁移
 
-The first launch of a registry-capable build imports your existing settings
-automatically: the global connection mode and any legacy per-agent
-overrides from Settings → Gateway become named registry entries (deduplicated
-by URL/host). (Newer builds no longer offer per-agent overrides in the
-Machines settings page — connections are machine-level, and agents
-are discovered from the machines you connect.)
-The legacy settings file is left untouched, so older builds on the same
-machine keep working. If a migrated name collided, it was suffixed
-(`Homelab 2`).
+支持注册表的版本在首次启动时会自动导入你现有的设置：全局连接模式以及来自 Settings → Gateway 的任何旧版按 Agent 覆盖配置都会转换为带名称的注册表条目（按 URL/主机去重）。（较新版本的 Machines 设置页面中不再提供按 Agent 覆盖的选项——连接是机器级的，Agent 会从你所连接的机器中自动发现。）旧版设置文件会保持原样不动，因此同一台机器上的旧版本仍可继续运行。如果迁移时出现名称冲突，系统会为其加上后缀（如 `Homelab 2`）。
+## 跨机器的 Agent [#agents-across-gateways]
 
-## Agents across machines [#agents-across-gateways]
+每个已注册连接上的每个 [Agent](./profiles.md) 都会显示在这里。多机界面（以及内置的 [Agents](./bot-mode.md) 名单）渲染的正是这个联合名单：
 
-Every [agent](./profiles.md) on every registered connection shows up here.
-The union roster is what multi-machine surfaces (and the built-in
-[Agents](./bot-mode.md) roster) render:
+- 当多台机器上存在同名 Agent 时，句柄会通过 **`@name-device`** 的形式进行区分——例如你 Homelab 上的 `research` 会显示为 `@research-homelab`，而在所有机器中名称唯一的 Agent 则保留其原始名称。
+- 每台已注册的机器（包括 SSH 机器）都会在 Desktop 启动时建立连接并保持连接：其默认 Agent 会在窗口的整个生命周期内保持一个打开的连接，并在连接断开时通过常规重试退避机制自动重连。对于停止响应的机器（如已关机、VPN 断开），系统会降低重试频率（最多每 5 分钟一次），使其在恢复后能够自动重新连接。对于永久性的启动失败（如本地安装损坏），连接会保持挂起状态，直到用户显式重试、收到恢复信号或编辑连接配置。侧边栏中该机器的圆点（以及机器菜单和“机器”页面中的状态）会随连接状态同步变化：已打开时为绿色，正在拨号连接时为橙色，断开后为灰色。无法访问的机器会按行报告状态，而不会导致整个名单崩溃。当远程机器设为主要连接（Primary）时，如果本机已安装 Hermes，**此设备**也会保持连接，因此其本地 Gateway 会随 Desktop 一同启动。当你切换到另一台机器时，当前机器上的终端和正在运行的工作仍会继续运行。
+- **终端运行在你选择的机器上。** 新建终端会在当前面对的机器上打开（当远程机器处于活动状态时即为该远程机器）；点击终端栏中 **+** 号旁边的下拉箭头，或右键点击 **+**，即可选择在“此设备”或任何其他已保存的机器上打开终端。其他机器上的每个标签页都会带有该机器的名称；一旦有标签页在多台机器上同时运行，“此设备”的标签页也会标注名称。标签页一旦创建，就会永久绑定其所属机器。在 SSH 机器上，Shell 是通过该 SSH 连接打开的登录 Shell。在 URL 或 Cloud 机器上，它使用的是该 Gateway 自身的主机终端：Shell 会根据其 `terminal` 设置以远程 Gateway 用户的身份运行，并通过该连接的登录凭据所签发的一次性票据（由套接字在 URL 之外提交）打开。如果远程机器上的 Hermes 版本过早而尚未支持主机终端，标签页中会直接提示这一点，而不会在此处打开 Shell。移除机器时，系统会先关闭其所有终端并结束对应机器上的 Shell 进程。
+- 打开某个 Agent 时会连接**其所属的机器**——聊天记录、会话和记忆都保存在拥有该 Agent 的机器上，体验与直接使用该实例完全一致。
 
-- When the same agent name exists on several machines, handles disambiguate
-  as **`@name-device`** — `research` on your Homelab renders as
-  `@research-homelab`, while an agent unique across all machines keeps its
-  bare name.
-- Every registered machine, SSH included, connects when Desktop starts and
-  stays connected: its default agent holds one open connection for the life
-  of the window and reconnects through the normal retry backoff when it drops.
-  A machine that stops answering (powered off, VPN down) is retried at a
-  slower pace, at most every 5 minutes, so it reconnects by itself once it is
-  back. A permanent startup failure (a broken local install) stays parked until
-  an explicit retry, recovery signal or connection edit. The
-  machine's dot in the sidebar (and its status in the machine menu and on the
-  Machines page) follows that connection: green while it is open, orange while
-  it dials, grey once it drops. An unreachable machine reports per-row instead
-  of breaking the roster. With a
-  remote primary, **This device** is kept connected too when Hermes is
-  installed here, so its local gateway starts with Desktop. Terminals and
-  running work on a machine keep going when you pick another one.
-- **Terminals run on the machine you pick.** A new terminal opens on the
-  machine in front (the remote one when a remote is active); the chevron
-  beside **+** in the terminal rail, or a right-click on **+**, opens one on
-  This device or any other saved machine. Every tab on another machine carries
-  that machine's name, and once tabs run on more than one machine This device
-  tabs are named too. A tab keeps its machine for good. On an SSH machine the
-  shell is a login shell over that SSH connection. On a URL or Cloud machine it
-  is that gateway's own host terminal: the shell runs as the remote gateway's
-  user under its `terminal` settings, opened with a one-use ticket that the
-  connection's own sign-in mints and the socket presents outside its URL. A
-  remote whose Hermes predates host terminals says so in the tab instead of
-  opening a shell here. Removing a machine closes its terminals and ends their
-  shells on it first.
-- Opening an agent dials **its own machine** — chats, sessions, and memory
-  live on the machine that owns the agent, exactly as if you were using
-  that instance directly.
+每对 `(connection, profile)` 都有各自的套接字，且 Desktop 会缓存它所连接的 Gateway 描述符，以便下次打开时接入同一个连接——因此当你在查看另一台机器时，后台的 Agent 仍能持续流式输出。Desktop 绝不会拉起或回收_远程_ Gateway；每个远程 Gateway 都各自管理自己的生命周期。对于**本地** Agent，首次打开时会运行 `hermes gateway ensure`，连接到该 Agent 正在运行的 Gateway；如果尚无运行中的 Gateway，则会安装并启动一个持久化的单 Agent Gateway（在支持 systemd/launchd 的系统上作为服务运行，否则作为独立后台守护进程运行）。该 Gateway 在你关闭应用后仍会继续运行——它没有空闲自动关闭机制——直到你使用 `hermes gateway stop` 停止它为止。
 
-Each `(connection, profile)` pair gets its own socket, and Desktop caches the
-gateway descriptor it dialed so the next open joins the same connection —
-background agents keep streaming while you look at another machine. Desktop
-never spawns or reaps a _remote_ gateway; each one owns its own lifetime. For a
-**local** agent, the first open runs `hermes gateway ensure`, which attaches
-to that agent's running gateway or, when there is none, installs and starts a
-persistent per-agent gateway (a systemd/launchd service where one exists,
-otherwise a detached daemon). That gateway keeps running after you close the
-app — it has no idle shutdown — until you stop it with `hermes gateway stop`.
+审批按钮会路由回该会话所属的后端，而不是当前选中的 Agent。对于本地辅助 Agent，即使缺少缓存的会话绑定信息，Desktop 也可以使用传递该请求的套接字。已保存的会话归属关系仍然优先，且删除或重命名该本地 Agent 时会清除这一临时路由，而不会重新连接到已废弃的后端。
 
-Approval buttons route back to the session's owning backend, not whichever
-agent is currently selected. For a local secondary agent, Desktop can use
-the socket that delivered the request even when the cached session binding is
-missing. Saved session ownership still takes precedence, and deleting or
-renaming that local agent clears this temporary route rather than reconnecting
-an obsolete backend.
+### 机器、Agent 与作用域 [#gateways-profiles-and-scope]
 
-### Machines, agents and scope [#gateways-profiles-and-scope]
+侧边栏底部遵循统一的层级结构：**机器 → Agent → 会话**。机器可以是物理计算机或托管后端；每个 Agent 彼此隔离，并驻留在单台机器上。
 
-The sidebar foot follows one hierarchy: **machine → agent → sessions**.
-Machines are computers or hosted backends; each agent is isolated from the
-others and lives on one machine.
+- 当只有一台已注册机器时，界面不会增加机器控制项。仅使用本地环境的 Desktop 会保持与之前相同的 Agent 栏和键盘操作流程。
+- 当存在多台机器时，侧边栏会显示一个带名称的机器选择器。其设备、云端、网络或终端图标用于标识连接类型；Agent 头像则作为独立控件保留在分隔线之后。同一个选择器可以从两台机器平滑扩展到更大的机群，既不会把后端混同为类似 Agent 的图标，也不会把 Agent 操作挤出侧边栏。切换机器是瞬时完成的：目标机器已处于连接状态，不会清除任何内容，无需二次确认，且你离开的那台机器上的会话也会继续运行。
+- 选择某台机器时，会恢复该机器上最后一次使用的 Agent。主页胶囊按钮会切回其默认 Agent，图层胶囊按钮则会显示**此机器上的所有 Agent**。只要当前没有面板占用标签栏快捷键，**Cmd/Ctrl+1–9** 仍可用于在当前活动机器内切换 Agent。
+- 当存在多台机器时，Agent 栏会变为**机群栏（fleet rail）**：每台已注册机器上的 Agent 都会排列在同一条栏位中，每组开头带有该机器的连接类型图标（设备、网络、终端、云端）——与机器选择器使用的是同一种图标。只有当前选中的 Agent 会高亮显示；所有机器上的其他方块都保持一致的未选中外观。将鼠标悬停在另一台机器的方块上时会显示其所属机器名称（例如 `omer · This device`），因此不同机器上的两个同名 Agent 绝不会让人混淆。
+- 点击另一台机器的方块即选中该机器上的对应 Agent，并直接定位到该精确的 `(gateway, profile)` 组合，同时在其中打开一个全新的草稿。如果某个 Agent 的后端尚未打开，方块会在拨号连接期间显示加载旋转动画；如果目标不可达，点击会失败并显示提示信息，而你当前屏幕上的所有内容都会保持原样。无论哪台机器处于活动状态，各分组始终保持注册表中的顺序，因此方块绝不会在鼠标点击时突然移位。右键点击另一台机器的方块会提供**打开**、**颜色**、**重命名**、**编辑 SOUL.md** 和**删除**选项，所有操作均在该方块所属的机器上执行；删除确认弹窗中会明确标出该机器的名称。只有当本机尚未安装 Hermes 时，选择**此设备**才会要求确认。
+- 上一次枚举未能连接的机器仍会保留其方块，并在其类型图标上标有一个琥珀色圆点——处于休眠状态的机器依然属于你的设备列表中。指向同一后端的两个注册项会合并为单个分组。当整个机群中的方块总数超过 13 个时，该栏位会收拢为一个按机器分区的下拉菜单。
+- 只有在开启 **设置 → 机器 → 启动时返回上次使用的机器上的对话** 时，选中的机器才会在退出并重新启动后保留。该偏好设置和机器 ID 保存在应用的用户数据注册表中，因此替换或更新应用安装包不会重置它们。
+- 当活动机器上的 Agent 数量超过 13 个时，其头像条会收拢为一个带名称的 Agent 选择器。因此，大规模的机器和 Agent 集合可以在不改变 **机器 → Agent → 会话** 模型的前提下共存。
+- 即使远程连接被设为主要连接（Primary），**此设备**依然是一等公民机器。在远程服务中断期间，它仍能使本地会话保持可用，但应用并不将其称为“离线模式”：所选的模型或工具可能仍然需要互联网连接。
+- 会话列表、消息渠道、定时任务（cron jobs）、设置、文件和记忆都限定在当前活动的 `(gateway, profile)` 作用域内。从一台配置了 Telegram 的机器切换到一台配置了 Signal 的机器时，侧边栏中不会残留上一台机器的渠道分组或会话。
+- 即使状态栏处于隐藏状态，Desktop 也会在启动时加载本地连接注册表，并在保存或移除机器时保持其最新状态，无需打开设置页面。在简洁模式下，只要注册了多台机器，即使只有默认 Agent，Agent 栏也会保持可用。注册表中的每台机器都会从启动起保持连接；添加机器时会自动建立连接，移除机器时则会断开连接。
+- 将鼠标悬停在某个 Agent 上会预热其后端，从而避免打开时经历冷启动延迟。在 SSH 机器上，悬停绝不会在远程启动额外的 Agent 后端——只有真正打开时才会启动。
+- **能力（Capabilities）**页面（Skills / Tools / MCP）也具有与之匹配的作用域：其**正在配置（Configuring）**选择器会列出联合名单中的每一个 `(profile, device)` Agent，选中其中一个即可读写**该机器的** Skills、工具集（toolsets）和 MCP 服务器，而无需切换当前会话工作区。Hub 安装、环境变量密钥以及 MCP 配置都会直接应用到所选 Agent 的后端。MCP 选项卡中的“_热重载到当前活跃会话_”按钮仅对当前窗口所连接机器上的 Agent 显示；在其他机器上所做的修改将在其下一次会话时生效。
 
-- With one registered machine, no machine control is added. Local-only Desktop
-  keeps the same agent rail and keyboard flow as before.
-- With several machines, the sidebar shows one named machine selector. Its device,
-  cloud, network, or terminal icon identifies the connection type; agent
-  avatars remain a separate control after the divider. The same selector scales
-  from two machines to a larger fleet without turning backends into agent-like
-  glyphs or crowding agent actions out of the rail. Picking a machine is
-  instant: it is already connected, nothing is wiped, there is no confirmation,
-  and sessions on the machine you leave keep running.
-- Selecting a machine restores the last agent used there. The home pill
-  returns to its default agent and the layers pill shows **All agents on
-  this machine**. **Cmd/Ctrl+1–9** continue to switch agents within the
-  active machine whenever no pane has a tab strip to claim them.
-- With several machines the agent rail is a **fleet rail**: every registered
-  machine's agents sit on the one strip, each group headed by that machine's
-  kind glyph (device, network, terminal, cloud) — the same glyph the machine
-  selector uses. Only the selected agent is highlighted; every other square,
-  on any machine, has the same unselected look. Hovering another machine's
-  square names its machine (`omer · This device`), so two same-named agents
-  on different machines never read alike.
-- Clicking another machine's square is an agent pick on that machine, landing
-  on that exact `(gateway, profile)` with a fresh draft there. An agent whose
-  backend is not open yet spins while it is dialed; a dead target fails the
-  click with a message and leaves everything you had in front untouched.
-  Groups keep registry order whichever machine is active, so a square never
-  moves under the pointer that clicked it. Right-click on another machine's
-  square offers **Open**, **Color**, **Rename**, **Edit SOUL.md** and
-  **Delete**, all executed on the square's own machine; the delete
-  confirmation names the machine. Picking **This device** asks for
-  confirmation only when Hermes is not installed on this computer yet.
-- A machine the last enumeration could not reach keeps its squares, marked
-  with an amber dot on its glyph — a sleeping box is still yours. Two
-  registrations of one backend collapse to a single group. Past thirteen
-  squares across the fleet, the strip condenses into one menu sectioned by
-  machine.
-- The selected machine survives a quit and relaunch only when **Settings →
-  Machines → At startup, return to Chats on the last-used machine** is on.
-  The preference and machine id live in the app's user-data registry, so
-  replacing or updating the application bundle does not reset them.
-- With more than thirteen agents on the active machine, their avatar strip
-  condenses into a named agent selector. Large machine and agent sets can
-  therefore coexist without changing the **machine → agent → sessions** model.
-- **This device** remains a first-class machine even when a remote connection is
-  Primary. It can keep local sessions available during a remote outage, but the
-  app does not call it "offline mode": the selected model or tools may still
-  require internet access.
-- The session list, messaging channels, cron jobs, settings, files, and memory
-  are all scoped to the active `(gateway, profile)`. Switching from a Telegram
-  machine to a Signal machine cannot leave the previous machine's channel groups
-  or sessions in the sidebar.
-- Desktop loads the local connection registry at startup, even with the status
-  bar hidden, and keeps it current when machines are saved or removed. Opening
-  Settings is not required. In Simple mode, the agent rail stays available
-  when more than one machine is registered, even with only a default agent.
-  Every machine in the registry is connected from startup; adding one connects
-  it, removing one disconnects it.
-- Hovering an agent pre-warms its backend so opening it doesn't pay a cold
-  boot. On SSH machines hovering never starts an extra agent backend on the
-  remote — only opening one does.
-- The **Capabilities** page (Skills / Tools / MCP) has a matching scope: its
-  **Configuring** selector lists every `(profile, device)` agent from the
-  union roster, and picking one reads and writes **that machine's** skills,
-  toolsets, and MCP servers without switching the Sessions workspace. Hub
-  installs, env keys, and MCP setup all land on the selected agent's backend.
-  The MCP tab's _hot-reload into a live session_ button appears only for agents
-  on the machine the window is connected to; edits on other machines apply on
-  their next session.
+可在 **设置 → 机器** 中添加、测试、重命名或移除机器。Agent 操作区旁边的插头按钮只是前往该统一管理界面的快捷入口，而非另一套添加流程。
 
-Add, test, rename, or remove machines in **Settings → Machines**. The plug
-button beside the agent actions is a shortcut to that single management
-home, not a second add flow.
+### 会话与 Agents 面板 [#sessions-and-bot-mode]
 
-### Sessions and the Agents pane [#sessions-and-bot-mode]
+选中**所有 Agent** 时，会话列表会同时显示每台已注册机器上的所有会话；选择按 **机器与 Agent** 分组，即可为每台机器单独划分区域。打开其中任意会话时，都会直接与它所属的机器通信——无需先手动切换机器。新建聊天仍然严格运行在单个 `(gateway, profile)` 上（即你所选中的那一个），因此该聊天的文件、工具、渠道和定时任务都会保持在同一个执行上下文中。Agents 面板展示相同的联合名单（按机器分组），让你可以从同一个界面中同时打开 NAS 上的一个 Agent 和 VPS 上的另一个 Agent。
 
-With **All agents** selected, the Sessions list shows the sessions of every
-registered machine at once; group it by **Machine & agent** to give each
-machine its own section. Opening any of those sessions talks to its own
-machine directly — there is no machine to switch to first. A new chat still
-runs on exactly one `(gateway, profile)`: the one you picked, so files, tools,
-channels and cron for that chat stay in one execution context. The Agents pane
-presents the same union roster, grouped by machine, so you can open one agent
-on a NAS and another on a VPS from one surface.
+默认情况下，直接 `@` 提及 Agent 和任务委派仅限于单机本地范围内。跨越后端边界会改变文件系统、凭据、工具和信任上下文，因此跨机器执行应当是一种显式桥接，而不是共享同一个 Desktop 窗口所带来的意外副作用。
 
-Direct agent mentions and delegation remain machine-local by default. Crossing a
-backend boundary changes filesystem, credentials, tools, and trust context, so
-cross-machine execution should be an explicit bridge rather than an accidental
-side effect of sharing one Desktop window.
+## 查看版本落后的机器
 
-## Seeing which machine is behind
+**设置 → 机器**中的每一行都会显示该机器正在运行的 Hermes 版本（例如 `v1.0.3`），该信息直接从机器自身读取。有待安装更新的机器会带有 **有可用更新 (v1.0.2 → v1.0.3)** 徽章及其独立的**更新**按钮，方便你单独更新该机器。Hermes Cloud 机器会显示其版本号和**由 Hermes Cloud 更新**，且没有更新按钮：平台会负责对其进行更新。对于 Hermes 当前无法连接到的机器，状态会显示为**版本未知**，而不会误报为最新版本。
 
-Every row on **Settings → Machines** shows the Hermes version that machine is
-running (for example `v1.0.3`), read from the machine itself. A machine with an
-update waiting carries an **Update available (v1.0.2 → v1.0.3)** badge and its
-own **Update** button, so you can update just that one. A Hermes Cloud machine
-shows its version with **Updated by Hermes Cloud** and no button: the platform
-updates it. A machine Hermes cannot reach right now reads **Version unknown**
-rather than claiming it is up to date.
+这些后台检查绝不会唤醒处于休眠状态的机器：Hermes 只会向已建立打开连接的机器发起询问，不会仅仅为了读取版本号而建立 SSH 隧道或启动后端。自应用启动后尚未打开过的机器会显示**版本未知**，直到你打开它，或者点击**全部更新**或该机器自身的**更新**按钮直接向其查询为止。**此设备**这一行则跟随应用自身的更新器，由应用更新器负责对其更新。
 
-These background checks never wake a machine: Hermes asks only machines it
-already has a connection open to, so it does not open an SSH tunnel or start a
-backend just to read a version. A machine you have not opened since launch
-reads **Version unknown** until you open it, or until **Update all** or its
-**Update** asks it directly. This device's row follows the app's own updater,
-which is what updates it.
+无论当前窗口连接在哪台机器上，**设置 → 关于与更新**都会按照与“设置 → 机器”相同的顺序，将每台已保存的机器列出一次：每行显示机器名称、版本号及其状态（**已是最新**、**有可用更新 (v1.0.2 → v1.0.3)**、**版本未知**或**由 Hermes Cloud 更新**），并在版本落后时提供独立的**更新**按钮。当前窗口所在的机器会带有一个**当前窗口**标签；切换窗口只会移动该标签，而不会改变行的顺序。**此设备**代表桌面应用及其运行的 Hermes Agent：其版本号即为应用版本，点击其**更新**按钮会执行应用自身的更新，从而同步将本地 Agent 更新至最新（打包版应用内部直接内置了 Agent；源码检出版的更新则会在构建该应用的源码目录树上运行 `hermes update`）。该行还会保留**更新日志（What's new）**入口。列表上方提供**检查更新**（重新向每台机器查询版本）和**全部更新**（更新所有版本落后的机器，逻辑与“设置 → 机器”一致）。更新通道与后台下载设置项位于列表下方的**更新**区域。只要任何一台已保存的机器（不限于当前窗口所在的机器）有待安装更新，左侧栏底部就会出现**有可用更新**提示行（悬停可查看具体机器），点击即可打开“设置 → 机器”。当窗口正处于版本落后的机器上时，更新窗口会明确指出该机器：_Cloud box: 有可用更新 — 当前版本为 v1.0.2。更新将安装 v1.0.3。_
 
-**Settings → About & Updates** lists every saved machine once, in the same
-order as Settings → Machines, whichever machine the window is on: each row
-shows the machine's name, its version and its status (**Up to date**,
-**Update available (v1.0.2 → v1.0.3)**, **Version unknown** or **Updated by
-Hermes Cloud**), and its own **Update** button when it is behind. The machine
-this window is on wears a **This window** tag; switching windows moves the
-tag, never the row. **This device** is the desktop app and the Hermes agent it
-runs: its version is the app's, and its **Update** is the app's own update,
-which brings the local agent current too (a packaged app ships the agent
-inside it; a source checkout's update runs `hermes update` on the tree the app
-is built from). Its row also keeps **What's new**. Above the list,
-**Check for updates** asks every machine again, and **Update all** updates
-every machine that is behind (the same plan as Settings → Machines). The
-update channel and background-download rows sit under **Updates** below the
-list. When an update waits on any saved machine — not only the one the
-window is on — the **Update available** row at the bottom of the left rail
-appears (hover it to see which machine) and opens Settings → Machines. When the
-window is on the machine that is behind, the updates window names it: _Cloud
-box: update available — Currently on v1.0.2. Updating installs v1.0.3._
+## 一次性更新所有实例
 
-## Updating every instance at once
+**设置 → 机器 → 更新所有实例**（在注册超过一个连接后显示）会先向每台机器查询版本，然后列出每台机器将执行的操作——`v1.0.2 → v1.0.3`、**已是最新**，或在无法检查时保持原样。系统只会更新版本落后的机器；如果没有任何机器需要更新，Hermes 会给出相应提示而不执行任何更新（或列出所有无法检查的机器）。每台机器的检查都有超时限制，因此休眠或离线的机器不会阻塞其余机器。确定待更新目标后，系统会并行向这些连接下发 `hermes update`：
 
-**Settings → Machines → Update all instances** (shown once more than one
-connection is registered) first asks every machine for its version, then lists
-each one with what will happen to it — `v1.0.2 → v1.0.3`, **Up to date**, or
-left as is when it could not be checked. Only the machines that are behind are
-updated; when none are, Hermes says so and updates nothing (or names each
-machine it could not check). Each machine gets one bounded check, so one that
-is asleep or offline does not hold up the rest. It dispatches
-`hermes update` to those connections in parallel:
+- **本地（Local）**连接通过应用自身的更新管线进行更新（与“设置 → 更新”流程相同）。
+- **远程与 SSH** 连接会收到通知，通过其自身的后端完成自我更新——更新过程在_那台_机器上运行。附加到宿主机 Gateway 的 SSH 连接会被跳过并附带说明：Desktop 不会停止或重启该 Gateway，因此请在宿主机上运行 `hermes update`，待其 Gateway 恢复后 Desktop 会自动重新连接。
+- **Hermes Cloud** 实例会被跳过并附带 _“由 Hermes Cloud 托管”_ 说明：它们的版本由平台统一管理。
 
-- **Local** updates through the app's own update pipeline (the same flow as
-  Settings → Updates).
-- **Remote and SSH** connections are told to update themselves via their own
-  backend — the update runs on _that_ machine. An SSH connection attached to
-  the host's gateway is skipped with a note: Desktop does not stop or restart
-  that gateway, so run `hermes update` on the host and Desktop reconnects when
-  its gateway is back.
-- **Hermes Cloud** instances are skipped with a _"Managed by Hermes Cloud"_
-  note: the platform manages their versions.
+每个实例都会独立报告结果，因此单台不可达的机器绝不会卡住整批更新。由外部管理更新的后端（如 Docker、Nix）会各自按行给出礼貌的拒绝提示。
 
-Each instance reports independently, so one unreachable box never wedges the
-batch. Backends that manage updates externally (Docker, Nix) refuse politely
-with their own message, per row.
+不过你很少需要手动去点设置里的这个按钮：一旦存在多个更新目标，应用常规的更新入口（关于面板中的**立即更新**、⌘K 中的 **Update Hermes** 以及更新就绪提示弹窗）都会自动执行相同的扇出更新流程——先更新当前活动的后端，再更新其他所有符合条件的机器，最后更新桌面应用自身。请参阅桌面端指南中的[更新](./desktop.md#updating)部分。
+## 安全说明
 
-You rarely need the Settings button, though: once more than one update target
-exists, the app's regular update affordances (**Update now** on the About
-panel, ⌘K **Update Hermes**, the update-ready toast) run the same fan-out
-automatically — active backend first, then every other eligible machine, then
-the desktop app itself last. See
-[Updating](./desktop.md#updating) in the desktop guide.
+- **连接与令牌的存储位置。** 已保存的连接列表位于 Hermes 主目录中的
+  `gateway-connections.json`（就在 `ui-preferences.json` 旁边），其中包含标签、
+  URL、SSH 主机，以及每个连接的会话令牌和额外请求头。按连接键索引的登录
+  （OAuth）凭据则保存在旁边的 `gateway-connection-tokens.json` 中。这两个文件
+  均为仅限所有者读写（0600）的文件，由 Electron 主进程和 Webapp 服务器共同
+  读写和共享；渲染进程与插件永远不会接触到令牌字节数据。
+- **这些文件中的密钥以明文存储。** 它们依靠文件权限进行保护：由于 Webapp
+  服务器需要读取这些凭据，因此不会通过操作系统钥匙串（OS keychain）加密。
+  旧版本曾使用钥匙串加密的密钥会在导入拷贝时进行一次性解密；无法解密的密钥
+  会保留原样并记录在文件的 `importNotices` 字段中，绝不会被丢弃。
+- **从旧文件进行一次性导入。** 支持共享列表的版本在首次启动时，会从应用的
+  用户数据目录将 `connections.json`、`connection.json` 和
+  `native-oauth-tokens.json` 复制到上述共享文件中。旧文件会保持原样（旧版本
+  仍可继续使用），之后也不会再次读取；因此无论是在此处还是在 Webapp 中删除
+  连接，重启后删除状态都会持续生效。删除连接时，还会一并清除其登录凭据和
+  Cookie 会话。
+- 插件 SDK 的 `host.connections()` 有意仅返回标签、类型和主连接 ID，绝不会返回
+  令牌内容。
 
-## Security notes
+## 面向插件作者
 
-- **Where connections and tokens live.** The saved list is
-  `gateway-connections.json` in your Hermes home (beside `ui-preferences.json`):
-  labels, URLs, SSH hosts, and each connection's session token and extra
-  headers. Sign-in (OAuth) credentials, keyed by connection, are in
-  `gateway-connection-tokens.json` next to it. Both are owner-only (0600)
-  files, written by the Electron main process and by the Webapp's server,
-  which share them; the renderer and plugins never see token bytes.
-- **Secrets are plain text inside those files.** File permissions are the
-  protection: the Webapp's server has to read the credentials, so they are not
-  run through the OS keychain. A secret an older build encrypted with the
-  keychain is decrypted once when it is copied in; one that will not decrypt
-  is kept as it was and listed in the file's `importNotices`, never dropped.
-- **One-time import from the old files.** The first launch of a build with
-  the shared list copies `connections.json`, `connection.json` and
-  `native-oauth-tokens.json` from the app's user-data directory into the
-  shared files. The old files are left untouched (older builds keep working)
-  and are not read again, so removing a connection here or in the Webapp
-  sticks across restarts. Removing a connection also clears its sign-in
-  credentials and its cookie session.
-- The plugin SDK's `host.connections()` deliberately returns labels, kinds,
-  and the primary id — never token material.
+桌面端 [插件 SDK](../developer-guide/desktop-plugin-sdk.md) 直接暴露了多设备接口：
 
-## For plugin authors
+- `host.connections()` —— 已注册的连接列表（包含标签、类型、是否为主连接；
+  绝不包含令牌字节数据）。
+- `host.agents()` —— 联合名册：每个 `(gateway, profile)` 占一行，并带有
+  预计算的 `@name-device` 句柄。
+- `host.ensureAgent(connectionId, profile)` —— 激活代理所在的设备，使后续的
+  `host.request` 调用能够路由到其后端。
+- `host.warmAgent(connectionId, profile)` —— 即发即忘的 Socket 预热（用于悬停
+  预加载场景）。
 
-The Desktop [plugin SDK](../developer-guide/desktop-plugin-sdk.md) exposes the
-multi-machine surface directly:
+这四个接口均支持特性检测：在较旧的桌面端版本中它们并不存在，插件应回退到
+单机模式的 `profiles.list` 流程。Agents 插件的多设备名册就是标准的参考实现。
 
-- `host.connections()` — the registered connection list (labels, kinds,
-  primary; never token bytes).
-- `host.agents()` — the union roster: one row per `(gateway, profile)` with
-  the precomputed `@name-device` handle.
-- `host.ensureAgent(connectionId, profile)` — activate an agent's machine so
-  subsequent `host.request` calls hit its backend.
-- `host.warmAgent(connectionId, profile)` — fire-and-forget socket pre-warm
-  (hover-intent).
+## 故障排查
 
-All four are feature-detected: on an older Desktop build they're absent and a
-plugin should fall back to the single-machine `profiles.list` flow. The Agents
-plugin's multi-machine roster is the reference consumer.
-
-## Troubleshooting
-
-- **"Connection test failed"** — the backend isn't reachable at that URL from
-  this machine. Check that `hermes serve` is running on the remote host, the
-  port is open, and (for token auth) the token is current. Re-run **Test**
-  after fixing.
-- **An agent shows but won't open** — run **Test** on its connection. The
-  WebSocket leg failing while HTTP passes usually means a proxy, firewall, or
-  gateway auth/origin guard is blocking `/api/ws`.
-- **A remote machine is missing from the roster** — its backend is down or
-  unreachable; the roster lists it under machines with the error, and Desktop
-  keeps redialing it in the background.
-- **"Update Hermes Desktop to chat with agents on other connections"** — the
-  app predates the multi-connection stack; update the desktop app itself.
-- **Duplicate device names** — not possible; names are enforced unique at
-  save time. If a migrated name collided, it was suffixed (`Homelab 2`).
-- **"Could not save the connection"** — most commonly a missing **Name**, a
-  name already in use, or a malformed **Machine URL** / **SSH host**; the
-  error message names the exact violation.
+- **“Connection test failed”（连接测试失败）** —— 本机无法通过该 URL 访问
+  后端。请检查远程主机上是否正在运行 `hermes serve`、端口是否已开放，以及
+  （若使用令牌认证）令牌是否为最新有效值。修复后重新点击 **Test**。
+- **代理已显示但无法打开** —— 请对其所属连接运行 **Test**。如果 HTTP 通畅但
+  WebSocket 链路失败，通常意味着代理、防火墙或 Gateway 的认证/来源
+  （origin）防护拦截了 `/api/ws`。
+- **名册中缺少某台远程设备** —— 该设备的后端已停止运行或无法访问；名册会在
+  设备列表中展示它并附带错误信息，桌面端也会在后台持续尝试重连。
+- **“Update Hermes Desktop to chat with agents on other connections”** ——
+  当前应用版本早于多连接架构；请更新桌面端应用本身。
+- **设备名称重复** —— 不会出现这种情况；系统在保存时会强制保证名称唯一。
+  如果迁移时发生名称冲突，系统会自动附加编号后缀（如 `Homelab 2`）。
+- **“Could not save the connection”（无法保存连接）** —— 最常见的原因是
+  未填写 **Name**、名称已被占用，或者 **Machine URL** / **SSH host** 格式
+  有误；报错信息会明确指出具体的问题所在。
