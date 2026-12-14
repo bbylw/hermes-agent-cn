@@ -42,7 +42,7 @@ Relay 会记录所有经由 Hermes `AIAgent` 对话路径执行的工作。当�
 1. **`hermes.session`** 表示整个对话，**`hermes.turn`** 表示你的单次请求。
 2. **`hermes.logical_llm_call`** 表示一次逻辑模型调用，其下会包含每次提供商尝试的子记录，例如 `openai.chat_completions`。
 3. **`terminal`** 或其他工具作用域记录了 Hermes 运行的命令、参数、结果和持续时间。
-4. 随着 Hermes 逐步得出答案，该轮次下还会记录后续的模型调用与工具调用。被委派的 Hermes 代理可以拥有各自独立的子会话。
+4. 随着 Hermes 逐步得出答案，该轮次下还会记录后续的模型调用与工具调用。被委派的 Hermes 智能体可以拥有各自独立的子会话。
 
 这能让你区分究竟是提供商请求过慢还是工具执行过慢，也能区分一次成功执行的工具调用与一次需要多次尝试才完成的模型请求。
 
@@ -345,7 +345,7 @@ telemetry:
 hermes migrate relay
 ```
 
-使用 `hermes migrate relay --all-profiles` 可迁移所有代理主目录。除非已经设置了显式覆盖项，否则迁移命令会校验生成的配置，写入 `<hermes home>/relay-plugins.toml`，在该代理的 `.env` 中设置覆盖项，并注释掉旧变量。生成的文件会替换用户配置文件；系统级配置仍然生效。请重启 Hermes 并检查输出。
+使用 `hermes migrate relay --all-profiles` 可迁移所有智能体主目录。除非已经设置了显式覆盖项，否则迁移命令会校验生成的配置，写入 `<hermes home>/relay-plugins.toml`，在该智能体的 `.env` 中设置覆盖项，并注释掉旧变量。生成的文件会替换用户配置文件；系统级配置仍然生效。请重启 Hermes 并检查输出。
 
 请同时从 `plugins.enabled` 中移除此前的 Hermes 插件条目；导出器迁移不会自动为您执行此操作。如需手动迁移，请将导出器设置移入 `plugins.toml`。[内置插件迁移说明](../user-guide/features/built-in-plugins.md#nemo-relay-native-integration-migration-note)中提供了完整的迁移后配置示例。
 

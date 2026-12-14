@@ -1897,7 +1897,7 @@
                     "type": "doc",
                     "id": "user-guide/skills/optional/software-development/software-development-subagent-driven-development",
                     "zh": true,
-                    "title": "子代理驱动开发"
+                    "title": "子智能体驱动开发"
                   }
                 ]
               },
@@ -2655,7 +2655,7 @@
                 "type": "doc",
                 "id": "developer-guide/subagent-lifecycle-api",
                 "zh": true,
-                "title": "子代理生命周期 API"
+                "title": "子智能体生命周期 API"
               },
               {
                 "type": "doc",

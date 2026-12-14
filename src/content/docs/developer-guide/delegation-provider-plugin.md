@@ -5,9 +5,9 @@ sidebar_label: 委托提供方插件
 
 # 委托提供方插件
 
-委托提供方决定**每个 `delegate_task` 任务如何转换为子运行**：包括子代理使用的模型、提供商、端点和推理力度，或者以哪个 Hermes 代理身份运行。它还可以向 `delegate_task` 模式中添加按任务配置的参数（例如代理名称枚举或带标题的模型选项枚举），以便模型为每个任务选择路由。
+委托提供方决定**每个 `delegate_task` 任务如何转换为子运行**：包括子智能体使用的模型、提供商、端点和推理力度，或者以哪个 Hermes 智能体身份运行。它还可以向 `delegate_task` 模式中添加按任务配置的参数（例如智能体名称枚举或带标题的模型选项枚举），以便模型为每个任务选择路由。
 
-Hermes 核心负责整个子代理生命周期：创建、隔离、叶节点/编排器角色、深度限制、并发控制、后台完成单元、停止扇出（stop fan-out）、结果组装、`output_schema` 校验以及进度上报。提供方只需回答“这个任务走哪条路由”。
+Hermes 核心负责整个子智能体生命周期：创建、隔离、叶节点/编排器角色、深度限制、并发控制、后台完成单元、停止扇出（stop fan-out）、结果组装、`output_schema` 校验以及进度上报。提供方只需回答“这个任务走哪条路由”。
 
 当前生效的提供方由 `config.yaml` 中的 `delegation.backend` 指定；提供方自身的设置位于 `delegation.backends.<backend name>` 下。`default` 策略即现有的默认行为：每个子运行遵循 `delegation` 配置节（`delegation.provider`、`delegation.model`、`delegation.base_url` 等），当这些字段为空时则继承父级的路由。它本身也是一个插件，即内置的 `plugins/delegation/default/`（`kind: backend`，始终加载），通过与你编写的插件相同的 `ctx.register_delegation_provider()` 接缝进行注册；它同时也是最小的可完整运行示例。如果已配置的后端未安装或报告不可用，系统会**故障关闭（fail closed）**：`delegate_task` 返回包含该后端名称及修复方式的工具错误，不会启动任何子运行，且其模式参数也不会出现。使用 `/delegation` 可切换后端（见下文的 `agent.delegation_backends`）。
 
@@ -92,8 +92,8 @@ hermes plugins enable delegation-tiers
 
 - `model`、`provider`、`base_url`、`api_key`、`api_mode`、`request_overrides`、`reasoning_effort`、`fallback_providers`：结构与 `delegation` 配置节完全一致，并由同一套凭据解析器进行解析。空路由会继承父级路由；`dict(config)` 即为默认路由。如果 `reasoning_effort` 不是已知的级别（`none`、`minimal`、`low`、`medium`、`high`、`xhigh` 等），系统会直接以工具错误拒绝该任务，而不会回退到父级级别；`delegation.reasoning_effort` 配置值本身仍保留其常规的“发出警告并继承”规则。
 - `service_tier`：可设为 `normal`、`fast` 或 `ultrafast`。核心会使用与 `/fast` 相同的准入条件针对解析后的路由进行检查（对于 `ultrafast`，还会检查已登录 Codex 账号的模型目录）。如果路由不提供所请求的档位，该任务将被拒绝；否则该档位仅应用于当前子运行，并在子运行构建完成后重新应用，因此自定义提供商的 `extra_body` 无法将其恢复为其他档位。
-- `profile`：某个 Hermes 代理的名称。子运行将**以该代理身份运行**：使用其 `config.yaml`、主模型与凭据（`model.default` 别名或命名提供商的解析方式与 CLI 启动时完全一致）、凭据池、回退链、推理配置（`agent.reasoning_effort` 和 `agent.reasoning_overrides`）、技能、`SOUL.md` 以及终端策略。核心会在子运行的构建、凭据租借以及每一轮对话期间绑定该代理的作用域（HERMES_HOME 覆盖、密钥作用域、多路复用语义、终端策略），这与多路复用网关在路由对话轮次上应用的绑定机制相同，从而确保不会从发起方代理的环境中读取目标代理缺失的密钥。子运行的对话记录仍保存在发起方代理的会话数据库中（因为这属于父级任务的工作），且子运行会保留父级的工具集。在代理路由中，其他路由键会被忽略。
-- `label`：用于标识该路由的简短文本（例如选项标题、代理名称）。
+- `profile`：某个 Hermes 智能体的名称。子运行将**以该智能体身份运行**：使用其 `config.yaml`、主模型与凭据（`model.default` 别名或命名提供商的解析方式与 CLI 启动时完全一致）、凭据池、回退链、推理配置（`agent.reasoning_effort` 和 `agent.reasoning_overrides`）、技能、`SOUL.md` 以及终端策略。核心会在子运行的构建、凭据租借以及每一轮对话期间绑定该智能体的作用域（HERMES_HOME 覆盖、密钥作用域、多路复用语义、终端策略），这与多路复用网关在路由对话轮次上应用的绑定机制相同，从而确保不会从发起方代理的环境中读取目标代理缺失的密钥。子运行的对话记录仍保存在发起方代理的会话数据库中（因为这属于父级任务的工作），且子运行会保留父级的工具集。在代理路由中，其他路由键会被忽略。
+- `label`：用于标识该路由的简短文本（例如选项标题、智能体名称）。
 
 未知的键会被丢弃。在代理路由中，`service_tier` 和 `reasoning_effort` 同样会被忽略。
 
@@ -125,7 +125,7 @@ hermes plugins enable delegation-tiers
 
 用于编辑模型路由的插件命令可以在自定义标题下复用交互式模型选择器：`hermes_cli.auth_model_picker.prompt_model_selection(model_ids, current_model="", title="Select the model for this route:")` 会返回所选的模型 ID，或在用户取消时返回 `None`。
 
-`session_key` 即插件命令处理器接收到的 `session_key`。一个会话会基于构建其 `delegate_task` 模式（即你的参数定义）时所用的后端来进行路由：核心会将其与会话的工具列表一并捕获，并共同固定在会话数据库行中，因此当新代理继续该会话（如通过 Gateway 或 `--resume`）时，两者都会被一并恢复。由于该模式属于已缓存提示词的一部分，因此保存配置或手动编辑 `delegation.backend` 都不会影响正在运行中的会话，而只会从下一个会话（`/new`）开始生效。相反，传入 `apply_now=True`（即 `/delegation <backend> --now` 传入的参数）会在该会话的下一轮对话时重建工具列表，路由后端也随之切换：这相当于由用户主动选择触发一次提示词缓存失效，与 `/skills install --now` 的主动启用机制一致。此外，上下文压缩本身就会重建工具列表，并同步应用已保存的后端配置。如果某个任务携带了当前会话后端未声明的参数（例如模型自行编造的参数），系统会单独拒绝该任务，绝不会丢弃参数后按默认路由运行：
+`session_key` 即插件命令处理器接收到的 `session_key`。一个会话会基于构建其 `delegate_task` 模式（即你的参数定义）时所用的后端来进行路由：核心会将其与会话的工具列表一并捕获，并共同固定在会话数据库行中，因此当新智能体继续该会话（如通过 Gateway 或 `--resume`）时，两者都会被一并恢复。由于该模式属于已缓存提示词的一部分，因此保存配置或手动编辑 `delegation.backend` 都不会影响正在运行中的会话，而只会从下一个会话（`/new`）开始生效。相反，传入 `apply_now=True`（即 `/delegation <backend> --now` 传入的参数）会在该会话的下一轮对话时重建工具列表，路由后端也随之切换：这相当于由用户主动选择触发一次提示词缓存失效，与 `/skills install --now` 的主动启用机制一致。此外，上下文压缩本身就会重建工具列表，并同步应用已保存的后端配置。如果某个任务携带了当前会话后端未声明的参数（例如模型自行编造的参数），系统会单独拒绝该任务，绝不会丢弃参数后按默认路由运行：
 
 ```
 Task 0: the delegation backend is 'profile_routes', which does not take 'option' (declared by 'model_map'), so

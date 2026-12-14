@@ -288,7 +288,7 @@ def on_post_tool_call(**kwargs):
     )
 ```
 
-使用 `session_id`、`turn_id`、`api_request_id` 和 `tool_call_id` 进行 Span 关联。当导出格式支持嵌套代理任务或安全生命周期事件时，可使用子代理和审批钩子。
+使用 `session_id`、`turn_id`、`api_request_id` 和 `tool_call_id` 进行 Span 关联。当导出格式支持嵌套智能体任务或安全生命周期事件时，可使用子智能体和审批钩子。
 
 ## 现有集成示例
 
