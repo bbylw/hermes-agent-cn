@@ -1,7 +1,9 @@
 import { delay } from "../lib/reveal";
 import { SITE_VERSION } from "../lib/site";
 
-const [verMajor, verRest] = SITE_VERSION.split(".");
+const dotIdx = SITE_VERSION.indexOf(".");
+const verMajor = dotIdx >= 0 ? SITE_VERSION.slice(0, dotIdx) : SITE_VERSION;
+const verRest = dotIdx >= 0 ? SITE_VERSION.slice(dotIdx + 1) : "";
 
 const STATS = [
   {

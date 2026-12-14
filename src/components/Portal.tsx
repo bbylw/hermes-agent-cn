@@ -31,7 +31,7 @@ export default function Portal() {
               className="btn btn-primary"
               href="https://portal.nousresearch.com/manage-subscription"
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
             >
               查看全部订阅方案
               <svg

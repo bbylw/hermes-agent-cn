@@ -5,8 +5,8 @@ import {
   getAdjacentDocs,
   getDocBreadcrumbs,
   loadDoc,
+  parseHeadingId,
   preprocessMarkdown,
-  slugify,
 } from "../content/docs";
 import { useRenderedDoc } from "../lib/markdown";
 import {
@@ -30,24 +30,44 @@ interface TocItem {
 function extractHeadings(md: string): TocItem[] {
   const items: TocItem[] = [];
   let inFence = false;
+  let fenceChar = "";
+  let fenceLen = 0;
   for (const line of md.split("\n")) {
-    if (/^\s*```/.test(line)) {
-      inFence = !inFence;
-      continue;
+    const fm = line.match(/^\s*(`{3,}|~{3,})/);
+    if (fm) {
+      const marker = fm[1];
+      if (!inFence) {
+        inFence = true;
+        fenceChar = marker[0];
+        fenceLen = marker.length;
+        continue;
+      }
+      if (marker[0] === fenceChar && marker.length >= fenceLen && line.trim() === marker) {
+        inFence = false;
+        continue;
+      }
     }
     if (inFence) continue;
     const m = line.match(/^(#{2,4})\s+(.+?)\s*#*\s*$/);
     if (!m) continue;
-    const text = m[2]
+    const rawHeading = m[2]
       .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
       .replace(/<[^>]+>/g, "")
       .replace(/[`*_~>]/g, "")
       .trim();
+    const { text, id } = parseHeadingId(rawHeading);
     if (!text) continue;
-    items.push({ level: m[1].length, text, slug: slugify(text) });
+    items.push({ level: m[1].length, text, slug: id });
   }
   return items.slice(0, 40);
+}
+
+function estimateReadingMinutes(md: string): number {
+  const plain = md.replace(/```[\s\S]*?```/g, " ");
+  const cjk = (plain.match(/[\u4e00-\u9fff]/g) || []).length;
+  const words = (plain.match(/[a-zA-Z0-9_]{2,}/g) || []).length;
+  return Math.max(1, Math.round(cjk / 350 + words / 200));
 }
 
 function Breadcrumbs({ trail }: { trail: { label: string; to?: string }[] }) {
@@ -144,21 +164,49 @@ export default function DocsPage() {
 
   const body = useMemo(() => (raw == null ? null : preprocessMarkdown(raw, id)), [raw, id]);
   const rendered = useRenderedDoc(body ?? "");
+  const readingMinutes = useMemo(() => (body ? estimateReadingMinutes(body) : 1), [body]);
 
   useEffect(() => {
     const title = meta?.title;
     const desc = meta?.description;
-    document.title = title ? `${title} · Hermes Agent 中文文档` : DEFAULT_TITLE;
-    let el = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (!el) {
-      el = document.createElement("meta");
-      el.name = "description";
-      document.head.appendChild(el);
+    const fullTitle = title ? `${title} · Hermes Agent 文档` : DEFAULT_TITLE;
+    const finalDesc = desc || DEFAULT_DESCRIPTION;
+    const canonicalUrl =
+      id === "index"
+        ? "https://hermes-agent.ndjp.net/docs/"
+        : `https://hermes-agent.ndjp.net/docs/${id}`;
+
+    document.title = fullTitle;
+
+    const setMeta = (selector: string, attr: "name" | "property", key: string, value: string) => {
+      let el = document.querySelector<HTMLMetaElement>(selector);
+      if (!el) {
+        el = document.createElement("meta");
+        el.setAttribute(attr, key);
+        document.head.appendChild(el);
+      }
+      el.content = value;
+      return el;
+    };
+
+    const descEl = setMeta('meta[name="description"]', "name", "description", finalDesc);
+    const ogTitleEl = setMeta('meta[property="og:title"]', "property", "og:title", fullTitle);
+    const ogDescEl = setMeta('meta[property="og:description"]', "property", "og:description", finalDesc);
+
+    let canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonicalEl) {
+      canonicalEl = document.createElement("link");
+      canonicalEl.rel = "canonical";
+      document.head.appendChild(canonicalEl);
     }
-    el.content = desc || DEFAULT_DESCRIPTION;
+    canonicalEl.href = canonicalUrl;
+
     return () => {
       document.title = DEFAULT_TITLE;
-      el.content = DEFAULT_DESCRIPTION;
+      descEl.content = DEFAULT_DESCRIPTION;
+      ogTitleEl.content = DEFAULT_TITLE;
+      ogDescEl.content = DEFAULT_DESCRIPTION;
+      canonicalEl.href = "https://hermes-agent.ndjp.net/";
     };
   }, [id, meta]);
 
@@ -243,7 +291,10 @@ export default function DocsPage() {
       <div className="doc-progress" aria-hidden="true">
         <div className="doc-progress-bar" style={{ width: `${Math.round(progress * 100)}%` }} />
       </div>
-      <Breadcrumbs trail={breadcrumbs} />
+      <div className="doc-meta-row" id="main-content">
+        <Breadcrumbs trail={breadcrumbs} />
+        <span className="doc-reading-time">约 {readingMinutes} 分钟阅读</span>
+      </div>
 
       {!hasH1 && meta?.title && <DocsTitle>{meta.title}</DocsTitle>}
       {!hasH1 && meta?.description && <DocsDescription>{meta.description}</DocsDescription>}

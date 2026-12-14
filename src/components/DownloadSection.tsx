@@ -102,7 +102,12 @@ export default function DownloadSection() {
                 <div className="dl-req">{app.req}</div>
               </div>
               <div className="dl-note">{app.note}</div>
-              <a className="dl-btn" href={app.target} download={app.download ? "" : undefined}>
+              <a
+                className="dl-btn"
+                href={app.target}
+                download={app.download ? "" : undefined}
+                rel={app.download ? "noopener noreferrer" : undefined}
+              >
                 <DownloadIcon />
                 {app.buttonLabel}
               </a>

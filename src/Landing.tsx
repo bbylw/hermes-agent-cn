@@ -16,7 +16,7 @@ export default function Landing() {
     <>
       <div className="noise" aria-hidden="true"></div>
       <Nav />
-      <main>
+      <main id="main-content">
         <Hero />
         <Marquee />
         <Stats />

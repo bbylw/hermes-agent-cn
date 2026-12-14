@@ -174,7 +174,7 @@ export default function Terminal() {
   }, []);
 
   return (
-    <div className="term" role="img" aria-label="终端演示">
+    <div className="term" role="region" aria-label="终端演示">
       <div className="term-bar">
         <div className="term-dots" aria-hidden="true">
           <i></i>

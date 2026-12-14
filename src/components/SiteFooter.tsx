@@ -11,7 +11,7 @@ const PRODUCT_LINKS = [
 
 const RESOURCE_LINKS = [
   { to: "/docs", label: "官方文档" },
-  { to: "https://github.com/NousResearch/hermes-agent", label: "GitHub 仓库" },
+  { to: "https://github.com/NousResearch/hermes-agent", label: "GitHub" },
   { to: "https://portal.nousresearch.com", label: "Nous 门户" },
 ];
 
@@ -33,7 +33,7 @@ function FooterColumn({ title, links }: { title: string; links: { to: string; la
           );
         }
         return (
-          <a key={link.to} href={link.to} target="_blank" rel="noopener">
+          <a key={link.to} href={link.to} target="_blank" rel="noopener noreferrer">
             {link.label}
           </a>
         );

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { isValidElement, cloneElement, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import type { Components } from "react-markdown";
@@ -11,9 +11,60 @@ import { toString } from "mdast-util-to-string";
 import { visit } from "unist-util-visit";
 import type { Root } from "mdast";
 import { Link } from "react-router-dom";
-import hljs from "highlight.js/lib/common";
-import "highlight.js/styles/github-dark.css";
-import { slugify } from "../content/docs";
+import hljs from "highlight.js/lib/core";
+import bash from "highlight.js/lib/languages/bash";
+import css from "highlight.js/lib/languages/css";
+import diff from "highlight.js/lib/languages/diff";
+import dockerfile from "highlight.js/lib/languages/dockerfile";
+import ini from "highlight.js/lib/languages/ini";
+import javascript from "highlight.js/lib/languages/javascript";
+import json from "highlight.js/lib/languages/json";
+import latex from "highlight.js/lib/languages/latex";
+import markdown from "highlight.js/lib/languages/markdown";
+import nginx from "highlight.js/lib/languages/nginx";
+import nix from "highlight.js/lib/languages/nix";
+import powershell from "highlight.js/lib/languages/powershell";
+import python from "highlight.js/lib/languages/python";
+import sql from "highlight.js/lib/languages/sql";
+import typescript from "highlight.js/lib/languages/typescript";
+import xml from "highlight.js/lib/languages/xml";
+import yaml from "highlight.js/lib/languages/yaml";
+import { parseHeadingId } from "../content/docs";
+
+hljs.registerLanguage("bash", bash);
+hljs.registerLanguage("sh", bash);
+hljs.registerLanguage("shell", bash);
+hljs.registerLanguage("yaml", yaml);
+hljs.registerLanguage("yml", yaml);
+hljs.registerLanguage("python", python);
+hljs.registerLanguage("py", python);
+hljs.registerLanguage("json", json);
+hljs.registerLanguage("jsonc", json);
+hljs.registerLanguage("jsonl", json);
+hljs.registerLanguage("javascript", javascript);
+hljs.registerLanguage("js", javascript);
+hljs.registerLanguage("typescript", typescript);
+hljs.registerLanguage("ts", typescript);
+hljs.registerLanguage("tsx", typescript);
+hljs.registerLanguage("markdown", markdown);
+hljs.registerLanguage("md", markdown);
+hljs.registerLanguage("powershell", powershell);
+hljs.registerLanguage("ps1", powershell);
+hljs.registerLanguage("nix", nix);
+hljs.registerLanguage("ini", ini);
+hljs.registerLanguage("toml", ini);
+hljs.registerLanguage("env", ini);
+hljs.registerLanguage("properties", ini);
+hljs.registerLanguage("sql", sql);
+hljs.registerLanguage("xml", xml);
+hljs.registerLanguage("html", xml);
+hljs.registerLanguage("svg", xml);
+hljs.registerLanguage("css", css);
+hljs.registerLanguage("dockerfile", dockerfile);
+hljs.registerLanguage("nginx", nginx);
+hljs.registerLanguage("latex", latex);
+hljs.registerLanguage("tex", latex);
+hljs.registerLanguage("diff", diff);
 
 const ADMONITION_LABELS: Record<string, string> = {
   note: "备注",
@@ -67,12 +118,41 @@ function extractText(children: ReactNode): string {
   return "";
 }
 
+const TRAILING_ANCHOR_RE = /\s*(?:\{#[^}\s]+\}|\[#[^\]\s]+\])\s*$/;
+
+function stripTrailingAnchorFromNode(node: ReactNode): ReactNode {
+  if (typeof node === "string") {
+    return node.replace(TRAILING_ANCHOR_RE, "");
+  }
+  if (Array.isArray(node)) {
+    if (node.length === 0) return node;
+    const copy = [...node];
+    for (let i = copy.length - 1; i >= 0; i--) {
+      const item = copy[i];
+      if (typeof item === "string") {
+        copy[i] = item.replace(TRAILING_ANCHOR_RE, "");
+        if (copy[i] !== item) break;
+        if (item.trim() !== "") break;
+      } else if (isValidElement<{ children?: ReactNode }>(item)) {
+        copy[i] = cloneElement(item, undefined, stripTrailingAnchorFromNode(item.props.children));
+        break;
+      }
+    }
+    return copy;
+  }
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return cloneElement(node, undefined, stripTrailingAnchorFromNode(node.props.children));
+  }
+  return node;
+}
+
 function Heading({ level, children }: { level: 1 | 2 | 3 | 4 | 5 | 6; children?: ReactNode }) {
-  const id = slugify(extractText(children));
+  const { id } = parseHeadingId(extractText(children));
+  const cleanChildren = stripTrailingAnchorFromNode(children);
   const Tag = `h${level}` as const;
   return (
     <Tag id={id}>
-      {children}
+      {cleanChildren}
       {level >= 2 && (
         <a className="doc-anchor" href={`#${id}`} aria-label="链接到本节">
           #

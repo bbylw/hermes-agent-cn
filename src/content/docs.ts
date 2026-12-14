@@ -155,6 +155,20 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+const HEADING_ID_RE = /\s*(?:\{#([^}\s]+)\}|\[#([^\]\s]+)\])\s*$/;
+
+/** Extracts an explicit Docusaurus `{#id}` / `[#id]` suffix or falls back to `slugify`. */
+export function parseHeadingId(rawText: string): { text: string; id: string } {
+  const m = rawText.match(HEADING_ID_RE);
+  if (m) {
+    const clean = rawText.slice(0, m.index).trim();
+    const explicitId = (m[1] ?? m[2] ?? "").trim();
+    return { text: clean, id: explicitId || slugify(clean) };
+  }
+  const clean = rawText.trim();
+  return { text: clean, id: slugify(clean) };
+}
+
 export interface FlatDoc {
   id: string;
   title: string;
@@ -213,6 +227,9 @@ export function getDocBreadcrumbs(id: string, nodes: NavNode[] = docsNav): Bread
 /** Get previous and next documents in navigation order. */
 export function getAdjacentDocs(id: string) {
   const list = flattenNavDocs(docsNav).filter((d) => d.zh);
+  if (id === "index") {
+    return { prev: null, next: list[0] ?? null };
+  }
   const index = list.findIndex((d) => d.id === id);
   if (index === -1) {
     return { prev: null, next: null };

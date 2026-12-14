@@ -36,6 +36,25 @@
 html {
   scroll-behavior: smooth;
 }
+section[id] {
+  scroll-margin-top: 84px;
+}
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 120;
+  background: var(--amber);
+  color: #14100a;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 8px;
+  transition: top 0.15s;
+}
+.skip-link:focus {
+  top: 14px;
+}
 body {
   background: var(--bg);
   color: var(--text);
@@ -168,10 +187,15 @@ html {
   background: var(--amber);
   transition: width 0.3s var(--ease);
 }
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-links a.active {
   color: var(--text);
 }
-.nav-links a:hover::after {
+.nav-links a.active {
+  color: var(--amber);
+}
+.nav-links a:hover::after,
+.nav-links a.active::after {
   width: 100%;
 }
 .nav-cta {
@@ -260,7 +284,8 @@ html {
   align-items: center;
   gap: 10px;
 }
-.nav-mobile-link:hover {
+.nav-mobile-link:hover,
+.nav-mobile-link.active {
   color: var(--amber);
   background: rgba(242, 163, 60, 0.08);
 }

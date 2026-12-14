@@ -2,6 +2,7 @@ import { Link, Outlet } from "react-router-dom";
 import { useMemo } from "react";
 import Nav from "../Nav";
 import SiteFooter from "../SiteFooter";
+import DocsSearch from "./DocsSearch";
 import type { NavNode } from "../../content/docs";
 import { docsNav } from "../../content/docs";
 import "fumadocs-ui/style.css";
@@ -89,6 +90,7 @@ export default function DocsLayout() {
           themeSwitch={{ enabled: false }}
           sidebar={{
             defaultOpenLevel: 1,
+            banner: <DocsSearch />,
             footer: (
               <div className="docs-mobile-site-links">
                 <Link to="/#features">核心特性</Link>

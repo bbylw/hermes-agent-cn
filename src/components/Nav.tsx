@@ -81,8 +81,13 @@ export default function Nav() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [mobileOpen]);
 
+  const isDocsRoute = location.pathname.startsWith("/docs");
+
   return (
     <header className={scrolled || mobileOpen ? "nav scrolled" : "nav"} id="nav">
+      <a className="skip-link" href="#main-content">
+        跳转到主要内容
+      </a>
       <div className="nav-inner">
         <Link className="logo" to="/" aria-label="Hermes Agent 首页">
           <Logo />
@@ -90,11 +95,19 @@ export default function Nav() {
         </Link>
 
         <nav className="nav-links" aria-label="主导航">
-          {NAV_LINKS.map((link) => (
-            <Link key={link.to} to={link.to}>
-              {link.label}
-            </Link>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const active = link.to === "/docs" && isDocsRoute;
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                className={active ? "active" : undefined}
+                aria-current={active ? "page" : undefined}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <a
@@ -122,16 +135,20 @@ export default function Nav() {
       {/* Mobile Nav Drawer */}
       <div className={`nav-mobile-drawer${mobileOpen ? " open" : ""}`}>
         <div className="nav-mobile-links">
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              className="nav-mobile-link"
-              onClick={() => setMobileOpen(false)}
-            >
-              {link.label}
-            </Link>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const active = link.to === "/docs" && isDocsRoute;
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                className={active ? "nav-mobile-link active" : "nav-mobile-link"}
+                aria-current={active ? "page" : undefined}
+                onClick={() => setMobileOpen(false)}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
           <a
             className="nav-mobile-link nav-mobile-cta"
             href="https://github.com/NousResearch/hermes-agent"
@@ -139,7 +156,7 @@ export default function Nav() {
             rel="noopener noreferrer"
           >
             <GitHubIcon />
-            GitHub 仓库
+            GitHub
           </a>
         </div>
       </div>

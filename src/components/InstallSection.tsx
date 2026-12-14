@@ -37,11 +37,37 @@ function CheckIcon() {
   );
 }
 
+function copyText(text: string): Promise<boolean> {
+  if (navigator.clipboard?.writeText) {
+    return navigator.clipboard.writeText(text).then(
+      () => true,
+      () => false,
+    );
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return Promise.resolve(ok);
+  } catch {
+    return Promise.resolve(false);
+  }
+}
+
 export default function InstallSection() {
-  const [os, setOs] = useState<Os>("unix");
+  const [os, setOs] = useState<Os>(() =>
+    typeof navigator !== "undefined" && /Windows/i.test(navigator.userAgent) ? "win" : "unix",
+  );
   const [copied, setCopied] = useState(false);
   const unixRef = useRef<HTMLDivElement>(null);
   const winRef = useRef<HTMLDivElement>(null);
+  const unixTabRef = useRef<HTMLButtonElement>(null);
+  const winTabRef = useRef<HTMLButtonElement>(null);
   const revertTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(revertTimer.current), []);
@@ -55,15 +81,20 @@ export default function InstallSection() {
       .replace(/\\\s*/g, "")
       .replace(/\s+/g, " ")
       .trim();
-    const done = () => {
+    copyText(text).then((ok) => {
+      if (!ok) return;
       setCopied(true);
       window.clearTimeout(revertTimer.current);
       revertTimer.current = window.setTimeout(() => setCopied(false), 1800);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, done);
-    } else {
-      done();
+    });
+  };
+
+  const onTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      const next: Os = os === "unix" ? "win" : "unix";
+      setOs(next);
+      (next === "unix" ? unixTabRef : winTabRef).current?.focus();
     }
   };
 
@@ -96,20 +127,26 @@ export default function InstallSection() {
           <div className="install-right">
             <div className="os-tabs" role="tablist" aria-label="选择操作系统">
               <button
+                ref={unixTabRef}
                 type="button"
                 className={os === "unix" ? "os-tab active" : "os-tab"}
                 role="tab"
                 aria-selected={os === "unix"}
+                tabIndex={os === "unix" ? 0 : -1}
                 onClick={() => setOs("unix")}
+                onKeyDown={onTabKeyDown}
               >
                 macOS / Linux
               </button>
               <button
+                ref={winTabRef}
                 type="button"
                 className={os === "win" ? "os-tab active" : "os-tab"}
                 role="tab"
                 aria-selected={os === "win"}
+                tabIndex={os === "win" ? 0 : -1}
                 onClick={() => setOs("win")}
+                onKeyDown={onTabKeyDown}
               >
                 Windows
               </button>
@@ -123,7 +160,7 @@ export default function InstallSection() {
                 aria-label="复制安装命令"
               >
                 {copied ? <CheckIcon /> : <CopyIcon />}
-                <span>{copied ? "已复制" : "复制"}</span>
+                <span aria-live="polite">{copied ? "已复制" : "复制"}</span>
               </button>
               <div id="codeUnix" ref={unixRef} hidden={os !== "unix"}>
                 <span className="c-dim">$</span> curl -fsSL \<br />
