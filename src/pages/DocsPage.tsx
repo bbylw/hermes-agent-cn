@@ -10,6 +10,12 @@ import {
 } from "../content/docs";
 import { useRenderedDoc } from "../lib/markdown";
 import {
+  forceReloadPage,
+  isChunkLoadError,
+  isChunkReloading,
+  reloadOnceForChunkError,
+} from "../lib/chunk-recovery";
+import {
   DocsPage as FumadocsPage,
   DocsBody,
   DocsTitle,
@@ -138,7 +144,8 @@ export default function DocsPage() {
 
   const [raw, setRaw] = useState<string | null>(null);
   const [meta, setMeta] = useState<DocMeta | null>(null);
-  const [state, setState] = useState<"loading" | "ready" | "missing">("loading");
+  const [state, setState] = useState<"loading" | "ready" | "missing" | "error">("loading");
+  const [retryNonce, setRetryNonce] = useState(0);
 
   const breadcrumbs = useMemo(() => getDocBreadcrumbs(id), [id]);
   const adjacent = useMemo(() => getAdjacentDocs(id), [id]);
@@ -147,20 +154,28 @@ export default function DocsPage() {
     let cancelled = false;
     setState("loading");
     setRaw(null);
-    loadDoc(id).then((doc) => {
-      if (cancelled) return;
-      if (!doc) {
-        setState("missing");
-      } else {
-        setRaw(doc.raw);
-        setMeta(doc.meta);
-        setState("ready");
-      }
-    });
+    loadDoc(id)
+      .then((doc) => {
+        if (cancelled) return;
+        if (!doc) {
+          setState("missing");
+        } else {
+          setRaw(doc.raw);
+          setMeta(doc.meta);
+          setState("ready");
+        }
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        if (isChunkReloading() || (isChunkLoadError(err) && reloadOnceForChunkError())) {
+          return;
+        }
+        setState("error");
+      });
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, retryNonce]);
 
   const body = useMemo(() => (raw == null ? null : preprocessMarkdown(raw, id)), [raw, id]);
   const rendered = useRenderedDoc(body ?? "");
@@ -245,6 +260,29 @@ export default function DocsPage() {
     return (
       <FumadocsPage toc={[]} breadcrumb={{ enabled: false }} footer={{ enabled: false }}>
         <NotFound id={id} />
+      </FumadocsPage>
+    );
+  }
+  if (state === "error") {
+    return (
+      <FumadocsPage toc={[]} breadcrumb={{ enabled: false }} footer={{ enabled: false }}>
+        <div className="doc-notfound">
+          <div className="doc-notfound-code">!</div>
+          <h1>文档加载失败</h1>
+          <p>站点可能刚刚发布了更新，或网络连接暂时中断。请刷新页面以加载最新内容。</p>
+          <div className="doc-error-actions">
+            <button type="button" className="btn btn-primary" onClick={forceReloadPage}>
+              刷新页面
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setRetryNonce((n) => n + 1)}
+            >
+              重试加载
+            </button>
+          </div>
+        </div>
       </FumadocsPage>
     );
   }

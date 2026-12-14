@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import {
   createBrowserRouter,
   Navigate,
@@ -7,10 +7,12 @@ import {
   useLocation,
 } from "react-router-dom";
 import Landing from "./Landing";
+import RouteErrorBoundary from "./components/RouteErrorBoundary";
+import { lazyWithRetry } from "./lib/chunk-recovery";
 
 // Docs are code-split so the landing page stays lightweight.
-const DocsLayout = lazy(() => import("./components/docs/DocsLayout"));
-const DocsPage = lazy(() => import("./pages/DocsPage"));
+const DocsLayout = lazyWithRetry(() => import("./components/docs/DocsLayout"));
+const DocsPage = lazyWithRetry(() => import("./pages/DocsPage"));
 
 /** On route change: scroll to the hash target, or back to the top. */
 function ScrollManager() {
@@ -43,6 +45,7 @@ function RootLayout() {
 const router = createBrowserRouter([
   {
     element: <RootLayout />,
+    errorElement: <RouteErrorBoundary />,
     children: [
       { path: "/", element: <Landing /> },
       {
